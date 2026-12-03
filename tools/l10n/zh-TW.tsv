@@ -1,0 +1,603 @@
+# 繁體中文（台灣）。不是簡轉繁：用詞依台灣習慣（主機代管、實體機、裸機、雲端主機、家用寬頻、頻寬、記憶體、晶片、登入、帳號、月繳、算圖、專案建置），
+# 規格寫法比照 Apple 台灣官網（10 核心 CPU、統一記憶體、SSD 儲存裝置）。
+1 主機代管
+2 技術支援
+3 我的設備
+4 登入
+352 選單
+353 繼續
+354 報修 ›
+355 遇到連線、網路或硬體問題，在這裡告訴我們。我們依送出順序處理，有回覆時會寄信通知你。
+356 新增工單。
+357 相關設備
+358 問題類型
+359 問題描述
+360 你還沒有送出過工單。
+361 例如：從什麼時候開始、做過哪些操作、看到了什麼提示
+5 獨享裸機 Mac mini 與 Mac Studio，按月租用
+6 放在柬埔寨金邊機房的實體機，不是虛擬機。每台雲端 Mac 都有專屬的家用寬頻和獨立 IP，可以當成你自己的 Mac 雲端主機。
+7 一整台，按月租。
+8 進一步瞭解
+9 租用
+10 Mac mini 正面
+11 實拍照片位置 · 建議 {size}
+12 專業級效能，要用就租。
+13 Mac Studio 正面
+14 自己的電腦，也能進駐機房。
+15 申請代管
+16 金邊機房實景
+17 獨享 1G 家用寬頻，獨立 IP。
+18 每台機器各有一條線路、一個位址，不和別人共用。
+19 寬頻
+20 一台一條，獨享
+21 IP 位址
+22 一台一個，獨立
+23 機房
+24 柬埔寨金邊
+25 AI 訂閱
+26 ChatGPT、Claude、Gemini，下單時一併開通。
+27 前往選購
+28 價格為月租，含電費與網路；可選規格與價格以下單頁面顯示為準。
+29 自訂規格
+30 代管
+31 帳號
+32 註冊
+33 支援
+34 連線教學
+35 聯絡客服
+36 條款
+37 服務條款
+38 隱私權政策
+39 退款規則
+40 macyun 是獨立經營的設備租用與代管服務，與 Apple、OpenAI、Anthropic、Google 皆無關聯，也未經其認可或贊助。文中的產品名稱與商標屬於各自的所有人。
+41 © 2026 macyun · [公司名稱 / 統一編號]
+42 主要導覽
+43 選擇語言
+44 進一步瞭解 Mac mini
+45 租用 Mac mini
+46 進一步瞭解 Mac Studio
+47 租用 Mac Studio
+48 進一步瞭解主機代管
+49 申請主機代管
+50 進一步瞭解獨享 1G 寬頻與獨立 IP
+51 選購 Mac 並加購 AI 訂閱
+52 {p1}/月起
+53 Mac mini 租用
+54 獨享的裸機 Mac mini：一整台實體機只給你用，不是虛擬機。附專屬的家用寬頻和獨立 IP，晶片、記憶體、儲存空間都由你決定。
+55 洽詢客服
+56 {p1}/月起，電費與網路全包
+57 Mac mini 主視覺
+58 網路
+59 一台機器。一條寬頻。一個 IP。
+60 獨享 1G 家用寬頻。
+61 每台機器各自接上一條金邊在地的 1G 家用寬頻。這條線路只給這一台用，頻寬不必和其他用戶分享。
+62 頻寬
+63 [下載 / 上傳速率]
+64 獨立 IP。
+65 每台機器一個獨立的 IP 位址，租用期間只屬於你，不和其他用戶共用。
+66 IP 所在地
+67 三款晶片，逐項自選。
+68 先選晶片，再依需求調整記憶體和儲存空間。
+69 M4 晶片
+70 CPU
+71 10 核心
+72 GPU
+73 統一記憶體
+74 SSD 儲存裝置
+75 256GB 至 2TB
+76 選這款 ›
+77 M6 晶片
+78 12 核心
+79 M5 Pro 晶片
+80 15 核心或 18 核心
+81 16 核心或 20 核心
+82 512GB 至 8TB
+83 租到的，是一整套省心。
+84 電費、網路，全包。
+85 月租就是全部費用。機器全天候運作，供電和寬頻都不用你費心。
+86 完整的管理員權限。
+87 你拿到的是管理員帳號。系統設定、開發環境、要裝哪些軟體，全由你決定。
+88 有人幫你顧機器。
+89 斷電復原、當機重開、硬體故障換機，都交給我們。
+90 租期有彈性。
+91 月繳、季繳、年繳都可以。租得越久，平均月費越低。
+92 加購服務
+93 AI 訂閱，一起開通。
+95 前往選購 ›
+96 三個步驟，用上你的 Mac mini。
+97 選規格，線上付款
+98 選好處理器、記憶體、儲存空間和租期，用支付寶或微信支付完成付款。
+101 收到連線資訊
+103 現在就選一台 Mac mini。
+104 {p1}/月起，最短租一個月。
+105 價格為月租，含電費與網路；可選規格與價格以下單頁面顯示為準。頻寬規格與交付時間請見服務條款。
+106 本頁導覽
+107 可加購的 AI 訂閱
+108 導覽路徑
+109 Mac Studio 租用
+110 獨享的裸機 Mac Studio：M5 Max 或 M5 Ultra 晶片，一整台實體機只給你用。附專屬的家用寬頻和獨立 IP，記憶體和儲存空間逐項自選。
+111 Mac Studio 主視覺
+112 兩款晶片，逐項自選。
+113 先選晶片，再依需求調整處理器核心、記憶體和儲存空間。
+114 M5 Max 晶片
+115 18 核心
+116 32 核心或 40 核心
+117 M5 Ultra 晶片
+118 30 核心或 36 核心
+119 64 核心或 80 核心
+120 1TB 至 16TB
+121 三個步驟，用上你的 Mac Studio。
+122 現在就選一台 Mac Studio。
+123 Mac 與電腦主機代管
+124 讓你的電腦，進駐金邊機房。
+125 Mac 和桌上型電腦都能代管。獨享家用寬頻，獨立 IP，全天候運作。
+126 {p1}/月起，寬頻、IP 和電費全包
+127 機房內代管中的設備
+128 這些設備，都能代管。
+129 Mac mini、Mac Studio 等桌上型機種。體積小、耗電低，最適合長時間開機運作。
+130 桌上型電腦
+131 直立式主機、迷你主機都可以。要裝什麼系統、跑什麼工作，由你決定。
+132 其他設備
+133 不確定能不能代管？把型號和耗電量傳給我們，我們來確認。
+134 一台設備。一條寬頻。一個 IP。
+135 每台設備各自接上一條金邊在地的 1G 家用寬頻。這條線路只給這一台用，頻寬不必和其他用戶分享。
+136 每台設備一個獨立的 IP 位址，代管期間只屬於你，不和其他用戶共用。
+137 依設備計費，按月繳。
+138 寬頻、IP 和電費，都含在代管費裡。
+139 Mac mini 代管
+140 體積小、耗電低。
+141 獨享家用寬頻
+142 獨立 IP
+143 電費全包
+144 專人看顧
+145 申請代管 ›
+146 Mac Studio 代管
+147 適合長時間跑高負載的工作。
+148 桌上型電腦代管
+149 直立式或迷你主機，依耗電量分級。
+150 從寄出到上線，四個步驟。
+151 送出申請
+152 填寫設備資料。我們會在 [回覆時間] 內與你聯絡並確認報價。
+153 寄送設備
+154 付款後，依我們提供的地址把設備寄到金邊機房。
+155 上架開通
+156 簽收後檢查設備，接好電源和寬頻，再把連線資訊寄給你。
+157 遠端使用
+158 隨時遠端連線。不想代管了，我們把設備寄還給你。
+159 把設備交給我們。
+160 送出申請不會扣款，確認報價後才付款。
+161 代管費以客服確認的報價為準，含寬頻、IP 與電費。
+162 有問題，來這裡。
+163 連線方式、網路說明和常見問題。
+164 連線到你的機器。
+166 螢幕共享
+167 在你的 Mac 上打開內建的「螢幕共享」。
+168 輸入「我的設備」裡的獨立 IP 位址。
+170 SSH 終端機
+171 打開終端機，Windows 請用 PowerShell。
+174 輸入密碼登入。設定金鑰之後就不必再輸入密碼。
+179 常見問題。
+180 找不到答案？聯絡我們。
+181 服務時間：[客服時間]
+182 提交工單
+183 登入後，在「我的設備」裡對應的機器底下提交，我們會依序處理。
+184 前往我的設備 ›
+185 寫信給我們
+186 適合不急的問題，或需要附上截圖和記錄檔的情況。
+187 [客服信箱]
+188 即時聯絡
+189 下單前的問題、付款問題、緊急故障，直接找我們。
+190 [微信 / Telegram 帳號]
+191 租用 {{sum.product}}。
+192 /月
+193 目前規格的月費，含電費與網路
+194 獨享實體機
+195 放在金邊機房
+196 獨享寬頻，獨立 IP
+197 電費與網路全包
+200 機型。
+201 想租哪一款？
+202 晶片。
+203 選一款效能合用的。
+204 處理器。
+205 需要幾個核心？
+206 記憶體。
+207 需要多大的統一記憶體？
+208 儲存空間。
+209 需要多大的 SSD 儲存裝置？
+210 AI 訂閱。
+211 要不要一起開通？
+213 租期。
+214 租得越久，月費越低。
+215 你的 {{sum.product}}，選好了。
+216 聯絡方式。
+218 電子郵件
+219 微信 ID 或 Telegram
+220 備註
+221 （選填）
+222 付款方式。
+223 選一種你常用的。
+224 訂單摘要
+225 機型
+226 處理器
+227 記憶體
+228 儲存空間
+229 機房與網路
+230 柬埔寨金邊 · 獨享 1G 寬頻 · 獨立 IP
+231 租期
+232 機器月租 × 月數
+233 租期優惠
+234 AI 訂閱 × 月數
+235 應付總額
+237 送出訂單並付款
+239 可選規格與月租以本頁顯示為準。AI 訂閱由各家官方服務提供，使用時須遵守其使用條款。
+240 照片位置
+241 方便我們即時聯絡你
+242 例如：希望預先安裝的軟體，或對系統版本的要求
+243 申請代管。
+244 告訴我們你想代管什麼，其餘的交給我們。
+245 設備。
+246 你想代管什麼？
+247 型號與規格
+248 數量
+249 我們要怎麼聯絡你？
+250 申請摘要
+251 設備
+252 獨享家用寬頻 · 獨立 IP
+253 預估月費
+254 送出代管申請
+255 送出申請不會扣款。我們會在 [回覆時間] 內與你聯絡，確認報價和寄送地址後才付款。
+256 例如：Mac mini M4，16GB，512GB
+257 減少一台
+258 增加一台
+259 例如：設備耗電量、需要保留的周邊設備、預計寄出時間
+261 訂單進度
+262 查看我的設備
+265 聯絡客服 ›
+266 訂單明細
+272 付款方式
+275 我的設備。
+276 登出
+279 連線資訊
+283 密碼
+287 連線教學 ›
+294 查看進度 ›
+295 訂單編號
+296 規格
+297 金額
+298 狀態
+299 操作
+300 登入信箱
+301 目前的密碼
+302 新密碼
+304 訂單紀錄
+305 至少 8 個字元，須包含英文字母和數字
+308 忘記密碼？
+309 在這台裝置上保持登入
+310 建立帳號。
+311 一個帳號，管理你租用和代管的所有設備。
+312 電子郵件驗證碼
+313 設定密碼
+314 確認密碼
+315 6 位數字
+316 16GB、24GB、32GB
+317 24GB、48GB、64GB
+318 36GB、48GB、64GB、128GB
+319 96GB、256GB、512GB
+320 16GB 或 24GB
+321 256GB 或 512GB
+@money US${n}
+@sep ,
+@dec .
+@from_a \e
+@from_b \s/月起
+@stmt_mini 每個方案，都對應金邊機房裡的一台實體機 Mac mini。<hi>裸機，沒有虛擬化，也沒有共用資源。</hi>每台雲端 Mac 各自接上一條家用寬頻，<hi>頻寬獨享，IP 獨立。</hi>租期內只有你能登入，<hi>就像用自己的 Mac 雲端主機，擁有完整的管理員權限。</hi>
+@stmt_studio 每個方案，都對應金邊機房裡的一台實體機 Mac Studio。<hi>裸機，最高 512GB 統一記憶體，最高 16TB SSD 儲存裝置。</hi>本地跑大型語言模型、算圖、大型專案建置，<hi>整台機器的效能只給你用。</hi>每台雲端 Mac 各自接上一條家用寬頻，<hi>頻寬獨享，IP 獨立。</hi>
+@stmt_hosting 設備還是你的，<hi>讓它一直在線上是我們的事。</hi>每台設備各自接上一條家用寬頻，<hi>頻寬獨享，IP 獨立。</hi>斷電復原、當機重開、插拔周邊設備，<hi>跟我們說一聲就好。</hi>
+@agree_order 我已閱讀並同意<a Terms>服務條款</a>、<a Refund>退款規則</a>和<a Privacy>隱私權政策</a>。
+@agree_hosting 我已閱讀並同意<a Terms>服務條款</a>和<a Privacy>隱私權政策</a>。
+@agree_register 我已年滿 18 歲，並同意<a Terms>服務條款</a>和<a Privacy>隱私權政策</a>。
+@login_hint 還沒登入？先<a Login>登入</a>或<a Register>註冊</a>再下單，訂單會存在你的帳號裡。
+@auth_foot_login 還沒有帳號？<a Register>立即註冊 ›</a>
+@auth_foot_register 已經有帳號？<a Login>登入 ›</a>
+@ssh_step 執行 <mono>ssh 使用者名稱@IP 位址</mono>。
+@order.blurb_mini 可選 M4、M6、M5 Pro 晶片
+@order.blurb_studio 可選 M5 Max、M5 Ultra 晶片
+@order.chip {c} 晶片
+@order.tier {name} · ${usd} 方案
+@order.tier_full {name} · ${usd} 方案
+@order.term1 月繳
+@order.term3 季繳
+@order.term6 半年繳
+@order.term12 年繳
+@order.off {z} 折
+@order.pay_alipay 支付寶
+@order.pay_alipay_sub 掃描 QR Code 或開啟 App 付款
+@order.pay_wechat 微信支付
+@order.pay_wechat_sub 用微信掃描 QR Code 付款
+@order.cpu {n} 核心 CPU
+@order.gpu {n} 核心 GPU
+@order.mem {n}GB 統一記憶體
+@order.ssd {s} SSD 儲存裝置
+@order.size_gb {n}GB
+@order.size_tb {n}TB
+@order.months other={n} 個月
+@order.delta_plus + {p}/月
+@order.delta_minus − {p}/月
+@order.from {p}/月起
+@order.chip_sub {cpu} · {gpu}
+@order.chip_sub_from {cpu} · {gpu} 起
+@order.variant {cpu}、{gpu}
+@order.needs 須搭配 {gpu}
+@order.none 不需要
+@order.none_sub 不加購
+@order.official 官方定價 {p}/月
+@order.term_sub {months} · {tag}
+@order.per_month_eq 平均 {p}/月
+@order.short {chip} · {mem} · {ssd}
+@order.line {chip}，{cpu}、{gpu}，{mem}，{ssd}。放在柬埔寨金邊機房，附獨享家用寬頻和獨立 IP。
+@order.list_sep 、
+@order.term_line {label} · {months}
+@order.guard_title 停權包賠
+@order.guard_sub 限本機寫程式使用。訂閱期間被停權，48 小時內免費補同方案新帳號。
+@order.guard_name {name}（含停權包賠）
+@apply.dev_desktop 桌上型電腦
+@apply.dev_other 其他設備
+@apply.from {p}/月起
+@apply.quote 專人報價
+@apply.total_from {p} 起
+@apply.tbd 待報價
+@apply.hint 每月費用，最終以客服確認的報價為準
+@apply.hint_quote 送出後由客服為你報價
+@apply.units other={n} 台
+@pay.amount_paid 實付金額
+@pay.title_pending 等待付款。
+@pay.sub_pending 請在 30 分鐘內完成付款。逾時訂單會自動取消。
+@pay.amount_due 應付金額
+@pay.foot_pending 已經付款了？收到付款結果後，頁面會自動更新。
+@pay.state_todo 等待中
+@pay.step1 送出訂單
+@pay.step2 完成付款
+@pay.step3 開通
+@pay.step4 交付使用
+@acct.tab1 我的設備
+@acct.tab2 訂單紀錄
+@acct.tab3 帳號設定
+@acct.st_delivered 已交付
+@acct.st_unpaid 待付款
+@acct.st_cancelled 已取消
+@acct.pay_none 未付款
+@acct.act_pay 前往付款
+@acct.act_progress 查看進度
+@acct.act_reorder 重新下單
+@acct.show 顯示
+@acct.hide 隱藏
+@acct.copy 複製
+@acct.copied 已複製
+@acct.code_get 取得驗證碼
+@faq.1.q 雲端 Mac 是裸機實體機，還是虛擬機？
+@faq.1.a 是裸機實體機。每個方案對應一台實體的 Mac mini 或 Mac Studio，租期內只給你一個人用，沒有虛擬化，效能和硬碟都不和別人共用。
+@faq.2.q 獨享 Mac mini 和一般的 Mac 雲端主機有什麼不同？
+@faq.2.a 不少 Mac 雲端主機其實是從一台機器切出來的虛擬機，或是好幾台共用同一個對外 IP。在這裡，每位用戶拿到的是一整台實體機，寬頻和 IP 也只給這一台用。
+@faq.3.q 寬頻和 IP 是獨享的嗎？
+@faq.3.a 是。每台機器各自接上一條金邊在地的 1G 家用寬頻，並配發一個獨立 IP，不和其他用戶共用。
+@faq.4.q 付款後多久可以開始用？
+@faq.4.a 有現貨的配置，付款成功後系統會自動開通，連線資訊會立即顯示在「我的設備」中，同時寄信通知你。暫時沒有現貨的配置為預訂，我們會在 72 小時內開通。
+@faq.5.q 有哪些付款方式？
+@faq.5.a 目前支援支付寶和微信支付。付款頁面會顯示訂單金額，確認後掃描 QR Code 或開啟 App 付款即可。
+@faq.6.q AI 訂閱是怎麼開通的？
+@faq.6.a 下單時選好方案，訂閱會由我們直接在你租用的機器上開通，進度可以在「我的設備」查看。訂閱由各家官方服務提供，使用時須遵守其使用條款。加購停權包賠的訂閱，若在訂閱期間被停權，我們會在 48 小時內免費補一個同方案的新帳號。包賠僅保障在本機上寫程式的正常使用，在其他裝置上登入、蒸餾、越獄（破甲）等違規用法，以及非程式碼工作，都不在包賠範圍內。
+@faq.7.q 到期後資料會怎麼處理？
+@faq.7.a 到期後機器會停止連線，資料保留 [保留天數] 天，期間內續約即可恢復。超過期限後，整顆硬碟會被清除，機器回收。
+@faq.8.q 可以退款嗎？
+@faq.8.a 可以，詳細條件請見「退款規則」頁面。交付前取消和交付後退款的處理方式不同。
+@faq.9.q 可以代管我自己的電腦嗎？
+@faq.9.a 可以。Mac 和桌上型電腦都能寄到金邊機房代管，同樣附獨享家用寬頻和獨立 IP，在「主機代管」頁面送出申請即可。
+@meta.home.title 獨享裸機 Mac mini 租用，雲端 Mac 實體機 – macyun
+@meta.home.desc macyun 提供 Mac mini 租用與 Mac Studio 租賃：柬埔寨金邊機房裡的獨享實體機，不是虛擬機。每台雲端 Mac 附專屬家用寬頻和獨立 IP，按月計費，可當成 Mac 雲端主機使用。
+@meta.mini.title Mac mini 租用：獨享裸機實體機，M4 / M6 / M5 Pro – macyun
+@meta.mini.desc 按月租用獨享 Mac mini：裸機實體機，不是虛擬機。可選 M4、M6、M5 Pro 晶片，記憶體和儲存空間自選。每台雲端 Mac 附專屬家用寬頻和獨立 IP，電費與網路全包。
+@meta.studio.title Mac Studio 租用：獨享裸機實體機，M5 Max / M5 Ultra – macyun
+@meta.studio.desc 按月租用獨享 Mac Studio：裸機實體機，最高 512GB 統一記憶體，適合本地跑大型語言模型、算圖和大型專案建置。每台附專屬家用寬頻和獨立 IP，柬埔寨金邊機房。
+@meta.hosting.title Mac mini 主機代管：柬埔寨金邊機房，1G 寬頻 – macyun
+@meta.hosting.desc 把自己的 Mac mini、Mac Studio 或桌上型電腦放進柬埔寨金邊機房代管。每台設備附專屬家用寬頻和獨立 IP，電費全包，專人看顧，按月計費。
+@meta.support.title 技術支援：雲端 Mac 連線方式與常見問題 – macyun
+@meta.support.desc 用螢幕共享、SSH、UU 遠程或向日葵連線到你租用的 Mac mini 和 Mac Studio。也整理了獨立 IP、付款、開通、退款和主機代管的常見問題。
+@meta.cfg_mini.title 自訂規格 Mac mini：晶片、記憶體、儲存空間逐項選 – macyun
+@meta.cfg_mini.desc 逐項選好你要租的 Mac mini：M4、M6 或 M5 Pro 晶片，再選記憶體、儲存空間和租期，月租即時顯示。獨享實體機，獨享家用寬頻，獨立 IP。
+@meta.cfg_studio.title 自訂規格 Mac Studio：M5 Max 或 M5 Ultra – macyun
+@meta.cfg_studio.desc 逐項選好你要租的 Mac Studio：M5 Max 或 M5 Ultra 晶片、處理器核心、記憶體、儲存空間和租期，月租即時顯示。獨享實體機，獨享家用寬頻，獨立 IP。
+@meta.terms.title 服務條款 – macyun
+@meta.terms.desc macyun 的 Mac mini、Mac Studio 租用與主機代管服務條款：帳號、訂單與付款、開通交付、續約到期、使用規範與責任。
+@meta.privacy.title 隱私權政策 – macyun
+@meta.privacy.desc macyun 隱私權政策：我們蒐集哪些資訊、如何使用與保存，以及你對自己的資料擁有哪些權利。
+@meta.refund.title 退款規則 – macyun
+@meta.refund.desc macyun 退款規則：交付前取消、交付後退款、AI 訂閱和主機代管各自的退款條件與辦理方式。
+@title.apply 申請代管 – macyun
+@title.pay 訂單進度 – macyun
+@title.account 我的設備 – macyun
+@title.login 登入 – macyun
+@title.register 註冊 – macyun
+@banner 這個頁面有繁體中文版。
+@banner_yes 切換到繁體中文
+@banner_no 不用了
+324 選配時可以加購 ChatGPT、Claude、Gemini 的官方訂閱，由我們直接在你的機器上開通。擔心帳號被停權，還可以加購停權包賠。
+325 自動開通
+326 有現貨的配置，付款後系統立即分配機器並開通；暫時沒有現貨的會轉為預訂，72 小時內為你開通。
+327 IP 位址、SSH 帳號，以及 UU 遠程和向日葵的連線資訊，隨時都能在「我的設備」查看。
+328 IP 位址、SSH 帳號，以及 UU 遠程和向日葵的連線資訊都在「我的設備」裡。Mac、Windows、手機都能連。
+329 用「我的設備」裡的帳號和密碼登入，直接操作桌面。
+330 UU 遠程與向日葵
+331 在你的電腦或手機上安裝 UU 遠程或向日葵。
+332 輸入「我的設備」裡的裝置代碼（向日葵稱為識別碼）和連線密碼。
+333 連線後就能操作桌面，Windows 電腦和手機都能用，不需要另一台 Mac。
+334 可選。訂閱由我們直接在你的機器上開通，每家可選一個方案；選好方案後，還可以加購停權包賠。
+335 有事要怎麼聯絡你？
+336 開通
+337 折扣碼
+338 折扣碼只折抵機器租金，不折抵 AI 訂閱和停權包賠。
+339 有現貨的配置付款後自動開通，連線資訊會立即顯示在「我的設備」中；暫時沒有現貨的為預訂，72 小時內開通，開通後會寄信通知你。
+340 重新下單
+341 你還沒有租用設備。
+342 選好配置並付款，有現貨的機器會立即開通，連線資訊就會顯示在這裡。
+343 選配 Mac mini
+344 選配 Mac Studio
+345 · SSH、UU 遠程、向日葵
+346 · 由我們在這台機器上開通
+347 續約 {{d.name}}
+348 還沒有訂單。
+349 修改密碼
+350 輸入註冊時的電子郵件，我們會寄一組驗證碼給你，用它設定新密碼。
+351 返回登入
+@order.stock_in 現貨 · 付款後自動開通
+@order.stock_pre 預訂 · 72 小時內開通
+@order.stock_unknown 現貨立即開通 · 預訂 72 小時內
+@order.cny 人民幣 {n} 元
+@order.pay_cny 以{method}支付 {cny} · 1 美元 = {rate} 人民幣
+@order.pay_via 以{method}付款
+@order.notify_to 開通通知和帳單會寄到你的帳號信箱 {email}。
+@order.notify_account 開通通知和帳單會寄到你的帳號信箱。
+@order.promo_apply 使用
+@order.promo_checking 驗證中…
+@order.promo_applied 已使用折扣碼 {code}
+@order.promo_remove 移除
+@order.promo_row 折扣碼 {code}
+@order.promo_invalid 這組折扣碼無效，請確認後重新輸入。
+@order.promo_expired 這組折扣碼已過期。
+@order.promo_not_started 這組折扣碼還沒開始使用。
+@order.promo_used_up 這組折扣碼已經被用完了。
+@order.promo_wrong_model 這組折扣碼不適用目前的機型。
+@order.promo_min_months 這組折扣碼需要選擇更長的租期才能使用。
+@order.promo_new_only 這組折扣碼只限新租，不能用於續約。
+@order.promo_already_used 你已經用過這組折扣碼了。
+@acct.err_generic 發生了一點問題，請稍後再試。
+@acct.err_network 網路連線失敗，請檢查網路後再試。
+@acct.err_bad_request 填寫的資料有誤，請檢查後再試。
+@acct.err_bad_email 請輸入有效的電子郵件地址。
+@acct.err_bad_login 電子郵件或密碼不正確。
+@acct.err_disabled 這個帳號已被停用，請聯絡客服。
+@acct.err_too_many 操作太頻繁了，請等幾分鐘再試。
+@acct.err_code_wrong 驗證碼不正確。
+@acct.err_code_expired 驗證碼已失效，請重新取得。
+@acct.err_code_format 請輸入信件中的 6 位數驗證碼。
+@acct.err_email_taken 這個電子郵件已經註冊過了，可以直接登入。
+@acct.err_weak_password 密碼至少 8 個字元，並且要同時包含英文字母和數字。
+@acct.err_pw_mismatch 兩次輸入的密碼不一致。
+@acct.err_bad_password 目前的密碼不正確。
+@acct.err_agree 請先勾選同意服務條款、退款規則和隱私權政策。
+@acct.err_agree_terms 請先勾選同意服務條款和隱私權政策。
+@acct.err_fill 請把資料填寫完整。
+@acct.err_login_required 請先登入。
+@acct.err_pay_unavailable 目前暫時無法付款，請稍後再試或聯絡客服。
+@acct.err_too_many_unpaid 你有太多未付款的訂單，請先付款或取消其中幾筆。
+@acct.err_bad_pay_method 這個付款方式暫時無法使用，請換一種。
+@acct.err_not_unpaid 這筆訂單已經不是待付款狀態，請重新整理頁面。
+@acct.err_cannot_renew 這台設備目前無法續約，請聯絡客服。
+@acct.err_not_found 找不到相關資料，請重新整理頁面。
+@acct.submitting 送出中…
+@acct.loading 載入中…
+@acct.reset_title 重設密碼。
+@acct.reset_sub 用電子郵件收到的驗證碼設定新密碼。
+@acct.signing_in 登入中…
+@acct.reset_go 重設密碼並登入
+@acct.code_again 重新取得（{n} 秒）
+@acct.code_sent_to 驗證碼已寄到 {email}，10 分鐘內有效。
+@acct.st_running 運作中
+@acct.st_preorder 預訂中
+@acct.st_expired 已到期
+@acct.st_refunded 已退款
+@acct.act_view 查看
+@acct.row_ip 獨立 IP 位址
+@acct.row_ssh_user SSH 使用者名稱
+@acct.row_ssh_password SSH 密碼
+@acct.row_ssh SSH 指令
+@acct.row_uu_code UU 遠程 裝置代碼
+@acct.row_uu_password UU 遠程 連線密碼
+@acct.row_sun_id 向日葵 識別碼
+@acct.row_sun_code 向日葵 驗證碼
+@acct.ai_active 已開通
+@acct.ai_pending 開通中
+@acct.pending_note 已收到款項。這個配置暫時沒有現貨，我們會在 {time} 前為你開通。開通後這裡會顯示連線資訊，同時寄信通知你。
+@acct.expired_note 租期已於 {date} 到期。在資料保留期間內續約，就能恢復使用。
+@acct.order_line 訂單 {no}
+@acct.dates {start}交付 · {end}到期
+@acct.dc_tw 金邊機房
+@acct.renew_close 收合
+@acct.renew_go 前往付款 · {total}
+@acct.renew_note 續約 {months}，從目前的到期日往後延，機器和資料都不變。
+@acct.renew_tag 續約
+@acct.pw_saved 密碼已更新，其他裝置上的登入都已登出。
+@pay.eyebrow 訂單 {no}
+@pay.eyebrow_plain 訂單
+@pay.title_loading 正在載入訂單。
+@pay.title_missing 找不到這筆訂單。
+@pay.not_found 請確認連結是否完整，或到「我的設備」的訂單紀錄查看。
+@pay.title_delivered 你的 Mac 已經開通。
+@pay.sub_delivered 連線資訊已經顯示在「我的設備」中，我們也寄了信通知你。
+@pay.foot_delivered 租期從今天開始計算。到期前可以在「我的設備」續約。
+@pay.title_pre 付款成功，已為你預訂。
+@pay.sub_pre 這個配置暫時沒有現貨，我們會在 {time} 前為你開通，開通後立刻寄信通知你。
+@pay.foot_pre 租期從開通當天開始計算，等待的時間不計入租期。
+@pay.title_cancelled 訂單已取消。
+@pay.sub_cancelled 這筆訂單沒有付款，已經取消，不會產生任何費用。需要的話可以重新下單。
+@pay.title_refunded 訂單已退款。
+@pay.sub_refunded 款項會依原付款方式退回，入帳時間以付款服務為準。
+@pay.state_cancelled 已取消
+@pay.state_pre 預訂中，最晚 {time} 前開通
+@pay.state_auto 已自動開通
+@pay.state_refunded 已退款
+@pay.pay_before 請在 {time} 前完成付款
+@pay.act_pay_now 繼續付款
+@pay.act_cancel 取消訂單
+@pay.dev_pay 模擬付款（開發模式）
+@pay.cny_paid 實付 {cny} · 1 美元 = {rate} 人民幣
+@pay.cny_due 應付 {cny} · 1 美元 = {rate} 人民幣
+@apply.sent 申請已送出，我們會在 [回覆時間] 內寄信與你聯絡。
+@apply.sent_short 已送出
+@faq.10.q 折扣碼怎麼用？
+@faq.10.a 在下單頁的訂單摘要填入折扣碼，按「使用」就能看到折扣後的金額。折扣碼只折抵機器租金，不折抵 AI 訂閱和停權包賠，每筆訂單只能用一組。
+@faq.11.q 為什麼用人民幣付款？
+@faq.11.a 網站價格以美元標示，但付款透過支付寶或微信支付，以人民幣收款，所以會依下單頁顯示的匯率換算。下單後金額就不會再變動。
+@acct.login_title 登入。
+@acct.login_sub 管理你的設備和訂單。
+@acct.sign_in 登入
+@acct.register 註冊
+@acct.renew 續約
+@order.submit 送出訂單並付款
+@apply.submit 送出代管申請
+
+# support tickets
+@acct.tab_tickets 工單
+@acct.new_ticket 新增工單
+@acct.cancel 取消
+@acct.no_device 與特定設備無關
+@acct.no_device_sub 帳號、付款或其他問題
+@acct.cat_connect 無法連線
+@acct.cat_network 網路與速度
+@acct.cat_hardware 硬體或系統故障
+@acct.cat_ai AI 訂閱
+@acct.cat_billing 帳單與續約
+@acct.cat_other 其他問題
+@acct.st_t_open 處理中
+@acct.st_t_answered 已回覆
+@acct.st_t_closed 已關閉
+@acct.ticket_meta 工單 {no} · 更新於 {time}
+@acct.who_me 你
+@acct.who_staff macyun 技術支援
+@acct.colon ：
+@acct.view_thread 查看對話
+@acct.hide_thread 收合
+@acct.reply_label 回覆
+@acct.reply_hint 補充狀況，或回答技術支援的問題
+@acct.reply_send 送出回覆
+@acct.close_ticket 關閉工單
+@acct.closed_note 這張工單已關閉。如果問題又出現，直接在下方回覆，工單就會重新開啟。
+@acct.ticket_send 送出工單
+@acct.ticket_sent 工單已送出。我們處理後會寄信通知你，你也可以隨時回到這裡查看。
+@acct.err_ticket_short 請把問題描述得具體一點。
+@acct.err_ticket_cat 請選擇問題類型。
+@acct.err_too_many_tickets 你還有很多未關閉的工單，請先關閉已經解決的。
+@acct.sample_q1 從今天早上開始，SSH 連線很慢，下載速度大概只有平常的一半。
+@acct.sample_a1 找到原因了：機房上游線路今天早上有一段壅塞，現在已經恢復。麻煩你再測一次，如果還是很慢，直接回覆這張工單。
+@acct.sample_q2 ChatGPT Pro 登入時顯示帳號需要驗證，可以幫忙處理嗎？
+@acct.sample_a2 已經在你的機器上重新完成驗證，現在可以正常使用了。這張工單我們先關閉，有問題隨時回覆。

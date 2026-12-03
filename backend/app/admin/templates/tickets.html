@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill %}
+{% block title %}工单{% endblock %}
+{% block main %}
+<div class="top"><h1>工单</h1></div>
+<div class="tabs">
+  {% for k, v in TICKET_STATUS.items() %}<a href="/admin/tickets?status={{ k }}" class="{{ 'on' if status == k }}">{{ v[0] }}{% if counts.get(k) %} · {{ counts.get(k) }}{% endif %}</a>{% endfor %}
+  <a href="/admin/tickets?status=all" class="{{ 'on' if status not in TICKET_STATUS }}">全部</a>
+</div>
+<form class="bar" method="get" action="/admin/tickets" role="search">
+  <input type="hidden" name="status" value="{{ status }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="搜索工单号或客户邮箱" aria-label="搜索工单">
+  <button class="btn" type="submit">搜索</button>
+</form>
+<div class="card">
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>工单号</th><th>状态</th><th>问题类型</th><th>客户</th><th>设备</th><th>最新一条</th><th>更新时间</th></tr>
+    {% for t in rows %}
+    {% set last = t.messages[-1] if t.messages else None %}
+    <tr>
+      <td><a href="/admin/tickets/{{ t.no }}">{{ t.no }}</a></td>
+      <td>{{ pill(TICKET_STATUS, t.status) }}</td>
+      <td>{{ TICKET_CATEGORY.get(t.category, t.category) }}</td>
+      <td><a href="/admin/users/{{ t.user_id }}">{{ t.user.email }}</a></td>
+      <td>{% if t.device %}<a href="/admin/devices/{{ t.device.id }}">{{ t.device.model }} {{ t.device.chip }}</a>{% else %}<span class="sub">未指定</span>{% endif %}</td>
+      <td style="max-width: 360px">{% if last %}<span class="sub">{{ '我方' if last.staff else '客户' }}：</span>{{ last.body[:80] }}{% if last.body|length > 80 %}…{% endif %}{% endif %}</td>
+      <td>{{ t.updated_at|dt }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">{{ '没有待处理的工单。' if status == 'open' and not q else '没有找到工单。' }}</div>{% endif %}
+</div>
+{% endblock %}

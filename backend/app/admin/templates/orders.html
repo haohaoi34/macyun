@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill, pager %}
+{% block title %}订单{% endblock %}
+{% block main %}
+<div class="top"><h1>订单</h1></div>
+<div class="tabs">
+  <a href="/admin/orders?q={{ q|urlencode }}" class="{{ 'on' if not status }}">全部</a>
+  {% for k, v in ORDER_STATUS.items() %}<a href="/admin/orders?status={{ k }}&q={{ q|urlencode }}" class="{{ 'on' if status == k }}">{{ v[0] }}</a>{% endfor %}
+</div>
+<form class="bar" method="get" action="/admin/orders" role="search">
+  <input type="hidden" name="status" value="{{ status }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="订单号、邮箱或联系方式" aria-label="搜索订单">
+  <button class="btn" type="submit">搜索</button>
+</form>
+<div class="card">
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>订单号</th><th>客户</th><th>类型</th><th>配置</th><th>时长</th><th>AI</th><th>实付</th><th>折扣</th><th>状态</th><th>下单时间</th></tr>
+    {% for o in rows %}
+    <tr>
+      <td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td>
+      <td><a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a></td>
+      <td class="nw">{{ '续费' if o.kind == 'renew' else '新租' }}</td>
+      <td>{{ o|spec }}</td>
+      <td class="nw">{{ o.months }} 个月</td>
+      <td>{{ o.ai|length or '—' }}</td>
+      <td>{{ o.total_cny|cny }}<div class="sub">{{ o.total|usd }}</div></td>
+      <td>{% if o.discount %}{{ o.discount_code }}<div class="sub">−{{ o.discount|usd }}</div>{% else %}—{% endif %}</td>
+      <td>{{ pill(ORDER_STATUS, o.status) }}{% if o.status == 'preorder' %}<div class="warn" style="font-size: 12px">{{ o.deadline_at|left }}</div>{% endif %}</td>
+      <td class="nw">{{ o.created_at|dt }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有订单。</div>{% endif %}
+  {{ pager(page, pages, total, '/admin/orders?q=' ~ (q|urlencode) ~ '&status=' ~ status ~ '&') }}
+</div>
+{% endblock %}

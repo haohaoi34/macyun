@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill %}
+{% block title %}机器库存{% endblock %}
+{% block main %}
+<div class="top"><h1>机器库存</h1><a class="btn" href="/admin/machines/new">添加机器</a></div>
+<p class="sub" style="margin-top: -8px">「空闲」的机器会在客户付款后自动分配给配置完全相同的订单；有预定订单在等时，保存为空闲会立刻分配给最早付款的那一单。</p>
+<div class="tabs">
+  <a href="/admin/machines" class="{{ 'on' if not status }}">全部</a>
+  {% for k, v in MACHINE_STATUS.items() %}<a href="/admin/machines?status={{ k }}" class="{{ 'on' if status == k }}">{{ v[0] }}</a>{% endfor %}
+</div>
+<form class="bar" method="get" action="/admin/machines" role="search">
+  <input type="hidden" name="status" value="{{ status }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="机器编号、IP 或芯片" aria-label="搜索机器">
+  <button class="btn" type="submit">搜索</button>
+</form>
+<div class="card">
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>编号</th><th>配置</th><th>IP</th><th>远程工具</th><th>状态</th><th>租用客户</th><th>备注</th></tr>
+    {% for m in rows %}
+    <tr>
+      <td><a href="/admin/machines/{{ m.id }}">{{ m.label }}</a></td>
+      <td>{{ m.spec_key|speclabel }}</td>
+      <td class="mono">{{ m.ip or '—' }}</td>
+      <td>{% if m.ssh_user %}SSH {% endif %}{% if m.uu_code %}· UU 远程 {% endif %}{% if m.sunlogin_id %}· 向日葵{% endif %}{% if not (m.ssh_user or m.uu_code or m.sunlogin_id) %}<span class="bad">未填写</span>{% endif %}</td>
+      <td>{{ pill(MACHINE_STATUS, m.status) }}</td>
+      <td>{{ renter.get(m.id, '—') }}</td>
+      <td class="sub">{{ (m.note or '')[:40] }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有机器。<a href="/admin/machines/new">添加机器</a></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill, ai_list %}
+{% block title %}概览{% endblock %}
+{% block main %}
+<div class="top"><h1>概览</h1><span class="sub">当前汇率 1 美元 = {{ rate }} 元 · <a href="/admin/settings">修改</a></span></div>
+
+{% if not epay_ready %}<div class="flash err">还没有填写易支付的商户信息，用户现在无法付款。请到 <a href="/admin/settings">汇率与支付</a> 填写。</div>{% endif %}
+{% if counts.failed_mail %}<div class="flash err">有 {{ counts.failed_mail }} 封邮件发送失败，请到 <a href="/admin/mail">邮件记录</a> 查看。</div>{% endif %}
+
+<div class="grid">
+  <div class="stat"><span class="sub">今日收款</span><b>{{ paid_today[1]|cny }}</b><span class="sub">{{ paid_today[0] }} 笔订单</span></div>
+  <div class="stat"><span class="sub">本月收款</span><b>{{ paid_month[1]|cny }}</b><span class="sub">{{ paid_month[0] }} 笔订单</span></div>
+  <div class="stat"><span class="sub">使用中的设备</span><b>{{ counts.active }}</b><a href="/admin/devices">查看</a></div>
+  <div class="stat"><span class="sub">注册用户</span><b>{{ counts.users }}</b><a href="/admin/users">用户管理</a></div>
+  <div class="stat"><span class="sub">待付款订单</span><b>{{ counts.unpaid }}</b><span class="sub">超过 30 分钟自动取消</span></div>
+  <div class="stat"><span class="sub">待处理工单</span><b>{{ counts.tickets }}</b><a href="/admin/tickets">处理</a></div>
+  <div class="stat"><span class="sub">新的托管申请</span><b>{{ counts.hosting }}</b><a href="/admin/hosting?status=new">处理</a></div>
+</div>
+
+<div class="card">
+  <h2>等待开通的预定订单</h2>
+  <p class="sub" style="margin-top: -6px">没有现货的订单需要在付款后 72 小时内开通。到「机器库存」添加一台相同配置的空闲机器，系统会按付款先后自动分配。</p>
+  {% if preorders %}
+  <div class="scroll"><table>
+    <tr><th>订单</th><th>配置</th><th>客户</th><th>付款时间</th><th>最晚开通</th><th></th></tr>
+    {% for o in preorders %}
+    <tr>
+      <td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td>
+      <td>{{ o|spec }}</td>
+      <td>{{ o.user.email }}</td>
+      <td>{{ o.paid_at|dt }}</td>
+      <td>{{ o.deadline_at|dt }}<br><span class="{{ 'bad' if (o.deadline_at|left) == '已超时' else 'warn' }}">{{ o.deadline_at|left }}</span></td>
+      <td><a class="btn small" href="/admin/machines/new?spec={{ o.spec_key|urlencode }}">添加机器</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有等待中的预定订单。</div>{% endif %}
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>待开通的 AI 订阅</h2>
+    {% if ai_todo %}
+    <table>
+      <tr><th>设备</th><th>客户</th><th>待开通</th></tr>
+      {% for d in ai_todo %}
+      <tr>
+        <td><a href="/admin/devices/{{ d.id }}">#{{ d.id }}</a> {{ d.machine.label if d.machine else '（未分配机器）' }}</td>
+        <td>{{ d.user.email }}</td>
+        <td>{% for a in d.ai if a.status != 'active' %}<div>{{ a.brand }} {{ a.name }}{% if a.guard %} · 含包赔{% endif %}</div>{% endfor %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty">全部已开通。</div>{% endif %}
+  </div>
+  <div class="card">
+    <h2>7 天内到期</h2>
+    {% if expiring %}
+    <table>
+      <tr><th>设备</th><th>客户</th><th>到期</th></tr>
+      {% for d in expiring %}
+      <tr><td><a href="/admin/devices/{{ d.id }}">#{{ d.id }}</a> {{ d.machine.label if d.machine else '' }}</td><td>{{ d.user.email }}</td><td>{{ d.ends_at|dt }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty">没有即将到期的设备。</div>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>库存</h2>
+  {% if stock %}
+  <div class="scroll"><table>
+    <tr><th>配置</th><th>空闲</th><th>出租中</th><th>维护中</th><th>待清理</th></tr>
+    {% for s in stock %}
+    <tr><td>{{ s.spec }}</td><td class="{{ 'good' if s.available }}">{{ s.available or 0 }}</td><td>{{ s.rented or 0 }}</td><td>{{ s.maintenance or 0 }}</td><td>{{ s.recycle or 0 }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有录入机器。<a href="/admin/machines/new">添加第一台</a></div>{% endif %}
+</div>
+{% endblock %}

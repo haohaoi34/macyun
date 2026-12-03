@@ -1,0 +1,93 @@
+class Component extends DCLogic {
+  state = { show: false, mode: null, busy: false, err: '', info: '', wait: 0 };
+  renderVals() {
+    /*PRE:acct*/
+    const kind = /*KIND*/;
+    const s = this.state || {};
+    const live = !!this.props.live;
+    const mode = s.mode || this.props.mode || 'login';
+    const val = (id) => { const n = typeof document !== 'undefined' && document.getElementById(id); return n ? n.value.trim() : ''; };
+    const checked = (id) => { const n = typeof document !== 'undefined' && document.getElementById(id); return !!(n && n.checked); };
+    const err = (code) => L['err_' + code] || L.err_generic;
+    const okMail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e);
+    const okPw = (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
+    // After signing in, go back to the page that sent the visitor here (same site only), else to My Devices.
+    const next = () => {
+      const n = new URLSearchParams(location.search).get('next') || '';
+      return /^\/(?!\/)[\w\-./?=&%]*$/.test(n) ? n : 'Account.dc.html';
+    };
+    const fail = (r) => this.setState({ busy: false, info: '', err: err(r.data.error) });
+    const go = (path, body) => {
+      if (!live) { location.href = 'Account.dc.html'; return; }
+      this.setState({ busy: true, err: '', info: '' });
+      MacyunRT.api('POST', path, body).then((r) => { if (r.ok) location.href = next(); else fail(r); });
+    };
+    // Verification codes: one request a minute, with a countdown on the button.
+    const tick = () => {
+      clearInterval(this.timer);
+      this.timer = setInterval(() => {
+        const w = (this.state.wait || 0) - 1;
+        this.setState({ wait: Math.max(0, w) });
+        if (w <= 0) clearInterval(this.timer);
+      }, 1000);
+    };
+    const sendCode = () => {
+      const email = val(kind === 'login' ? 'login-email' : 'reg-email');
+      if (!okMail(email)) { this.setState({ err: L.err_bad_email, info: '' }); return; }
+      if (!live) { this.setState({ wait: 60, err: '', info: fmt(L.code_sent_to, { email }) }); tick(); return; }
+      this.setState({ wait: 60, err: '', info: '' });
+      tick();
+      MacyunRT.api('POST', '/api/auth/code', { email, purpose: kind === 'login' ? 'reset' : 'register', lang: L.lang }).then((r) => {
+        if (r.ok) this.setState({ info: fmt(L.code_sent_to, { email }) });
+        else { clearInterval(this.timer); this.setState({ wait: 0, err: err(r.data.error), info: '' }); }
+      });
+    };
+    const common = {
+      busy: !!s.busy, err: s.err, hasErr: !!s.err, info: s.info, hasInfo: !!s.info,
+      codeWait: s.wait > 0, codeBtn: s.wait > 0 ? fmt(L.code_again, { n: s.wait }) : L.code_get, sendCode
+    };
+    if (kind === 'login') {
+      const show = !!s.show;
+      const resetting = mode === 'reset';
+      return {
+        ...common,
+        signIn: !resetting, resetting,
+        title: resetting ? L.reset_title : L.login_title, sub: resetting ? L.reset_sub : L.login_sub,
+        pwType: show ? 'text' : 'password', btn: show ? L.hide : L.show, toggle: () => this.setState({ show: !show }),
+        toReset: () => this.setState({ mode: 'reset', err: '', info: '' }),
+        toLogin: () => this.setState({ mode: 'login', err: '', info: '' }),
+        submitText: s.busy ? L.signing_in : L.sign_in,
+        resetText: s.busy ? L.submitting : L.reset_go,
+        submit: (e) => {
+          if (e && e.preventDefault) e.preventDefault();
+          const email = val('login-email'), password = (document.getElementById('login-pw') || {}).value || '';
+          if (!email || !password) { this.setState({ err: L.err_fill }); return; }
+          go('/api/auth/login', { email, password, remember: checked('login-keep') });
+        },
+        submitReset: (e) => {
+          if (e && e.preventDefault) e.preventDefault();
+          const email = val('login-email'), code = val('reset-code'), password = (document.getElementById('reset-pw') || {}).value || '';
+          if (!okMail(email)) { this.setState({ err: L.err_bad_email }); return; }
+          if (!/^\d{6}$/.test(code)) { this.setState({ err: L.err_code_format }); return; }
+          if (!okPw(password)) { this.setState({ err: L.err_weak_password }); return; }
+          go('/api/auth/reset', { email, code, password });
+        }
+      };
+    }
+    return {
+      ...common,
+      submitText: s.busy ? L.submitting : L.register,
+      submit: (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        const email = val('reg-email'), code = val('reg-code');
+        const pw = (document.getElementById('reg-pw') || {}).value || '', pw2 = (document.getElementById('reg-pw2') || {}).value || '';
+        if (!okMail(email)) { this.setState({ err: L.err_bad_email }); return; }
+        if (!/^\d{6}$/.test(code)) { this.setState({ err: L.err_code_format }); return; }
+        if (!okPw(pw)) { this.setState({ err: L.err_weak_password }); return; }
+        if (pw !== pw2) { this.setState({ err: L.err_pw_mismatch }); return; }
+        if (!checked('reg-agree')) { this.setState({ err: L.err_agree_terms }); return; }
+        go('/api/auth/register', { email, code, password: pw, lang: L.lang });
+      }
+    };
+  }
+}

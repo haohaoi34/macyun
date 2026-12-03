@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager %}
+{% block title %}用户管理{% endblock %}
+{% block main %}
+<div class="top"><h1>用户管理</h1></div>
+<form class="bar" method="get" action="/admin/users" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="搜索邮箱或联系方式" aria-label="搜索用户">
+  <select name="status" aria-label="筛选">
+    <option value="">全部用户</option>
+    <option value="active" {{ 'selected' if status == 'active' }}>正常</option>
+    <option value="disabled" {{ 'selected' if status == 'disabled' }}>已停用</option>
+    <option value="admin" {{ 'selected' if status == 'admin' }}>管理员</option>
+  </select>
+  <button class="btn" type="submit">搜索</button>
+</form>
+<div class="card">
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>邮箱</th><th>状态</th><th>联系方式</th><th>语言</th><th>在租</th><th>已付订单</th><th>累计付款</th><th>注册时间</th><th>最近登录</th></tr>
+    {% for u in rows %}
+    <tr>
+      <td><a href="/admin/users/{{ u.id }}">{{ u.email }}</a>{% if u.role == 'admin' %} <span class="pill blue">管理员</span>{% endif %}</td>
+      <td>{% if u.status == 'active' %}<span class="pill green">正常</span>{% else %}<span class="pill red">已停用</span>{% endif %}</td>
+      <td>{{ u.contact or '—' }}</td>
+      <td>{{ u.lang }}</td>
+      <td>{{ n_devices.get(u.id, 0) }}</td>
+      <td>{{ n_orders.get(u.id, 0) }}</td>
+      <td>{{ spent.get(u.id, 0)|cny }}</td>
+      <td>{{ u.created_at|dt('%Y-%m-%d') }}</td>
+      <td>{{ u.last_login_at|dt }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有找到用户。</div>{% endif %}
+  {{ pager(page, pages, total, '/admin/users?q=' ~ (q|urlencode) ~ '&status=' ~ status ~ '&') }}
+</div>
+{% endblock %}

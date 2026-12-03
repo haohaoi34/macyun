@@ -1,0 +1,148 @@
+# English legal pages. Plain-English legal register; bracketed items are placeholders the business still has to fill in.
+L1 Legal
+L2 Terms of Service.
+L3 Last updated: [effective date]
+L4 These terms set out your rights and responsibilities, and ours, when you use macyun's rental, colocation and AI subscription setup services.
+L5 1. The services
+L6 Through this website, macyun ("we", "us") provides: monthly rental of physical Mac mini and Mac Studio machines; colocation of Macs and desktop PCs that customers own; and setup of AI subscriptions added to a rental order.
+L7 Rented and colocated devices are located in a data center in Phnom Penh, Cambodia. Each device is connected to its own residential broadband line and assigned a dedicated IP address.
+L8 By creating an account, placing an order or submitting a colocation request on this website, you confirm that you have read and agree to these terms, the Privacy Policy and the Refund Policy.
+L9 2. Your account
+L10 You must be at least 18 years old and have the authority to use the services for yourself or for the company you represent.
+L12 You are responsible for keeping your account and password secure. Anything done through your account is treated as done by you. If you believe someone else is using your account, contact us immediately.
+L13 3. Orders, prices and payment
+L14 The price is the amount shown on the order page and is paid in full, in advance, for the term you select. The monthly rent includes power and network costs; there are no separate charges for them.
+L15 We collect payment through third-party payment providers and currently accept Alipay and WeChat Pay. An order takes effect once payment succeeds.
+L16 An order that is not paid within 30 minutes of being placed is cancelled automatically.
+L17 4. Setup and delivery
+L20 Please change the initial password the first time you sign in.
+L21 5. Renewal, expiry and your data
+L22 You can renew under My Devices at any time before the term ends.
+L23 If a term ends without renewal, access to the device stops and your data is kept for [retention days] days; renewing within that period restores access. After the retention period we erase the entire drive and reclaim the device, and the data cannot be recovered.
+L24 You are responsible for backing up the data on your device. We are not liable for the loss of data that was not backed up.
+L25 6. Acceptable use
+L26 You have administrator access to the device you rent or colocate and may install software and configure the system as you wish. You may not use the device for:
+L27 any activity that breaks applicable laws or regulations;
+L28 network attacks, port scanning, sending spam or distributing malware;
+L29 infringing anyone's intellectual property, privacy or other legal rights;
+L30 subletting or reselling the device to a third party without our written consent;
+L31 modifying the hardware, flashing firmware, or anything else that may damage the device.
+L32 You must comply with the licence terms of the operating system and software running on the device.
+L33 If you breach this section, we may suspend or terminate the service after notifying you. In serious cases, fees already paid are not refunded.
+L34 7. Network and availability
+L35 Each device uses a dedicated residential broadband line and a dedicated IP address. Actual speeds depend on the carrier's network; the bandwidth specification is the one shown on the order page or confirmed by our support team: [download / upload speed].
+L36 We do our best to keep devices online around the clock. We give advance notice of planned maintenance. If there is a power cut, a network outage or a hardware fault, we restore service as quickly as we can, and if the hardware cannot be repaired we replace it with a device of equivalent specification.
+L155 If a device is continuously unavailable for more than [outage threshold] for reasons within our control, we extend your term by twice the time it was unavailable; if you prefer, we instead refund the fees for that period, calculated per day.
+L38 8. Colocation
+L39 A colocated device remains your property at all times. Please back up your data and insure the shipment before sending it. Damage or loss in transit is handled between the carrier and the sender under the terms of carriage.
+L40 On receipt we inspect the device's exterior and check that it powers on, and we contact you first if anything looks wrong. The colocation term starts once the device is installed and the login details have been sent.
+L156 Colocation is billed monthly and includes broadband, a dedicated IP and power. When colocation ends, we ship the device back to the address you specify, at your expense.
+L42 If colocation fees are more than [grace period] days overdue, we may take the device offline and suspend the service until the balance is paid.
+L43 9. AI subscription setup
+L44 ChatGPT, Claude and Gemini subscriptions added to an order are provided by OpenAI, Anthropic and Google respectively. We only arrange activation and renewal on your behalf; we are not the provider of those services.
+L45 When using those services you must comply with the relevant provider's terms and usage policies. Features, usage limits, regional availability, and the suspension or termination of accounts are decided by the provider.
+L157 If a provider changes its prices, features or policies so that a subscription cannot continue, we will notify you and refund the unused part of the subscription fee and of any ban protection fee, prorated by day.
+L47 10. Privacy and boundaries
+L48 We do not view or record your screen, log your keystrokes or access the files on your device.
+L49 If maintenance requires signing in to your system, we ask for your consent first.
+L50 The Privacy Policy explains how we collect and use your account and order information.
+L51 11. Refunds
+L52 The conditions, amounts and procedure for refunds are set out in the Refund Policy.
+L53 12. Limitation of liability
+L54 To the extent permitted by law, we are not liable for indirect losses, loss of data or loss of profits arising from the use of, or inability to use, the services.
+L55 Our total liability to you is limited to the fees you have paid for the order concerned.
+L56 13. Changes and termination
+L57 We may update these terms. For significant changes we give advance notice on the website or by email. Continuing to use the services after a change takes effect means you accept the updated terms.
+L58 You may stop using the services and ask us to close your account at any time. We may stop providing the services to you if you seriously breach these terms.
+L59 14. Governing law and disputes
+L60 These terms are governed by [governing law]. The parties will first try to resolve any dispute arising from these terms amicably; failing that, the dispute will be submitted to [court or arbitration body].
+L61 15. Contact us
+L62 If you have any questions about these terms, contact us at [support email].
+L63 Privacy Policy.
+L64 This policy explains what information we collect, how we use it, and what we never do.
+L65 1. Information we collect
+L66 To provide the services we collect the following:
+L67 Account information: your sign-up email address and an encrypted form of your password;
+L68 Contact details: the WeChat ID or Telegram account you enter when ordering or requesting colocation;
+L69 Order information: the configuration, term, amount, payment method and payment status;
+L70 Colocation information: device model and quantity, and the delivery address and phone number needed to return the device;
+L71 Technical information: the time, IP address and browser type when you sign in to this website, and the online status of your device.
+L72 Payments are processed by third-party payment providers. We receive only the payment result and transaction number; we do not obtain or store your Alipay, WeChat or bank card account details.
+L73 2. What we do not collect
+L74 The device you rent or colocate is entirely under your control. We do not view or record the screen, log keystrokes, read files on the device or monitor the programs you run.
+L75 Our staff sign in to your system only when you have asked for maintenance and given clear consent, and they do only what you asked for.
+L76 3. How we use information
+L77 to set up, deliver and maintain the services you buy;
+L79 to handle tickets, refunds and support enquiries;
+L80 to troubleshoot faults and keep the website and devices secure;
+L81 to meet obligations imposed by laws and regulations.
+L82 We do not use your personal information for purposes unrelated to those above, and we do not sell it.
+L83 4. Sharing information
+L84 We give third parties only the information they need, and only in these cases:
+L85 Payment providers: the order number and amount needed to collect payments and issue refunds;
+L86 Shipping companies: the recipient's name, address and phone number needed to return a colocated device;
+L87 AI service providers: when you add an AI subscription, the account information needed to activate it;
+L88 Legal requirements: where required by law or by a valid request from a court or government authority.
+L89 5. Storage and security
+L90 Your account and order information is stored on servers in [data storage region]. We keep it for as long as your account exists; after you close your account, everything except transaction records we are legally required to retain is deleted within [deletion period].
+L91 When a rental or colocation ends: the drive of a rented device is fully erased before the device is rented out again; a colocated device is returned as it is, and we keep none of its data.
+L92 We protect your information with measures such as access controls and encryption in transit. If a security incident may affect you, we will notify you promptly.
+L93 6. Your rights
+L94 You can view and change your email address and password in the account settings under My Devices. You can also contact us to:
+L95 ask what information we hold about you;
+L96 correct inaccurate information;
+L97 delete your information or close your account;
+L98 withdraw consent you have previously given.
+L99 We will reply to your request within [response period].
+L100 This website uses cookies to keep you signed in and to remember your order progress. We do not use third-party advertising or tracking cookies. You can clear or block cookies in your browser, but you may then be unable to sign in or place an order.
+L101 8. Minors
+L102 The services are intended for users aged 18 or over. We do not knowingly collect personal information from minors.
+L103 9. Updates to this policy
+L104 When this policy changes, we publish the new version on this page and update the date at the top. For significant changes we also notify you by email.
+L105 10. Contact us
+L106 If you have any questions about this policy or your personal information, contact us at [support email].
+L107 Refund Policy.
+L108 This policy explains when refunds are available, how much is refunded and how to apply.
+L109 1. Scope
+L110 This policy applies to device rental, device colocation and AI subscription setup bought on this website.
+L111 2. Cancelling before delivery
+L112 After payment and before the device is delivered, you can cancel the order at any time for a full refund.
+L113 3. Refunds after delivery
+L114 Within [no-questions refund period] of delivery, if the device cannot be used normally for reasons within our control and we fail to fix the problem promptly, you receive a full refund.
+L115 In all other cases, if you ask to end a rental after delivery, the refund is calculated as follows:
+L158 time already used is charged per day, at 1/30 of the monthly price for that configuration, with part of a day counted as a full day;
+L117 the remaining amount, after deducting the used portion, is refunded;
+L118 for orders with a quarterly, semiannual or yearly discount, the used portion is recalculated at the monthly rate.
+L119 4. When no refund is given
+L120 the service was suspended or terminated because you breached the acceptable use rules in the Terms of Service;
+L121 the rental term has already ended;
+L122 system or data problems were caused by your own actions.
+L123 5. Colocation
+L124 Submitting a colocation request is free of charge.
+L125 If you cancel after paying and before shipping the device, you receive a full refund. If you end colocation after the device has been installed, the fee for the current month is not refunded and any later months paid in advance are refunded in full.
+L126 6. AI subscriptions
+L127 If you cancel before an AI subscription is activated, you receive a full refund.
+L128 Once a subscription is activated, the fee for the current period has been paid to the provider and is not refundable; later months that were prepaid but not yet activated are refunded in full.
+L129 7. Refund method and timing
+L130 Refunds are returned through the original payment method. We initiate the refund within [processing time] of approving it; when it arrives depends on the payment provider.
+L131 8. How to apply
+L132 Sign in, find the order under My Devices and open a ticket, or contact us at [support email] with your order number and the reason for the refund.
+L133 7. Cookies
+L134 Ban protection is an add-on to an AI subscription. It can be added to each subscription separately when configuring, at the price shown on the order page.
+L137 For subscriptions without ban protection, we are not liable for losses caused by the provider suspending the account.
+L138 The ban protection fee follows its subscription: if you cancel before the subscription is activated, it is refunded in full; after activation, the fee for the current period is not refundable, and later months paid in advance that have not started are refunded in full.
+L145 If a subscription with ban protection has its account suspended by the provider during the subscription period, we will replace it free of charge within 48 hours with a new account on the same tier, usable until the original period ends.
+L140 Ban protection covers only normal use of the account for software development on this machine. The following are not covered:
+L141 signing in to or using the account on any device other than this machine (the account may only be used on this machine);
+L142 using it for model distillation, or bypassing the provider’s safety measures by jailbreaking or similar means;
+L143 any other use that breaks the provider’s usage policies;
+L144 any non-coding work, that is, any use unrelated to writing and debugging code.
+L146 Please provide a valid email address and contact details. Verification codes, setup notices and invoices are sent to the email address on your account.
+L147 Prices on this website are shown in US dollars. At checkout, the amount is converted into Chinese yuan (CNY) at the exchange rate shown on the order page at that time. Once an order has been created, the amount due no longer changes with the exchange rate.
+L148 Discount codes reduce the machine rent only and cannot be applied to AI subscriptions or ban protection. One discount code can be used per order. The validity period, eligible models, minimum term and number of uses of each code are as stated when the code is issued.
+L149 After payment, if the configuration you chose is in stock, the system assigns a device to you and sets it up immediately. If it is not in stock, the order becomes a pre-order and we complete setup within 72 hours of payment.
+L150 Once setup is complete, the IP address, SSH username and password, and the connection details for UU Remote (UU远程) and Sunlogin (向日葵) are shown under My Devices, and we also notify you by email. Delivery takes place when these details are shown under My Devices. The rental term starts on that day; time spent waiting for a pre-order does not count toward it.
+L151 We activate subscriptions directly on the device you rent, and you can follow their status under My Devices.
+L152 to send verification codes, setup notices, expiry reminders and invoices;
+L153 If a pre-order has not been set up within 72 hours of payment, you may keep waiting or request a full refund.
+L154 Refunds are calculated on the amount you actually paid in CNY. For orders that used a discount code, this is the amount paid after the discount.

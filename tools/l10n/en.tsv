@@ -1,0 +1,603 @@
+# English. Written for English readers, not translated line by line. Terms follow hosting-industry usage
+# (dedicated, bare metal, colocation) and Apple's own spec wording (10-core CPU, unified memory, SSD storage).
+1 Colocation
+2 Support
+3 My Devices
+4 Sign In
+352 Menu
+353 Continue
+354 Report a problem ›
+355 Trouble connecting, or a problem with the network or the hardware? Tell us here. We handle tickets in the order they arrive and email you when we reply.
+356 New ticket.
+357 Device
+358 What it’s about
+359 Describe the problem
+360 You haven’t opened any tickets yet.
+361 For example: when it started, what you tried, any message you saw
+5 Rent a dedicated, bare metal Mac mini or Mac Studio by the month
+6 Real physical Macs in a data center in Phnom Penh, Cambodia, never virtual machines. Every cloud Mac comes with its own residential broadband line and a dedicated IP, so it works as your own Mac cloud server.
+7 A whole Mac. By the month.
+8 Learn more
+9 Rent
+10 Mac mini, front view
+11 Photo placeholder · suggested {size}
+12 Pro-level power, whenever you need it.
+13 Mac Studio, front view
+14 Your own computer can move in, too.
+15 Request colocation
+16 Inside our Phnom Penh data center
+17 Gigabit broadband and an IP of your own.
+18 Every machine gets its own line and its own address, shared with no one.
+19 Broadband
+20 One line per machine
+21 IP address
+22 One per machine
+23 Data center
+24 Phnom Penh, Cambodia
+25 AI subscriptions
+26 Add ChatGPT, Claude or Gemini when you order.
+27 Configure
+28 Prices are per month and include power and network. Available configurations and prices are as shown on the order page.
+29 Configure
+30 Colocation
+31 Account
+32 Create Account
+33 Support
+34 Connection Guides
+35 Contact Us
+36 Legal
+37 Terms of Service
+38 Privacy Policy
+39 Refund Policy
+40 macyun is an independent rental and colocation service. It is not affiliated with, endorsed by or sponsored by Apple, OpenAI, Anthropic or Google. Product names and trademarks belong to their respective owners.
+41 © 2026 macyun · [Company name / registration no.]
+42 Main
+43 Choose language
+44 Learn more about Mac mini
+45 Rent a Mac mini
+46 Learn more about Mac Studio
+47 Rent a Mac Studio
+48 Learn more about colocation
+49 Request colocation for your device
+50 Learn more about gigabit broadband and IP
+51 Configure a Mac with AI subscriptions
+52 From {p1}/mo
+53 Mac mini rental
+54 A dedicated, bare metal Mac mini: one whole physical machine that is yours alone, not a virtual machine. It comes with its own residential broadband line and a dedicated IP, and you choose the chip, memory and storage.
+55 Talk to Us
+56 From {p1}/mo, power and network included
+57 Mac mini, hero image
+58 Network
+59 One machine. One line. One IP.
+60 Gigabit residential broadband, all yours.
+61 Each machine is wired to its own local gigabit residential line in Phnom Penh. The line serves that one machine, and its bandwidth is never split with other customers.
+62 Bandwidth
+63 [download / upload speed]
+64 A dedicated IP.
+65 Each machine has its own IP address. For as long as you rent, it is yours and no one else's.
+66 IP location
+67 Three chips. Every option yours to choose.
+68 Pick a chip, then adjust memory and storage to fit.
+69 M4 chip
+70 CPU
+71 10-core
+72 GPU
+73 Unified memory
+74 SSD storage
+75 256GB to 2TB
+76 Configure this one ›
+77 M6 chip
+78 12-core
+79 M5 Pro chip
+80 15-core or 18-core
+81 16-core or 20-core
+82 512GB to 8TB
+83 Rent the Mac. Skip the upkeep.
+84 Power and network included.
+85 The monthly price is the whole price. Your Mac stays online around the clock, and power and broadband are our job.
+86 Full admin access.
+87 You get the administrator account. System settings, your dev environment, the software you install: all your call.
+88 We look after the hardware.
+89 Recovery after a power cut, a reboot after a freeze, a replacement machine if hardware fails: we handle it.
+90 Flexible terms.
+91 Pay monthly, quarterly or yearly. The longer the term, the lower the monthly rate.
+92 Add-on
+93 AI subscriptions, set up with your Mac.
+95 Configure ›
+96 Three steps to your Mac mini.
+97 Configure and pay online
+98 Choose the chip, memory, storage and term, then pay with Alipay or WeChat Pay.
+101 Get your login details
+103 Configure your Mac mini today.
+104 From {p1}/mo. One-month minimum.
+105 Prices are per month and include power and network. Available configurations and prices are as shown on the order page. See the Terms of Service for bandwidth and delivery times.
+106 Product
+107 AI subscriptions you can add
+108 Breadcrumb
+109 Mac Studio rental
+110 A dedicated, bare metal Mac Studio with M5 Max or M5 Ultra: one whole physical machine that is yours alone. It comes with its own residential broadband line and a dedicated IP, with memory and storage configured to order.
+111 Mac Studio, hero image
+112 Two chips. Every option yours to choose.
+113 Pick a chip, then adjust cores, memory and storage to fit.
+114 M5 Max chip
+115 18-core
+116 32-core or 40-core
+117 M5 Ultra chip
+118 30-core or 36-core
+119 64-core or 80-core
+120 1TB to 16TB
+121 Three steps to your Mac Studio.
+122 Configure your Mac Studio today.
+123 Mac and PC colocation
+124 Give your computer a home in Phnom Penh.
+125 We colocate Macs and desktop PCs. Dedicated residential broadband, a dedicated IP, online around the clock.
+126 From {p1}/mo, broadband, IP and power included
+127 Customer devices in our data center
+128 What we can host.
+129 Mac mini, Mac Studio and other desktop Macs. Small and power-efficient, they are ideal for staying online long term.
+130 Desktop PCs
+131 Towers and small form factor PCs are both welcome. The operating system and the workload are up to you.
+132 Other devices
+133 Not sure we can host it? Send us the model and its power draw and we will confirm.
+134 One device. One line. One IP.
+135 Each device is wired to its own local gigabit residential line in Phnom Penh. The line serves that one device, and its bandwidth is never split with other customers.
+136 Each device has its own IP address. For as long as we host it, the address is yours and no one else's.
+137 Priced per device, billed monthly.
+138 Broadband, IP and power are all part of the fee.
+139 Mac mini colocation
+140 Small and power-efficient.
+141 Dedicated residential broadband
+142 Dedicated IP
+143 Power included
+144 On-site staff
+145 Request colocation ›
+146 Mac Studio colocation
+147 Built for heavy workloads that run for weeks.
+148 Desktop PC colocation
+149 Tower or small form factor, tiered by power draw.
+150 From your door to online in four steps.
+151 Send a request
+152 Tell us about your device. We reply within [response time] with a quote.
+153 Ship your device
+154 After payment, ship it to our Phnom Penh data center at the address we give you.
+155 Racked and online
+156 We inspect the device on arrival, connect power and broadband, and send you the login details.
+157 Use it remotely
+158 Connect whenever you like. When you are done, we ship the device back to you.
+159 Leave the hardware with us.
+160 Sending a request costs nothing. You pay only after we confirm the quote.
+161 Colocation fees follow the quote confirmed by our team and include broadband, IP and power.
+162 Questions? Start here.
+163 How to connect, how the network works, and answers to common questions.
+164 Connect to your Mac.
+166 Screen Sharing
+167 On your Mac, open the built-in Screen Sharing app.
+168 Enter the dedicated IP address shown under My Devices.
+170 SSH
+171 Open Terminal. On Windows, use PowerShell.
+174 Enter your password to sign in. Set up a key to skip the password next time.
+179 Frequently asked questions.
+180 Still stuck? Get in touch.
+181 Hours: [support hours]
+182 Open a ticket
+183 Sign in and open a ticket from the machine in question under My Devices. We work through tickets in order.
+184 Go to My Devices ›
+185 Email us
+186 Best for anything that can wait, or when you need to attach screenshots and logs.
+187 [support email]
+188 Chat with us
+189 Pre-sales questions, payment problems, urgent outages: reach us directly.
+190 [WeChat / Telegram handle]
+191 Rent your {{sum.product}}.
+192 /mo
+193 Monthly price for this configuration, power and network included
+194 A physical Mac of your own
+195 Hosted in Phnom Penh
+196 Dedicated broadband and IP
+197 Power and network included
+200 Model.
+201 Which one would you like to rent?
+202 Chip.
+203 Choose the performance you need.
+204 Processor.
+205 How many cores do you need?
+206 Memory.
+207 How much unified memory do you need?
+208 Storage.
+209 How much SSD storage do you need?
+210 AI subscriptions.
+211 Want them set up too?
+213 Term.
+214 The longer you rent, the lower the monthly rate.
+215 Your {{sum.product}}, just the way you want it.
+216 Contact details.
+218 Email
+219 WeChat ID or Telegram
+220 Notes
+221 (optional)
+222 Payment method.
+223 Pick the one you normally use.
+224 Order summary
+225 Model
+226 Processor
+227 Memory
+228 Storage
+229 Location and network
+230 Phnom Penh, Cambodia · dedicated gigabit broadband · dedicated IP
+231 Term
+232 Monthly rent × months
+233 Term discount
+234 AI subscriptions × months
+235 Total due
+237 Place order and pay
+239 Available configurations and monthly prices are as shown on this page. AI subscriptions are provided by the respective official services and are subject to their terms of use.
+240 Photo placeholder
+241 So we can reach you quickly
+242 For example: software you want preinstalled, or a specific macOS version
+243 Request colocation.
+244 Tell us what you want to host. We take it from there.
+245 Device.
+246 What would you like us to host?
+247 Model and specs
+248 Quantity
+249 How can we reach you?
+250 Request summary
+251 Device
+252 Dedicated residential broadband · dedicated IP
+253 Estimated monthly fee
+254 Send request
+255 Sending a request costs nothing. We reply within [response time], and you pay only after we confirm the quote and the shipping address.
+256 For example: Mac mini M4, 16GB, 512GB
+257 One fewer
+258 One more
+259 For example: power draw, peripherals to keep attached, expected shipping date
+261 Order progress
+262 View My Devices
+265 Contact support ›
+266 Order details
+272 Payment method
+275 My Devices.
+276 Sign out
+279 Connection details
+283 Password
+287 Connection guides ›
+294 View progress ›
+295 Order no.
+296 Configuration
+297 Amount
+298 Status
+299 Action
+300 Sign-in email
+301 Current password
+302 New password
+304 Order history
+305 At least 8 characters, with letters and numbers
+308 Forgot password?
+309 Keep me signed in on this device
+310 Create your account.
+311 One account for every machine you rent or host with us.
+312 Email verification code
+313 Create a password
+314 Confirm password
+315 6 digits
+316 16GB, 24GB or 32GB
+317 24GB, 48GB or 64GB
+318 36GB, 48GB, 64GB or 128GB
+319 96GB, 256GB or 512GB
+320 16GB or 24GB
+321 256GB or 512GB
+@money ${n}
+@sep ,
+@dec .
+@from_a From\s
+@from_b /mo
+@stmt_mini Every plan is one physical Mac mini in our Phnom Penh data center. <hi>Bare metal: no virtualization, no shared resources.</hi> Each cloud Mac is wired to its own residential broadband line, <hi>with bandwidth and an IP address that are yours alone.</hi> For the length of your rental only you can sign in, <hi>with full administrator access, like a Mac cloud server you own.</hi>
+@stmt_studio Every plan is one physical Mac Studio in our Phnom Penh data center. <hi>Bare metal, with up to 512GB of unified memory and up to 16TB of SSD storage.</hi> Local LLMs, rendering, large builds: <hi>the whole machine's power is yours alone.</hi> Each cloud Mac is wired to its own residential broadband line, <hi>with dedicated bandwidth and a dedicated IP.</hi>
+@stmt_hosting The device stays yours. <hi>Keeping it online is our job.</hi> Each device is wired to its own residential broadband line, <hi>with dedicated bandwidth and a dedicated IP.</hi> Recovery after a power cut, a reboot after a freeze, a peripheral plugged in or out: <hi>just tell us.</hi>
+@agree_order I have read and agree to the <a Terms>Terms of Service</a>, <a Refund>Refund Policy</a> and <a Privacy>Privacy Policy</a>.
+@agree_hosting I have read and agree to the <a Terms>Terms of Service</a> and <a Privacy>Privacy Policy</a>.
+@agree_register I am at least 18 years old and agree to the <a Terms>Terms of Service</a> and <a Privacy>Privacy Policy</a>.
+@login_hint Not signed in? <a Login>Sign in</a> or <a Register>create an account</a> before ordering, and the order is saved to your account.
+@auth_foot_login New to macyun? <a Register>Create an account ›</a>
+@auth_foot_register Already have an account? <a Login>Sign in ›</a>
+@ssh_step Run <mono>ssh username@ip-address</mono>.
+@order.blurb_mini Choose M4, M6 or M5 Pro
+@order.blurb_studio Choose M5 Max or M5 Ultra
+@order.chip {c} chip
+@order.tier {name} · ${usd} tier
+@order.tier_full {name} (${usd} tier)
+@order.term1 Monthly
+@order.term3 Quarterly
+@order.term6 Semiannual
+@order.term12 Yearly
+@order.off {p}% off
+@order.pay_alipay Alipay
+@order.pay_alipay_sub Scan the QR code or pay in the app
+@order.pay_wechat WeChat Pay
+@order.pay_wechat_sub Scan the QR code in WeChat
+@order.cpu {n}-core CPU
+@order.gpu {n}-core GPU
+@order.mem {n}GB unified memory
+@order.ssd {s} SSD storage
+@order.size_gb {n}GB
+@order.size_tb {n}TB
+@order.months one={n} month|other={n} months
+@order.delta_plus + {p}/mo
+@order.delta_minus − {p}/mo
+@order.from From {p}/mo
+@order.chip_sub {cpu} · {gpu}
+@order.chip_sub_from From {cpu} · {gpu}
+@order.variant {cpu}, {gpu}
+@order.needs Requires the {gpu}
+@order.none None
+@order.none_sub No add-on
+@order.official List price {p}/mo
+@order.term_sub {months} · {tag}
+@order.per_month_eq {p}/mo effective
+@order.short {chip} · {mem} · {ssd}
+@order.line {chip} with {cpu} and {gpu}, {mem} and {ssd}. Hosted in our Phnom Penh data center with dedicated residential broadband and a dedicated IP.
+@order.list_sep ,\s
+@order.term_line {label} · {months}
+@order.guard_title Ban protection
+@order.guard_sub For coding on this machine only. If the account is banned during your subscription, we replace it free within 48 hours with one on the same tier.
+@order.guard_name {name} with ban protection
+@apply.dev_desktop Desktop PC
+@apply.dev_other Other device
+@apply.from From {p}/mo
+@apply.quote Custom quote
+@apply.total_from From {p}
+@apply.tbd To be quoted
+@apply.hint Per month. The final price is the quote our team confirms.
+@apply.hint_quote We will send you a quote after you submit.
+@apply.units one={n} unit|other={n} units
+@pay.amount_paid Amount paid
+@pay.title_pending Waiting for payment.
+@pay.sub_pending Please complete payment within 30 minutes. After that, the order is cancelled automatically.
+@pay.amount_due Amount due
+@pay.foot_pending Already paid? This page updates by itself once we receive the result.
+@pay.state_todo Waiting
+@pay.step1 Order placed
+@pay.step2 Payment
+@pay.step3 Setup
+@pay.step4 Delivery
+@acct.tab1 My Devices
+@acct.tab2 Order History
+@acct.tab3 Account Settings
+@acct.st_delivered Delivered
+@acct.st_unpaid Unpaid
+@acct.st_cancelled Cancelled
+@acct.pay_none Not paid
+@acct.act_pay Pay now
+@acct.act_progress View progress
+@acct.act_reorder Order again
+@acct.show Show
+@acct.hide Hide
+@acct.copy Copy
+@acct.copied Copied
+@acct.code_get Send code
+@faq.1.q Is a cloud Mac bare metal, or a virtual machine?
+@faq.1.a Bare metal. Every plan is one physical Mac mini or Mac Studio that only you use for the length of your rental. There is no virtualization, and neither performance nor storage is shared with anyone.
+@faq.2.q How is a dedicated Mac mini different from an ordinary Mac cloud server?
+@faq.2.a Many Mac cloud servers are virtual machines carved out of one host, or several machines sharing a single outbound IP. Here every customer gets a whole physical machine, and the broadband line and IP serve that machine only.
+@faq.3.q Are the broadband line and the IP really dedicated?
+@faq.3.a Yes. Each machine is wired to its own local gigabit residential line in Phnom Penh and assigned its own IP address. Neither is shared with other customers.
+@faq.4.q How soon can I use it after paying?
+@faq.4.a If your configuration is in stock, your Mac is set up automatically as soon as the payment arrives: the connection details appear under My Devices right away, and we email you. Configurations not in stock are pre-orders and are set up within 72 hours.
+@faq.5.q Which payment methods do you accept?
+@faq.5.a Alipay and WeChat Pay. The payment page shows the order amount; confirm it, then scan the QR code or continue in the app.
+@faq.6.q How are AI subscriptions set up?
+@faq.6.a Pick a tier when you order, and we activate the subscription directly on the Mac you rent. You can follow its status under My Devices. The subscription is provided by the official service and is subject to its terms of use. If you added ban protection and the account is banned during your subscription, we replace it free within 48 hours with a new one on the same tier. Ban protection covers only normal coding use on this machine: signing in on other devices, distillation, jailbreaking and other policy violations, and non-coding work are not covered.
+@faq.7.q What happens to my data when the rental ends?
+@faq.7.a Access stops at the end of the term and your data is kept for [retention days] days; renew within that time and everything is restored. After that, the drive is fully erased and the machine is reclaimed.
+@faq.8.q Can I get a refund?
+@faq.8.a Yes. The conditions are on the Refund Policy page. Cancelling before delivery and refunding after delivery are handled differently.
+@faq.9.q Can you host my own computer?
+@faq.9.a Yes. Ship your Mac or desktop PC to our Phnom Penh data center and it gets the same dedicated residential broadband and dedicated IP. Send a request on the Colocation page.
+@meta.home.title Mac mini Rental: Dedicated Bare Metal Cloud Macs – macyun
+@meta.home.desc Rent a dedicated Mac mini or Mac Studio by the month: bare metal cloud Macs in Phnom Penh, Cambodia, each with gigabit broadband and a dedicated IP.
+@meta.mini.title Rent a Mac mini: Bare Metal M4, M6, M5 Pro – macyun
+@meta.mini.desc Rent a Mac mini by the month: a physical, bare metal machine that is yours alone, not a VM. M4, M6 or M5 Pro, with broadband and a dedicated IP.
+@meta.studio.title Rent a Mac Studio: Bare Metal M5 Max, M5 Ultra – macyun
+@meta.studio.desc Rent a dedicated, bare metal Mac Studio by the month, with up to 512GB of memory for local LLMs, rendering and big builds. Broadband and IP included.
+@meta.hosting.title Mac mini Colocation in Phnom Penh, Gigabit Line – macyun
+@meta.hosting.desc Colocate your Mac mini, Mac Studio or desktop PC in Phnom Penh, Cambodia, with gigabit broadband and a dedicated IP. Power included, billed monthly.
+@meta.support.title Support: Connect to Your Cloud Mac, FAQ – macyun
+@meta.support.desc Connect to your rented Mac mini or Mac Studio with Screen Sharing, SSH, UU Remote or Sunlogin. Answers on dedicated IPs, payment, setup and refunds.
+@meta.cfg_mini.title Build Your Mac mini Rental: Chip, Memory, SSD – macyun
+@meta.cfg_mini.desc Build the Mac mini you want to rent: M4, M6 or M5 Pro, memory, storage and term, priced live as you choose. Dedicated hardware, line and IP.
+@meta.cfg_studio.title Build Your Mac Studio Rental: M5 Max or Ultra – macyun
+@meta.cfg_studio.desc Build the Mac Studio you want to rent: M5 Max or M5 Ultra, cores, memory, storage and term, priced live as you choose. Dedicated hardware, line and IP.
+@meta.terms.title Terms of Service – macyun
+@meta.terms.desc Terms for macyun Mac mini and Mac Studio rental and device colocation: accounts, orders and payment, delivery, renewal, acceptable use and liability.
+@meta.privacy.title Privacy Policy – macyun
+@meta.privacy.desc What information macyun collects, how it is used and stored, what we never look at on your machine, and the rights you have over your data.
+@meta.refund.title Refund Policy – macyun
+@meta.refund.desc When macyun refunds rentals, AI subscriptions and colocation: cancelling before delivery, refunds after delivery, and how to apply.
+@title.apply Request Colocation – macyun
+@title.pay Order Progress – macyun
+@title.account My Devices – macyun
+@title.login Sign In – macyun
+@title.register Create Account – macyun
+@banner This page is available in English.
+@banner_yes Switch to English
+@banner_no No thanks
+324 Add official ChatGPT, Claude or Gemini subscriptions when you configure your Mac, and we activate them directly on your machine. Worried about bans? Add ban protection too.
+325 Automatic setup
+326 If your configuration is in stock, a machine is assigned and set up the moment your payment arrives. If not, the order becomes a pre-order and is ready within 72 hours.
+327 Your IP address, SSH login and the connection details for UU Remote and Sunlogin are always under My Devices.
+328 Your IP address, SSH login and the connection details for UU Remote and Sunlogin are under My Devices. Connect from a Mac, a Windows PC or your phone.
+329 Sign in with the username and password shown under My Devices to use the desktop directly.
+330 UU Remote and Sunlogin
+331 Install UU Remote (UU远程, by NetEase) or Sunlogin (向日葵) on your computer or phone.
+332 Enter the device code (Sunlogin calls it the identification code) and the connection password from My Devices.
+333 Once connected, you control the desktop from a Windows PC or a phone. No second Mac needed.
+334 Optional. We activate subscriptions directly on your machine, one tier per provider. Once you pick a tier, you can add ban protection.
+335 How can we reach you if needed?
+336 Setup
+337 Discount code
+338 Discount codes apply to the machine rent only, not to AI subscriptions or ban protection.
+339 In-stock configurations are set up automatically after payment, and their connection details appear under My Devices right away. Configurations not in stock are pre-orders: we set them up within 72 hours and email you when they are ready.
+340 Order again
+341 You're not renting a Mac yet.
+342 Choose a configuration and pay. If it's in stock, the machine is set up right away and its connection details appear here.
+343 Configure Mac mini
+344 Configure Mac Studio
+345 · SSH, UU Remote, Sunlogin
+346 · Activated by us on this machine
+347 Renew {{d.name}}
+348 No orders yet.
+349 Change Password
+350 Enter the email address you signed up with. We'll send you a code to set a new password.
+351 Back to sign in
+@order.stock_in In stock · set up automatically after payment
+@order.stock_pre Pre-order · ready within 72 hours
+@order.stock_unknown In stock: instant setup · Pre-order: within 72 hours
+@order.cny CN¥{n}
+@order.pay_cny You pay {cny} with {method} · 1 USD = {rate} CNY
+@order.pay_via Pay with {method}
+@order.notify_to Setup notices and invoices go to your account email, {email}.
+@order.notify_account Setup notices and invoices go to your account email.
+@order.promo_apply Apply
+@order.promo_checking Checking…
+@order.promo_applied Discount code {code} applied
+@order.promo_remove Remove
+@order.promo_row Discount code {code}
+@order.promo_invalid This code isn't valid. Check it and try again.
+@order.promo_expired This code has expired.
+@order.promo_not_started This code isn't active yet.
+@order.promo_used_up This code has reached its usage limit.
+@order.promo_wrong_model This code doesn't apply to this model.
+@order.promo_min_months This code needs a longer rental term.
+@order.promo_new_only This code is for new rentals only, not renewals.
+@order.promo_already_used You've already used this code.
+@acct.err_generic Something went wrong. Please try again later.
+@acct.err_network Couldn't connect. Check your connection and try again.
+@acct.err_bad_request Some details are missing or invalid. Check them and try again.
+@acct.err_bad_email Enter a valid email address.
+@acct.err_bad_login Incorrect email or password.
+@acct.err_disabled This account has been disabled. Please contact support.
+@acct.err_too_many Too many attempts. Please wait a few minutes and try again.
+@acct.err_code_wrong That code isn't right.
+@acct.err_code_expired This code has expired. Request a new one.
+@acct.err_code_format Enter the 6-digit code from the email.
+@acct.err_email_taken This email is already registered. You can sign in instead.
+@acct.err_weak_password Use at least 8 characters, with both letters and numbers.
+@acct.err_pw_mismatch The passwords don't match.
+@acct.err_bad_password Your current password is incorrect.
+@acct.err_agree Please accept the Terms of Service, Refund Policy and Privacy Policy first.
+@acct.err_agree_terms Please accept the Terms of Service and Privacy Policy first.
+@acct.err_fill Please fill in all the fields.
+@acct.err_login_required Please sign in first.
+@acct.err_pay_unavailable Payment isn't available right now. Please try again later or contact support.
+@acct.err_too_many_unpaid You have too many unpaid orders. Pay for or cancel some of them first.
+@acct.err_bad_pay_method This payment method isn't available right now. Please choose another.
+@acct.err_not_unpaid This order is no longer awaiting payment. Refresh the page.
+@acct.err_cannot_renew This Mac can't be renewed right now. Please contact support.
+@acct.err_not_found We couldn't find that. Refresh the page and try again.
+@acct.submitting Submitting…
+@acct.loading Loading…
+@acct.reset_title Reset your password.
+@acct.reset_sub Use a code sent to your email to set a new password.
+@acct.signing_in Signing in…
+@acct.reset_go Reset Password and Sign In
+@acct.code_again Resend ({n}s)
+@acct.code_sent_to We sent a code to {email}. It's valid for 10 minutes.
+@acct.st_running Running
+@acct.st_preorder Pre-ordered
+@acct.st_expired Expired
+@acct.st_refunded Refunded
+@acct.act_view View
+@acct.row_ip Dedicated IP address
+@acct.row_ssh_user SSH username
+@acct.row_ssh_password SSH password
+@acct.row_ssh SSH command
+@acct.row_uu_code UU Remote device code
+@acct.row_uu_password UU Remote password
+@acct.row_sun_id Sunlogin ID
+@acct.row_sun_code Sunlogin access code
+@acct.ai_active Active
+@acct.ai_pending Being activated
+@acct.pending_note Payment received. This configuration isn't in stock right now, so we'll have it set up by {time}. Its connection details will appear here, and we'll email you.
+@acct.expired_note Your rental ended on {date}. Renew within the data retention period to pick up where you left off.
+@acct.order_line Order {no}
+@acct.dates Delivered {start} · Expires {end}
+@acct.dc_tw Phnom Penh data center
+@acct.renew_close Close
+@acct.renew_go Pay {total}
+@acct.renew_note Adds {months} from the current end date. Your Mac and data stay as they are.
+@acct.renew_tag Renewal
+@acct.pw_saved Password changed. You've been signed out on your other devices.
+@pay.eyebrow Order {no}
+@pay.eyebrow_plain Order
+@pay.title_loading Loading your order.
+@pay.title_missing We can't find this order.
+@pay.not_found Check that the link is complete, or find the order in your order history under My Devices.
+@pay.title_delivered Your Mac is ready.
+@pay.sub_delivered Its connection details are under My Devices, and we've sent you an email.
+@pay.foot_delivered Your rental term starts today. You can renew under My Devices before it ends.
+@pay.title_pre Payment received. Your Mac is pre-ordered.
+@pay.sub_pre This configuration isn't in stock right now. We'll have it set up by {time} and email you the moment it's ready.
+@pay.foot_pre Your rental term starts on the day it's set up, so the wait doesn't count.
+@pay.title_cancelled Order cancelled.
+@pay.sub_cancelled This order wasn't paid, so it has been cancelled and you haven't been charged. You can order again any time.
+@pay.title_refunded Order refunded.
+@pay.sub_refunded The money goes back through your original payment method. How long that takes depends on the payment service.
+@pay.state_cancelled Cancelled
+@pay.state_pre Pre-ordered, ready by {time}
+@pay.state_auto Set up automatically
+@pay.state_refunded Refunded
+@pay.pay_before Please pay by {time}
+@pay.act_pay_now Continue to Payment
+@pay.act_cancel Cancel Order
+@pay.dev_pay Simulate payment (development)
+@pay.cny_paid Paid {cny} · 1 USD = {rate} CNY
+@pay.cny_due Due {cny} · 1 USD = {rate} CNY
+@apply.sent Request sent. We'll email you within [response time].
+@apply.sent_short Sent
+@faq.10.q How do I use a discount code?
+@faq.10.a Enter it in the order summary on the configuration page and click Apply to see the discounted total. Discount codes apply to the machine rent only, not to AI subscriptions or ban protection, and you can use one code per order.
+@faq.11.q Why do I pay in Chinese yuan?
+@faq.11.a Prices are shown in US dollars, but payment goes through Alipay or WeChat Pay, which charge in Chinese yuan, so we convert at the rate shown on the order page. Once your order is placed, the amount doesn't change.
+@acct.login_title Sign in.
+@acct.login_sub Manage your devices and orders.
+@acct.sign_in Sign In
+@acct.register Create Account
+@acct.renew Renew
+@order.submit Place order and pay
+@apply.submit Send request
+
+# support tickets
+@acct.tab_tickets Tickets
+@acct.new_ticket New ticket
+@acct.cancel Cancel
+@acct.no_device Not about a specific device
+@acct.no_device_sub Account, payment or anything else
+@acct.cat_connect Can’t connect
+@acct.cat_network Network and speed
+@acct.cat_hardware Hardware or system fault
+@acct.cat_ai AI subscription
+@acct.cat_billing Billing and renewals
+@acct.cat_other Something else
+@acct.st_t_open In progress
+@acct.st_t_answered Answered
+@acct.st_t_closed Closed
+@acct.ticket_meta Ticket {no} · updated {time}
+@acct.who_me You
+@acct.who_staff macyun Support
+@acct.colon :\s
+@acct.view_thread View conversation
+@acct.hide_thread Hide
+@acct.reply_label Reply
+@acct.reply_hint Add details, or answer Support’s questions
+@acct.reply_send Send reply
+@acct.close_ticket Close ticket
+@acct.closed_note This ticket is closed. If the problem comes back, just reply below and the ticket reopens.
+@acct.ticket_send Send ticket
+@acct.ticket_sent Your ticket is in. We’ll email you when we reply, and you can check back here anytime.
+@acct.err_ticket_short Please describe the problem in a little more detail.
+@acct.err_ticket_cat Choose what the problem is about.
+@acct.err_too_many_tickets You have a lot of open tickets. Close the ones that are solved first.
+@acct.sample_q1 Since this morning, SSH has been slow and downloads run at about half the usual speed.
+@acct.sample_a1 Found it: an upstream link at the data center was congested this morning and is back to normal now. Could you test again? If it’s still slow, just reply to this ticket.
+@acct.sample_q2 ChatGPT Pro says my account needs to be verified when I sign in. Can you take care of it?
+@acct.sample_a2 We’ve redone the verification on your machine and it works again. We’re closing this ticket for now. Reply anytime if anything comes up.

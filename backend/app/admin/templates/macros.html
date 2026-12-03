@@ -1,0 +1,15 @@
+{% macro pill(map, key) %}{% set v = map.get(key, (key, 'gray')) %}<span class="pill {{ v[1] }}">{{ v[0] }}</span>{% endmacro %}
+
+{% macro pager(page, pages, total, url) %}
+{% if pages > 1 %}
+<div class="pager">
+  {% if page > 1 %}<a class="btn ghost small" href="{{ url }}page={{ page - 1 }}">上一页</a>{% endif %}
+  <span>第 {{ page }} / {{ pages }} 页，共 {{ total }} 条</span>
+  {% if page < pages %}<a class="btn ghost small" href="{{ url }}page={{ page + 1 }}">下一页</a>{% endif %}
+</div>
+{% else %}<div class="pager">共 {{ total }} 条</div>{% endif %}
+{% endmacro %}
+
+{% macro ai_list(items) %}
+{% for a in items %}<div>{{ a.brand }} {{ a.name }}{% if a.guard %} <span class="sub">· 含包赔</span>{% endif %}</div>{% else %}<span class="sub">无</span>{% endfor %}
+{% endmacro %}

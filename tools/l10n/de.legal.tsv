@@ -1,0 +1,148 @@
+# Deutsche Rechtstexte. Wie bei AGB üblich in der Sie-Form; Angaben in eckigen Klammern sind noch auszufüllen.
+L1 Rechtliches
+L2 Nutzungsbedingungen.
+L3 Zuletzt aktualisiert: [Datum des Inkrafttretens]
+L4 Diese Bedingungen regeln Ihre und unsere Rechte und Pflichten, wenn Sie die Miet-, Colocation- und KI-Abo-Einrichtungsdienste von macyun nutzen.
+L5 1. Leistungen
+L6 macyun (nachfolgend „wir“) bietet über diese Website folgende Leistungen an: die monatliche Miete physischer Mac mini und Mac Studio, die Colocation kundeneigener Macs und Desktop-PCs sowie die Einrichtung von KI-Abos, die bei einer Miete hinzugebucht werden.
+L7 Gemietete und untergebrachte Geräte stehen in einem Rechenzentrum in Phnom Penh (Kambodscha). Jedes Gerät wird an einen eigenen Privatkunden-Breitbandanschluss angeschlossen und erhält eine dedizierte IP-Adresse.
+L8 Mit der Registrierung eines Kontos, einer Bestellung oder einer Colocation-Anfrage auf dieser Website bestätigen Sie, dass Sie diese Bedingungen, die Datenschutzerklärung und die Erstattungsregeln gelesen haben und ihnen zustimmen.
+L9 2. Konto
+L10 Sie müssen mindestens 18 Jahre alt und berechtigt sein, die Leistungen für sich selbst oder für das von Ihnen vertretene Unternehmen zu nutzen.
+L12 Für die sichere Aufbewahrung von Konto und Passwort sind Sie selbst verantwortlich. Handlungen, die über Ihr Konto erfolgen, gelten als Ihre eigenen. Wenn Sie feststellen, dass Dritte Ihr Konto nutzen, informieren Sie uns bitte umgehend.
+L13 3. Bestellung, Preise und Zahlung
+L14 Es gilt der auf der Bestellseite angezeigte Preis; er ist für die gewählte Laufzeit im Voraus in einer Summe zu zahlen. Die Monatsmiete enthält Strom- und Netzwerkkosten; sie werden nicht gesondert berechnet.
+L15 Zahlungen wickeln wir über externe Zahlungsdienstleister ab; derzeit akzeptieren wir Alipay und WeChat Pay. Die Bestellung wird mit erfolgreicher Zahlung wirksam.
+L16 Wird eine Bestellung nicht innerhalb von 30 Minuten bezahlt, wird sie automatisch storniert.
+L17 4. Einrichtung und Bereitstellung
+L20 Bitte ändern Sie das Startpasswort nach der ersten Anmeldung.
+L21 5. Verlängerung, Ablauf und Daten
+L22 Sie können die Miete vor Ablauf der Laufzeit unter „Meine Geräte“ verlängern.
+L23 Endet die Laufzeit ohne Verlängerung, wird der Zugriff auf das Gerät gesperrt; Ihre Daten bleiben [Aufbewahrungstage] Tage erhalten, und eine Verlängerung in dieser Zeit stellt den Zugriff wieder her. Nach Ablauf dieser Frist löschen wir den gesamten Datenträger und nehmen das Gerät zurück; die Daten lassen sich dann nicht wiederherstellen.
+L24 Für die Sicherung der Daten auf dem Gerät sind Sie selbst verantwortlich. Für den Verlust nicht gesicherter Daten haften wir nicht.
+L25 6. Zulässige Nutzung
+L26 Sie haben auf dem gemieteten oder untergebrachten Gerät Administratorrechte und dürfen Software installieren und das System einrichten. Nicht gestattet ist die Nutzung des Geräts für:
+L27 Tätigkeiten, die gegen geltende Gesetze und Vorschriften verstoßen;
+L28 Netzwerkangriffe, Portscans, den Versand von Spam oder die Verbreitung von Schadsoftware;
+L29 die Verletzung von Rechten des geistigen Eigentums, der Privatsphäre oder sonstiger Rechte Dritter;
+L30 die Untervermietung oder den Weiterverkauf des Geräts an Dritte ohne unsere schriftliche Zustimmung;
+L31 Umbauten an der Hardware, das Aufspielen von Firmware oder sonstige Eingriffe, die das Gerät beschädigen können.
+L32 Sie halten die Lizenzbedingungen des Betriebssystems und der Software ein, die auf dem Gerät laufen.
+L33 Bei Verstößen gegen diesen Abschnitt dürfen wir die Leistung nach Mitteilung an Sie aussetzen oder beenden. In schwerwiegenden Fällen werden bereits gezahlte Entgelte nicht erstattet.
+L34 7. Netzwerk und Verfügbarkeit
+L35 Jedes Gerät nutzt einen eigenen Privatkunden-Breitbandanschluss und eine dedizierte IP-Adresse. Die tatsächliche Geschwindigkeit hängt vom Netz des Anbieters ab; maßgeblich ist die auf der Bestellseite angegebene oder vom Support bestätigte Bandbreite: [Download / Upload].
+L36 Wir bemühen uns nach Kräften, die Geräte rund um die Uhr online zu halten. Geplante Wartungsarbeiten kündigen wir vorab an. Bei Stromausfall, Netzstörung oder Hardwaredefekt stellen wir den Betrieb so schnell wie möglich wieder her; lässt sich die Hardware nicht reparieren, ersetzen wir sie durch ein Gerät gleicher Ausstattung.
+L155 Ist ein Gerät aus von uns zu vertretenden Gründen länger als [Ausfallschwelle] am Stück nicht nutzbar, verlängern wir die Laufzeit um das Doppelte der Ausfallzeit; auf Wunsch erstatten wir stattdessen das Entgelt für diesen Zeitraum, tageweise berechnet.
+L38 8. Colocation
+L39 Ein untergebrachtes Gerät bleibt jederzeit Ihr Eigentum. Bitte sichern Sie vor dem Versand Ihre Daten und versichern Sie die Sendung. Für Schäden oder Verlust auf dem Transportweg gelten die Beförderungsbedingungen zwischen Transportunternehmen und Absender.
+L40 Nach Eingang prüfen wir das Gerät äußerlich und auf Funktion der Stromversorgung; bei Auffälligkeiten melden wir uns zuerst bei Ihnen. Die Colocation-Laufzeit beginnt, sobald das Gerät eingebaut ist und die Zugangsdaten versandt wurden.
+L156 Die Colocation wird monatlich abgerechnet und umfasst Breitbandanschluss, dedizierte IP und Strom. Nach Beendigung senden wir das Gerät an die von Ihnen genannte Adresse zurück; die Versandkosten tragen Sie.
+L42 Ist das Colocation-Entgelt mehr als [Karenztage] Tage überfällig, dürfen wir das Gerät vom Netz nehmen und die Leistung aussetzen, bis der Betrag beglichen ist.
+L43 9. Einrichtung von KI-Abos
+L44 Hinzugebuchte Abos für ChatGPT, Claude und Gemini werden von OpenAI, Anthropic bzw. Google bereitgestellt. Wir übernehmen lediglich die Aktivierung und Verlängerung in Ihrem Auftrag und sind nicht Anbieter dieser Dienste.
+L45 Bei der Nutzung dieser Dienste gelten die Nutzungsbedingungen und Richtlinien des jeweiligen Anbieters. Über Funktionsumfang, Nutzungskontingente, regionale Verfügbarkeit sowie die Sperrung oder Kündigung von Konten entscheidet der Anbieter.
+L157 Kann ein Abo nicht fortgeführt werden, weil ein Anbieter Preise, Funktionen oder Richtlinien ändert, informieren wir Sie und erstatten den nicht genutzten Teil des Abo-Entgelts und der Garantie bei Kontosperre, tageweise anteilig berechnet.
+L47 10. Privatsphäre und Datengrenzen
+L48 Wir sehen Ihren Bildschirm nicht ein und zeichnen ihn nicht auf, protokollieren keine Tastatureingaben und greifen nicht auf Dateien auf dem Gerät zu.
+L49 Ist für Wartungsarbeiten eine Anmeldung an Ihrem System erforderlich, holen wir vorher Ihre Zustimmung ein.
+L50 Wie wir Konto- und Bestelldaten erheben und verwenden, erläutert die Datenschutzerklärung.
+L51 11. Erstattungen
+L52 Voraussetzungen, Höhe und Ablauf von Erstattungen sind in den Erstattungsregeln festgelegt.
+L53 12. Haftungsbeschränkung
+L54 Soweit gesetzlich zulässig, haften wir nicht für mittelbare Schäden, Datenverlust oder entgangenen Gewinn, die aus der Nutzung oder der fehlenden Nutzbarkeit der Leistungen entstehen.
+L55 Unsere Gesamthaftung Ihnen gegenüber ist auf die Entgelte begrenzt, die Sie für die betreffende Bestellung gezahlt haben.
+L56 13. Änderungen und Beendigung
+L57 Wir können diese Bedingungen aktualisieren. Wesentliche Änderungen kündigen wir vorab auf der Website oder per E-Mail an. Nutzen Sie die Leistungen nach Inkrafttreten einer Änderung weiter, gilt dies als Zustimmung zu den geänderten Bedingungen.
+L58 Sie können die Nutzung jederzeit beenden und die Löschung Ihres Kontos beantragen. Bei schwerwiegenden Verstößen gegen diese Bedingungen können auch wir die Leistungserbringung beenden.
+L59 14. Anwendbares Recht und Streitbeilegung
+L60 Für diese Bedingungen gilt [anwendbares Recht]. Streitigkeiten aus diesen Bedingungen versuchen die Parteien zunächst einvernehmlich beizulegen; gelingt dies nicht, wird die Streitigkeit [zuständiges Gericht oder Schiedsstelle] vorgelegt.
+L61 15. Kontakt
+L62 Bei Fragen zu diesen Bedingungen erreichen Sie uns unter [Support-E-Mail].
+L63 Datenschutzerklärung.
+L64 Diese Erklärung beschreibt, welche Daten wir erheben, wie wir sie verwenden und was wir nicht tun.
+L65 1. Welche Daten wir erheben
+L66 Zur Erbringung unserer Leistungen erheben wir folgende Daten:
+L67 Kontodaten: die bei der Registrierung angegebene E-Mail-Adresse und Ihr verschlüsselt gespeichertes Passwort;
+L68 Kontaktdaten: die WeChat-ID oder das Telegram-Konto, das Sie bei einer Bestellung oder Colocation-Anfrage angeben;
+L69 Bestelldaten: gewählte Konfiguration, Laufzeit, Betrag, Zahlungsart und Zahlungsstatus;
+L70 Colocation-Daten: Gerätemodell und Anzahl sowie die für die Rücksendung nötige Lieferadresse und Telefonnummer;
+L71 Technische Daten: Zeitpunkt, IP-Adresse und Browsertyp bei der Anmeldung auf dieser Website sowie der Onlinestatus Ihres Geräts.
+L72 Zahlungen werden von externen Zahlungsdienstleistern abgewickelt. Wir erhalten nur das Zahlungsergebnis und die Transaktionsnummer; die Daten Ihres Alipay-, WeChat- oder Bankkartenkontos erhalten und speichern wir nicht.
+L73 2. Was wir nicht erheben
+L74 Das gemietete oder untergebrachte Gerät steht vollständig unter Ihrer Kontrolle. Wir sehen den Bildschirm nicht ein und zeichnen ihn nicht auf, protokollieren keine Tastatureingaben, lesen keine Dateien auf dem Gerät und überwachen nicht, welche Programme Sie ausführen.
+L75 Unsere Mitarbeiter melden sich nur dann an Ihrem System an, wenn Sie eine Wartung beauftragt und ausdrücklich zugestimmt haben, und führen nur die gewünschten Arbeiten aus.
+L76 3. Wofür wir die Daten verwenden
+L77 um die von Ihnen gebuchten Leistungen einzurichten, bereitzustellen und zu betreuen;
+L79 um Tickets, Erstattungen und Supportanfragen zu bearbeiten;
+L80 um Störungen zu beheben und die Sicherheit von Website und Geräten zu gewährleisten;
+L81 um gesetzliche Pflichten zu erfüllen.
+L82 Wir verwenden Ihre personenbezogenen Daten nicht für andere als die genannten Zwecke und verkaufen sie nicht.
+L83 4. Weitergabe von Daten
+L84 Wir geben nur die jeweils erforderlichen Daten und nur in folgenden Fällen an Dritte weiter:
+L85 Zahlungsdienstleister: Bestellnummer und Betrag, die für Zahlung und Erstattung nötig sind;
+L86 Versandunternehmen: Empfänger, Adresse und Telefonnummer für die Rücksendung untergebrachter Geräte;
+L87 KI-Anbieter: bei Hinzubuchung eines KI-Abos die für die Aktivierung nötigen Kontodaten;
+L88 Gesetzliche Anforderungen: soweit Gesetze oder wirksame Anordnungen von Gerichten oder Behörden dies verlangen.
+L89 5. Speicherung und Sicherheit
+L90 Ihre Konto- und Bestelldaten werden auf Servern [Speicherort der Daten] gespeichert. Wir bewahren sie auf, solange Ihr Konto besteht; nach der Löschung des Kontos löschen wir alle Daten innerhalb von [Löschfrist], ausgenommen Transaktionsdaten, die wir gesetzlich aufbewahren müssen.
+L91 Bei Ende einer Miete oder Colocation: Der Datenträger eines Mietgeräts wird vollständig gelöscht, bevor das Gerät erneut vermietet wird; ein untergebrachtes Gerät senden wir unverändert zurück und behalten keine der darauf befindlichen Daten.
+L92 Wir schützen Ihre Daten unter anderem durch Zugriffskontrollen und Transportverschlüsselung. Bei einem Sicherheitsvorfall, der Sie betreffen kann, informieren wir Sie unverzüglich.
+L93 6. Ihre Rechte
+L94 E-Mail-Adresse und Passwort können Sie in den Kontoeinstellungen unter „Meine Geräte“ einsehen und ändern. Außerdem können Sie uns kontaktieren, um:
+L95 Auskunft über die zu Ihrer Person gespeicherten Daten zu erhalten;
+L96 unrichtige Daten berichtigen zu lassen;
+L97 Ihre Daten oder Ihr Konto löschen zu lassen;
+L98 eine erteilte Einwilligung zu widerrufen.
+L99 Wir beantworten Ihre Anfrage innerhalb von [Antwortfrist].
+L100 Diese Website verwendet Cookies, damit Sie angemeldet bleiben und der Stand Ihrer Bestellung erhalten bleibt. Cookies von Drittanbietern zu Werbe- oder Trackingzwecken setzen wir nicht ein. Sie können Cookies in Ihrem Browser löschen oder blockieren; Anmeldung und Bestellung sind dann möglicherweise nicht mehr möglich.
+L101 8. Minderjährige
+L102 Unsere Leistungen richten sich an Personen ab 18 Jahren. Personenbezogene Daten von Minderjährigen erheben wir nicht wissentlich.
+L103 9. Änderungen dieser Erklärung
+L104 Bei Änderungen veröffentlichen wir die neue Fassung auf dieser Seite und aktualisieren das Datum am Seitenanfang. Über wesentliche Änderungen informieren wir zusätzlich per E-Mail.
+L105 10. Kontakt
+L106 Bei Fragen zu dieser Erklärung oder zu Ihren personenbezogenen Daten erreichen Sie uns unter [Support-E-Mail].
+L107 Erstattungsregeln.
+L108 Diese Regeln erläutern, wann eine Erstattung möglich ist, wie hoch sie ausfällt und wie Sie sie beantragen.
+L109 1. Geltungsbereich
+L110 Diese Regeln gelten für Gerätemiete, Geräte-Colocation und die Einrichtung von KI-Abos, die über diese Website gebucht wurden.
+L111 2. Stornierung vor der Bereitstellung
+L112 Nach der Zahlung und vor der Bereitstellung des Geräts können Sie die Bestellung jederzeit stornieren und erhalten den vollen Betrag zurück.
+L113 3. Erstattung nach der Bereitstellung
+L114 Kann das Gerät innerhalb von [Frist für Erstattung ohne Angabe von Gründen] nach der Bereitstellung aus von uns zu vertretenden Gründen nicht ordnungsgemäß genutzt werden und beheben wir das Problem nicht rechtzeitig, erstatten wir den vollen Betrag.
+L115 In allen anderen Fällen wird bei einer Kündigung der Miete nach der Bereitstellung wie folgt abgerechnet:
+L158 die bereits genutzte Zeit wird tageweise berechnet, und zwar mit 1/30 des Monatspreises dieser Konfiguration; angebrochene Tage zählen als ganze Tage;
+L117 der nach Abzug des genutzten Anteils verbleibende Betrag wird erstattet;
+L118 bei Bestellungen mit Rabatt für vierteljährliche, halbjährliche oder jährliche Zahlung wird der genutzte Anteil zum Preis der monatlichen Zahlung neu berechnet.
+L119 4. Keine Erstattung
+L120 die Leistung wurde wegen eines Verstoßes gegen die Regeln zur zulässigen Nutzung in den Nutzungsbedingungen ausgesetzt oder beendet;
+L121 die Mietlaufzeit ist bereits abgelaufen;
+L122 System- oder Datenprobleme, die auf Ihre eigenen Eingriffe zurückgehen.
+L123 5. Colocation
+L124 Eine Colocation-Anfrage ist kostenlos.
+L125 Stornieren Sie nach der Zahlung und vor dem Versand des Geräts, erstatten wir den vollen Betrag. Beenden Sie die Colocation nach dem Einbau des Geräts, wird das Entgelt des laufenden Monats nicht erstattet; im Voraus bezahlte Folgemonate erstatten wir vollständig.
+L126 6. KI-Abos
+L127 Stornieren Sie vor der Aktivierung eines KI-Abos, erstatten wir den vollen Betrag.
+L128 Nach der Aktivierung ist das Entgelt für den laufenden Zeitraum bereits an den jeweiligen Anbieter gezahlt und wird nicht erstattet; im Voraus bezahlte, noch nicht aktivierte Folgemonate erstatten wir vollständig.
+L129 7. Erstattungsweg und Dauer
+L130 Erstattungen erfolgen über die ursprüngliche Zahlungsart. Wir veranlassen die Erstattung innerhalb von [Bearbeitungsfrist] nach ihrer Bestätigung; wann der Betrag eingeht, hängt vom Zahlungsdienstleister ab.
+L131 8. Antrag
+L132 Melden Sie sich an, wählen Sie unter „Meine Geräte“ die betreffende Bestellung und erstellen Sie ein Ticket, oder schreiben Sie uns unter Angabe von Bestellnummer und Grund an [Support-E-Mail].
+L133 7. Cookies
+L134 Die Garantie bei Kontosperre ist eine Zusatzleistung zu KI-Abos. Sie kann beim Konfigurieren für jedes Abo einzeln hinzugebucht werden; es gilt der auf der Bestellseite angezeigte Preis.
+L137 Bei Abos ohne Garantie bei Kontosperre haften wir nicht für Schäden, die durch eine Sperrung des Kontos durch den Anbieter entstehen.
+L138 Das Entgelt für die Garantie bei Kontosperre folgt dem jeweiligen Abo: Bei Stornierung vor der Aktivierung des Abos wird es vollständig erstattet; nach der Aktivierung wird das Entgelt für den laufenden Zeitraum nicht erstattet, im Voraus bezahlte, noch nicht begonnene Folgemonate erstatten wir vollständig.
+L145 Wird das Konto eines Abos mit Garantie bei Kontosperre während der Abolaufzeit vom Anbieter gesperrt, stellen wir Ihnen innerhalb von 48 Stunden kostenlos ein neues Konto derselben Stufe bereit, das bis zum Ende der ursprünglichen Laufzeit genutzt werden kann.
+L140 Die Garantie bei Kontosperre gilt nur für die normale Nutzung des Kontos zur Softwareentwicklung auf diesem Gerät. Nicht von der Garantie erfasst sind:
+L141 die Anmeldung am Konto oder seine Nutzung auf einem anderen Gerät als diesem (das Konto darf nur auf diesem Gerät genutzt werden);
+L142 die Nutzung zur Modell-Destillation oder das Umgehen der Sicherheitsvorkehrungen des Anbieters, etwa durch Jailbreaks;
+L143 jede sonstige Nutzung, die gegen die Nutzungsrichtlinien des Anbieters verstößt;
+L144 jede Tätigkeit außer Programmierarbeit, also jede Nutzung, die nichts mit dem Schreiben und Debuggen von Code zu tun hat.
+L146 Bitte geben Sie eine gültige E-Mail-Adresse und Kontaktdaten an. Bestätigungscodes, Bereitstellungsmitteilungen und Rechnungen senden wir an die in Ihrem Konto hinterlegte E-Mail-Adresse.
+L147 Die Preise auf dieser Website sind in US-Dollar angegeben. Bei der Zahlung wird der Betrag zu dem Wechselkurs, der zu diesem Zeitpunkt auf der Bestellseite angezeigt wird, in chinesische Yuan (CNY) umgerechnet; nach Erstellung der Bestellung ändert sich der zu zahlende Betrag nicht mehr mit dem Wechselkurs.
+L148 Rabattcodes können nur auf die Gerätemiete angerechnet werden, nicht auf KI-Abos oder die Garantie bei Kontosperre. Pro Bestellung kann nur ein Rabattcode verwendet werden. Gültigkeitszeitraum, berechtigte Modelle, Mindestmietdauer und Anzahl der Nutzungen eines Codes richten sich nach den Angaben bei seiner Ausgabe.
+L149 Ist die gewählte Konfiguration nach der Zahlung vorrätig, weist das System Ihnen automatisch ein Gerät zu und richtet es sofort ein. Ist sie nicht vorrätig, wird die Bestellung zur Vorbestellung, und wir schließen die Einrichtung innerhalb von 72 Stunden nach der Zahlung ab.
+L150 Nach der Einrichtung werden IP-Adresse, SSH-Benutzername und -Passwort sowie die Verbindungsdaten für UU Remote (UU远程) und Sunlogin (向日葵) unter „Meine Geräte“ angezeigt; zusätzlich benachrichtigen wir Sie per E-Mail. Mit der Anzeige dieser Daten unter „Meine Geräte“ gilt das Gerät als bereitgestellt. Die Mietlaufzeit beginnt an diesem Tag; die Wartezeit einer Vorbestellung wird nicht angerechnet.
+L151 Wir richten die Abos direkt auf dem von Ihnen gemieteten Gerät ein; den Stand können Sie unter „Meine Geräte“ verfolgen.
+L152 um Bestätigungscodes, Bereitstellungsmitteilungen, Ablauferinnerungen und Rechnungen zu versenden;
+L153 Ist eine Vorbestellung nicht innerhalb von 72 Stunden nach der Zahlung eingerichtet, können Sie weiter warten oder die volle Erstattung verlangen.
+L154 Erstattungen werden auf Grundlage des tatsächlich in CNY gezahlten Betrags berechnet, bei Bestellungen mit Rabattcode auf Grundlage des nach Abzug des Rabatts gezahlten Betrags.

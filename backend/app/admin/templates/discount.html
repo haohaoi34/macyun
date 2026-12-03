@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ d.code if d else '新建折扣码' }}{% endblock %}
+{% block main %}
+<div class="top"><div><a href="/admin/discounts">← 折扣码</a><h1 style="margin-top: 6px">{{ d.code if d else '新建折扣码' }}</h1></div></div>
+<form method="post" class="card" style="max-width: 760px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="row">
+    <div class="field"><label for="code">折扣码</label><input id="code" name="code" type="text" class="mono" required maxlength="40" value="{{ d.code if d else 'MB' ~ suggest }}" style="text-transform: uppercase">
+      <div class="hint">字母、数字、- 和 _，不区分大小写。</div></div>
+    <div class="field"><label for="kind">优惠方式</label>
+      <select id="kind" name="kind">
+        <option value="percent" {{ 'selected' if not d or d.kind == 'percent' }}>按比例（机器租金打折）</option>
+        <option value="fixed" {{ 'selected' if d and d.kind == 'fixed' }}>固定金额（美元）</option>
+      </select></div>
+    <div class="field"><label for="value">数值</label>
+      <input id="value" name="value" type="text" inputmode="decimal" required value="{{ (d.value if d.kind == 'percent' else '%.2f'|format(d.value / 100)) if d else '10' }}">
+      <div class="hint">按比例填 1–100，例如 10 表示机器租金减 10%；固定金额填美元，例如 20 或 19.90。</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="model">适用机型</label>
+      <select id="model" name="model"><option value="">全部机型</option>{% for m in models %}<option {{ 'selected' if d and d.model == m }}>{{ m }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="min_months">最少租期</label>
+      <select id="min_months" name="min_months">{% for n in terms %}<option value="{{ n }}" {{ 'selected' if (d.min_months if d else 1) == n }}>{{ n }} 个月{{ '（不限）' if n == 1 }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="starts_at">开始时间（北京时间）</label><input id="starts_at" name="starts_at" type="datetime-local" value="{{ d.starts_at|dt('%Y-%m-%dT%H:%M') if d and d.starts_at else '' }}"><div class="hint">留空表示立即生效。</div></div>
+    <div class="field"><label for="ends_at">结束时间（北京时间）</label><input id="ends_at" name="ends_at" type="datetime-local" value="{{ d.ends_at|dt('%Y-%m-%dT%H:%M') if d and d.ends_at else '' }}"><div class="hint">留空表示长期有效。</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="max_uses">总使用次数上限</label><input id="max_uses" name="max_uses" type="number" min="1" value="{{ d.max_uses if d and d.max_uses is not none else '' }}"><div class="hint">留空表示不限。{% if d %}已使用 {{ d.used_count }} 次。{% endif %}</div></div>
+    <div class="field"><label for="per_user">每个用户最多使用</label><input id="per_user" name="per_user" type="number" min="1" value="{{ d.per_user if d and d.per_user is not none else ('' if d else '1') }}"><div class="hint">留空表示不限。</div></div>
+  </div>
+  <div class="field"><label class="check"><input type="checkbox" name="new_orders_only" {{ 'checked' if d and d.new_orders_only }}> 只能用于新租，续费不可用</label></div>
+  <div class="field"><label class="check"><input type="checkbox" name="active" {{ 'checked' if not d or d.active }}> 启用</label></div>
+  <div class="field"><label for="note">备注</label><input id="note" name="note" type="text" value="{{ d.note or '' if d else '' }}" placeholder="例如：双十二活动、某渠道专用"></div>
+  <button class="btn" type="submit">保存</button>
+</form>
+{% endblock %}

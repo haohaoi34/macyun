@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill, ai_list %}
+{% block title %}{{ u.email }}{% endblock %}
+{% block main %}
+<div class="top">
+  <div><a href="/admin/users">← 用户管理</a><h1 style="margin-top: 6px">{{ u.email }}</h1></div>
+  <div class="actions">
+    {% if u.status == 'active' %}
+    <form class="inline" method="post" data-confirm="停用后这个用户将无法登录，正在租用的机器不受影响。确定停用？">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="disable">
+      <button class="btn danger" type="submit">停用账户</button></form>
+    {% else %}
+    <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="enable">
+      <button class="btn" type="submit">恢复账户</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{% if new_pw %}
+<div class="card" style="border: 2px solid var(--blue)">
+  <h2>新密码</h2>
+  <p>请通过可靠渠道把这个临时密码告诉用户，并提醒他登录后在「账户设置」里修改。这个密码只显示这一次。</p>
+  <p class="mono" style="font-size: 20px; user-select: all">{{ new_pw }}</p>
+</div>
+{% endif %}
+
+<div class="two">
+  <div class="card">
+    <h2>账户信息</h2>
+    <dl class="kv">
+      <dt>状态</dt><dd>{% if u.status == 'active' %}<span class="pill green">正常</span>{% else %}<span class="pill red">已停用</span>{% endif %}</dd>
+      <dt>权限</dt><dd>{{ '管理员' if u.role == 'admin' else '普通用户' }}</dd>
+      <dt>注册时间</dt><dd>{{ u.created_at|dt }}</dd>
+      <dt>最近登录</dt><dd>{{ u.last_login_at|dt }}</dd>
+      <dt>登录中的设备</dt><dd>{{ sessions|length }} 个{% for s in sessions[:5] %}<div class="sub" style="font-size: 12px">{{ s.created_at|dt }} · {{ s.ip }} · {{ (s.user_agent or '')[:60] }}</div>{% endfor %}</dd>
+    </dl>
+    <div class="actions" style="margin-top: 18px">
+      <form class="inline" method="post" data-confirm="将生成一个新的临时密码，并让这个用户在所有设备上退出登录。继续？">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reset_password">
+        <button class="btn ghost small" type="submit">重置密码</button></form>
+      <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="logout_all">
+        <button class="btn ghost small" type="submit">退出所有登录</button></form>
+      <form class="inline" method="post" data-confirm="确定修改这个账户的权限？"><input type="hidden" name="csrf" value="{{ csrf }}">
+        {% if u.role == 'admin' %}<input type="hidden" name="action" value="make_user"><button class="btn ghost small" type="submit">取消管理员权限</button>
+        {% else %}<input type="hidden" name="action" value="make_admin"><button class="btn ghost small" type="submit">设为管理员</button>{% endif %}
+      </form>
+    </div>
+  </div>
+  <form class="card" method="post">
+    <h2>资料与备注</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="profile">
+    <div class="row">
+      <div class="field"><label for="contact">联系方式</label><input id="contact" name="contact" type="text" value="{{ u.contact or '' }}" placeholder="微信号或 Telegram"></div>
+      <div class="field"><label for="lang">邮件语言</label><select id="lang" name="lang">{% for l in langs %}<option {{ 'selected' if l == u.lang }}>{{ l }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="field"><label for="note">内部备注</label><textarea id="note" name="note" placeholder="只有后台可见">{{ u.note or '' }}</textarea></div>
+    <button class="btn" type="submit">保存</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>租用的设备</h2>
+  {% if devices %}
+  <div class="scroll"><table>
+    <tr><th>设备</th><th>配置</th><th>状态</th><th>机器</th><th>AI 订阅</th><th>到期</th></tr>
+    {% for d in devices %}
+    <tr><td><a href="/admin/devices/{{ d.id }}">#{{ d.id }}</a></td><td>{{ d|spec }}</td><td>{{ pill(DEVICE_STATUS, d.status) }}</td>
+      <td>{{ d.machine.label if d.machine else '—' }}</td><td>{{ ai_list(d.ai) }}</td><td>{{ d.ends_at|dt }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有租用中的设备。</div>{% endif %}
+</div>
+
+<div class="card">
+  <h2>订单</h2>
+  {% if orders %}
+  <div class="scroll"><table>
+    <tr><th>订单号</th><th>类型</th><th>配置</th><th>时长</th><th>金额</th><th>折扣码</th><th>状态</th><th>下单时间</th></tr>
+    {% for o in orders %}
+    <tr><td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td><td class="nw">{{ '续费' if o.kind == 'renew' else '新租' }}</td><td>{{ o|spec }}</td>
+      <td class="nw">{{ o.months }} 个月</td><td>{{ o.total_cny|cny }}<div class="sub">{{ o.total|usd }}</div></td><td>{{ o.discount_code or '—' }}</td>
+      <td>{{ pill(ORDER_STATUS, o.status) }}</td><td class="nw">{{ o.created_at|dt }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有订单。</div>{% endif %}
+</div>
+{% endblock %}

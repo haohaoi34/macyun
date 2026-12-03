@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill %}
+{% block title %}{{ m.label if m else '添加机器' }}{% endblock %}
+{% block main %}
+{% set src = m or copy %}
+{% set cur = m.spec_key if m else (copy.spec_key if copy else request.query_params.get('spec', '')) %}
+<div class="top">
+  <div><a href="/admin/machines">← 机器库存</a><h1 style="margin-top: 6px">{{ m.label if m else '添加机器' }}</h1></div>
+  {% if m %}<div>{{ pill(MACHINE_STATUS, m.status) }}</div>{% endif %}
+</div>
+
+{% if dev %}
+<div class="flash ok">这台机器正在租给 <a href="/admin/users/{{ dev.user_id }}">{{ dev.user.email }}</a>（<a href="/admin/devices/{{ dev.id }}">设备 #{{ dev.id }}</a>），到期 {{ dev.ends_at|dt }}。修改连接信息后客户页面会立即更新。</div>
+{% endif %}
+
+<form method="post" class="card" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>基本信息</h2>
+  <div class="row">
+    <div class="field"><label for="label">机器编号</label><input id="label" name="label" type="text" required value="{{ m.label if m else '' }}" placeholder="例如 TPE-A03 或序列号"></div>
+    <div class="field"><label for="status">状态</label>
+      {% if m and m.status == 'rented' %}<input type="text" value="出租中" disabled><div class="hint">出租中的机器在回收后才能改状态。</div>
+      {% else %}
+      <select id="status" name="status">
+        <option value="available" {{ 'selected' if not m or m.status == 'available' }}>空闲（可自动分配）</option>
+        <option value="maintenance" {{ 'selected' if m and m.status == 'maintenance' }}>维护中</option>
+        <option value="recycle" {{ 'selected' if m and m.status == 'recycle' }}>待清理</option>
+      </select>
+      <div class="hint">机器清理、重装好之后改成「空闲」。</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="field"><label for="spec">配置</label>
+    <select id="spec" name="spec" required {{ 'disabled' if m and m.status == 'rented' }}>
+      <option value="">请选择</option>
+      {% for k in specs %}<option value="{{ k }}" {{ 'selected' if k == cur }}>{{ k|speclabel }}</option>{% endfor %}
+      {% if cur and cur not in specs %}<option value="{{ cur }}" selected>{{ cur|speclabel }}（已下架的配置）</option>{% endif %}
+    </select>
+    {% if m and m.status == 'rented' %}<input type="hidden" name="spec" value="{{ m.spec_key }}">{% endif %}
+    <div class="hint">必须和机器实际配置完全一致，系统按配置自动分配。</div>
+  </div>
+
+  <h2 style="margin-top: 8px">连接信息</h2>
+  <p class="sub" style="margin-top: -6px">密码类字段加密保存。留空表示不修改已保存的内容。</p>
+  <div class="row">
+    <div class="field"><label for="ip">IP 地址</label><input id="ip" name="ip" type="text" class="mono" value="{{ src.ip if src and src.ip and not copy else '' }}"></div>
+    <div class="field"><label for="ssh_user">SSH 用户名</label><input id="ssh_user" name="ssh_user" type="text" class="mono" value="{{ src.ssh_user or '' if src else '' }}"></div>
+    <div class="field"><label for="ssh_password">SSH 密码</label><input id="ssh_password" name="ssh_password" type="text" class="mono" placeholder="{{ '已保存，留空不修改' if m and m.ssh_password else '' }}"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="uu_code">UU 远程 设备代码</label><input id="uu_code" name="uu_code" type="text" class="mono" value="{{ m.uu_code or '' if m else '' }}"></div>
+    <div class="field"><label for="uu_password">UU 远程 连接密码</label><input id="uu_password" name="uu_password" type="text" class="mono" placeholder="{{ '已保存，留空不修改' if m and m.uu_password else '' }}">
+      <div class="hint">请在 UU 远程里设置固定的连接密码，不要用会自动刷新的临时验证码。</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="sunlogin_id">向日葵 识别码</label><input id="sunlogin_id" name="sunlogin_id" type="text" class="mono" value="{{ m.sunlogin_id or '' if m else '' }}"></div>
+    <div class="field"><label for="sunlogin_code">向日葵 长期验证码</label><input id="sunlogin_code" name="sunlogin_code" type="text" class="mono" placeholder="{{ '已保存，留空不修改' if m and m.sunlogin_code else '' }}">
+      <div class="hint">在向日葵里开启「长期验证码」或设置访问密码。</div></div>
+  </div>
+  {% if m and (m.ssh_password or m.uu_password or m.sunlogin_code) %}
+  <details style="margin-bottom: 16px"><summary class="sub">查看或清除已保存的密码</summary>
+    <dl class="kv mono" style="margin-top: 10px">
+      <dt>SSH 密码</dt><dd>{{ m.ssh_password|unseal or '—' }} {% if m.ssh_password %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_ssh_password"> 清除</label>{% endif %}</dd>
+      <dt>UU 连接密码</dt><dd>{{ m.uu_password|unseal or '—' }} {% if m.uu_password %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_uu_password"> 清除</label>{% endif %}</dd>
+      <dt>向日葵验证码</dt><dd>{{ m.sunlogin_code|unseal or '—' }} {% if m.sunlogin_code %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_sunlogin_code"> 清除</label>{% endif %}</dd>
+    </dl>
+  </details>
+  {% endif %}
+  <div class="field"><label for="note">备注</label><textarea id="note" name="note" placeholder="机柜位置、采购日期等，只有后台可见">{{ m.note or '' if m else '' }}</textarea></div>
+  <div class="actions">
+    <button class="btn" type="submit">保存</button>
+    {% if not m %}<button class="btn ghost" type="submit" name="again" value="1">保存并继续添加同配置</button>{% endif %}
+  </div>
+</form>
+
+{% if m and m.status != 'rented' %}
+<form method="post" data-confirm="确定删除这台机器？">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete">
+  <button class="btn danger small" type="submit">删除机器</button>
+</form>
+{% endif %}
+{% endblock %}

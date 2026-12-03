@@ -1,0 +1,98 @@
+/* Global navigation on phones: the menu button opens the links full screen, as on apple.com.
+   The open state lives on <html>, so it survives a page script repainting the page. */
+(function () {
+  var html = document.documentElement, mq = window.matchMedia ? window.matchMedia('(max-width: 833px)') : null;
+  function btn() { return document.querySelector('.gn-menu'); }
+  function sync() {
+    var b = btn(), open = html.classList.contains('gn-open');
+    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function set(open, focusBack) {
+    html.classList.toggle('gn-open', open);
+    sync();
+    var b = btn();
+    if (open) {
+      var first = document.querySelector('.gn-list a');
+      if (first) first.focus({ preventScroll: true });
+    } else if (focusBack && b) b.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.gn-menu, .gn-list a') : null;
+    if (!t) return;
+    if (t.classList.contains('gn-menu')) set(!html.classList.contains('gn-open'), true);
+    else html.classList.remove('gn-open');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!html.classList.contains('gn-open')) return;
+    if (e.key === 'Escape') { set(false, true); return; }
+    if (e.key !== 'Tab') return;
+    // keep the keyboard inside the open menu
+    var nav = document.querySelector('.gn');
+    if (!nav) return;
+    var items = nav.querySelectorAll('a, button'), first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  if (mq) {
+    var off = function () { if (!mq.matches) { html.classList.remove('gn-open'); sync(); } };
+    if (mq.addEventListener) mq.addEventListener('change', off); else if (mq.addListener) mq.addListener(off);
+  }
+  window.addEventListener('pageshow', function () { html.classList.remove('gn-open'); sync(); });
+  document.addEventListener('mb:paint', sync);
+})();
+
+/* Configuration page: once the price at the top has scrolled away, a bar at the bottom keeps the monthly price and the way
+   to the summary in view, and steps aside when the summary itself arrives. Elements are looked up each time, because the
+   page script redraws them. */
+(function () {
+  if (!document.querySelector('.bb')) return;
+  var html = document.documentElement, due = false;
+  function check() {
+    due = false;
+    var top = document.querySelector('.cfg-price'), end = document.getElementById('summary');
+    if (!top || !end) return;
+    html.classList.toggle('bb-on', top.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > window.innerHeight - 96);
+  }
+  function ask() { if (!due) { due = true; (window.requestAnimationFrame || window.setTimeout)(check); } }
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  document.addEventListener('mb:paint', ask);
+  ask();
+})();
+
+/* Product and support pages: blocks below the first screen fade up as they scroll into view.
+   Nothing is hidden for visitors who prefer reduced motion, or in browsers without IntersectionObserver. */
+(function () {
+  var groups = document.querySelectorAll('[data-rv-group]');
+  if (!groups.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var vh = window.innerHeight, wait = [], i, j, k;
+  function add(el) { if (el.getBoundingClientRect().top > vh * 0.92) { el.classList.add('rv-wait'); wait.push(el); } }
+  for (i = 0; i < groups.length; i++) {
+    var box = groups[i].children.length === 1 ? groups[i].children[0] : groups[i];
+    for (j = 0; j < box.children.length; j++) {
+      var c = box.children[j], many = c.children.length > 1 && c.children.length <= 8;
+      if (many && (c.tagName === 'UL' || c.tagName === 'OL' || c.style.display === 'grid')) {
+        for (k = 0; k < c.children.length; k++) add(c.children[k]);
+      } else add(c);
+    }
+  }
+  if (!wait.length) return;
+  var io = new IntersectionObserver(function (entries) {
+    var n = 0;
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target;
+      io.unobserve(el);
+      el.style.transitionDelay = (n++ * 70) + 'ms';      // tiles that arrive together follow one another
+      el.classList.add('rv-go');
+      el.classList.remove('rv-wait');
+      el.addEventListener('transitionend', function done(ev) {
+        if (ev.target !== el) return;
+        el.removeEventListener('transitionend', done);
+        el.classList.remove('rv-go'); el.style.transitionDelay = '';
+      });
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+  for (i = 0; i < wait.length; i++) io.observe(wait[i]);
+})();

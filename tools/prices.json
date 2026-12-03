@@ -1,0 +1,357 @@
+{
+  "_readme": "All prices of the site, in US dollars. Machines: apple_usd is Apple's official US price (apple.com, checked December 2026); monthly is the rent of the chip's base configuration, set by hand; a chip upgrade costs the difference in Apple price / divisor; memory and storage upgrades are then multiplied by option_multiplier (chip upgrades are not). Variants are [CPU cores, GPU cores, Apple price of that chip option]; memory and storage are [size in GB, Apple upgrade price, optional list of the variants it requires]. M4 Mac mini: Apple stopped selling it in August 2026; these are its last official US prices (June 2026), and only the options Apple still offered then. ai: the provider's own monthly price; we sell it at ai_markup (per provider) times that; ban protection adds ai_guarantee_extra times the official price. hosting: sample colocation prices per month, to be set in the back office. terms: [months, multiplier on the machine rent].",
+  "currency": "USD",
+  "divisor": 10,
+  "option_multiplier": {
+    "memory": 2,
+    "storage": 2
+  },
+  "terms": [
+    [
+      1,
+      1
+    ],
+    [
+      3,
+      0.95
+    ],
+    [
+      6,
+      0.9
+    ],
+    [
+      12,
+      0.85
+    ]
+  ],
+  "mac": [
+    {
+      "model": "Mac mini",
+      "first": 1,
+      "chips": [
+        {
+          "chip": "M4",
+          "monthly": 99.9,
+          "variants": [
+            [
+              10,
+              10,
+              799
+            ]
+          ],
+          "memory": [
+            [
+              16,
+              0
+            ],
+            [
+              24,
+              200
+            ]
+          ],
+          "storage": [
+            [
+              256,
+              0
+            ],
+            [
+              512,
+              200
+            ]
+          ]
+        },
+        {
+          "chip": "M6",
+          "monthly": 119,
+          "variants": [
+            [
+              12,
+              12,
+              899
+            ]
+          ],
+          "memory": [
+            [
+              16,
+              0
+            ],
+            [
+              24,
+              200
+            ],
+            [
+              32,
+              400
+            ]
+          ],
+          "storage": [
+            [
+              256,
+              0
+            ],
+            [
+              512,
+              200
+            ],
+            [
+              1024,
+              500
+            ],
+            [
+              2048,
+              1000
+            ]
+          ]
+        },
+        {
+          "chip": "M5 Pro",
+          "monthly": 199,
+          "variants": [
+            [
+              15,
+              16,
+              1699
+            ],
+            [
+              18,
+              20,
+              1899
+            ]
+          ],
+          "memory": [
+            [
+              24,
+              0
+            ],
+            [
+              48,
+              600
+            ],
+            [
+              64,
+              1000
+            ]
+          ],
+          "storage": [
+            [
+              512,
+              0
+            ],
+            [
+              1024,
+              300
+            ],
+            [
+              2048,
+              800
+            ],
+            [
+              4096,
+              1800
+            ],
+            [
+              8192,
+              3800
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Mac Studio",
+      "first": 0,
+      "chips": [
+        {
+          "chip": "M5 Max",
+          "monthly": 299,
+          "variants": [
+            [
+              18,
+              32,
+              2499
+            ],
+            [
+              18,
+              40,
+              3099
+            ]
+          ],
+          "memory": [
+            [
+              36,
+              0,
+              [
+                0
+              ]
+            ],
+            [
+              48,
+              0,
+              [
+                1
+              ]
+            ],
+            [
+              64,
+              400,
+              [
+                1
+              ]
+            ],
+            [
+              128,
+              2000,
+              [
+                1
+              ]
+            ]
+          ],
+          "storage": [
+            [
+              512,
+              0
+            ],
+            [
+              1024,
+              300
+            ],
+            [
+              2048,
+              800
+            ],
+            [
+              4096,
+              1800
+            ],
+            [
+              8192,
+              3800
+            ]
+          ]
+        },
+        {
+          "chip": "M5 Ultra",
+          "monthly": 599,
+          "variants": [
+            [
+              30,
+              64,
+              5499
+            ],
+            [
+              36,
+              80,
+              6799
+            ]
+          ],
+          "memory": [
+            [
+              96,
+              0
+            ],
+            [
+              256,
+              4000
+            ],
+            [
+              512,
+              15500,
+              [
+                1
+              ]
+            ]
+          ],
+          "storage": [
+            [
+              1024,
+              0
+            ],
+            [
+              2048,
+              500
+            ],
+            [
+              4096,
+              1500
+            ],
+            [
+              8192,
+              3500
+            ],
+            [
+              16384,
+              7500
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "ai_markup": {
+    "gpt": 1,
+    "claude": 1.5,
+    "gemini": 1
+  },
+  "ai_guarantee_extra": 0.5,
+  "ai": {
+    "gpt": [
+      [
+        "ChatGPT",
+        "Pro",
+        100,
+        true
+      ],
+      [
+        "ChatGPT",
+        "Pro",
+        200,
+        true
+      ],
+      [
+        "ChatGPT",
+        "Pro",
+        500,
+        true
+      ]
+    ],
+    "claude": [
+      [
+        "Claude",
+        "Pro",
+        20
+      ],
+      [
+        "Claude",
+        "Max",
+        100
+      ],
+      [
+        "Claude",
+        "Ultra",
+        200
+      ]
+    ],
+    "gemini": [
+      [
+        "Google",
+        "AI Pro",
+        19.99
+      ],
+      [
+        "Google",
+        "AI Ultra 5x",
+        99.99
+      ],
+      [
+        "Google",
+        "AI Ultra 20x",
+        199.99
+      ]
+    ]
+  },
+  "hosting": {
+    "Mac mini": 29,
+    "Mac Studio": 39,
+    "desktop": 49
+  }
+}

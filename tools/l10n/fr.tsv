@@ -1,0 +1,603 @@
+# Français. Vouvoiement, comme sur le site d’Apple France ; vocabulaire de l’hébergement (dédié, bare metal, colocation, datacenter).
+# Caractéristiques au format Apple France : CPU 10 cœurs, mémoire unifiée, SSD de 256 Go, unités Go / To. Les espaces insécables sont ajoutées à la génération.
+1 Colocation
+2 Assistance
+3 Mes appareils
+4 Se connecter
+352 Menu
+353 Continuer
+354 Signaler un problème ›
+355 Un souci de connexion, de réseau ou de matériel ? Dites-le-nous ici. Nous traitons les tickets dans l’ordre d’arrivée et vous prévenons par e-mail dès que nous avons répondu.
+356 Nouveau ticket.
+357 Appareil concerné
+358 Type de problème
+359 Description du problème
+360 Vous n’avez encore ouvert aucun ticket.
+361 Par exemple : depuis quand, ce que vous avez essayé, le message affiché
+5 Location au mois de Mac mini et Mac Studio dédiés, en bare metal
+6 De vraies machines physiques dans un datacenter à Phnom Penh, au Cambodge, pas des machines virtuelles. Chaque Mac dans le cloud dispose de sa propre ligne haut débit résidentielle et d’une IP dédiée : votre serveur Mac cloud, rien qu’à vous.
+7 Un Mac entier. Au mois.
+8 En savoir plus
+9 Louer
+10 Mac mini vu de face
+11 Emplacement photo · format conseillé {size}
+12 La puissance pro, quand vous en avez besoin.
+13 Mac Studio vu de face
+14 Votre propre ordinateur peut aussi s’installer chez nous.
+15 Demander une colocation
+16 Vue de notre datacenter à Phnom Penh
+17 Ligne 1 Gbit/s et IP dédiées.
+18 Chaque machine a sa propre ligne et sa propre adresse, sans aucun partage.
+19 Haut débit
+20 Une ligne par machine
+21 Adresse IP
+22 Une par machine
+23 Datacenter
+24 Phnom Penh (Cambodge)
+25 Abonnements IA
+26 Ajoutez ChatGPT, Claude ou Gemini à votre commande.
+27 Configurer
+28 Les prix s’entendent par mois, électricité et réseau compris. Les configurations disponibles et les prix sont ceux affichés sur la page de commande.
+29 Configurer
+30 Colocation
+31 Compte
+32 Créer un compte
+33 Assistance
+34 Guides de connexion
+35 Nous contacter
+36 Mentions légales
+37 Conditions d’utilisation
+38 Politique de confidentialité
+39 Politique de remboursement
+40 macyun est un service indépendant de location et de colocation de matériel. Il n’est ni affilié à Apple, OpenAI, Anthropic ou Google, ni approuvé ou sponsorisé par ces sociétés. Les noms de produits et les marques appartiennent à leurs propriétaires respectifs.
+41 © 2026 macyun · [Raison sociale / n° d’immatriculation]
+42 Navigation principale
+43 Choisir la langue
+44 En savoir plus sur le Mac mini
+45 Louer un Mac mini
+46 En savoir plus sur le Mac Studio
+47 Louer un Mac Studio
+48 En savoir plus sur la colocation
+49 Demander une colocation pour votre appareil
+50 En savoir plus sur la ligne 1 Gbit/s et l’IP dédiées
+51 Configurer un Mac avec des abonnements IA
+52 À partir de {p1} par mois
+53 Location de Mac mini
+54 Un Mac mini dédié, en bare metal : une machine physique entière rien que pour vous, pas une machine virtuelle. Avec sa propre ligne haut débit résidentielle et une IP dédiée. Puce, mémoire, stockage : c’est vous qui choisissez.
+55 Nous écrire
+56 À partir de {p1} par mois, électricité et réseau compris
+57 Mac mini, visuel principal
+58 Réseau
+59 Une machine. Une ligne. Une IP.
+60 Une ligne résidentielle à 1 Gbit/s rien que pour vous.
+61 Chaque machine est raccordée à sa propre ligne résidentielle à 1 Gbit/s à Phnom Penh. Cette ligne ne sert qu’à elle, et son débit n’est partagé avec aucun autre client.
+62 Débit
+63 [débit descendant / montant]
+64 Une IP dédiée.
+65 Chaque machine a sa propre adresse IP. Pendant toute la durée de la location, elle n’appartient qu’à vous.
+66 Localisation de l’IP
+67 Trois puces. Chaque option au choix.
+68 Choisissez d’abord la puce, puis ajustez la mémoire et le stockage selon vos besoins.
+69 Puce M4
+70 CPU
+71 10 cœurs
+72 GPU
+73 Mémoire unifiée
+74 Stockage SSD
+75 De 256 Go à 2 To
+76 Configurer ce modèle ›
+77 Puce M6
+78 12 cœurs
+79 Puce M5 Pro
+80 15 ou 18 cœurs
+81 16 ou 20 cœurs
+82 De 512 Go à 8 To
+83 Vous louez le Mac. Nous nous occupons du reste.
+84 Électricité et réseau compris.
+85 Le loyer mensuel, c’est le prix total. Votre Mac reste en ligne 24 h/24 ; l’alimentation et la connexion, c’est notre affaire.
+86 Tous les droits d’administrateur.
+87 Vous recevez le compte administrateur. Réglages système, environnement de développement, logiciels à installer : tout se décide chez vous.
+88 Une équipe veille sur la machine.
+89 Reprise après une coupure de courant, redémarrage après un blocage, remplacement en cas de panne matérielle : nous nous en chargeons.
+90 Des durées flexibles.
+91 Paiement mensuel, trimestriel ou annuel. Plus la durée est longue, plus le prix mensuel baisse.
+92 Service en option
+93 Vos abonnements IA, activés en même temps.
+95 Configurer ›
+96 Votre Mac mini en trois étapes.
+97 Configurez et payez en ligne
+98 Choisissez la puce, la mémoire, le stockage et la durée, puis réglez avec Alipay ou WeChat Pay.
+101 Recevez vos identifiants
+103 Configurez votre Mac mini dès maintenant.
+104 À partir de {p1} par mois. Durée minimale : un mois.
+105 Les prix s’entendent par mois, électricité et réseau compris. Les configurations disponibles et les prix sont ceux affichés sur la page de commande. Le débit et le délai de livraison figurent dans les Conditions d’utilisation.
+106 Navigation du produit
+107 Abonnements IA disponibles en option
+108 Fil d’Ariane
+109 Location de Mac Studio
+110 Un Mac Studio dédié, en bare metal, avec puce M5 Max ou M5 Ultra : une machine physique entière rien que pour vous. Avec sa propre ligne haut débit résidentielle et une IP dédiée. Mémoire et stockage se choisissent option par option.
+111 Mac Studio, visuel principal
+112 Deux puces. Chaque option au choix.
+113 Choisissez d’abord la puce, puis ajustez les cœurs, la mémoire et le stockage selon vos besoins.
+114 Puce M5 Max
+115 18 cœurs
+116 32 ou 40 cœurs
+117 Puce M5 Ultra
+118 30 ou 36 cœurs
+119 64 ou 80 cœurs
+120 De 1 To à 16 To
+121 Votre Mac Studio en trois étapes.
+122 Configurez votre Mac Studio dès maintenant.
+123 Colocation de Mac et de PC
+124 Votre ordinateur s’installe dans un datacenter à Phnom Penh.
+125 Nous hébergeons les Mac comme les PC de bureau. Ligne haut débit résidentielle dédiée, IP dédiée, en ligne 24 h/24.
+126 À partir de {p1} par mois, ligne, IP et électricité comprises
+127 Appareils de clients hébergés dans notre datacenter
+128 Ce que nous pouvons héberger.
+129 Mac mini, Mac Studio et autres Mac de bureau. Compacts et peu gourmands en énergie, ils sont faits pour rester en ligne longtemps.
+130 PC de bureau
+131 Tours et mini PC sont les bienvenus. Le système installé et l’usage que vous en faites ne regardent que vous.
+132 Autres appareils
+133 Vous n’êtes pas sûr que nous puissions l’héberger ? Envoyez-nous le modèle et sa consommation, nous vérifions.
+134 Un appareil. Une ligne. Une IP.
+135 Chaque appareil est raccordé à sa propre ligne résidentielle à 1 Gbit/s à Phnom Penh. Cette ligne ne sert qu’à lui, et son débit n’est partagé avec aucun autre client.
+136 Chaque appareil a sa propre adresse IP. Pendant toute la durée de l’hébergement, elle n’appartient qu’à vous.
+137 Un tarif par appareil, un paiement par mois.
+138 La ligne, l’IP et l’électricité sont comprises dans le tarif.
+139 Colocation de Mac mini
+140 Compact et peu gourmand en énergie.
+141 Ligne haut débit résidentielle dédiée
+142 IP dédiée
+143 Électricité comprise
+144 Une équipe sur place
+145 Demander une colocation ›
+146 Colocation de Mac Studio
+147 Pour les charges lourdes qui tournent longtemps.
+148 Colocation de PC de bureau
+149 Tour ou mini PC, tarif selon la consommation électrique.
+150 De l’envoi à la mise en ligne, en quatre étapes.
+151 Envoyez votre demande
+152 Décrivez votre appareil. Nous vous répondons sous [délai de réponse] avec un devis.
+153 Expédiez l’appareil
+154 Après le paiement, envoyez-le à notre datacenter à Phnom Penh, à l’adresse que nous vous indiquons.
+155 Installation et mise en service
+156 À réception, nous contrôlons l’appareil, branchons l’alimentation et la ligne, puis vous envoyons vos identifiants.
+157 Utilisez-le à distance
+158 Connectez-vous quand vous voulez. Le jour où vous arrêtez, nous vous renvoyons l’appareil.
+159 Confiez-nous votre matériel.
+160 La demande ne vous coûte rien. Vous ne payez qu’une fois le devis validé.
+161 Le tarif de colocation est celui du devis confirmé par notre équipe ; il comprend la ligne, l’IP et l’électricité.
+162 Une question ? C’est ici.
+163 Connexion, réseau et questions fréquentes.
+164 Connectez-vous à votre machine.
+166 Partage d’écran
+167 Sur votre Mac, ouvrez l’app Partage d’écran, déjà installée.
+168 Saisissez l’adresse IP dédiée indiquée dans « Mes appareils ».
+170 SSH
+171 Ouvrez le Terminal. Sous Windows, utilisez PowerShell.
+174 Saisissez votre mot de passe. Avec une clé SSH, vous n’aurez plus à le taper.
+179 Questions fréquentes.
+180 Vous n’avez pas trouvé la réponse ? Contactez-nous.
+181 Horaires : [horaires de l’assistance]
+182 Ouvrir un ticket
+183 Connectez-vous, puis ouvrez un ticket depuis la machine concernée dans « Mes appareils ». Nous traitons les tickets dans l’ordre d’arrivée.
+184 Aller à Mes appareils ›
+185 Écrire un e-mail
+186 Pour ce qui n’est pas urgent, ou quand il faut joindre des captures d’écran et des journaux.
+187 [e-mail de l’assistance]
+188 Messagerie instantanée
+189 Questions avant commande, problème de paiement, panne urgente : contactez-nous directement.
+190 [compte WeChat / Telegram]
+191 Louez votre {{sum.product}}.
+192 /mois
+193 Prix mensuel de cette configuration, électricité et réseau compris
+194 Une machine physique rien que pour vous
+195 Hébergée à Phnom Penh
+196 Ligne et IP dédiées
+197 Électricité et réseau compris
+200 Modèle.
+201 Lequel souhaitez-vous louer ?
+202 Puce.
+203 Choisissez les performances qu’il vous faut.
+204 Processeur.
+205 De combien de cœurs avez-vous besoin ?
+206 Mémoire.
+207 De combien de mémoire unifiée avez-vous besoin ?
+208 Stockage.
+209 De combien de stockage SSD avez-vous besoin ?
+210 Abonnements IA.
+211 Les activer en même temps ?
+213 Durée.
+214 Plus vous louez longtemps, plus le prix mensuel baisse.
+215 Votre {{sum.product}}, tel que vous le voulez.
+216 Coordonnées.
+218 E-mail
+219 Identifiant WeChat ou Telegram
+220 Remarques
+221 (facultatif)
+222 Mode de paiement.
+223 Choisissez celui que vous utilisez d’habitude.
+224 Récapitulatif de la commande
+225 Modèle
+226 Processeur
+227 Mémoire
+228 Stockage
+229 Site et réseau
+230 Phnom Penh (Cambodge) · ligne 1 Gbit/s dédiée · IP dédiée
+231 Durée
+232 Loyer mensuel × nombre de mois
+233 Remise de durée
+234 Abonnements IA × nombre de mois
+235 Total à payer
+237 Commander et payer
+239 Les configurations disponibles et les loyers mensuels sont ceux affichés sur cette page. Les abonnements IA sont fournis par les services officiels concernés et soumis à leurs conditions d’utilisation.
+240 Emplacement photo
+241 Pour vous joindre rapidement
+242 Par exemple : logiciels à préinstaller, version de macOS souhaitée
+243 Demander une colocation.
+244 Dites-nous ce que vous souhaitez héberger. Nous nous chargeons du reste.
+245 Appareil.
+246 Que souhaitez-vous nous confier ?
+247 Modèle et configuration
+248 Quantité
+249 Comment vous joindre ?
+250 Récapitulatif de la demande
+251 Appareil
+252 Ligne haut débit résidentielle dédiée · IP dédiée
+253 Estimation mensuelle
+254 Envoyer la demande
+255 La demande ne vous coûte rien. Nous vous répondons sous [délai de réponse] ; vous ne payez qu’une fois le devis et l’adresse d’expédition confirmés.
+256 Par exemple : Mac mini M4, 16 Go, 512 Go
+257 Un appareil de moins
+258 Un appareil de plus
+259 Par exemple : consommation électrique, périphériques à laisser branchés, date d’envoi prévue
+261 Suivi de la commande
+262 Voir mes appareils
+265 Contacter l’assistance ›
+266 Détail de la commande
+272 Mode de paiement
+275 Mes appareils.
+276 Se déconnecter
+279 Informations de connexion
+283 Mot de passe
+287 Guides de connexion ›
+294 Voir le suivi ›
+295 N° de commande
+296 Configuration
+297 Montant
+298 État
+299 Action
+300 E-mail de connexion
+301 Mot de passe actuel
+302 Nouveau mot de passe
+304 Historique des commandes
+305 8 caractères minimum, avec des lettres et des chiffres
+308 Mot de passe oublié ?
+309 Rester connecté sur cet appareil
+310 Créez votre compte.
+311 Un seul compte pour toutes les machines que vous louez ou nous confiez.
+312 Code de vérification
+313 Choisissez un mot de passe
+314 Confirmez le mot de passe
+315 6 chiffres
+316 16 Go, 24 Go ou 32 Go
+317 24 Go, 48 Go ou 64 Go
+318 36 Go, 48 Go, 64 Go ou 128 Go
+319 96 Go, 256 Go ou 512 Go
+320 16 Go ou 24 Go
+321 256 Go ou 512 Go
+@money {n} $ US
+@sep nnbsp
+@dec ,
+@from_a À partir de\s
+@from_b \spar mois
+@stmt_mini Chaque offre correspond à un Mac mini physique dans notre datacenter à Phnom Penh. <hi>Du bare metal : aucune virtualisation, aucune ressource partagée.</hi> Chaque Mac dans le cloud est raccordé à sa propre ligne haut débit résidentielle, <hi>avec un débit et une IP qui ne sont qu’à vous.</hi> Pendant la location, vous seul pouvez vous connecter, <hi>avec tous les droits d’administrateur, comme sur votre propre serveur Mac cloud.</hi>
+@stmt_studio Chaque offre correspond à un Mac Studio physique dans notre datacenter à Phnom Penh. <hi>Du bare metal, avec jusqu’à 512 Go de mémoire unifiée et jusqu’à 16 To de stockage SSD.</hi> LLM en local, rendu, compilation de gros projets : <hi>toute la puissance de la machine est pour vous.</hi> Chaque Mac dans le cloud est raccordé à sa propre ligne haut débit résidentielle, <hi>avec un débit et une IP dédiés.</hi>
+@stmt_hosting L’appareil reste le vôtre. <hi>Le garder en ligne, c’est notre travail.</hi> Chaque appareil est raccordé à sa propre ligne haut débit résidentielle, <hi>avec un débit et une IP dédiés.</hi> Reprise après une coupure de courant, redémarrage après un blocage, périphérique à brancher ou débrancher : <hi>il suffit de nous le dire.</hi>
+@agree_order J’ai lu et j’accepte les <a Terms>Conditions d’utilisation</a>, la <a Refund>Politique de remboursement</a> et la <a Privacy>Politique de confidentialité</a>.
+@agree_hosting J’ai lu et j’accepte les <a Terms>Conditions d’utilisation</a> et la <a Privacy>Politique de confidentialité</a>.
+@agree_register J’ai au moins 18 ans et j’accepte les <a Terms>Conditions d’utilisation</a> et la <a Privacy>Politique de confidentialité</a>.
+@login_hint Pas encore connecté ? <a Login>Connectez-vous</a> ou <a Register>créez un compte</a> avant de commander : la commande sera enregistrée dans votre compte.
+@auth_foot_login Pas encore de compte ? <a Register>Créez-en un ›</a>
+@auth_foot_register Vous avez déjà un compte ? <a Login>Se connecter ›</a>
+@ssh_step Exécutez <mono>ssh utilisateur@adresse-ip</mono>.
+@order.blurb_mini Puce M4, M6 ou M5 Pro au choix
+@order.blurb_studio Puce M5 Max ou M5 Ultra au choix
+@order.chip puce {c}
+@order.tier {name} · formule à {usd} $
+@order.tier_full {name} (formule à {usd} $)
+@order.term1 Mensuel
+@order.term3 Trimestriel
+@order.term6 Semestriel
+@order.term12 Annuel
+@order.off −{p} %
+@order.pay_alipay Alipay
+@order.pay_alipay_sub Scannez le QR code ou payez dans l’app
+@order.pay_wechat WeChat Pay
+@order.pay_wechat_sub Scannez le QR code avec WeChat
+@order.cpu CPU {n} cœurs
+@order.gpu GPU {n} cœurs
+@order.mem {n} Go de mémoire unifiée
+@order.ssd SSD de {s}
+@order.size_gb {n} Go
+@order.size_tb {n} To
+@order.months other={n} mois
+@order.delta_plus + {p}/mois
+@order.delta_minus − {p}/mois
+@order.from À partir de {p}/mois
+@order.chip_sub {cpu} · {gpu}
+@order.chip_sub_from {cpu} · {gpu}, ou plus
+@order.variant {cpu}, {gpu}
+@order.needs Nécessite le {gpu}
+@order.none Aucun
+@order.none_sub Sans option
+@order.official Prix officiel : {p}/mois
+@order.term_sub {months} · {tag}
+@order.per_month_eq Soit {p}/mois
+@order.short {chip} · {mem} · {ssd}
+@order.line {chip}, {cpu}, {gpu}, {mem}, {ssd}. Hébergé dans notre datacenter à Phnom Penh, avec une ligne haut débit résidentielle et une IP dédiées.
+@order.list_sep ,\s
+@order.term_line {label} · {months}
+@order.guard_title Garantie contre la suspension
+@order.guard_sub Réservée à la programmation sur cette machine. En cas de suspension pendant l’abonnement, nous fournissons gratuitement un compte de même formule sous 48 heures.
+@order.guard_name {name} avec garantie contre la suspension
+@apply.dev_desktop PC de bureau
+@apply.dev_other Autre appareil
+@apply.from À partir de {p}/mois
+@apply.quote Sur devis
+@apply.total_from À partir de {p}
+@apply.tbd Sur devis
+@apply.hint Par mois. Le tarif définitif est celui du devis confirmé par notre équipe.
+@apply.hint_quote Nous vous envoyons un devis après réception de votre demande.
+@apply.units one={n} appareil|other={n} appareils
+@pay.amount_paid Montant payé
+@pay.title_pending En attente de paiement.
+@pay.sub_pending Merci de finaliser le paiement dans les 30 minutes. Passé ce délai, la commande est annulée automatiquement.
+@pay.amount_due Montant à payer
+@pay.foot_pending Vous avez déjà payé ? La page se met à jour d’elle-même dès que nous recevons le résultat.
+@pay.state_todo En attente
+@pay.step1 Commande passée
+@pay.step2 Paiement
+@pay.step3 Mise en service
+@pay.step4 Livraison
+@acct.tab1 Mes appareils
+@acct.tab2 Historique des commandes
+@acct.tab3 Réglages du compte
+@acct.st_delivered Livré
+@acct.st_unpaid À payer
+@acct.st_cancelled Annulée
+@acct.pay_none Non payée
+@acct.act_pay Payer
+@acct.act_progress Voir le suivi
+@acct.act_reorder Commander à nouveau
+@acct.show Afficher
+@acct.hide Masquer
+@acct.copy Copier
+@acct.copied Copié
+@acct.code_get Recevoir le code
+@faq.1.q Un Mac dans le cloud, est-ce du bare metal ou une machine virtuelle ?
+@faq.1.a Du bare metal. Chaque offre correspond à un Mac mini ou un Mac Studio physique, utilisé par vous seul pendant toute la location. Aucune virtualisation : ni les performances ni le stockage ne sont partagés.
+@faq.2.q Quelle différence entre un Mac mini dédié et un serveur Mac cloud classique ?
+@faq.2.a Beaucoup de serveurs Mac cloud sont des machines virtuelles découpées dans un même hôte, ou plusieurs machines derrière une seule IP de sortie. Ici, chaque client reçoit une machine physique entière, et la ligne comme l’IP ne servent qu’à elle.
+@faq.3.q La ligne et l’IP sont-elles vraiment dédiées ?
+@faq.3.a Oui. Chaque machine est raccordée à sa propre ligne résidentielle à 1 Gbit/s à Phnom Penh et reçoit sa propre adresse IP. Aucune des deux n’est partagée avec d’autres clients.
+@faq.4.q Combien de temps après le paiement puis-je l’utiliser ?
+@faq.4.a Si la configuration est en stock, votre Mac est mis en service automatiquement dès réception du paiement : ses informations de connexion apparaissent aussitôt dans « Mes appareils » et nous vous prévenons par e-mail. Les configurations hors stock sont des précommandes, mises en service sous 72 heures.
+@faq.5.q Quels modes de paiement acceptez-vous ?
+@faq.5.a Alipay et WeChat Pay. La page de paiement affiche le montant de la commande ; après confirmation, scannez le QR code ou poursuivez dans l’app.
+@faq.6.q Comment les abonnements IA sont-ils activés ?
+@faq.6.a Vous choisissez la formule à la commande, et nous activons l’abonnement directement sur le Mac que vous louez ; vous suivez son avancement dans « Mes appareils ». L’abonnement est fourni par le service officiel concerné et soumis à ses conditions d’utilisation. Si vous avez pris la garantie contre la suspension et que le compte est suspendu pendant l’abonnement, nous le remplaçons gratuitement sous 48 heures par un compte de même formule. La garantie couvre uniquement l’utilisation normale pour programmer sur cette machine : la connexion depuis d’autres appareils, la distillation, le jailbreak et les autres usages interdits, ainsi que tout travail autre que la programmation, en sont exclus.
+@faq.7.q Que deviennent mes données à la fin de la location ?
+@faq.7.a À l’échéance, l’accès à la machine est coupé et vos données sont conservées [jours de conservation] jours ; si vous renouvelez dans ce délai, vous retrouvez tout. Ensuite, le disque est entièrement effacé et la machine récupérée.
+@faq.8.q Puis-je être remboursé ?
+@faq.8.a Oui. Les conditions figurent sur la page « Politique de remboursement ». Une annulation avant livraison et un remboursement après livraison ne sont pas traités de la même façon.
+@faq.9.q Pouvez-vous héberger mon propre ordinateur ?
+@faq.9.a Oui. Envoyez votre Mac ou votre PC de bureau à notre datacenter à Phnom Penh : il bénéficie de la même ligne haut débit résidentielle dédiée et d’une IP dédiée. La demande se fait sur la page « Colocation ».
+@meta.home.title Location de Mac mini dédié en bare metal – macyun
+@meta.home.desc Louez au mois un Mac mini ou un Mac Studio dédié : des machines bare metal à Phnom Penh, au Cambodge, chacune avec sa ligne 1 Gbit/s et son IP dédiée.
+@meta.mini.title Louer un Mac mini bare metal : M4, M6, M5 Pro – macyun
+@meta.mini.desc Location de Mac mini au mois : une machine physique bare metal rien que pour vous, pas une VM. M4, M6 ou M5 Pro, ligne résidentielle et IP dédiées.
+@meta.studio.title Louer un Mac Studio bare metal : M5 Max, Ultra – macyun
+@meta.studio.desc Location de Mac Studio au mois : dédié, bare metal, jusqu’à 512 Go de mémoire pour les LLM en local, le rendu et les gros projets. Ligne et IP dédiées.
+@meta.hosting.title Colocation de Mac à Phnom Penh, 1 Gbit/s – macyun
+@meta.hosting.desc Hébergez votre Mac mini, Mac Studio ou PC de bureau dans notre datacenter à Phnom Penh, avec ligne résidentielle et IP dédiées. Électricité comprise, au mois.
+@meta.support.title Assistance : se connecter à son Mac et FAQ – macyun
+@meta.support.desc Connectez-vous à votre Mac loué via Partage d’écran, SSH, UU Remote ou Sunlogin. Réponses sur l’IP dédiée, le paiement, la mise en service, le remboursement.
+@meta.cfg_mini.title Configurer un Mac mini : puce, mémoire, SSD – macyun
+@meta.cfg_mini.desc Composez le Mac mini que vous voulez louer : M4, M6 ou M5 Pro, mémoire, stockage et durée, avec le prix mensuel en direct. Machine, ligne et IP dédiées.
+@meta.cfg_studio.title Configurer un Mac Studio : M5 Max ou Ultra – macyun
+@meta.cfg_studio.desc Composez le Mac Studio que vous voulez louer : M5 Max ou M5 Ultra, cœurs, mémoire, stockage et durée, avec le prix mensuel en direct. Machine et IP dédiées.
+@meta.terms.title Conditions d’utilisation – macyun
+@meta.terms.desc Conditions de la location de Mac mini et Mac Studio et de la colocation chez macyun : compte, commande, paiement, livraison, renouvellement, responsabilité.
+@meta.privacy.title Politique de confidentialité – macyun
+@meta.privacy.desc Ce que macyun collecte, comment ces données sont utilisées et conservées, ce que nous ne regardons jamais sur votre machine, et vos droits.
+@meta.refund.title Politique de remboursement – macyun
+@meta.refund.desc Quand macyun rembourse la location, les abonnements IA et la colocation : annulation avant livraison, remboursement après livraison, démarche à suivre.
+@title.apply Demander une colocation – macyun
+@title.pay Suivi de la commande – macyun
+@title.account Mes appareils – macyun
+@title.login Connexion – macyun
+@title.register Créer un compte – macyun
+@banner Cette page existe en français.
+@banner_yes Passer au français
+@banner_no Non merci
+324 Lors de la configuration, vous pouvez ajouter des abonnements officiels ChatGPT, Claude ou Gemini, que nous activons directement sur votre machine. Vous craignez une suspension de compte ? Ajoutez aussi la garantie contre la suspension.
+325 Mise en service automatique
+326 Si la configuration est en stock, une machine vous est attribuée et mise en service dès réception du paiement. Sinon, la commande devient une précommande, prête sous 72 heures.
+327 Votre adresse IP, vos identifiants SSH et les informations de connexion UU Remote et Sunlogin restent disponibles dans « Mes appareils ».
+328 Votre adresse IP, vos identifiants SSH et les informations de connexion UU Remote et Sunlogin se trouvent dans « Mes appareils ». Vous pouvez vous connecter depuis un Mac, un PC Windows ou un smartphone.
+329 Connectez-vous avec le nom d’utilisateur et le mot de passe affichés dans « Mes appareils » pour utiliser directement le bureau.
+330 UU Remote et Sunlogin
+331 Installez UU Remote (UU远程, de NetEase) ou Sunlogin (向日葵) sur votre ordinateur ou votre smartphone.
+332 Saisissez le code de l’appareil (Sunlogin parle de code d’identification) et le mot de passe de connexion indiqués dans « Mes appareils ».
+333 Une fois connecté, vous pilotez le bureau depuis un PC Windows ou un smartphone, sans avoir besoin d’un autre Mac.
+334 Facultatif. Nous activons les abonnements directement sur votre machine, une formule par service. Une fois la formule choisie, vous pouvez ajouter la garantie contre la suspension.
+335 Comment vous joindre si besoin ?
+336 Mise en service
+337 Code promo
+338 Les codes promo s’appliquent uniquement à la location de la machine, pas aux abonnements IA ni à la garantie contre la suspension.
+339 Les configurations en stock sont mises en service automatiquement après le paiement, et leurs informations de connexion apparaissent aussitôt dans « Mes appareils ». Les autres sont des précommandes, mises en service sous 72 heures ; nous vous prévenons par e-mail dès qu’elles sont prêtes.
+340 Commander à nouveau
+341 Vous ne louez encore aucun appareil.
+342 Choisissez une configuration et payez : si elle est en stock, la machine est mise en service aussitôt et ses informations de connexion s’affichent ici.
+343 Configurer un Mac mini
+344 Configurer un Mac Studio
+345 · SSH, UU Remote, Sunlogin
+346 · Activés par nos soins sur cette machine
+347 Renouveler le {{d.name}}
+348 Aucune commande pour le moment.
+349 Modifier le mot de passe
+350 Saisissez l’adresse e-mail de votre compte : nous vous enverrons un code pour choisir un nouveau mot de passe.
+351 Retour à la connexion
+@order.stock_in En stock · mise en service automatique après paiement
+@order.stock_pre Précommande · prête sous 72 heures
+@order.stock_unknown En stock : immédiat · Précommande : sous 72 heures
+@order.cny {n} CNY
+@order.pay_cny Vous payez {cny} par {method} · 1 USD = {rate} CNY
+@order.pay_via Paiement par {method}
+@order.notify_to Les avis et factures sont envoyés à l’adresse e-mail de votre compte, {email}.
+@order.notify_account Les avis et factures sont envoyés à l’adresse e-mail de votre compte.
+@order.promo_apply Appliquer
+@order.promo_checking Vérification…
+@order.promo_applied Code promo {code} appliqué
+@order.promo_remove Retirer
+@order.promo_row Code promo {code}
+@order.promo_invalid Ce code n’est pas valide. Vérifiez-le et réessayez.
+@order.promo_expired Ce code a expiré.
+@order.promo_not_started Ce code n’est pas encore utilisable.
+@order.promo_used_up Ce code a atteint son nombre maximal d’utilisations.
+@order.promo_wrong_model Ce code ne s’applique pas à ce modèle.
+@order.promo_min_months Ce code nécessite une durée de location plus longue.
+@order.promo_new_only Ce code est réservé aux nouvelles locations, pas aux renouvellements.
+@order.promo_already_used Vous avez déjà utilisé ce code.
+@acct.err_generic Un problème est survenu. Réessayez dans quelques instants.
+@acct.err_network Connexion impossible. Vérifiez votre réseau et réessayez.
+@acct.err_bad_request Certaines informations sont incorrectes. Vérifiez-les et réessayez.
+@acct.err_bad_email Saisissez une adresse e-mail valide.
+@acct.err_bad_login Adresse e-mail ou mot de passe incorrect.
+@acct.err_disabled Ce compte a été désactivé. Contactez le support.
+@acct.err_too_many Trop de tentatives. Patientez quelques minutes avant de réessayer.
+@acct.err_code_wrong Ce code n’est pas le bon.
+@acct.err_code_expired Ce code a expiré. Demandez-en un nouveau.
+@acct.err_code_format Saisissez le code à 6 chiffres reçu par e-mail.
+@acct.err_email_taken Cette adresse e-mail est déjà inscrite. Vous pouvez vous connecter.
+@acct.err_weak_password Le mot de passe doit comporter au moins 8 caractères, avec des lettres et des chiffres.
+@acct.err_pw_mismatch Les deux mots de passe ne correspondent pas.
+@acct.err_bad_password Le mot de passe actuel est incorrect.
+@acct.err_agree Veuillez d’abord accepter les Conditions d’utilisation, la Politique de remboursement et la Politique de confidentialité.
+@acct.err_agree_terms Veuillez d’abord accepter les Conditions d’utilisation et la Politique de confidentialité.
+@acct.err_fill Merci de remplir tous les champs.
+@acct.err_login_required Connectez-vous d’abord.
+@acct.err_pay_unavailable Le paiement est momentanément indisponible. Réessayez plus tard ou contactez le support.
+@acct.err_too_many_unpaid Vous avez trop de commandes impayées. Réglez-en ou annulez-en d’abord quelques-unes.
+@acct.err_bad_pay_method Ce moyen de paiement est momentanément indisponible. Choisissez-en un autre.
+@acct.err_not_unpaid Cette commande n’est plus en attente de paiement. Actualisez la page.
+@acct.err_cannot_renew Cet appareil ne peut pas être renouvelé pour le moment. Contactez le support.
+@acct.err_not_found Élément introuvable. Actualisez la page.
+@acct.submitting Envoi…
+@acct.loading Chargement…
+@acct.reset_title Réinitialiser le mot de passe.
+@acct.reset_sub Choisissez un nouveau mot de passe grâce à un code envoyé par e-mail.
+@acct.signing_in Connexion…
+@acct.reset_go Réinitialiser et se connecter
+@acct.code_again Renvoyer ({n} s)
+@acct.code_sent_to Un code a été envoyé à {email}. Il est valable 10 minutes.
+@acct.st_running En service
+@acct.st_preorder Précommandé
+@acct.st_expired Expiré
+@acct.st_refunded Remboursé
+@acct.act_view Voir
+@acct.row_ip Adresse IP dédiée
+@acct.row_ssh_user Identifiant SSH
+@acct.row_ssh_password Mot de passe SSH
+@acct.row_ssh Commande SSH
+@acct.row_uu_code Code de l’appareil UU Remote
+@acct.row_uu_password Mot de passe UU Remote
+@acct.row_sun_id Identifiant Sunlogin
+@acct.row_sun_code Code d’accès Sunlogin
+@acct.ai_active Actif
+@acct.ai_pending Activation en cours
+@acct.pending_note Paiement reçu. Cette configuration n’est pas en stock pour le moment : elle sera mise en service au plus tard le {time}. Ses informations de connexion s’afficheront alors ici, et nous vous préviendrons par e-mail.
+@acct.expired_note Votre location a pris fin le {date}. Renouvelez pendant la période de conservation des données pour tout retrouver tel quel.
+@acct.order_line Commande {no}
+@acct.dates Livré le {start} · Expire le {end}
+@acct.dc_tw Centre de données à Phnom Penh
+@acct.renew_close Fermer
+@acct.renew_go Payer {total}
+@acct.renew_note Ajoute {months} à partir de la date d’échéance actuelle. La machine et vos données restent inchangées.
+@acct.renew_tag Renouvellement
+@acct.pw_saved Mot de passe modifié. Vous avez été déconnecté de vos autres appareils.
+@pay.eyebrow Commande {no}
+@pay.eyebrow_plain Commande
+@pay.title_loading Chargement de la commande.
+@pay.title_missing Commande introuvable.
+@pay.not_found Vérifiez que le lien est complet, ou retrouvez la commande dans l’historique de « Mes appareils ».
+@pay.title_delivered Votre Mac est prêt.
+@pay.sub_delivered Ses informations de connexion sont dans « Mes appareils », et nous vous avons prévenu par e-mail.
+@pay.foot_delivered La location commence aujourd’hui. Vous pouvez la renouveler dans « Mes appareils » avant l’échéance.
+@pay.title_pre Paiement reçu : votre Mac est précommandé.
+@pay.sub_pre Cette configuration n’est pas en stock pour le moment. Elle sera mise en service au plus tard le {time}, et nous vous préviendrons par e-mail dès qu’elle sera prête.
+@pay.foot_pre La location commence le jour de la mise en service : l’attente n’est pas décomptée.
+@pay.title_cancelled Commande annulée.
+@pay.sub_cancelled Cette commande n’a pas été payée et a été annulée, sans aucun prélèvement. Vous pouvez commander à nouveau quand vous le souhaitez.
+@pay.title_refunded Commande remboursée.
+@pay.sub_refunded Le montant est reversé sur le moyen de paiement d’origine ; le délai dépend de ce service de paiement.
+@pay.state_cancelled Annulée
+@pay.state_pre Précommandée, prête au plus tard le {time}
+@pay.state_auto Mise en service automatique
+@pay.state_refunded Remboursée
+@pay.pay_before À payer avant le {time}
+@pay.act_pay_now Continuer vers le paiement
+@pay.act_cancel Annuler la commande
+@pay.dev_pay Simuler le paiement (développement)
+@pay.cny_paid Payé : {cny} · 1 USD = {rate} CNY
+@pay.cny_due À payer : {cny} · 1 USD = {rate} CNY
+@apply.sent Demande envoyée. Nous vous répondons par e-mail sous [délai de réponse].
+@apply.sent_short Envoyée
+@faq.10.q Comment utiliser un code promo ?
+@faq.10.a Saisissez-le dans le récapitulatif de la page de configuration, puis cliquez sur « Appliquer » pour voir le total remisé. Les codes promo s’appliquent uniquement à la location de la machine, pas aux abonnements IA ni à la garantie contre la suspension, et un seul code est accepté par commande.
+@faq.11.q Pourquoi payer en yuans ?
+@faq.11.a Nos prix sont affichés en dollars américains, mais le paiement passe par Alipay ou WeChat Pay, qui débitent en yuans chinois. Nous convertissons donc le montant au taux affiché sur la page de commande. Une fois la commande passée, le montant ne change plus.
+@acct.login_title Connexion.
+@acct.login_sub Gérez vos appareils et vos commandes.
+@acct.sign_in Se connecter
+@acct.register Créer un compte
+@acct.renew Renouveler
+@order.submit Commander et payer
+@apply.submit Envoyer la demande
+
+# support tickets
+@acct.tab_tickets Tickets
+@acct.new_ticket Nouveau ticket
+@acct.cancel Annuler
+@acct.no_device Ne concerne pas un appareil précis
+@acct.no_device_sub Compte, paiement ou autre
+@acct.cat_connect Connexion impossible
+@acct.cat_network Réseau et débit
+@acct.cat_hardware Panne matérielle ou système
+@acct.cat_ai Abonnement IA
+@acct.cat_billing Facturation et renouvellement
+@acct.cat_other Autre sujet
+@acct.st_t_open En cours
+@acct.st_t_answered Répondu
+@acct.st_t_closed Fermé
+@acct.ticket_meta Ticket {no} · mis à jour {time}
+@acct.who_me Vous
+@acct.who_staff Assistance macyun
+@acct.colon  :\s
+@acct.view_thread Voir l’échange
+@acct.hide_thread Masquer
+@acct.reply_label Réponse
+@acct.reply_hint Ajoutez des précisions ou répondez aux questions de l’assistance
+@acct.reply_send Envoyer la réponse
+@acct.close_ticket Fermer le ticket
+@acct.closed_note Ce ticket est fermé. Si le problème revient, répondez simplement ci-dessous : le ticket sera rouvert.
+@acct.ticket_send Envoyer le ticket
+@acct.ticket_sent Votre ticket est bien envoyé. Nous vous préviendrons par e-mail dès que nous aurons répondu ; vous pouvez aussi revenir ici à tout moment.
+@acct.err_ticket_short Décrivez le problème un peu plus précisément.
+@acct.err_ticket_cat Choisissez le type de problème.
+@acct.err_too_many_tickets Vous avez trop de tickets ouverts. Fermez d’abord ceux qui sont résolus.
+@acct.sample_q1 Depuis ce matin, SSH est lent et les téléchargements plafonnent à environ la moitié du débit habituel.
+@acct.sample_a1 Nous avons trouvé : une liaison en amont du datacenter était saturée ce matin, tout est rentré dans l’ordre. Pouvez-vous refaire un test ? Si c’est encore lent, répondez simplement à ce ticket.
+@acct.sample_q2 ChatGPT Pro me demande de vérifier mon compte à la connexion. Pouvez-vous vous en occuper ?
+@acct.sample_a2 Nous avons refait la vérification sur votre machine, tout fonctionne de nouveau. Nous fermons ce ticket pour l’instant ; répondez quand vous voulez en cas de besoin.

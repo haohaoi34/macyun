@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill %}
+{% block title %}托管申请{% endblock %}
+{% block main %}
+<div class="top"><h1>托管申请</h1></div>
+<div class="tabs">
+  <a href="/admin/hosting" class="{{ 'on' if not status }}">全部</a>
+  {% for k, v in HOSTING_STATUS.items() %}<a href="/admin/hosting?status={{ k }}" class="{{ 'on' if status == k }}">{{ v[0] }}</a>{% endfor %}
+</div>
+{% for r in rows %}
+<form method="post" action="/admin/hosting/{{ r.id }}" class="card" id="h{{ r.id }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="top" style="margin-bottom: 12px"><h3 style="margin: 0">#{{ r.id }} · {{ r.device_type }} × {{ r.quantity }}</h3>{{ pill(HOSTING_STATUS, r.status) }}</div>
+  <dl class="kv">
+    <dt>提交时间</dt><dd>{{ r.created_at|dt }}</dd>
+    <dt>邮箱</dt><dd><a href="mailto:{{ r.email }}">{{ r.email }}</a>{% if r.user_id %} · <a href="/admin/users/{{ r.user_id }}">已注册用户</a>{% endif %}</dd>
+    <dt>联系方式</dt><dd>{{ r.contact or '—' }}</dd>
+    <dt>配置</dt><dd>{{ r.spec or '—' }}</dd>
+    <dt>备注</dt><dd style="white-space: pre-wrap">{{ r.note or '—' }}</dd>
+    <dt>语言</dt><dd>{{ r.lang }}</dd>
+  </dl>
+  <div class="row" style="margin-top: 16px">
+    <div class="field"><label for="s{{ r.id }}">处理状态</label><select id="s{{ r.id }}" name="status">{% for k, v in HOSTING_STATUS.items() %}<option value="{{ k }}" {{ 'selected' if r.status == k }}>{{ v[0] }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="n{{ r.id }}">内部备注</label><input id="n{{ r.id }}" name="admin_note" type="text" value="{{ r.admin_note or '' }}"></div>
+  </div>
+  <button class="btn small" type="submit">保存</button>
+</form>
+{% else %}
+<div class="card"><div class="empty">没有托管申请。</div></div>
+{% endfor %}
+{% endblock %}

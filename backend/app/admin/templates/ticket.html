@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill %}
+{% block title %}工单 {{ t.no }}{% endblock %}
+{% block main %}
+<div class="top">
+  <div><a href="/admin/tickets">← 工单</a><h1 style="margin-top: 6px">{{ t.no }} {{ pill(TICKET_STATUS, t.status) }}</h1></div>
+  <div class="actions">
+    {% if t.status == 'closed' %}
+    <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reopen">
+      <button class="btn ghost" type="submit">重新打开</button></form>
+    {% else %}
+    <form class="inline" method="post" data-confirm="关闭后客户仍能看到记录，也可以再次回复。确定关闭？"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="close">
+      <button class="btn ghost" type="submit">关闭工单</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="two">
+  <div>
+    <div class="card">
+      <h2>对话</h2>
+      {% for m in t.messages %}
+      <div style="margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: {{ '#e8f2fd' if m.staff else 'var(--bg)' }}">
+        <div class="sub" style="font-size: 12px; margin-bottom: 6px">{{ ('我方 · ' ~ names.get(m.author_id, '管理员')) if m.staff else ('客户 · ' ~ t.user.email) }} · {{ m.created_at|dt }}</div>
+        <div style="white-space: pre-wrap; overflow-wrap: anywhere">{{ m.body }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <form class="card" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reply">
+      <h2>回复客户</h2>
+      <div class="field"><label for="body">回复内容</label>
+        <textarea id="body" name="body" rows="7" required placeholder="用客户的语言回复（工单语言：{{ t.lang }}）。回复会出现在客户的「我的设备 › 工单」里，并发邮件通知。"></textarea>
+        <div class="hint">不要在回复里写密码、验证码等敏感信息；连接信息请让客户在「我的设备」里查看。</div></div>
+      <div class="field" style="display: flex; align-items: center; gap: 8px"><input id="close" type="checkbox" name="close" value="1"><label for="close" style="margin: 0; font-weight: 400">回复后直接关闭工单</label></div>
+      <button class="btn" type="submit">发送回复</button>
+    </form>
+  </div>
+  <div>
+    <div class="card">
+      <h2>工单信息</h2>
+      <dl class="kv">
+        <dt>问题类型</dt><dd>{{ TICKET_CATEGORY.get(t.category, t.category) }}</dd>
+        <dt>客户</dt><dd><a href="/admin/users/{{ t.user_id }}">{{ t.user.email }}</a>{% if t.user.contact %}<div class="sub">{{ t.user.contact }}</div>{% endif %}</dd>
+        <dt>语言</dt><dd>{{ t.lang }}</dd>
+        <dt>设备</dt><dd>{% if t.device %}<a href="/admin/devices/{{ t.device.id }}">{{ t.device|spec }}</a>{{ pill(DEVICE_STATUS, t.device.status) }}
+          {% if t.device.machine %}<div class="sub">机器 {{ t.device.machine.label or ('#' ~ t.device.machine.id) }} · {{ t.device.machine.ip or '—' }}</div>{% endif %}
+          {% if t.device.order %}<div class="sub">订单 <a href="/admin/orders/{{ t.device.order.no }}">{{ t.device.order.no }}</a> · 到期 {{ t.device.ends_at|dt }}</div>{% endif %}
+          {% else %}<span class="sub">客户没有指定设备</span>{% endif %}</dd>
+        <dt>创建时间</dt><dd>{{ t.created_at|dt }}</dd>
+        <dt>最近更新</dt><dd>{{ t.updated_at|dt }}</dd>
+      </dl>
+    </div>
+    {% if others %}
+    <div class="card">
+      <h2>这位客户的其他工单</h2>
+      {% for o in others %}<div style="margin-top: 8px"><a href="/admin/tickets/{{ o.no }}">{{ o.no }}</a> {{ pill(TICKET_STATUS, o.status) }} <span class="sub">{{ TICKET_CATEGORY.get(o.category, o.category) }} · {{ o.updated_at|dt('%Y-%m-%d') }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

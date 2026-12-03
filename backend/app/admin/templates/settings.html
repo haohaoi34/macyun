@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}汇率与支付{% endblock %}
+{% block main %}
+<div class="top"><h1>汇率与支付</h1></div>
+<form method="post" class="card" style="max-width: 760px" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>汇率</h2>
+  <div class="field"><label for="rate">1 美元兑人民币</label><input id="rate" name="rate" type="text" inputmode="decimal" required value="{{ v.rate }}" style="max-width: 200px">
+    <div class="hint">网站价格以美元显示，付款时按这个汇率换算成人民币收取。修改后只影响新订单，已下单的订单按下单时的汇率付款。</div></div>
+
+  <h2 style="margin-top: 26px">易支付</h2>
+  <div class="field"><label for="epay_gateway">接口地址</label><input id="epay_gateway" name="epay_gateway" type="text" class="mono" value="{{ v.epay_gateway }}" placeholder="https://pay.example.com/">
+    <div class="hint">易支付平台的网址，系统会自动拼接 submit.php。</div></div>
+  <div class="row">
+    <div class="field"><label for="epay_pid">商户 ID（pid）</label><input id="epay_pid" name="epay_pid" type="text" class="mono" value="{{ v.epay_pid }}"></div>
+    <div class="field"><label for="epay_key">商户密钥（KEY）</label><input id="epay_key" name="epay_key" type="password" class="mono" placeholder="{{ '已保存，留空不修改' if has_key else '' }}"></div>
+  </div>
+  <div class="field"><label>异步通知地址</label><div class="mono" style="user-select: all">{{ notify }}</div>
+    <div class="hint">下单时会自动带上这个地址，一般不需要在易支付后台另外填写。</div></div>
+  <div class="field"><label>可用的支付方式</label>
+    <label class="check"><input type="checkbox" name="pay_alipay" {{ 'checked' if v.pay_alipay == '1' }}> 支付宝</label>
+    <label class="check"><input type="checkbox" name="pay_wxpay" {{ 'checked' if v.pay_wxpay == '1' }}> 微信支付</label></div>
+  <div class="field"><label for="site_name">支付页显示的网站名称</label><input id="site_name" name="site_name" type="text" value="{{ v.site_name }}" style="max-width: 300px"></div>
+  <button class="btn" type="submit">保存</button>
+</form>
+
+<div class="card" style="max-width: 760px">
+  <h2>服务器配置</h2>
+  <p class="sub" style="margin-top: -6px">以下项目在服务器的 .env 文件里设置，修改后需要重启服务。</p>
+  <dl class="kv">
+    <dt>发信邮箱（SMTP）</dt><dd>{% if smtp %}<span class="good">已配置</span>{% else %}<span class="bad">未配置</span>，验证码和开通通知邮件无法发出{% endif %}</dd>
+    <dt>后台提醒邮箱</dt><dd>{{ admin_email or '未设置（ADMIN_EMAIL）' }}</dd>
+    <dt>运行模式</dt><dd>{% if dev %}<span class="warn">开发模式</span>：可以模拟付款，正式上线前请关闭（DEV_MODE=0）{% else %}正式{% endif %}</dd>
+  </dl>
+</div>
+{% endblock %}

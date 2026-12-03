@@ -1,0 +1,41 @@
+{
+  "domain": "https://macyun.top",
+  "brand": "macyun",
+  "x_default": "en",
+  "logo": "",
+  "og_image": "/assets/og.png",
+  "business": {
+    "_说明": "网站和条款里引用的公司信息、联系方式与各项时限都在这里填写，10 种语言自动生成。留空的必填项会让 site_build.py 报告「未就绪」，deploy/preflight.sh 也会拒绝上线。",
+
+    "company_name": "",
+    "company_name_latin": "",
+    "registration": "",
+    "_公司": "company_name 显示在中文和日文页脚；company_name_latin 是英文或拉丁字母写法，显示在其余语言页脚，不填就都用 company_name；registration 是公司编号或备案号，可留空。",
+
+    "support_email": "",
+    "wechat": "",
+    "telegram": "",
+    "_联系方式": "support_email 必填。wechat 和 telegram 至少填一个；telegram 填用户名，不带 @ 也可以。",
+
+    "support_hours": {"days": "daily", "from": "09:00", "to": "23:00", "utc_offset": 8},
+    "_客服时间": "days 可选 daily（每天）、weekdays（周一至周五）、always（全年无休 24 小时）；from / to 用 24 小时制；utc_offset 是时区，台湾和香港是 8。",
+
+    "bandwidth_mbps": {"down": 1000, "up": 0},
+    "_带宽": "每台机器的带宽，单位 Mbps。现在是千兆：down 1000，up 0 表示只写线路速率（千兆 / 1 Gbps）；想同时写上行，就把 up 填上，例如 100。",
+
+    "jurisdiction": "",
+    "data_region": "",
+    "effective_date": "",
+    "_法律": "jurisdiction 是条款的适用法律与争议解决方式，按公司注册地选：kh 柬埔寨法律 + 金边法院；hk 香港法律 + 香港国际仲裁中心；tw 台湾法律 + 台北地方法院；sg 新加坡法律 + 新加坡国际仲裁中心；cn 中国大陆法律 + 公司所在地法院。data_region 是网站服务器（存账户和订单数据的那台）所在地：kh / tw / hk / sg / jp / us / cn。effective_date 是条款和隐私政策的生效日期，格式 2026-12-15。",
+
+    "retention_days": 7,
+    "colocation_grace_days": 7,
+    "hosting_reply_hours": 24,
+    "outage_threshold_hours": 2,
+    "refund_window_hours": 72,
+    "refund_processing_business_days": 3,
+    "privacy_reply_days": 15,
+    "account_deletion_days": 30,
+    "_时限": "条款里承诺的各项时限（已填建议值，可改）：租期到期后数据保留天数（须与 deploy/.env 的 RETENTION_DAYS 一致）、托管费逾期宽限天数、托管申请回复时间、设备连续故障超过几小时开始补偿（按故障时长两倍顺延）、交付后因我方原因可全额退款的时限、确认退款后几个工作日内发起退款、隐私请求答复天数、注销账户后删除数据天数。"
+  }
+}

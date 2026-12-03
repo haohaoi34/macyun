@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill %}
+{% block title %}设备 #{{ d.id }}{% endblock %}
+{% block main %}
+<div class="top">
+  <div><a href="/admin/devices">← 租用中的设备</a><h1 style="margin-top: 6px">设备 #{{ d.id }} · {{ d.model }} {{ d.chip }}</h1></div>
+  <div>{{ pill(DEVICE_STATUS, d.status) }}</div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>租用信息</h2>
+    <dl class="kv">
+      <dt>客户</dt><dd><a href="/admin/users/{{ d.user_id }}">{{ d.user.email }}</a>{% if d.user.contact %} · {{ d.user.contact }}{% endif %}</dd>
+      <dt>配置</dt><dd>{{ d|spec }}</dd>
+      <dt>首个订单</dt><dd>{% if d.order %}<a class="mono" href="/admin/orders/{{ d.order.no }}">{{ d.order.no }}</a>{% endif %}</dd>
+      <dt>开始</dt><dd>{{ d.starts_at|dt }}</dd>
+      <dt>到期</dt><dd>{{ d.ends_at|dt }}</dd>
+      <dt>机器</dt><dd>{% if d.machine %}<a href="/admin/machines/{{ d.machine.id }}">{{ d.machine.label }}</a> · {{ pill(MACHINE_STATUS, d.machine.status) }}{% else %}未分配{% endif %}</dd>
+    </dl>
+    {% if d.status in ('active', 'expired') %}
+    <form method="post" class="bar" style="margin: 18px 0 0">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="ends_at">
+      <label for="ends_at" style="margin: 0">调整到期时间（北京时间）</label>
+      <input id="ends_at" name="ends_at" type="datetime-local" style="width: auto" value="{{ d.ends_at|dt('%Y-%m-%dT%H:%M') }}">
+      <button class="btn ghost small" type="submit">保存</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>AI 订阅</h2>
+    <p class="sub" style="margin-top: -6px">在这台机器上开通好之后点「标记已开通」，客户在「我的设备」里会看到已开通。</p>
+    {% if d.ai %}
+    <table>
+      {% for a in d.ai %}
+      <tr>
+        <td>{{ a.brand }} {{ a.name }}{% if a.guard %}<div class="sub">含封号包赔（48 小时内补号）</div>{% endif %}</td>
+        <td>{% if a.status == 'active' %}<span class="pill green">已开通</span>{% else %}<span class="pill orange">待开通</span>{% endif %}</td>
+        <td style="text-align: right">
+          <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="provider" value="{{ a.provider }}">
+            {% if a.status == 'active' %}<input type="hidden" name="action" value="ai_off"><button class="btn ghost small" type="submit">改回待开通</button>
+            {% else %}<input type="hidden" name="action" value="ai_on"><button class="btn small" type="submit">标记已开通</button>{% endif %}
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty">这台设备没有订购 AI 订阅。</div>{% endif %}
+  </div>
+</div>
+
+{% if d.machine %}
+<div class="card">
+  <h2>客户看到的连接信息</h2>
+  <dl class="kv">
+    <dt>IP 地址</dt><dd class="mono">{{ d.machine.ip or '—' }}</dd>
+    <dt>SSH</dt><dd class="mono">{{ d.machine.ssh_user or '—' }} / {{ d.machine.ssh_password|unseal or '—' }}</dd>
+    <dt>UU 远程</dt><dd class="mono">{{ d.machine.uu_code or '—' }} / {{ d.machine.uu_password|unseal or '—' }}</dd>
+    <dt>向日葵</dt><dd class="mono">{{ d.machine.sunlogin_id or '—' }} / {{ d.machine.sunlogin_code|unseal or '—' }}</dd>
+  </dl>
+  <p class="sub">要修改连接信息，请到 <a href="/admin/machines/{{ d.machine.id }}">机器详情</a>，保存后客户页面立即更新。</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>操作</h2>
+  {% if d.status == 'active' %}
+  <form method="post" class="bar">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="swap">
+    {% if swap %}
+    <select name="machine_id" aria-label="换到这台机器">{% for m in swap %}<option value="{{ m.id }}">{{ m.label }} · {{ m.ip or '无 IP' }}</option>{% endfor %}</select>
+    <button class="btn ghost" type="submit" data-confirm-click="换机后旧机器会变为维护中，客户的数据不会自动迁移。继续？">换到这台机器</button>
+    {% else %}<span class="sub">没有相同配置的空闲机器可以更换。</span>{% endif %}
+  </form>
+  {% endif %}
+  {% if d.status != 'released' %}
+  <form method="post" data-confirm="回收后客户将看不到连接信息，机器会进入待清理。确定回收？">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="release">
+    <button class="btn danger" type="submit">立即回收</button>
+    <span class="sub" style="margin-left: 8px">到期 7 天后系统会自动回收。</span>
+  </form>
+  {% endif %}
+</div>
+
+{% if renewals %}
+<div class="card">
+  <h2>相关订单</h2>
+  <table>{% for o in renewals %}<tr><td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td><td>{{ '续费' if o.kind == 'renew' else '新租' }}</td><td>{{ o.months }} 个月</td><td>{{ o.total_cny|cny }}</td><td>{{ pill(ORDER_STATUS, o.status) }}</td><td>{{ o.created_at|dt }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+{% endblock %}

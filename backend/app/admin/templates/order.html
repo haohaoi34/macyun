@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill, ai_list %}
+{% block title %}订单 {{ o.no }}{% endblock %}
+{% block main %}
+<div class="top">
+  <div><a href="/admin/orders">← 订单</a><h1 style="margin-top: 6px" class="mono">{{ o.no }}</h1></div>
+  <div>{{ pill(ORDER_STATUS, o.status) }}</div>
+</div>
+
+{% if o.status == 'preorder' %}
+<div class="card" style="border: 2px solid #ffb35c">
+  <h2>预定订单 · 最晚 {{ o.deadline_at|dt }} 前开通 <span class="warn">（{{ o.deadline_at|left }}）</span></h2>
+  {% if free %}
+  <form method="post" class="bar" style="margin: 0">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="assign">
+    <select name="machine_id" aria-label="选择机器">{% for m in free %}<option value="{{ m.id }}">{{ m.label }} · {{ m.ip or '无 IP' }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">分配这台机器并开通</button>
+  </form>
+  {% else %}
+  <p>现在没有相同配置的空闲机器。<a href="/admin/machines/new?spec={{ o.spec_key|urlencode }}">添加一台这个配置的机器</a>，保存后系统会自动分配给最早付款的预定订单。</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="two">
+  <div class="card">
+    <h2>订单信息</h2>
+    <dl class="kv">
+      <dt>客户</dt><dd><a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a></dd>
+      <dt>联系方式</dt><dd>{{ o.contact or '—' }}</dd>
+      <dt>类型</dt><dd>{{ '续费' if o.kind == 'renew' else '新租' }}{% if o.device_id %} · <a href="/admin/devices/{{ o.device_id }}">设备 #{{ o.device_id }}</a>{% endif %}</dd>
+      <dt>配置</dt><dd>{{ o|spec }}</dd>
+      <dt>租期</dt><dd>{{ o.months }} 个月</dd>
+      <dt>AI 订阅</dt><dd>{{ ai_list(o.ai) }}</dd>
+      <dt>客户备注</dt><dd>{{ o.note or '—' }}</dd>
+      <dt>语言</dt><dd>{{ o.lang }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>金额</h2>
+    <dl class="kv">
+      <dt>机器月租</dt><dd>{{ o.machine_monthly|usd }} / 月</dd>
+      <dt>机器租金</dt><dd>{{ o.rent|usd }}<span class="sub">（已含长租优惠）</span></dd>
+      <dt>折扣码</dt><dd>{% if o.discount_code %}{{ o.discount_code }} · −{{ o.discount|usd }}{% else %}—{% endif %}</dd>
+      <dt>AI 订阅</dt><dd>{{ o.ai_monthly|usd }} / 月 × {{ o.months }}</dd>
+      <dt>应付</dt><dd><b>{{ o.total|usd }}</b></dd>
+      <dt>实收人民币</dt><dd><b>{{ o.total_cny|cny }}</b> <span class="sub">（汇率 {{ o.rate }}）</span></dd>
+      <dt>支付方式</dt><dd>{{ '支付宝' if o.pay_method == 'alipay' else '微信支付' }}</dd>
+      <dt>交易号</dt><dd class="mono">{{ o.trade_no or '—' }}</dd>
+      <dt>下单</dt><dd>{{ o.created_at|dt }}</dd>
+      <dt>付款</dt><dd>{{ o.paid_at|dt }}</dd>
+      <dt>开通</dt><dd>{{ o.delivered_at|dt }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <h2>操作</h2>
+  <div class="actions">
+    {% if o.status in ('unpaid', 'cancelled') %}
+    <form class="inline" method="post" data-confirm="只在确认已经收到这笔钱（例如线下转账）时使用。确认后会立即自动开通。继续？">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="mark_paid">
+      <input type="hidden" name="remark" value="后台手动确认收款">
+      <button class="btn ghost" type="submit">手动确认收款</button></form>
+    {% endif %}
+    {% if o.status == 'unpaid' %}
+    <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel">
+      <button class="btn ghost" type="submit">取消订单</button></form>
+    {% endif %}
+    {% if o.status in ('preorder', 'delivered') %}
+    <form class="inline" method="post" data-confirm="标记退款前，请先在支付平台完成退款。新租订单标记退款后，对应机器会收回并进入待清理。继续？">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="refund">
+      <button class="btn danger" type="submit">标记为已退款</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{% if log %}
+<div class="card">
+  <h2>记录</h2>
+  <table>{% for l in log %}<tr><td style="width: 170px">{{ l.created_at|dt }}</td><td>{{ l.action }}</td><td>{{ l.actor.email if l.actor else '系统' }}</td><td>{{ l.detail or '' }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+{% endblock %}

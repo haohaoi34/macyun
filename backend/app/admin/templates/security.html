@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}账户安全{% endblock %}
+{% block main %}
+<div class="top"><h1>账户安全</h1></div>
+{% if not me.totp_enabled %}
+<div class="card" style="max-width: 760px">
+  <h2>开启两步验证</h2>
+  {% if required %}<p class="warn" style="margin-top: -6px">服务器要求所有管理员开启两步验证，完成后才能使用后台其他页面。</p>{% endif %}
+  <p>后台能看到所有客户机器的密码和远程验证码。开启两步验证后，即使密码泄露，没有你的手机也无法登录。</p>
+  <ol style="padding-left: 20px; line-height: 1.8">
+    <li>在手机上打开验证器 App（iPhone 自带的「密码」App、Google Authenticator、Microsoft Authenticator、1Password 都可以）。</li>
+    <li>扫描下面的二维码；不能扫码时，手动输入密钥。</li>
+    <li>输入 App 里显示的 6 位数字，点「开启」。</li>
+  </ol>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin: 18px 0">
+    <div style="background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px">{{ qr }}</div>
+    <div><label>密钥</label><div class="mono" style="font-size: 16px; user-select: all; overflow-wrap: anywhere; max-width: 320px">{{ secret }}</div>
+      <div class="hint sub" style="margin-top: 6px">账户：{{ me.email }} · 类型：基于时间（TOTP）</div></div>
+  </div>
+  <form method="post" class="bar" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="enable">
+    <input name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码" required style="width: 160px" aria-label="验证码">
+    <button class="btn" type="submit">开启</button>
+  </form>
+</div>
+{% else %}
+<div class="card" style="max-width: 760px">
+  <h2>两步验证 <span class="pill green">已开启</span></h2>
+  <p class="sub">登录后台时需要输入验证器 App 里的 6 位数字。换手机前，请先在新手机上设置好，或让其他管理员在服务器上执行 <span class="mono">python -m app.cli reset-2fa 你的邮箱</span> 重置。</p>
+  {% if not required %}
+  <form method="post" class="bar" data-confirm="关闭后只用密码就能登录后台，确定关闭？" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="disable">
+    <input name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码" required style="width: 160px" aria-label="验证码">
+    <button class="btn danger" type="submit">关闭两步验证</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+<div class="card" style="max-width: 760px">
+  <h2>登录中的设备</h2>
+  <table>
+    {% for s in sessions %}
+    <tr><td>{{ s.created_at|dt }}</td><td class="mono">{{ s.ip }}</td><td class="sub">{{ (s.user_agent or '')[:80] }}</td><td>{% if s.id == current %}<span class="pill blue">当前</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  <form method="post" style="margin-top: 14px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="logout_others">
+    <button class="btn ghost small" type="submit">退出其他设备上的登录</button>
+  </form>
+</div>
+{% endblock %}

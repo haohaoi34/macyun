@@ -1,0 +1,148 @@
+# Pages juridiques en français. Registre habituel des conditions générales ; les mentions entre crochets restent à compléter.
+L1 Informations légales
+L2 Conditions d’utilisation.
+L3 Dernière mise à jour : [date d’entrée en vigueur]
+L4 Les présentes conditions précisent vos droits et obligations, ainsi que les nôtres, lorsque vous utilisez les services de location, de colocation et d’activation d’abonnements IA de macyun.
+L5 1. Les services
+L6 macyun (ci-après « nous ») propose sur ce site les services suivants : la location au mois de Mac mini et de Mac Studio physiques ; la colocation de Mac ou de PC de bureau appartenant au client ; et l’activation d’abonnements IA ajoutés à une location.
+L7 Les appareils loués ou hébergés se trouvent dans un datacenter à Phnom Penh, au Cambodge. Chaque appareil est raccordé à sa propre ligne haut débit résidentielle et reçoit une adresse IP dédiée.
+L8 En créant un compte, en passant commande ou en envoyant une demande de colocation sur ce site, vous reconnaissez avoir lu et accepté les présentes conditions, la Politique de confidentialité et la Politique de remboursement.
+L9 2. Votre compte
+L10 Vous devez avoir au moins 18 ans et être habilité à utiliser les services pour vous-même ou pour la société que vous représentez.
+L12 Vous êtes responsable de la sécurité de votre compte et de votre mot de passe. Toute action effectuée depuis votre compte est réputée effectuée par vous. Si vous constatez qu’un tiers utilise votre compte, contactez-nous sans délai.
+L13 3. Commandes, prix et paiement
+L14 Le prix est celui affiché sur la page de commande ; il est réglé en une fois, d’avance, pour la durée choisie. Le loyer mensuel comprend l’électricité et le réseau, sans frais supplémentaires.
+L15 Nous encaissons les paiements par l’intermédiaire de prestataires de paiement tiers ; nous acceptons actuellement Alipay et WeChat Pay. La commande prend effet une fois le paiement validé.
+L16 Toute commande non payée dans les 30 minutes est annulée automatiquement.
+L17 4. Mise en service et livraison
+L20 Merci de modifier le mot de passe initial dès votre première connexion.
+L21 5. Renouvellement, échéance et données
+L22 Vous pouvez renouveler la location dans « Mes appareils » à tout moment avant l’échéance.
+L23 À défaut de renouvellement à l’échéance, l’accès à l’appareil est coupé et vos données sont conservées [jours de conservation] jours ; un renouvellement pendant ce délai rétablit l’accès. Passé ce délai, nous effaçons l’intégralité du disque et récupérons l’appareil ; les données ne peuvent plus être restaurées.
+L24 La sauvegarde des données présentes sur l’appareil vous incombe. Nous ne sommes pas responsables de la perte de données non sauvegardées.
+L25 6. Règles d’utilisation
+L26 Vous disposez des droits d’administrateur sur l’appareil loué ou hébergé et pouvez y installer des logiciels et configurer le système. Vous ne pouvez toutefois pas l’utiliser pour :
+L27 toute activité contraire aux lois et règlements applicables ;
+L28 des attaques réseau, des scans de ports, l’envoi de spam ou la diffusion de logiciels malveillants ;
+L29 porter atteinte à la propriété intellectuelle, à la vie privée ou aux autres droits de tiers ;
+L30 sous-louer ou revendre l’appareil à un tiers sans notre accord écrit ;
+L31 modifier le matériel, flasher le firmware ou effectuer toute opération susceptible d’endommager l’appareil.
+L32 Vous devez respecter les conditions de licence du système d’exploitation et des logiciels exécutés sur l’appareil.
+L33 En cas de manquement au présent article, nous pouvons suspendre ou résilier le service après vous en avoir informé. Dans les cas graves, les sommes déjà versées ne sont pas remboursées.
+L34 7. Réseau et disponibilité
+L35 Chaque appareil utilise une ligne haut débit résidentielle dédiée et une adresse IP dédiée. Le débit réel dépend du réseau de l’opérateur ; le débit de référence est celui indiqué sur la page de commande ou confirmé par l’assistance : [débit descendant / montant].
+L36 Nous faisons tout notre possible pour maintenir les appareils en ligne 24 h/24. Les opérations de maintenance planifiées sont annoncées à l’avance. En cas de coupure de courant, de panne réseau ou de défaillance matérielle, nous rétablissons le service au plus vite ; si le matériel ne peut pas être réparé, nous le remplaçons par un appareil de configuration équivalente.
+L155 Si un appareil reste indisponible de façon continue pendant plus de [seuil d’interruption] pour une raison qui nous est imputable, nous prolongeons la durée de location du double de la durée d’indisponibilité ; si vous le préférez, nous vous remboursons plutôt cette période, au prorata des jours concernés.
+L38 8. Colocation
+L39 L’appareil hébergé reste à tout moment votre propriété. Avant l’envoi, sauvegardez vos données et assurez le colis. Les dommages ou pertes survenus pendant le transport sont traités entre le transporteur et l’expéditeur, selon les conditions de transport.
+L40 À réception, nous vérifions l’aspect extérieur de l’appareil et sa mise sous tension, et nous vous contactons d’abord en cas d’anomalie. La période de colocation débute une fois l’appareil installé et les informations de connexion envoyées.
+L156 La colocation est facturée au mois et comprend la ligne, l’IP dédiée et l’électricité. À la fin de la colocation, nous renvoyons l’appareil à l’adresse que vous indiquez ; les frais d’expédition sont à votre charge.
+L42 En cas de retard de paiement de plus de [jours de tolérance] jours, nous pouvons mettre l’appareil hors ligne et suspendre le service jusqu’au règlement des sommes dues.
+L43 9. Activation d’abonnements IA
+L44 Les abonnements ChatGPT, Claude et Gemini ajoutés à une commande sont fournis respectivement par OpenAI, Anthropic et Google. Nous nous chargeons uniquement de leur activation et de leur renouvellement pour votre compte ; nous ne sommes pas le fournisseur de ces services.
+L45 L’utilisation de ces services est soumise aux conditions et aux règles d’usage du fournisseur concerné. Les fonctionnalités, les quotas, la disponibilité géographique ainsi que la suspension ou la résiliation des comptes relèvent du fournisseur.
+L157 Si un fournisseur modifie ses prix, ses fonctionnalités ou ses règles au point qu’un abonnement ne peut plus se poursuivre, nous vous en informons et vous remboursons, au prorata des jours restants, la part non utilisée de l’abonnement et de la garantie contre la suspension.
+L47 10. Vie privée et limites d’accès
+L48 Nous ne consultons ni n’enregistrons votre écran, nous n’enregistrons pas vos saisies au clavier et nous n’accédons pas aux fichiers de l’appareil.
+L49 Si une intervention de maintenance exige de se connecter à votre système, nous vous demandons votre accord au préalable.
+L50 La Politique de confidentialité explique comment nous collectons et utilisons les informations de votre compte et de vos commandes.
+L51 11. Remboursements
+L52 Les conditions, les montants et les modalités de remboursement sont définis dans la Politique de remboursement.
+L53 12. Limitation de responsabilité
+L54 Dans les limites autorisées par la loi, nous ne sommes pas responsables des dommages indirects, des pertes de données ou des pertes de bénéfices résultant de l’utilisation des services ou de l’impossibilité de les utiliser.
+L55 Notre responsabilité totale envers vous est limitée aux sommes que vous avez payées pour la commande concernée.
+L56 13. Modification et résiliation
+L57 Nous pouvons mettre à jour les présentes conditions. En cas de modification importante, nous vous en informons à l’avance sur le site ou par e-mail. Le fait de continuer à utiliser les services après l’entrée en vigueur d’une modification vaut acceptation des conditions mises à jour.
+L58 Vous pouvez cesser d’utiliser les services et demander la suppression de votre compte à tout moment. Nous pouvons également mettre fin aux services en cas de manquement grave aux présentes conditions.
+L59 14. Droit applicable et litiges
+L60 Les présentes conditions sont régies par [droit applicable]. Les parties s’efforcent d’abord de régler à l’amiable tout litige né des présentes conditions ; à défaut, le litige est soumis à [tribunal compétent ou organisme d’arbitrage].
+L61 15. Nous contacter
+L62 Pour toute question sur les présentes conditions, écrivez-nous à [e-mail de l’assistance].
+L63 Politique de confidentialité.
+L64 Cette politique explique quelles informations nous collectons, comment nous les utilisons et ce que nous ne faisons jamais.
+L65 1. Les informations que nous collectons
+L66 Pour fournir les services, nous collectons les informations suivantes :
+L67 informations de compte : l’adresse e-mail d’inscription et votre mot de passe sous forme chiffrée ;
+L68 coordonnées : l’identifiant WeChat ou le compte Telegram saisi lors d’une commande ou d’une demande de colocation ;
+L69 informations de commande : configuration choisie, durée, montant, mode et état du paiement ;
+L70 informations de colocation : modèle et nombre d’appareils, ainsi que l’adresse et le numéro de téléphone nécessaires au retour de l’appareil ;
+L71 informations techniques : date et heure de connexion à ce site, adresse IP et type de navigateur, ainsi que l’état en ligne de votre appareil.
+L72 Les paiements sont traités par des prestataires de paiement tiers. Nous ne recevons que le résultat du paiement et le numéro de transaction ; nous n’obtenons ni ne conservons les informations de votre compte Alipay, WeChat ou de votre carte bancaire.
+L73 2. Ce que nous ne collectons pas
+L74 L’appareil que vous louez ou nous confiez est entièrement sous votre contrôle. Nous ne consultons ni n’enregistrons l’écran, nous n’enregistrons pas les saisies au clavier, nous ne lisons pas les fichiers de l’appareil et nous ne surveillons pas les programmes que vous exécutez.
+L75 Notre équipe ne se connecte à votre système que si vous avez demandé une intervention et donné votre accord exprès, et elle se limite à ce que vous avez demandé.
+L76 3. L’utilisation des informations
+L77 mettre en service, livrer et maintenir les services que vous avez achetés ;
+L79 traiter les tickets, les remboursements et les demandes d’assistance ;
+L80 diagnostiquer les pannes et assurer la sécurité du site et des appareils ;
+L81 respecter les obligations prévues par la loi.
+L82 Nous n’utilisons pas vos données personnelles à d’autres fins que celles énumérées ci-dessus et nous ne les vendons pas.
+L83 4. Le partage des informations
+L84 Nous ne communiquons à des tiers que les informations nécessaires, et uniquement dans les cas suivants :
+L85 prestataires de paiement : le numéro et le montant de la commande, nécessaires à l’encaissement et au remboursement ;
+L86 transporteurs : le nom du destinataire, l’adresse et le numéro de téléphone nécessaires au retour d’un appareil hébergé ;
+L87 fournisseurs de services d’IA : lorsque vous ajoutez un abonnement IA, les informations de compte nécessaires à son activation ;
+L88 obligations légales : lorsque la loi, un tribunal ou une autorité publique l’exige valablement.
+L89 5. Conservation et sécurité
+L90 Les informations de votre compte et de vos commandes sont stockées sur des serveurs situés [lieu de stockage des données]. Nous les conservons tant que votre compte existe ; après sa suppression, tout est effacé sous [délai de suppression], à l’exception des données de transaction que la loi nous impose de conserver.
+L91 À la fin d’une location ou d’une colocation : le disque d’un appareil loué est entièrement effacé avant toute nouvelle location ; un appareil hébergé est renvoyé tel quel et nous ne conservons aucune des données qu’il contient.
+L92 Nous protégeons vos informations par des mesures telles que le contrôle des accès et le chiffrement des échanges. En cas d’incident de sécurité susceptible de vous concerner, nous vous en informons rapidement.
+L93 6. Vos droits
+L94 Vous pouvez consulter et modifier votre adresse e-mail et votre mot de passe dans les réglages du compte, sous « Mes appareils ». Vous pouvez aussi nous contacter pour :
+L95 savoir quelles informations nous détenons à votre sujet ;
+L96 faire rectifier des informations inexactes ;
+L97 faire supprimer vos informations ou votre compte ;
+L98 retirer un consentement donné précédemment.
+L99 Nous répondons à votre demande sous [délai de réponse aux demandes].
+L100 Ce site utilise des cookies pour maintenir votre connexion et conserver l’avancement de votre commande. Nous n’utilisons aucun cookie tiers de publicité ou de suivi. Vous pouvez supprimer ou bloquer les cookies dans votre navigateur, mais il se peut alors que vous ne puissiez plus vous connecter ni commander.
+L101 8. Mineurs
+L102 Les services s’adressent aux personnes âgées d’au moins 18 ans. Nous ne collectons pas sciemment de données personnelles concernant des mineurs.
+L103 9. Mises à jour de cette politique
+L104 En cas de modification, nous publions la nouvelle version sur cette page et mettons à jour la date indiquée en haut. Les modifications importantes vous sont également signalées par e-mail.
+L105 10. Nous contacter
+L106 Pour toute question sur cette politique ou sur vos données personnelles, écrivez-nous à [e-mail de l’assistance].
+L107 Politique de remboursement.
+L108 Cette politique précise dans quels cas un remboursement est possible, quel en est le montant et comment le demander.
+L109 1. Champ d’application
+L110 Cette politique s’applique à la location d’appareils, à la colocation d’appareils et à l’activation d’abonnements IA achetées sur ce site.
+L111 2. Annulation avant livraison
+L112 Après le paiement et avant la livraison de l’appareil, vous pouvez annuler la commande à tout moment ; nous vous remboursons intégralement.
+L113 3. Remboursement après livraison
+L114 Dans un délai de [délai de remboursement sans motif] après la livraison, si l’appareil ne peut pas être utilisé normalement pour une raison qui nous est imputable et que nous ne résolvons pas le problème rapidement, nous vous remboursons intégralement.
+L115 Dans les autres cas, si vous demandez à mettre fin à la location après la livraison, le remboursement est calculé ainsi :
+L158 la durée déjà utilisée est facturée à la journée, sur la base de 1/30 du tarif mensuel de cette configuration, toute journée commencée étant comptée en entier ;
+L117 le solde, déduction faite de la partie utilisée, vous est remboursé ;
+L118 pour les commandes bénéficiant d’une remise trimestrielle, semestrielle ou annuelle, la partie utilisée est recalculée au tarif mensuel.
+L119 4. Cas sans remboursement
+L120 le service a été suspendu ou résilié à la suite d’un manquement aux règles d’utilisation des Conditions d’utilisation ;
+L121 la durée de location est déjà arrivée à son terme ;
+L122 les problèmes de système ou de données résultent de vos propres manipulations.
+L123 5. Colocation
+L124 L’envoi d’une demande de colocation est gratuit.
+L125 Si vous annulez après le paiement et avant l’expédition de l’appareil, nous vous remboursons intégralement. Si vous mettez fin à la colocation après l’installation de l’appareil, le mois en cours n’est pas remboursé et les mois suivants payés d’avance le sont intégralement.
+L126 6. Abonnements IA
+L127 Si vous annulez avant l’activation d’un abonnement IA, nous vous remboursons intégralement.
+L128 Une fois l’abonnement activé, le montant de la période en cours a été versé au fournisseur et n’est pas remboursable ; les mois suivants payés d’avance et non encore activés sont remboursés intégralement.
+L129 7. Mode et délai de remboursement
+L130 Le remboursement est effectué par le moyen de paiement utilisé à l’origine. Nous le lançons sous [délai de traitement] après validation ; la date de réception dépend du prestataire de paiement.
+L131 8. Comment faire la demande
+L132 Connectez-vous, retrouvez la commande concernée dans « Mes appareils » et ouvrez un ticket, ou écrivez-nous à [e-mail de l’assistance] en indiquant le numéro de commande et le motif du remboursement.
+L133 7. Cookies
+L134 La garantie contre la suspension est un service complémentaire des abonnements IA. Elle peut être ajoutée à chaque abonnement séparément lors de la configuration, au prix affiché sur la page de commande.
+L137 Pour les abonnements sans garantie contre la suspension, nous ne sommes pas responsables des pertes causées par la suspension du compte par le fournisseur.
+L138 Les frais de la garantie contre la suspension suivent l’abonnement concerné : en cas d’annulation avant l’activation de l’abonnement, ils sont intégralement remboursés ; après l’activation, les frais de la période en cours ne sont pas remboursables, et les mois suivants payés d’avance et non commencés sont remboursés intégralement.
+L145 Si, pendant l’abonnement, le fournisseur suspend le compte d’un abonnement assorti de la garantie contre la suspension, nous vous fournissons gratuitement, sous 48 heures, un nouveau compte de même formule, utilisable jusqu’à la fin de la période initiale.
+L140 La garantie contre la suspension couvre uniquement l’utilisation normale du compte pour le développement logiciel sur cette machine. Ne sont pas couverts :
+L141 la connexion au compte ou son utilisation sur tout autre appareil que cette machine (le compte ne peut être utilisé que sur cette machine) ;
+L142 son utilisation pour la distillation de modèles, ou le contournement des mesures de sécurité du fournisseur par jailbreak ou tout autre moyen ;
+L143 toute autre utilisation contraire aux règles d’usage du fournisseur ;
+L144 tout travail autre que la programmation, c’est-à-dire toute utilisation sans rapport avec l’écriture et le débogage de code.
+L146 Merci de fournir une adresse e-mail et des coordonnées valides. Les codes de vérification, les avis de mise en service et les factures sont envoyés à l’adresse e-mail de votre compte.
+L147 Les prix affichés sur ce site sont exprimés en dollars américains. Au moment du paiement, le montant est converti en yuans chinois (CNY) au taux de change affiché sur la page de commande à cet instant ; une fois la commande créée, le montant dû ne varie plus avec le taux de change.
+L148 Les codes promo ne s’appliquent qu’à la location de la machine et ne peuvent pas être utilisés pour les abonnements IA ni pour la garantie contre la suspension. Un seul code promo peut être utilisé par commande. La durée de validité, les modèles concernés, la durée minimale de location et le nombre d’utilisations de chaque code sont ceux indiqués lors de sa diffusion.
+L149 Après le paiement, si la configuration choisie est en stock, le système vous attribue automatiquement un appareil et le met en service immédiatement. Dans le cas contraire, la commande devient une précommande et nous terminons la mise en service dans les 72 heures suivant le paiement.
+L150 Une fois la mise en service terminée, l’adresse IP, l’identifiant et le mot de passe SSH ainsi que les informations de connexion UU Remote (UU远程) et Sunlogin (向日葵) s’affichent dans « Mes appareils », et nous vous en informons par e-mail. L’affichage de ces informations dans « Mes appareils » vaut livraison ; la durée de location court à compter de ce jour, et le temps d’attente d’une précommande n’est pas décompté.
+L151 Nous activons les abonnements directement sur l’appareil que vous louez ; vous pouvez suivre leur avancement dans « Mes appareils ».
+L152 envoyer les codes de vérification, les avis de mise en service, les rappels d’échéance et les factures ;
+L153 Si une précommande n’est pas mise en service dans les 72 heures suivant le paiement, vous pouvez continuer à attendre ou demander un remboursement intégral.
+L154 Le remboursement est calculé sur le montant réellement payé en CNY ; pour les commandes avec code promo, sur le montant payé après remise.

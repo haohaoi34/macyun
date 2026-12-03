@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}折扣码{% endblock %}
+{% block main %}
+<div class="top"><h1>折扣码</h1><a class="btn" href="/admin/discounts/new">新建折扣码</a></div>
+<p class="sub" style="margin-top: -8px">折扣码只抵扣机器租金，不抵扣 AI 订阅和封号包赔；使用次数在付款成功后才计入。</p>
+<div class="card">
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>折扣码</th><th>优惠</th><th>适用</th><th>有效期</th><th>已用 / 上限</th><th>每人</th><th>累计抵扣</th><th>状态</th></tr>
+    {% for d in rows %}
+    {% set expired = d.ends_at and d.ends_at < t %}
+    <tr>
+      <td class="mono"><a href="/admin/discounts/{{ d.id }}">{{ d.code }}</a>{% if d.note %}<div class="sub" style="font-family: inherit">{{ d.note[:40] }}</div>{% endif %}</td>
+      <td>{% if d.kind == 'percent' %}机器租金 {{ d.value }}% off{% else %}减 {{ d.value|usd }}{% endif %}</td>
+      <td>{{ d.model or '全部机型' }}{% if d.min_months > 1 %} · {{ d.min_months }} 个月起{% endif %}{% if d.new_orders_only %} · 仅新租{% endif %}</td>
+      <td>{{ d.starts_at|dt('%Y-%m-%d') if d.starts_at else '即日' }} 至 {{ d.ends_at|dt('%Y-%m-%d') if d.ends_at else '长期' }}</td>
+      <td>{{ d.used_count }} / {{ d.max_uses if d.max_uses is not none else '不限' }}</td>
+      <td>{{ d.per_user if d.per_user is not none else '不限' }}</td>
+      <td>{{ (saved.get(d.code) or 0)|usd }}</td>
+      <td>{% if not d.active %}<span class="pill gray">已停用</span>{% elif expired %}<span class="pill red">已过期</span>{% elif d.max_uses is not none and d.used_count >= d.max_uses %}<span class="pill orange">已用完</span>{% else %}<span class="pill green">可用</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有折扣码。</div>{% endif %}
+</div>
+{% endblock %}

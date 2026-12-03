@@ -1,0 +1,75 @@
+# HTTPS (certificates are obtained automatically), the static site from /srv/dist, /api and /admin to the back end.
+# SITE_HOST is the address search engines should see (the "domain" in tools/site.config.json, e.g. www.example.com);
+# SITE_ALT_HOST is the other spelling (e.g. example.com) and is redirected to it.
+{
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 30s
+			write 60s
+			idle 2m
+		}
+	}
+}
+
+{$SITE_ALT_HOST} {
+	redir https://{$SITE_HOST}{uri} 308
+}
+
+{$SITE_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy same-origin
+		-Server
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy app:8000
+	}
+
+	handle /admin* {
+		request_body {
+			max_size 256KB
+		}
+		reverse_proxy app:8000
+	}
+
+	handle {
+		root * /srv/dist
+		redir / /en/ 301
+
+		# Pages carry their own script policy (a <meta> CSP with script hashes); framing is refused here.
+		header X-Frame-Options DENY
+		header Content-Security-Policy "frame-ancestors 'none'"
+
+		# site.css and site.js are linked with ?v=<content hash>: cache them for a year. Pages: 5 minutes.
+		@versioned query v=*
+		header @versioned Cache-Control "public, max-age=31536000, immutable"
+		@assets {
+			path /assets/* /favicon.ico
+			not query v=*
+		}
+		header @assets Cache-Control "public, max-age=86400"
+		@pages not path /assets/* /favicon.ico
+		header @pages Cache-Control "public, max-age=300"
+
+		file_server
+	}
+
+	handle_errors {
+		@missing expression {err.status_code} == 404
+		handle @missing {
+			root * /srv/dist
+			rewrite * /404.html
+			file_server
+		}
+	}
+}
