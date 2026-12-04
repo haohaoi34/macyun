@@ -25,7 +25,7 @@
 13 Mac Studio vu de face
 14 Votre propre ordinateur peut aussi s’installer chez nous.
 15 Demander une colocation
-16 Vue de notre datacenter à Phnom Penh
+16 Baies de serveurs (photo d’illustration)
 17 Ligne 1 Gbit/s et IP dédiées.
 18 Chaque machine a sa propre ligne et sa propre adresse, sans aucun partage.
 19 Haut débit
@@ -49,8 +49,8 @@
 37 Conditions d’utilisation
 38 Politique de confidentialité
 39 Politique de remboursement
-40 macyun est un service indépendant de location et de colocation de matériel. Il n’est ni affilié à Apple, OpenAI, Anthropic ou Google, ni approuvé ou sponsorisé par ces sociétés. Les noms de produits et les marques appartiennent à leurs propriétaires respectifs.
-41 © 2026 macyun · [Raison sociale / n° d’immatriculation]
+40 MacYun est un service indépendant de location et de colocation de matériel. Il n’est ni affilié à Apple, OpenAI, Anthropic ou Google, ni approuvé ou sponsorisé par ces sociétés. Les noms de produits et les marques appartiennent à leurs propriétaires respectifs.
+41 © 2026 MacYun · [Raison sociale / n° d’immatriculation]
 42 Navigation principale
 43 Choisir la langue
 44 En savoir plus sur le Mac mini
@@ -132,7 +132,7 @@
 124 Votre ordinateur s’installe dans un datacenter à Phnom Penh.
 125 Nous hébergeons les Mac comme les PC de bureau. Ligne haut débit résidentielle dédiée, IP dédiée, en ligne 24 h/24.
 126 À partir de {p1} par mois, ligne, IP et électricité comprises
-127 Appareils de clients hébergés dans notre datacenter
+127 Allée d’un centre de données (photo d’illustration)
 128 Ce que nous pouvons héberger.
 129 Mac mini, Mac Studio et autres Mac de bureau. Compacts et peu gourmands en énergie, ils sont faits pour rester en ligne longtemps.
 130 PC de bureau
@@ -351,7 +351,7 @@
 @apply.hint_quote Nous vous envoyons un devis après réception de votre demande.
 @apply.units one={n} appareil|other={n} appareils
 @pay.amount_paid Montant payé
-@pay.title_pending En attente de paiement.
+@pay.title_pending En attente de paiement
 @pay.sub_pending Merci de finaliser le paiement dans les 30 minutes. Passé ce délai, la commande est annulée automatiquement.
 @pay.amount_due Montant à payer
 @pay.foot_pending Vous avez déjà payé ? La page se met à jour d’elle-même dès que nous recevons le résultat.
@@ -393,31 +393,31 @@
 @faq.8.a Oui. Les conditions figurent sur la page « Politique de remboursement ». Une annulation avant livraison et un remboursement après livraison ne sont pas traités de la même façon.
 @faq.9.q Pouvez-vous héberger mon propre ordinateur ?
 @faq.9.a Oui. Envoyez votre Mac ou votre PC de bureau à notre datacenter à Phnom Penh : il bénéficie de la même ligne haut débit résidentielle dédiée et d’une IP dédiée. La demande se fait sur la page « Colocation ».
-@meta.home.title Location de Mac mini dédié en bare metal – macyun
+@meta.home.title Location de Mac mini dédié en bare metal – MacYun
 @meta.home.desc Louez au mois un Mac mini ou un Mac Studio dédié : des machines bare metal à Phnom Penh, au Cambodge, chacune avec sa ligne 1 Gbit/s et son IP dédiée.
-@meta.mini.title Louer un Mac mini bare metal : M4, M6, M5 Pro – macyun
+@meta.mini.title Louer un Mac mini bare metal : M4, M6, M5 Pro – MacYun
 @meta.mini.desc Location de Mac mini au mois : une machine physique bare metal rien que pour vous, pas une VM. M4, M6 ou M5 Pro, ligne résidentielle et IP dédiées.
-@meta.studio.title Louer un Mac Studio bare metal : M5 Max, Ultra – macyun
+@meta.studio.title Louer un Mac Studio bare metal : M5 Max, Ultra – MacYun
 @meta.studio.desc Location de Mac Studio au mois : dédié, bare metal, jusqu’à 512 Go de mémoire pour les LLM en local, le rendu et les gros projets. Ligne et IP dédiées.
-@meta.hosting.title Colocation de Mac à Phnom Penh, 1 Gbit/s – macyun
+@meta.hosting.title Colocation de Mac à Phnom Penh, 1 Gbit/s – MacYun
 @meta.hosting.desc Hébergez votre Mac mini, Mac Studio ou PC de bureau dans notre datacenter à Phnom Penh, avec ligne résidentielle et IP dédiées. Électricité comprise, au mois.
-@meta.support.title Assistance : se connecter à son Mac et FAQ – macyun
+@meta.support.title Assistance : se connecter à son Mac et FAQ – MacYun
 @meta.support.desc Connectez-vous à votre Mac loué via Partage d’écran, SSH, UU Remote ou Sunlogin. Réponses sur l’IP dédiée, le paiement, la mise en service, le remboursement.
-@meta.cfg_mini.title Configurer un Mac mini : puce, mémoire, SSD – macyun
+@meta.cfg_mini.title Configurer un Mac mini : puce, mémoire, SSD – MacYun
 @meta.cfg_mini.desc Composez le Mac mini que vous voulez louer : M4, M6 ou M5 Pro, mémoire, stockage et durée, avec le prix mensuel en direct. Machine, ligne et IP dédiées.
-@meta.cfg_studio.title Configurer un Mac Studio : M5 Max ou Ultra – macyun
+@meta.cfg_studio.title Configurer un Mac Studio : M5 Max ou Ultra – MacYun
 @meta.cfg_studio.desc Composez le Mac Studio que vous voulez louer : M5 Max ou M5 Ultra, cœurs, mémoire, stockage et durée, avec le prix mensuel en direct. Machine et IP dédiées.
-@meta.terms.title Conditions d’utilisation – macyun
-@meta.terms.desc Conditions de la location de Mac mini et Mac Studio et de la colocation chez macyun : compte, commande, paiement, livraison, renouvellement, responsabilité.
-@meta.privacy.title Politique de confidentialité – macyun
-@meta.privacy.desc Ce que macyun collecte, comment ces données sont utilisées et conservées, ce que nous ne regardons jamais sur votre machine, et vos droits.
-@meta.refund.title Politique de remboursement – macyun
-@meta.refund.desc Quand macyun rembourse la location, les abonnements IA et la colocation : annulation avant livraison, remboursement après livraison, démarche à suivre.
-@title.apply Demander une colocation – macyun
-@title.pay Suivi de la commande – macyun
-@title.account Mes appareils – macyun
-@title.login Connexion – macyun
-@title.register Créer un compte – macyun
+@meta.terms.title Conditions d’utilisation – MacYun
+@meta.terms.desc Conditions de la location de Mac mini et Mac Studio et de la colocation chez MacYun : compte, commande, paiement, livraison, renouvellement, responsabilité.
+@meta.privacy.title Politique de confidentialité – MacYun
+@meta.privacy.desc Ce que MacYun collecte, comment ces données sont utilisées et conservées, ce que nous ne regardons jamais sur votre machine, et vos droits.
+@meta.refund.title Politique de remboursement – MacYun
+@meta.refund.desc Quand MacYun rembourse la location, les abonnements IA et la colocation : annulation avant livraison, remboursement après livraison, démarche à suivre.
+@title.apply Demander une colocation – MacYun
+@title.pay Suivi de la commande – MacYun
+@title.account Mes appareils – MacYun
+@title.login Connexion – MacYun
+@title.register Créer un compte – MacYun
 @banner Cette page existe en français.
 @banner_yes Passer au français
 @banner_no Non merci
@@ -496,7 +496,7 @@
 @acct.err_not_found Élément introuvable. Actualisez la page.
 @acct.submitting Envoi…
 @acct.loading Chargement…
-@acct.reset_title Réinitialiser le mot de passe.
+@acct.reset_title Réinitialiser le mot de passe
 @acct.reset_sub Choisissez un nouveau mot de passe grâce à un code envoyé par e-mail.
 @acct.signing_in Connexion…
 @acct.reset_go Réinitialiser et se connecter
@@ -529,18 +529,18 @@
 @acct.pw_saved Mot de passe modifié. Vous avez été déconnecté de vos autres appareils.
 @pay.eyebrow Commande {no}
 @pay.eyebrow_plain Commande
-@pay.title_loading Chargement de la commande.
-@pay.title_missing Commande introuvable.
+@pay.title_loading Chargement de la commande
+@pay.title_missing Commande introuvable
 @pay.not_found Vérifiez que le lien est complet, ou retrouvez la commande dans l’historique de « Mes appareils ».
-@pay.title_delivered Votre Mac est prêt.
+@pay.title_delivered Votre Mac est prêt
 @pay.sub_delivered Ses informations de connexion sont dans « Mes appareils », et nous vous avons prévenu par e-mail.
 @pay.foot_delivered La location commence aujourd’hui. Vous pouvez la renouveler dans « Mes appareils » avant l’échéance.
-@pay.title_pre Paiement reçu : votre Mac est précommandé.
+@pay.title_pre Paiement reçu : votre Mac est précommandé
 @pay.sub_pre Cette configuration n’est pas en stock pour le moment. Elle sera mise en service au plus tard le {time}, et nous vous préviendrons par e-mail dès qu’elle sera prête.
 @pay.foot_pre La location commence le jour de la mise en service : l’attente n’est pas décomptée.
-@pay.title_cancelled Commande annulée.
+@pay.title_cancelled Commande annulée
 @pay.sub_cancelled Cette commande n’a pas été payée et a été annulée, sans aucun prélèvement. Vous pouvez commander à nouveau quand vous le souhaitez.
-@pay.title_refunded Commande remboursée.
+@pay.title_refunded Commande remboursée
 @pay.sub_refunded Le montant est reversé sur le moyen de paiement d’origine ; le délai dépend de ce service de paiement.
 @pay.state_cancelled Annulée
 @pay.state_pre Précommandée, prête au plus tard le {time}
@@ -558,7 +558,7 @@
 @faq.10.a Saisissez-le dans le récapitulatif de la page de configuration, puis cliquez sur « Appliquer » pour voir le total remisé. Les codes promo s’appliquent uniquement à la location de la machine, pas aux abonnements IA ni à la garantie contre la suspension, et un seul code est accepté par commande.
 @faq.11.q Dans quelle devise paie-t-on ?
 @faq.11.a Nos prix sont affichés en dollars américains. Avec Alipay, vous payez en yuans au taux affiché sur la page de commande ; en USDT, vous réglez la contre-valeur en dollars ; le solde du compte est débité en dollars. Une fois la commande passée, le montant ne change plus.
-@acct.login_title Connexion.
+@acct.login_title Connexion
 @acct.login_sub Gérez vos appareils et vos commandes.
 @acct.sign_in Se connecter
 @acct.register Créer un compte
@@ -583,7 +583,7 @@
 @acct.st_t_closed Fermé
 @acct.ticket_meta Ticket {no} · mis à jour {time}
 @acct.who_me Vous
-@acct.who_staff Assistance macyun
+@acct.who_staff Assistance MacYun
 @acct.colon  :\s
 @acct.view_thread Voir l’échange
 @acct.hide_thread Masquer
@@ -605,7 +605,7 @@
 # balance, crypto payments, API (2026-12)
 362 Documentation de l’API
 363 Développeurs
-364 L’API macyun.
+364 L’API MacYun.
 365 Consultez les configurations et le stock, commandez et renouvelez des Mac avec le solde de votre compte, et récupérez les informations de connexion, directement depuis votre code. Idéal pour les pipelines de CI, les mises en service en série et l’automatisation.
 366 Pour commencer.
 367 Étape 1
@@ -774,8 +774,8 @@
 @acct.err_too_many_keys Vous avez atteint le nombre maximal de clés. Révoquez-en une que vous n’utilisez plus.
 @acct.err_key_name Donnez un nom à la clé.
 @acct.err_bad_ip La liste d’IP contient une adresse illisible. Vérifiez le format.
-@meta.developers.title API : commandez et renouvelez vos Mac depuis votre code – macyun
-@meta.developers.desc Avec l’API macyun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.
+@meta.developers.title API : commandez et renouvelez vos Mac depuis votre code – MacYun
+@meta.developers.desc Avec l’API MacYun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.
 @dev_auth Envoyez la clé dans l’en-tête <mono>Authorization</mono> de chaque requête, sous la forme <mono>Bearer votre-clé</mono> :
 @dev_base Tous les points d’accès se trouvent sous <mono>{api_base}</mono>, en HTTPS uniquement.
 @dev_json Requêtes et réponses sont en JSON, encodé en UTF-8. Avec un corps de requête, ajoutez <mono>Content-Type: application/json</mono>.
@@ -802,7 +802,7 @@
 @dev_ai_guide Guide pour l’IA (llms.txt)
 @dev_ai_spec Spécification de l’API (OpenAPI)
 @dev_ai_prompt_label Un message à coller dans votre assistant IA. Remplacez le passage entre parenthèses par ce dont vous avez besoin :
-@dev_ai_prompt Lis d’abord en entier ce guide de l’API macyun : {api_base}/llms.txt<br>Puis écris un programme Python qui (par exemple : reçoit un numéro de client au lancement, commande un Mac mini M4 pour 1 mois et affiche l’adresse IP et le mot de passe SSH). Lis la clé API dans la variable d’environnement MACYUN_KEY. Respecte toutes les règles de « Rules your code must follow ». Teste d’abord avec "dry_run": true et montre-moi le résultat avant de commander pour de vrai.
+@dev_ai_prompt Lis d’abord en entier ce guide de l’API MacYun : {api_base}/llms.txt<br>Puis écris un programme Python qui (par exemple : reçoit un numéro de client au lancement, commande un Mac mini M4 pour 1 mois et affiche l’adresse IP et le mot de passe SSH). Lis la clé API dans la variable d’environnement MACYUN_KEY. Respecte toutes les règles de « Rules your code must follow ». Teste d’abord avec "dry_run": true et montre-moi le résultat avant de commander pour de vrai.
 @dev_ai_note Le guide est en anglais, la langue que les assistants IA lisent le plus fidèlement ; vous pouvez échanger avec le vôtre en français. Demandez-lui de tester d’abord avec <mono>"dry_run": true</mono> : le prix, le stock et le solde sont vérifiés, mais rien n’est débité et aucune machine n’est réservée.
 @dev_err_400 Un paramètre est manquant, invalide ou inconnu (un nom de champ mal orthographié est une erreur, jamais ignorée en silence). <mono>fields</mono> dans la réponse indique lequel.
 @dev_f_ref Votre propre identifiant, facultatif : votre numéro de client ou de tâche, par exemple. Retrouvez ensuite la commande avec <mono>GET /orders?reference=…</mono>.
@@ -900,3 +900,14 @@
 489 Les 50 dernières livraisons vers l’endpoint
 490 Redémarrage ou réinitialisation impossible pour l’instant : l’appareil n’est pas actif, la location est terminée, le Mac est injoignable ou non compatible, ou l’opération précédente n’est pas finie.
 491 Une réinitialisation sans {"confirm": "erase"}, ou une URL de webhook inutilisable (adresse https publique obligatoire ; 5 au maximum).
+@photo_crop image recadrée
+@gallery_label Galerie du produit
+@gallery_previous Image précédente
+@gallery_next Image suivante
+@gallery_front Vue de face
+@gallery_rear Vue arrière
+@gallery_top Vue du dessus
+@gallery_bottom Vue du dessous
+@gallery_setup Avec un écran
+@gallery_play Lancer le diaporama
+@gallery_pause Mettre le diaporama en pause

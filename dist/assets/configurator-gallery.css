@@ -1,0 +1,287 @@
+.cfg-shell {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 1760px;
+  margin-inline: auto;
+  padding-inline: clamp(22px, 5vw, 88px);
+}
+
+.cfg-config-header {
+  padding-block-start: clamp(36px, 5vw, 76px);
+  padding-block-end: clamp(20px, 3vw, 40px);
+}
+
+.cfg-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 12;
+  background: rgba(255, 255, 255, .94);
+  border-block-end: 1px solid #e5e5e9;
+  backdrop-filter: blur(18px);
+}
+
+.cfg-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 49px;
+  font-size: clamp(14px, 1.25vw, 18px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cfg-topbar-price {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.cfg-topbar-price > p:first-child {
+  white-space: nowrap;
+}
+
+.cfg-topbar-note {
+  margin-block-start: 3px;
+  color: #6e6e73;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.cfg-benefits-wrap {
+  margin-block-end: clamp(46px, 7vw, 92px);
+}
+
+.cfg-layout {
+  --cfg-gallery-top: 76px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 21%);
+  align-items: start;
+  gap: clamp(34px, 5.4vw, 104px);
+  padding-block: 32px 104px;
+}
+
+.cfg-gallery {
+  --cfg-gallery-gutter: clamp(16px, 2vw, 34px);
+  position: sticky;
+  inset-block-start: var(--cfg-gallery-top);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  box-sizing: border-box;
+  block-size: clamp(300px, calc(100vh - var(--cfg-gallery-top) - 86px), 780px);
+  block-size: clamp(300px, calc(100svh - var(--cfg-gallery-top) - 86px), 780px);
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f5f5f7;
+  padding-block-end: clamp(14px, 2.2vh, 24px);
+}
+
+.cfg-gallery-media {
+  position: relative;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.cfg-gallery-slide {
+  position: absolute;
+  inset: 0;
+}
+
+.cfg-gallery-slide[hidden],
+.cfg-gallery[data-gallery-model="Mac mini"] [data-gallery-for="Mac Studio"],
+.cfg-gallery[data-gallery-model="Mac Studio"] [data-gallery-for="Mac mini"] {
+  display: none;
+}
+
+.cfg-gallery-slide > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.cfg-gallery-caption {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--cfg-gallery-gutter);
+  inset-inline-start: var(--cfg-gallery-gutter);
+  max-inline-size: min(40ch, calc(100% - 2 * var(--cfg-gallery-gutter)));
+  color: #424245;
+  font-size: clamp(13px, 1.17vw, 16px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cfg-gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 20px);
+  min-block-size: 44px;
+}
+
+.cfg-gallery:not([data-gallery-active]) .cfg-gallery-controls {
+  visibility: hidden;
+}
+
+.cfg-gallery-controls button {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: #424245;
+  touch-action: manipulation;
+}
+
+.cfg-gallery-controls button:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 1px;
+}
+
+.cfg-gallery-controls :is([data-gallery-step], [data-gallery-toggle]) {
+  inline-size: 44px;
+  background: #e5e5e9;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.cfg-gallery-controls :is([data-gallery-step], [data-gallery-toggle]):hover:not(:disabled) {
+  background: #dcdce0;
+}
+
+.cfg-gallery-controls [data-gallery-step]:disabled {
+  opacity: .52;
+}
+
+.cfg-gallery-controls [data-gallery-toggle]::before {
+  content: "";
+  border-block: 6px solid transparent;
+  border-inline-start: 9px solid currentColor;
+  margin-inline-start: 2px;
+}
+
+.cfg-gallery-controls [data-gallery-playing="true"]::before {
+  box-sizing: border-box;
+  inline-size: 10px;
+  block-size: 12px;
+  margin: 0;
+  border: 0;
+  border-inline: 3px solid currentColor;
+}
+
+.cfg-gallery-controls [data-gallery-step] svg {
+  inline-size: 17px;
+  block-size: 17px;
+  pointer-events: none;
+}
+
+.cfg-gallery-dots {
+  display: flex;
+  align-items: center;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: #e5e5e9;
+}
+
+.cfg-gallery-dots [data-gallery-index] {
+  inline-size: 28px;
+  background: transparent;
+}
+
+.cfg-gallery-dots [data-gallery-index]::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: #717176;
+}
+
+.cfg-gallery-dots [data-gallery-index]:hover::before,
+.cfg-gallery-dots [data-gallery-index][aria-current="true"]::before {
+  background: #1d1d1f;
+}
+
+.cfg-gallery-status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cfg-options {
+  display: grid;
+  gap: clamp(42px, 5vw, 76px);
+  min-inline-size: 0;
+}
+
+.cfg-options :is(h2, h3) {
+  scroll-margin-block-start: var(--cfg-gallery-top);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cfg-gallery-slide.is-entering {
+    animation: cfg-gallery-fade .28s ease-out both;
+  }
+}
+
+@keyframes cfg-gallery-fade {
+  from { opacity: .25; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 850px) {
+  .cfg-shell {
+    padding-inline: clamp(16px, 4vw, 32px);
+  }
+
+  .cfg-topbar-note {
+    display: none;
+  }
+
+  .cfg-layout {
+    --cfg-gallery-top: 50px;
+    --cfg-gallery-mobile-height: clamp(175px, 32vh, 300px);
+    --cfg-gallery-mobile-height: clamp(175px, 32svh, 300px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 20px 64px;
+  }
+
+  .cfg-gallery {
+    z-index: 8;
+    block-size: var(--cfg-gallery-mobile-height);
+    padding-block-end: 10px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 16px #fff;
+    clip-path: inset(0 -16px);
+  }
+
+  .cfg-gallery-dots [data-gallery-index] {
+    inline-size: clamp(23px, 7vw, 36px);
+  }
+
+  .cfg-options :is(h2, h3) {
+    scroll-margin-block-start: calc(var(--cfg-gallery-top) + var(--cfg-gallery-mobile-height) + 12px);
+  }
+}
+
+@media (max-height: 520px) {
+  .cfg-gallery {
+    position: relative;
+    inset-block-start: auto;
+    block-size: 210px;
+  }
+
+  .cfg-options :is(h2, h3) {
+    scroll-margin-block-start: 60px;
+  }
+}

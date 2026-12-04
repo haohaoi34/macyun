@@ -217,7 +217,7 @@ def developers():
     err_intro = '<p style="%s"><!--k:dev_errors--></p>\n%s' % (P, code(ERROR_RES))
     body = '\n\n'.join([
         NAV,
-        page_head('开发者', 'macyun API。', '用程序查询配置和库存、从账户余额下单开通 Mac、续费，并读取连接信息。适合 CI 流水线、批量开通和自动化运维。'),
+        page_head('开发者', 'MacYun API。', '用程序查询配置和库存、从账户余额下单开通 Mac、续费，并读取连接信息。适合 CI 流水线、批量开通和自动化运维。'),
         section('start', '开始使用。', start, grey=True),
         section('ai', '<!--k:dev_ai_title-->', ai),
         section('auth', '认证。', auth, grey=True),

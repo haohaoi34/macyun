@@ -324,7 +324,12 @@ def fill(html, lang):
             right = ' ' if (trail and not asian_n) or (lang != 'ja' and CJK.match(n) and ASCII_END.search(v)) else ''
             return left + v + right
         return lead + v + trail
-    return re.sub(r'( ?)(\[[^\[\]<>]{2,80}\])( ?)', one, html)
+    filled = re.sub(r'( ?)(\[[^\[\]<>]{2,80}\])( ?)', one, html)
+    if 'company' in cache and cache['company'] is None:
+        # Hide the unconfigured company field and its separator in the copyright line.
+        company_label = LABELS[lang][0]
+        filled = filled.replace(f' · {company_label}</p>', '</p>')
+    return filled
 
 
 def unknown(html, lang):

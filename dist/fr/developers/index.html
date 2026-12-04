@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API : commandez et renouvelez vos Mac depuis votre code – macyun</title>
+<title>API : commandez et renouvelez vos Mac depuis votre code – MacYun</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
-<link rel="icon" href="/assets/favicon.ico" sizes="32x32">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/assets/favicon.ico?v=80b7d8ea73" sizes="16x16 32x32 48x48" type="image/x-icon">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=8b2ffd1f3f">
 <link rel="manifest" href="/assets/site.webmanifest">
-<meta name="description" content="Avec l’API macyun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.">
+<meta name="description" content="Avec l’API MacYun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.">
 <link rel="canonical" href="https://macyun.top/fr/developers/">
 <link rel="alternate" hreflang="zh-Hans" href="https://macyun.top/zh-cn/developers/">
 <link rel="alternate" hreflang="zh-Hant" href="https://macyun.top/zh-tw/developers/">
@@ -25,17 +24,17 @@
 <link rel="alternate" hreflang="ru" href="https://macyun.top/ru/developers/">
 <link rel="alternate" hreflang="x-default" href="https://macyun.top/en/developers/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="macyun">
-<meta property="og:title" content="API : commandez et renouvelez vos Mac depuis votre code – macyun">
-<meta property="og:description" content="Avec l’API macyun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.">
+<meta property="og:site_name" content="MacYun">
+<meta property="og:title" content="API : commandez et renouvelez vos Mac depuis votre code – MacYun">
+<meta property="og:description" content="Avec l’API MacYun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.">
 <meta property="og:url" content="https://macyun.top/fr/developers/">
 <meta property="og:image" content="https://macyun.top/assets/og.png">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="API : commandez et renouvelez vos Mac depuis votre code – macyun">
-<meta name="twitter:description" content="Avec l’API macyun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.">
+<meta name="twitter:title" content="API : commandez et renouvelez vos Mac depuis votre code – MacYun">
+<meta name="twitter:description" content="Avec l’API MacYun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <meta property="og:locale:alternate" content="en_US">
@@ -45,8 +44,8 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="ru_RU">
-<link rel="stylesheet" href="/assets/site.css?v=e88e84954b">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "macyun", "item": "https://macyun.top/fr/"}, {"@type": "ListItem", "position": 2, "name": "Assistance", "item": "https://macyun.top/fr/support/"}, {"@type": "ListItem", "position": 3, "name": "Documentation de l’API", "item": "https://macyun.top/fr/developers/"}]}</script>
+<link rel="stylesheet" href="/assets/site.css?v=bf5e29639d">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MacYun", "item": "https://macyun.top/fr/"}, {"@type": "ListItem", "position": 2, "name": "Assistance", "item": "https://macyun.top/fr/support/"}, {"@type": "ListItem", "position": 3, "name": "Documentation de l’API", "item": "https://macyun.top/fr/developers/"}]}</script>
 </head>
 <body>
 <div id="app">
@@ -54,7 +53,7 @@
 
 <nav class="gn" aria-label="Navigation principale">
 <div class="gn-in" style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<a class="gn-logo" href="/fr/">macyun</a>
+<a class="gn-logo" href="/fr/"><img src="/assets/brand-mark.png?v=ff7ec5f02d" width="30" height="30" alt="">MacYun</a>
 <button type="button" class="gn-menu" aria-expanded="false" aria-controls="gn-list" aria-label="Menu"><span></span></button>
 <div class="gn-list" id="gn-list">
 <div class="gn-links">
@@ -75,13 +74,13 @@
 
 <header style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 64px">
 <p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">Développeurs</p>
-<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">L’API macyun.</h1>
+<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">L’API MacYun</h1>
 <p style="margin-top: 14px; max-width: 720px; font-size: 21px; line-height: 1.38; color: #6e6e73">Consultez les configurations et le stock, commandez et renouvelez des Mac avec le solde de votre compte, et récupérez les informations de connexion, directement depuis votre code. Idéal pour les pipelines de CI, les mises en service en série et l’automatisation.</p>
 </header>
 
 <section id="start" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Pour commencer.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Pour commencer</h2>
 <ol style="margin-top: 36px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 20px">
 <li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
 <p style="font-size: 14px; font-weight: 600; color: #6e6e73">Étape 1</p>
@@ -109,21 +108,21 @@
 
 <section id="ai" style="padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Confiez-la à votre IA.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Confiez-la à votre IA</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Pas besoin de savoir programmer. Donnez le guide complet ci-dessous à votre assistant IA (ChatGPT, Claude, Gemini ou un autre), dites-lui ce que vous voulez, et il pourra écrire une intégration qui fonctionne. Le guide décrit chaque point d’accès, chaque code d’erreur et les règles que votre code doit suivre, et contient un programme Python prêt à l’emploi.</p>
 <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px">
 <a href="https://macyun.top/api/v1/llms.txt" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 980px; background: #0071e3; color: #fff; font-size: 17px; text-decoration: none">Guide pour l’IA (llms.txt)</a>
 <a href="https://macyun.top/api/v1/openapi.json" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 980px; border: 1px solid #0071e3; color: #0066cc; font-size: 17px; text-decoration: none">Spécification de l’API (OpenAPI)</a>
 </div>
 <p style="margin-top: 36px; max-width: 760px; font-size: 17px; font-weight: 600">Un message à coller dans votre assistant IA. Remplacez le passage entre parenthèses par ce dont vous avez besoin :</p>
-<div style="margin-top: 12px; max-width: 760px; background: #fff; border: 1px solid #d2d2d7; border-radius: 18px; padding: 20px 24px; font-size: 16px; line-height: 1.6; color: #1d1d1f; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere">Lis d’abord en entier ce guide de l’API macyun : https://macyun.top/api/v1/llms.txt<br>Puis écris un programme Python qui (par exemple : reçoit un numéro de client au lancement, commande un Mac mini M4 pour 1 mois et affiche l’adresse IP et le mot de passe SSH). Lis la clé API dans la variable d’environnement MACYUN_KEY. Respecte toutes les règles de « Rules your code must follow ». Teste d’abord avec "dry_run": true et montre-moi le résultat avant de commander pour de vrai.</div>
+<div style="margin-top: 12px; max-width: 760px; background: #fff; border: 1px solid #d2d2d7; border-radius: 18px; padding: 20px 24px; font-size: 16px; line-height: 1.6; color: #1d1d1f; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere">Lis d’abord en entier ce guide de l’API MacYun : https://macyun.top/api/v1/llms.txt<br>Puis écris un programme Python qui (par exemple : reçoit un numéro de client au lancement, commande un Mac mini M4 pour 1 mois et affiche l’adresse IP et le mot de passe SSH). Lis la clé API dans la variable d’environnement MACYUN_KEY. Respecte toutes les règles de « Rules your code must follow ». Teste d’abord avec "dry_run": true et montre-moi le résultat avant de commander pour de vrai.</div>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Le guide est en anglais, la langue que les assistants IA lisent le plus fidèlement ; vous pouvez échanger avec le vôtre en français. Demandez-lui de tester d’abord avec <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">"dry_run": true</span> : le prix, le stock et le solde sont vérifiés, mais rien n’est débité et aucune machine n’est réservée.</p>
 </div>
 </section>
 
 <section id="auth" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Authentification.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Authentification</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Envoyez la clé dans l’en-tête <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Authorization</span> de chaque requête, sous la forme <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Bearer votre-clé</span> :</p>
 <pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl https://macyun.top/api/v1/account \
   -H "Authorization: Bearer mcy_live_…"</code></pre>
@@ -139,7 +138,7 @@
 
 <section id="conventions" style="padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Conventions.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Conventions</h2>
 <div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
 <thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Sujet</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Détails</th></tr></thead>
 <tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">URL de base</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Tous les points d’accès se trouvent sous <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">https://macyun.top/api/v1</span>, en HTTPS uniquement.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Format</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Requêtes et réponses sont en JSON, encodé en UTF-8. Avec un corps de requête, ajoutez <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Content-Type: application/json</span>.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Montant</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Les montants sont en dollars américains, en centimes entiers : <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">9990</span> correspond à 99,90 $ US.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Date et heure</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Les dates sont au format ISO 8601 avec fuseau horaire, par exemple <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">2026-12-03T08:14:05+00:00</span>.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Pagination</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Les listes sont triées de la plus récente à la plus ancienne. <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">limit</span> fixe la taille de page (1 à 100, 20 par défaut). Quand <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">has_more</span> vaut true, passez l’identifiant du dernier élément dans <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">starting_after</span> pour obtenir la page suivante.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Limites de débit</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Chaque clé peut envoyer jusqu’à 120 requêtes par minute, et chaque compte jusqu’à 30 commandes et renouvellements par minute. Au-delà, vous recevez <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">429</span> ; attendez le délai indiqué par l’en-tête <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Retry-After</span>, puis réessayez.</td></tr></tbody>
@@ -149,7 +148,7 @@
 
 <section id="billing" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Paiement et découvert.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Paiement et découvert</h2>
 <ul style="margin-top: 24px; max-width: 760px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.47; color: #6e6e73">
 <li>Les commandes et renouvellements sont payés avec le solde du compte ; le débit et la mise en service se font en une seule étape.</li>
 <li>Si le solde et le crédit disponible ne suffisent pas, vous recevez <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">402 insufficient_funds</span> : rien n’est débité et aucune commande n’est créée.</li>
@@ -162,14 +161,14 @@
 
 <section id="idempotency" style="padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Relances sans risque.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Relances sans risque</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Les commandes et renouvellements doivent porter un en-tête <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Idempotency-Key</span> (1 à 64 lettres, chiffres ou <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">- _ . :</span>). Utilisez une nouvelle valeur pour chaque nouvelle commande, un UUID par exemple, et la même valeur pour un nouvel essai après une expiration réseau : vous obtenez le premier résultat et n’êtes jamais débité deux fois. La même valeur avec une autre requête renvoie <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">409 idempotency_conflict</span> ; sans l’en-tête, vous recevez <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">400 missing_idempotency_key</span>.</p>
 </div>
 </section>
 
 <section id="endpoints" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Points d’accès.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Points d’accès</h2>
 <div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
 <thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Méthode et chemin</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Détails</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Clé</th></tr></thead>
 <tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /account</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Solde, découvert autorisé et état des impayés</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /catalog</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Configurations disponibles à la commande, avec prix mensuel, stock, remises de durée et abonnements IA</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /quote</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Calcule le prix d’une configuration sans commander</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /orders</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Commande et met en service une machine, débitée sur le solde</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Commande</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /orders</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Liste des commandes</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /orders/{no}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Une commande et son appareil</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /devices</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Liste des appareils, précommandes et appareils expirés compris</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /devices/{id}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Un appareil</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/renew</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Renouvelle à partir de la date d’échéance actuelle</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Commande</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/reboot</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Redémarrer le Mac</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Commande</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/reset</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Réinitialiser : supprime le compte utilisateur et tous ses fichiers, puis crée un nouveau compte avec de nouveaux mots de passe</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Commande</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /transactions</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Historique du solde : recharges, débits, remboursements et ajustements</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /webhooks</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Vos endpoints de webhook</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /webhooks</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Ajoute un endpoint de webhook ; la réponse contient le secret de signature (affiché une seule fois)</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Commande</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">DELETE /webhooks/{id}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Supprime un endpoint de webhook</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Commande</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /webhooks/{id}/test</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Envoie un événement de test à l’endpoint</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Commande</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /webhooks/{id}/deliveries</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Les 50 dernières livraisons vers l’endpoint</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Lecture seule</td></tr></tbody>
@@ -179,7 +178,7 @@
 
 <section id="orders" style="padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Commander.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Commander</h2>
 <h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Commander un Mac mini</h3>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Indiquez la configuration avec <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">sku</span>, disponible dans <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /catalog</span>, ou envoyez séparément <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">model</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">chip</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">cpu_cores</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gpu_cores</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">memory_gb</span> et <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">storage_gb</span>.</p>
 <pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl -X POST https://macyun.top/api/v1/orders \
@@ -255,7 +254,7 @@ print(device["connection"]["ip"])</code></pre>
 
 <section id="errors" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Erreurs.</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Erreurs</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Les erreurs arrivent avec le code HTTP correspondant et un corps JSON : <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">error</span> est un code que votre programme peut tester, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">message</span> l’explique en anglais.</p>
 <pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 402 Payment Required
 
@@ -273,7 +272,7 @@ print(device["connection"]["ip"])</code></pre>
 </main>
 <footer style="background: #f5f5f7; font-size: 12px; line-height: 1.5; color: #6e6e73">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 22px; padding-bottom: 26px">
-<ol aria-label="Fil d’Ariane" style="list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; border-top: 1px solid #d2d2d7; border-bottom: 1px solid #d2d2d7; margin-bottom: 22px"><li><a href="/fr/" style="display: inline-flex; align-items: center; min-height: 44px">macyun</a></li><li aria-hidden="true" style="color: #86868b">›</li><li><a href="/fr/support/" style="display: inline-flex; align-items: center; min-height: 44px">Assistance</a></li><li aria-hidden="true" style="color: #86868b">›</li><li aria-current="page" style="color: #1d1d1f">Documentation de l’API</li></ol>
+<ol aria-label="Fil d’Ariane" style="list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; border-top: 1px solid #d2d2d7; border-bottom: 1px solid #d2d2d7; margin-bottom: 22px"><li><a href="/fr/" style="display: inline-flex; align-items: center; min-height: 44px">MacYun</a></li><li aria-hidden="true" style="color: #86868b">›</li><li><a href="/fr/support/" style="display: inline-flex; align-items: center; min-height: 44px">Assistance</a></li><li aria-hidden="true" style="color: #86868b">›</li><li aria-current="page" style="color: #1d1d1f">Documentation de l’API</li></ol>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 26px 24px">
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Louer</p><a href="/fr/mac-mini/">Mac mini</a><a href="/fr/mac-studio/">Mac Studio</a><a href="/fr/configure/mac-mini/">Configurer</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Colocation</p><a href="/fr/hosting/">Colocation</a><a href="/fr/hosting/apply/">Demander une colocation</a></div>
@@ -281,9 +280,9 @@ print(device["connection"]["ip"])</code></pre>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Assistance</p><a href="/fr/support/">Assistance</a><a href="/fr/support/">Guides de connexion</a><a href="/fr/support/">Nous contacter</a><a href="/fr/developers/">Documentation de l’API</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Mentions légales</p><a href="/fr/legal/terms/">Conditions d’utilisation</a><a href="/fr/legal/privacy/">Politique de confidentialité</a><a href="/fr/legal/refund/">Politique de remboursement</a></div>
 </div>
-<p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">macyun est un service indépendant de location et de colocation de matériel. Il n’est ni affilié à Apple, OpenAI, Anthropic ou Google, ni approuvé ou sponsorisé par ces sociétés. Les noms de produits et les marques appartiennent à leurs propriétaires respectifs.</p>
+<p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">MacYun est un service indépendant de location et de colocation de matériel. Il n’est ni affilié à Apple, OpenAI, Anthropic ou Google, ni approuvé ou sponsorisé par ces sociétés. Les noms de produits et les marques appartiennent à leurs propriétaires respectifs.</p>
 <div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">
-<p>© 2026 macyun · [Raison sociale / n° d’immatriculation]</p>
+<p>© 2026 MacYun</p>
 <a href="/choose-language/#developers/" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>Français <span class="vh">Choisir la langue</span></a>
 </div>
 </div>

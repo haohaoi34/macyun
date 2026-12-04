@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API 文件：用程式開通雲端 Mac、續約與查詢 – macyun</title>
+<title>API 文件：用程式開通雲端 Mac、續約與查詢 – MacYun</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
-<link rel="icon" href="/assets/favicon.ico" sizes="32x32">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/assets/favicon.ico?v=80b7d8ea73" sizes="16x16 32x32 48x48" type="image/x-icon">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=8b2ffd1f3f">
 <link rel="manifest" href="/assets/site.webmanifest">
-<meta name="description" content="macyun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。">
+<meta name="description" content="MacYun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。">
 <link rel="canonical" href="https://macyun.top/zh-tw/developers/">
 <link rel="alternate" hreflang="zh-Hans" href="https://macyun.top/zh-cn/developers/">
 <link rel="alternate" hreflang="zh-Hant" href="https://macyun.top/zh-tw/developers/">
@@ -25,17 +24,17 @@
 <link rel="alternate" hreflang="ru" href="https://macyun.top/ru/developers/">
 <link rel="alternate" hreflang="x-default" href="https://macyun.top/en/developers/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="macyun">
-<meta property="og:title" content="API 文件：用程式開通雲端 Mac、續約與查詢 – macyun">
-<meta property="og:description" content="macyun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。">
+<meta property="og:site_name" content="MacYun">
+<meta property="og:title" content="API 文件：用程式開通雲端 Mac、續約與查詢 – MacYun">
+<meta property="og:description" content="MacYun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。">
 <meta property="og:url" content="https://macyun.top/zh-tw/developers/">
 <meta property="og:image" content="https://macyun.top/assets/og.png">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="API 文件：用程式開通雲端 Mac、續約與查詢 – macyun">
-<meta name="twitter:description" content="macyun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。">
+<meta name="twitter:title" content="API 文件：用程式開通雲端 Mac、續約與查詢 – MacYun">
+<meta name="twitter:description" content="MacYun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="ja_JP">
@@ -45,8 +44,8 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="ru_RU">
-<link rel="stylesheet" href="/assets/site.css?v=e88e84954b">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "macyun", "item": "https://macyun.top/zh-tw/"}, {"@type": "ListItem", "position": 2, "name": "技術支援", "item": "https://macyun.top/zh-tw/support/"}, {"@type": "ListItem", "position": 3, "name": "API 文件", "item": "https://macyun.top/zh-tw/developers/"}]}</script>
+<link rel="stylesheet" href="/assets/site.css?v=bf5e29639d">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MacYun", "item": "https://macyun.top/zh-tw/"}, {"@type": "ListItem", "position": 2, "name": "技術支援", "item": "https://macyun.top/zh-tw/support/"}, {"@type": "ListItem", "position": 3, "name": "API 文件", "item": "https://macyun.top/zh-tw/developers/"}]}</script>
 </head>
 <body>
 <div id="app">
@@ -54,7 +53,7 @@
 
 <nav class="gn" aria-label="主要導覽">
 <div class="gn-in" style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<a class="gn-logo" href="/zh-tw/">macyun</a>
+<a class="gn-logo" href="/zh-tw/"><img src="/assets/brand-mark.png?v=ff7ec5f02d" width="30" height="30" alt="">MacYun</a>
 <button type="button" class="gn-menu" aria-expanded="false" aria-controls="gn-list" aria-label="選單"><span></span></button>
 <div class="gn-list" id="gn-list">
 <div class="gn-links">
@@ -75,13 +74,13 @@
 
 <header style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 64px">
 <p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">開發者</p>
-<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">macyun API。</h1>
+<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">MacYun API</h1>
 <p style="margin-top: 14px; max-width: 720px; font-size: 21px; line-height: 1.38; color: #6e6e73">用程式查詢規格和庫存、從帳號餘額下單開通 Mac、續約，並讀取連線資訊。適合 CI 流程、大量開通和自動化維運。</p>
 </header>
 
 <section id="start" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">開始使用。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">開始使用</h2>
 <ol style="margin-top: 36px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 20px">
 <li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
 <p style="font-size: 14px; font-weight: 600; color: #6e6e73">第 1 步</p>
@@ -109,21 +108,21 @@
 
 <section id="ai" style="padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">交給 AI 串接。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">交給 AI 串接</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">不會寫程式也沒關係：把下面這份完整說明交給你的 AI 助理（ChatGPT、Claude、Gemini 等），告訴它你想做什麼，它就能寫出可以直接執行的串接程式。說明裡寫清楚了每個介面、每個錯誤代碼和必須遵守的規則，還附了一支拿來就能用的 Python 程式。</p>
 <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px">
 <a href="https://macyun.top/api/v1/llms.txt" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 980px; background: #0071e3; color: #fff; font-size: 17px; text-decoration: none">AI 串接說明（llms.txt）</a>
 <a href="https://macyun.top/api/v1/openapi.json" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 980px; border: 1px solid #0071e3; color: #0066cc; font-size: 17px; text-decoration: none">介面規格（OpenAPI）</a>
 </div>
 <p style="margin-top: 36px; max-width: 760px; font-size: 17px; font-weight: 600">可以直接複製給 AI 的一段話，把括號裡的內容換成你要做的事：</p>
-<div style="margin-top: 12px; max-width: 760px; background: #fff; border: 1px solid #d2d2d7; border-radius: 18px; padding: 20px 24px; font-size: 16px; line-height: 1.6; color: #1d1d1f; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere">請先完整閱讀這份 macyun API 說明：https://macyun.top/api/v1/llms.txt<br>然後用 Python 寫一支程式：（例如：執行時輸入客戶編號，下單一台 Mac mini M4，租 1 個月，把 IP 和 SSH 密碼印出來）。API 金鑰從環境變數 MACYUN_KEY 讀取。嚴格遵守說明裡「Rules your code must follow」的每一條。先用 "dry_run": true 試跑，把結果給我看過之後再真正下單。</div>
+<div style="margin-top: 12px; max-width: 760px; background: #fff; border: 1px solid #d2d2d7; border-radius: 18px; padding: 20px 24px; font-size: 16px; line-height: 1.6; color: #1d1d1f; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere">請先完整閱讀這份 MacYun API 說明：https://macyun.top/api/v1/llms.txt<br>然後用 Python 寫一支程式：（例如：執行時輸入客戶編號，下單一台 Mac mini M4，租 1 個月，把 IP 和 SSH 密碼印出來）。API 金鑰從環境變數 MACYUN_KEY 讀取。嚴格遵守說明裡「Rules your code must follow」的每一條。先用 "dry_run": true 試跑，把結果給我看過之後再真正下單。</div>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">說明是英文的，AI 讀起來最準確，你用中文和它溝通就好。讓 AI 先用 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">"dry_run": true</span> 試跑：價格、庫存、餘額都照常檢查，但不扣款，也不佔用機器。</p>
 </div>
 </section>
 
 <section id="auth" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">認證。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">認證</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">在每個請求的 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Authorization</span> 標頭裡帶上金鑰，格式是 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Bearer 你的金鑰</span>：</p>
 <pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl https://macyun.top/api/v1/account \
   -H "Authorization: Bearer mcy_live_…"</code></pre>
@@ -139,7 +138,7 @@
 
 <section id="conventions" style="padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">慣例。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">慣例</h2>
 <div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
 <thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">項目</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">說明</th></tr></thead>
 <tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">網址</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">所有 API 都在 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">https://macyun.top/api/v1</span> 底下，只接受 HTTPS。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">格式</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">請求和回應都是 UTF-8 編碼的 JSON。有請求主體時，請加上 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Content-Type: application/json</span>。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">金額</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">金額都以美元計，單位是美分，用整數表示：<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">9990</span> 就是 US$99.90。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">時間</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">時間採 ISO 8601 格式並帶時區，例如 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">2026-12-03T08:14:05+00:00</span>。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">分頁</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">列表依時間從新到舊排列。<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">limit</span> 控制每頁筆數（1–100，預設 20）；回應裡的 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">has_more</span> 為 true 時，把最後一筆的編號當作 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">starting_after</span> 再請求一次，就能取得下一頁。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">頻率限制</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">每組金鑰每分鐘最多 120 次請求，每個帳號每分鐘最多下單和續約 30 次。超過時會回傳 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">429</span>，請依 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Retry-After</span> 標頭等待後重試。</td></tr></tbody>
@@ -149,7 +148,7 @@
 
 <section id="billing" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">扣款與欠款。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">扣款與欠款</h2>
 <ul style="margin-top: 24px; max-width: 760px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.47; color: #6e6e73">
 <li>下單和續約都從帳號餘額扣款，扣款和開通在同一步完成。</li>
 <li>餘額加上可用的信用額度不足時，會回傳 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">402 insufficient_funds</span>：不扣款，也不建立訂單。</li>
@@ -162,14 +161,14 @@
 
 <section id="idempotency" style="padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">安全重試。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">安全重試</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">下單和續約的請求必須帶上 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Idempotency-Key</span> 標頭（1–64 個英數字或 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">- _ . :</span>）。每次新下單用一個新值，例如 UUID；網路逾時後重試，請用同一個值：會直接回傳第一次的結果，不會重複扣款。同一個值用在不同的請求內容上，會回傳 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">409 idempotency_conflict</span>；沒帶這個標頭，會回傳 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">400 missing_idempotency_key</span>。</p>
 </div>
 </section>
 
 <section id="endpoints" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">API 端點。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">API 端點</h2>
 <div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
 <thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">方法與路徑</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">說明</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">金鑰</th></tr></thead>
 <tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /account</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">餘額、信用額度和欠款狀態</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /catalog</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">可以下單的規格、月租、現貨數量、長租折扣和 AI 訂閱</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /quote</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">計算某個規格的價格，不下單</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /orders</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">下單開通，從餘額扣款</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">交易</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /orders</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">訂單列表</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /orders/{no}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">單一訂單和它的設備</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /devices</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">設備列表，包含預訂中和已到期的</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /devices/{id}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">單一設備</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/renew</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">續約，從目前的到期日往後延</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">交易</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/reboot</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">重新啟動這台 Mac</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">交易</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/reset</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">重設：刪除使用者帳號及其中所有檔案，換成新帳號與新密碼</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">交易</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /transactions</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">餘額明細：儲值、扣款、退款和調整</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /webhooks</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">你的 Webhook 網址</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /webhooks</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">新增 Webhook 網址，回應中附有簽章金鑰（只顯示這一次）</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">交易</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">DELETE /webhooks/{id}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">刪除一個 Webhook 網址</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">交易</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /webhooks/{id}/test</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">傳送一個測試事件到這個網址</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">交易</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /webhooks/{id}/deliveries</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">這個網址最近 50 次推送紀錄</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">唯讀</td></tr></tbody>
@@ -179,7 +178,7 @@
 
 <section id="orders" style="padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">下單開通。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">下單開通</h2>
 <h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">下單開通一台 Mac mini</h3>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">用 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">sku</span> 指定規格，可以在 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /catalog</span> 查到；也可以分別傳 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">model</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">chip</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">cpu_cores</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gpu_cores</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">memory_gb</span> 和 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">storage_gb</span>。</p>
 <pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl -X POST https://macyun.top/api/v1/orders \
@@ -255,7 +254,7 @@ print(device["connection"]["ip"])</code></pre>
 
 <section id="errors" style="background: #f5f5f7; padding: 88px 0">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">錯誤。</h2>
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">錯誤</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">發生錯誤時，會回傳對應的 HTTP 狀態碼和一個 JSON：<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">error</span> 是給程式判斷用的錯誤代碼，<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">message</span> 是英文說明。</p>
 <pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 402 Payment Required
 
@@ -273,7 +272,7 @@ print(device["connection"]["ip"])</code></pre>
 </main>
 <footer style="background: #f5f5f7; font-size: 12px; line-height: 1.5; color: #6e6e73">
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 22px; padding-bottom: 26px">
-<ol aria-label="導覽路徑" style="list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; border-top: 1px solid #d2d2d7; border-bottom: 1px solid #d2d2d7; margin-bottom: 22px"><li><a href="/zh-tw/" style="display: inline-flex; align-items: center; min-height: 44px">macyun</a></li><li aria-hidden="true" style="color: #86868b">›</li><li><a href="/zh-tw/support/" style="display: inline-flex; align-items: center; min-height: 44px">技術支援</a></li><li aria-hidden="true" style="color: #86868b">›</li><li aria-current="page" style="color: #1d1d1f">API 文件</li></ol>
+<ol aria-label="導覽路徑" style="list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; border-top: 1px solid #d2d2d7; border-bottom: 1px solid #d2d2d7; margin-bottom: 22px"><li><a href="/zh-tw/" style="display: inline-flex; align-items: center; min-height: 44px">MacYun</a></li><li aria-hidden="true" style="color: #86868b">›</li><li><a href="/zh-tw/support/" style="display: inline-flex; align-items: center; min-height: 44px">技術支援</a></li><li aria-hidden="true" style="color: #86868b">›</li><li aria-current="page" style="color: #1d1d1f">API 文件</li></ol>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 26px 24px">
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">租用</p><a href="/zh-tw/mac-mini/">Mac mini</a><a href="/zh-tw/mac-studio/">Mac Studio</a><a href="/zh-tw/configure/mac-mini/">自訂規格</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">代管</p><a href="/zh-tw/hosting/">主機代管</a><a href="/zh-tw/hosting/apply/">申請代管</a></div>
@@ -281,9 +280,9 @@ print(device["connection"]["ip"])</code></pre>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">支援</p><a href="/zh-tw/support/">技術支援</a><a href="/zh-tw/support/">連線教學</a><a href="/zh-tw/support/">聯絡客服</a><a href="/zh-tw/developers/">API 文件</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">條款</p><a href="/zh-tw/legal/terms/">服務條款</a><a href="/zh-tw/legal/privacy/">隱私權政策</a><a href="/zh-tw/legal/refund/">退款規則</a></div>
 </div>
-<p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">macyun 是獨立經營的設備租用與代管服務，與 Apple、OpenAI、Anthropic、Google 皆無關聯，也未經其認可或贊助。文中的產品名稱與商標屬於各自的所有人。</p>
+<p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">MacYun 是獨立經營的設備租用與代管服務，與 Apple、OpenAI、Anthropic、Google 皆無關聯，也未經其認可或贊助。文中的產品名稱與商標屬於各自的所有人。</p>
 <div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">
-<p>© 2026 macyun · [公司名稱 / 統一編號]</p>
+<p>© 2026 MacYun</p>
 <a href="/choose-language/#developers/" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>繁體中文 <span class="vh">選擇語言</span></a>
 </div>
 </div>

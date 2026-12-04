@@ -25,7 +25,7 @@
 13 Mac Studio 정면
 14 내 컴퓨터도 데이터센터에 맡길 수 있습니다.
 15 코로케이션 신청
-16 프놈펜 데이터센터 내부
+16 서버 랙(예시 이미지)
 17 전용 기가 인터넷과 고정 IP.
 18 기기 한 대마다 회선 하나, 주소 하나. 다른 사용자와 함께 쓰지 않습니다.
 19 인터넷 회선
@@ -49,8 +49,8 @@
 37 이용약관
 38 개인정보 처리방침
 39 환불 규정
-40 macyun은 독립적으로 운영되는 기기 임대 및 코로케이션 서비스입니다. Apple, OpenAI, Anthropic, Google과 제휴 관계가 없으며, 이들 회사의 승인이나 후원을 받지 않았습니다. 본문에 언급된 제품명과 상표는 각 소유자의 자산입니다.
-41 © 2026 macyun · [회사명 / 사업자등록번호]
+40 MacYun은 독립적으로 운영되는 기기 임대 및 코로케이션 서비스입니다. Apple, OpenAI, Anthropic, Google과 제휴 관계가 없으며, 이들 회사의 승인이나 후원을 받지 않았습니다. 본문에 언급된 제품명과 상표는 각 소유자의 자산입니다.
+41 © 2026 MacYun · [회사명 / 사업자등록번호]
 42 주 메뉴
 43 언어 선택
 44 Mac mini 더 알아보기
@@ -132,7 +132,7 @@
 124 내 컴퓨터를 프놈펜 데이터센터에.
 125 Mac과 데스크탑 PC 모두 맡길 수 있습니다. 전용 가정용 회선, 고정 IP, 24시간 가동.
 126 월 {p1}부터, 회선·IP·전기 요금 포함
-127 데이터센터에서 운영 중인 고객 기기
+127 데이터센터 통로(예시 이미지)
 128 이런 기기를 맡길 수 있습니다.
 129 Mac mini, Mac Studio 등 데스크탑 Mac. 작고 전력 소모가 적어 장시간 켜 두기에 가장 적합합니다.
 130 데스크탑 PC
@@ -351,7 +351,7 @@
 @apply.hint_quote 신청 후 담당자가 견적을 보내 드립니다
 @apply.units other={n}대
 @pay.amount_paid 결제한 금액
-@pay.title_pending 결제를 기다리고 있습니다.
+@pay.title_pending 결제를 기다리고 있습니다
 @pay.sub_pending 30분 안에 결제를 완료해 주세요. 시간이 지나면 주문이 자동으로 취소됩니다.
 @pay.amount_due 결제할 금액
 @pay.foot_pending 이미 결제하셨나요? 결제 결과가 확인되면 페이지가 자동으로 바뀝니다.
@@ -378,7 +378,7 @@
 @faq.1.q 클라우드 Mac은 베어메탈 물리 서버인가요, 가상 머신인가요?
 @faq.1.a 베어메탈 물리 서버입니다. 모든 요금제는 실제 Mac mini 또는 Mac Studio 한 대에 해당하며, 임대 기간에는 고객님 혼자만 사용합니다. 가상화하지 않으며, 성능과 디스크를 다른 사용자와 공유하지 않습니다.
 @faq.2.q 단독 Mac mini는 일반적인 Mac 클라우드 서버와 무엇이 다른가요?
-@faq.2.a Mac 클라우드 서버 가운데에는 기기 한 대를 나눈 가상 머신이거나, 여러 대가 하나의 외부 IP를 함께 쓰는 경우가 적지 않습니다. macyun에서는 고객마다 물리 서버 한 대를 통째로 드리고, 회선과 IP도 그 한 대만 사용합니다.
+@faq.2.a Mac 클라우드 서버 가운데에는 기기 한 대를 나눈 가상 머신이거나, 여러 대가 하나의 외부 IP를 함께 쓰는 경우가 적지 않습니다. MacYun에서는 고객마다 물리 서버 한 대를 통째로 드리고, 회선과 IP도 그 한 대만 사용합니다.
 @faq.3.q 회선과 IP는 정말 단독으로 쓰나요?
 @faq.3.a 네. 기기 한 대마다 프놈펜 현지의 기가 인터넷 회선을 따로 연결하고 고정 IP를 하나씩 배정합니다. 다른 사용자와 공유하지 않습니다.
 @faq.4.q 결제 후 언제부터 사용할 수 있나요?
@@ -393,31 +393,31 @@
 @faq.8.a 가능합니다. 자세한 조건은 ‘환불 규정’ 페이지를 확인해 주세요. 전달 전 취소와 전달 후 환불은 처리 방식이 다릅니다.
 @faq.9.q 제 컴퓨터를 맡길 수도 있나요?
 @faq.9.a 가능합니다. Mac과 데스크탑 PC 모두 프놈펜 데이터센터로 보내 맡길 수 있으며, 똑같이 전용 가정용 회선과 고정 IP가 제공됩니다. ‘코로케이션’ 페이지에서 신청해 주세요.
-@meta.home.title Mac mini 임대: 단독 베어메탈 클라우드 Mac – macyun
+@meta.home.title Mac mini 임대: 단독 베어메탈 클라우드 Mac – MacYun
 @meta.home.desc Mac mini·Mac Studio를 월 단위로 임대하세요. 캄보디아 프놈펜 데이터센터의 단독 물리 서버로, 가상 머신이 아닙니다. 한 대마다 전용 회선과 고정 IP 제공.
-@meta.mini.title Mac mini 임대: 단독 베어메탈, M4·M6·M5 Pro – macyun
+@meta.mini.title Mac mini 임대: 단독 베어메탈, M4·M6·M5 Pro – MacYun
 @meta.mini.desc 단독 Mac mini(맥미니)를 월 단위로 임대하세요. 가상 머신이 아닌 베어메탈 물리 서버입니다. M4·M6·M5 Pro 선택, 전용 회선과 고정 IP 포함.
-@meta.studio.title Mac Studio 임대: 베어메탈, M5 Max·M5 Ultra – macyun
+@meta.studio.title Mac Studio 임대: 베어메탈, M5 Max·M5 Ultra – MacYun
 @meta.studio.desc 단독 Mac Studio를 월 단위로 임대하세요. 최대 512GB 메모리로 로컬 LLM, 렌더링, 대규모 빌드에 적합합니다. 전용 회선과 고정 IP 제공.
-@meta.hosting.title Mac mini 코로케이션: 프놈펜, 기가 인터넷 – macyun
+@meta.hosting.title Mac mini 코로케이션: 프놈펜, 기가 인터넷 – MacYun
 @meta.hosting.desc 내 Mac mini, Mac Studio, 데스크탑 PC를 캄보디아 프놈펜 데이터센터에 맡기세요. 기가 인터넷과 고정 IP 제공, 전기 요금 포함, 월 단위 결제.
-@meta.support.title 지원: 클라우드 Mac 접속 방법과 자주 묻는 질문 – macyun
+@meta.support.title 지원: 클라우드 Mac 접속 방법과 자주 묻는 질문 – MacYun
 @meta.support.desc 임대한 Mac mini와 Mac Studio에 화면 공유, SSH, UU Remote, Sunlogin으로 접속하는 방법과 전용 IP, 결제, 개통, 환불에 관한 자주 묻는 질문을 안내합니다.
-@meta.cfg_mini.title Mac mini 맞춤 구성: 칩, 메모리, 저장 장치 선택 – macyun
+@meta.cfg_mini.title Mac mini 맞춤 구성: 칩, 메모리, 저장 장치 선택 – MacYun
 @meta.cfg_mini.desc 임대할 Mac mini를 직접 구성하세요. M4, M6, M5 Pro 칩과 메모리, 저장 장치, 임대 기간을 고르면 월 요금이 바로 표시됩니다. 단독 물리 서버, 전용 회선, 고정 IP.
-@meta.cfg_studio.title Mac Studio 맞춤 구성: M5 Max 또는 M5 Ultra – macyun
+@meta.cfg_studio.title Mac Studio 맞춤 구성: M5 Max 또는 M5 Ultra – MacYun
 @meta.cfg_studio.desc 임대할 Mac Studio를 직접 구성하세요. M5 Max 또는 M5 Ultra, 코어, 메모리, 저장 장치, 기간을 고르면 월 요금이 바로 표시됩니다.
-@meta.terms.title 이용약관 – macyun
-@meta.terms.desc macyun Mac mini·Mac Studio 임대 및 기기 코로케이션 서비스 이용약관: 계정, 주문과 결제, 개통과 전달, 연장과 만료, 이용 수칙, 책임.
-@meta.privacy.title 개인정보 처리방침 – macyun
-@meta.privacy.desc macyun 개인정보 처리방침: 수집하는 정보, 이용 및 보관 방법, 고객 기기에서 하지 않는 일, 그리고 내 정보에 대한 권리.
-@meta.refund.title 환불 규정 – macyun
-@meta.refund.desc macyun 환불 규정: 전달 전 취소, 전달 후 환불, AI 구독과 코로케이션 각각의 환불 조건과 신청 방법.
-@title.apply 코로케이션 신청 – macyun
-@title.pay 주문 진행 상황 – macyun
-@title.account 내 기기 – macyun
-@title.login 로그인 – macyun
-@title.register 회원가입 – macyun
+@meta.terms.title 이용약관 – MacYun
+@meta.terms.desc MacYun Mac mini·Mac Studio 임대 및 기기 코로케이션 서비스 이용약관: 계정, 주문과 결제, 개통과 전달, 연장과 만료, 이용 수칙, 책임.
+@meta.privacy.title 개인정보 처리방침 – MacYun
+@meta.privacy.desc MacYun 개인정보 처리방침: 수집하는 정보, 이용 및 보관 방법, 고객 기기에서 하지 않는 일, 그리고 내 정보에 대한 권리.
+@meta.refund.title 환불 규정 – MacYun
+@meta.refund.desc MacYun 환불 규정: 전달 전 취소, 전달 후 환불, AI 구독과 코로케이션 각각의 환불 조건과 신청 방법.
+@title.apply 코로케이션 신청 – MacYun
+@title.pay 주문 진행 상황 – MacYun
+@title.account 내 기기 – MacYun
+@title.login 로그인 – MacYun
+@title.register 회원가입 – MacYun
 @banner 이 페이지는 한국어로도 볼 수 있습니다.
 @banner_yes 한국어로 보기
 @banner_no 괜찮습니다
@@ -496,7 +496,7 @@
 @acct.err_not_found 해당 정보를 찾을 수 없습니다. 페이지를 새로고침해 주세요.
 @acct.submitting 처리 중…
 @acct.loading 불러오는 중…
-@acct.reset_title 비밀번호 재설정.
+@acct.reset_title 비밀번호 재설정
 @acct.reset_sub 이메일로 받은 인증 코드로 새 비밀번호를 설정합니다.
 @acct.signing_in 로그인 중…
 @acct.reset_go 비밀번호 재설정 후 로그인
@@ -529,18 +529,18 @@
 @acct.pw_saved 비밀번호를 변경했습니다. 다른 기기에서는 로그아웃되었습니다.
 @pay.eyebrow 주문 번호 {no}
 @pay.eyebrow_plain 주문
-@pay.title_loading 주문을 불러오는 중입니다.
-@pay.title_missing 주문을 찾을 수 없습니다.
+@pay.title_loading 주문을 불러오는 중입니다
+@pay.title_missing 주문을 찾을 수 없습니다
 @pay.not_found 링크가 정확한지 확인하거나 ‘내 기기’의 주문 내역에서 확인해 주세요.
-@pay.title_delivered Mac 개통이 완료되었습니다.
+@pay.title_delivered Mac 개통이 완료되었습니다
 @pay.sub_delivered 접속 정보는 ‘내 기기’에 표시되어 있으며, 이메일로도 알려 드렸습니다.
 @pay.foot_delivered 이용 기간은 오늘부터 시작됩니다. 만료 전에 ‘내 기기’에서 연장할 수 있습니다.
-@pay.title_pre 결제 완료, 예약 주문이 접수되었습니다.
+@pay.title_pre 결제 완료, 예약 주문이 접수되었습니다
 @pay.sub_pre 이 구성은 지금 재고가 없습니다. {time}까지 개통하고, 준비되는 즉시 이메일로 알려 드리겠습니다.
 @pay.foot_pre 이용 기간은 개통일부터 시작되므로 기다리는 기간은 포함되지 않습니다.
-@pay.title_cancelled 주문이 취소되었습니다.
+@pay.title_cancelled 주문이 취소되었습니다
 @pay.sub_cancelled 결제되지 않은 주문이라 취소되었으며, 요금은 청구되지 않았습니다. 필요하면 다시 주문해 주세요.
-@pay.title_refunded 환불된 주문입니다.
+@pay.title_refunded 환불된 주문입니다
 @pay.sub_refunded 환불 금액은 원래 결제 수단으로 돌아가며, 입금 시점은 결제 서비스에 따라 다릅니다.
 @pay.state_cancelled 취소됨
 @pay.state_pre 예약 중 · {time}까지 개통
@@ -558,7 +558,7 @@
 @faq.10.a 구성 페이지의 주문 요약에 할인 코드를 입력하고 ‘적용’을 누르면 할인된 금액이 표시됩니다. 할인 코드는 기기 임대료에만 적용되고 AI 구독과 계정 정지 보상에는 적용되지 않으며, 주문 한 건에 하나만 사용할 수 있습니다.
 @faq.11.q 어떤 통화로 결제하나요?
 @faq.11.a 가격은 미국 달러로 표시합니다. 알리페이로 결제하면 주문 페이지에 표시된 환율로 위안화로 환산해 결제하고, USDT로 결제하면 미국 달러 금액에 해당하는 USDT로 결제합니다. 계정 잔액도 미국 달러로 차감됩니다. 주문한 뒤에는 금액이 바뀌지 않습니다.
-@acct.login_title 로그인.
+@acct.login_title 로그인
 @acct.login_sub 기기와 주문을 관리하세요.
 @acct.sign_in 로그인
 @acct.register 회원가입
@@ -583,7 +583,7 @@
 @acct.st_t_closed 종료
 @acct.ticket_meta 티켓 {no} · {time} 업데이트
 @acct.who_me 나
-@acct.who_staff macyun 고객지원
+@acct.who_staff MacYun 고객지원
 @acct.colon :\s
 @acct.view_thread 대화 보기
 @acct.hide_thread 접기
@@ -605,7 +605,7 @@
 # balance, crypto payments, API (2026-12)
 362 API 문서
 363 개발자
-364 macyun API.
+364 MacYun API.
 365 구성과 재고 조회, 계정 잔액으로 Mac 주문·개통과 연장, 접속 정보 확인까지 직접 만든 프로그램으로 처리할 수 있습니다. CI 파이프라인, 대량 개통, 운영 자동화에 알맞습니다.
 366 시작하기.
 367 1단계
@@ -774,8 +774,8 @@
 @acct.err_too_many_keys 유효한 API 키가 최대 개수에 이르렀습니다. 쓰지 않는 키를 먼저 폐기하세요.
 @acct.err_key_name API 키 이름을 입력하세요.
 @acct.err_bad_ip IP 허용 목록에 알 수 없는 주소가 있습니다. 형식을 확인하세요.
-@meta.developers.title API 문서: 프로그램으로 클라우드 Mac 주문·연장 – macyun
-@meta.developers.desc macyun API로 Mac mini와 Mac Studio의 구성과 재고를 조회하고, 계정 잔액으로 주문·개통·연장하며, 접속 정보를 프로그램에서 확인하세요. 인증, 결제 규칙, 예제, 오류 코드 수록.
+@meta.developers.title API 문서: 프로그램으로 클라우드 Mac 주문·연장 – MacYun
+@meta.developers.desc MacYun API로 Mac mini와 Mac Studio의 구성과 재고를 조회하고, 계정 잔액으로 주문·개통·연장하며, 접속 정보를 프로그램에서 확인하세요. 인증, 결제 규칙, 예제, 오류 코드 수록.
 @dev_auth 모든 요청의 <mono>Authorization</mono> 헤더에 <mono>Bearer API키</mono> 형식으로 키를 넣으세요.
 @dev_base 모든 엔드포인트는 <mono>{api_base}</mono> 아래에 있으며 HTTPS로만 호출할 수 있습니다.
 @dev_json 요청과 응답은 UTF-8 JSON입니다. 본문을 보낼 때는 <mono>Content-Type: application/json</mono>을 함께 보내세요.
@@ -802,7 +802,7 @@
 @dev_ai_guide AI용 가이드(llms.txt)
 @dev_ai_spec API 명세(OpenAPI)
 @dev_ai_prompt_label AI에게 그대로 붙여 넣을 수 있는 문장입니다. 괄호 안을 원하는 일로 바꿔 주세요.
-@dev_ai_prompt 먼저 이 macyun API 가이드를 끝까지 읽어 주세요: {api_base}/llms.txt<br>그다음 이런 일을 하는 Python 프로그램을 작성해 주세요: (예: 실행할 때 고객 번호를 받아 Mac mini M4 한 대를 1개월 주문하고, IP 주소와 SSH 비밀번호를 출력). API 키는 환경 변수 MACYUN_KEY에서 읽을 것. 가이드의 "Rules your code must follow"를 모두 지킬 것. 먼저 "dry_run": true로 시험해 결과를 보여 준 뒤에 실제로 주문할 것.
+@dev_ai_prompt 먼저 이 MacYun API 가이드를 끝까지 읽어 주세요: {api_base}/llms.txt<br>그다음 이런 일을 하는 Python 프로그램을 작성해 주세요: (예: 실행할 때 고객 번호를 받아 Mac mini M4 한 대를 1개월 주문하고, IP 주소와 SSH 비밀번호를 출력). API 키는 환경 변수 MACYUN_KEY에서 읽을 것. 가이드의 "Rules your code must follow"를 모두 지킬 것. 먼저 "dry_run": true로 시험해 결과를 보여 준 뒤에 실제로 주문할 것.
 @dev_ai_note 가이드는 영어로 되어 있어 AI가 가장 정확하게 읽습니다. AI와는 한국어로 이야기하셔도 됩니다. 먼저 <mono>"dry_run": true</mono>로 시험하게 하세요. 가격, 재고, 잔액은 모두 확인하지만 차감도 기기 배정도 하지 않습니다.
 @dev_err_400 매개변수가 없거나, 잘못되었거나, 알 수 없는 값입니다(필드 이름을 잘못 써도 오류가 나며, 조용히 무시되지 않습니다). 응답의 <mono>fields</mono>가 어떤 필드인지 알려 줍니다.
 @dev_f_ref 직접 붙이는 번호(선택). 고객 번호나 작업 번호 등. 나중에 <mono>GET /orders?reference=…</mono>로 이 주문을 찾을 수 있습니다.
@@ -900,3 +900,14 @@
 489 엔드포인트로 보낸 최근 50건의 전송 기록
 490 지금은 재시작·초기화할 수 없습니다. 기기가 이용 중이 아니거나, 기간이 끝났거나, Mac에 연결할 수 없거나 지원되지 않거나, 이전 작업이 끝나지 않았습니다.
 491 초기화 요청에 {"confirm": "erase"}가 없거나, Webhook URL을 사용할 수 없습니다(공인 https 주소, 최대 5개).
+@photo_crop 일부 잘라냄
+@gallery_label 제품 갤러리
+@gallery_previous 이전 이미지
+@gallery_next 다음 이미지
+@gallery_front 정면
+@gallery_rear 후면
+@gallery_top 윗면
+@gallery_bottom 아랫면
+@gallery_setup 디스플레이와 함께
+@gallery_play 슬라이드 쇼 재생
+@gallery_pause 슬라이드 쇼 일시 정지

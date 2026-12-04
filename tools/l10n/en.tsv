@@ -25,7 +25,7 @@
 13 Mac Studio, front view
 14 Your own computer can move in, too.
 15 Request colocation
-16 Inside our Phnom Penh data center
+16 Server racks (illustrative photo)
 17 Gigabit broadband and an IP of your own.
 18 Every machine gets its own line and its own address, shared with no one.
 19 Broadband
@@ -49,8 +49,8 @@
 37 Terms of Service
 38 Privacy Policy
 39 Refund Policy
-40 macyun is an independent rental and colocation service. It is not affiliated with, endorsed by or sponsored by Apple, OpenAI, Anthropic or Google. Product names and trademarks belong to their respective owners.
-41 © 2026 macyun · [Company name / registration no.]
+40 MacYun is an independent rental and colocation service. It is not affiliated with, endorsed by or sponsored by Apple, OpenAI, Anthropic or Google. Product names and trademarks belong to their respective owners.
+41 © 2026 MacYun · [Company name / registration no.]
 42 Main
 43 Choose language
 44 Learn more about Mac mini
@@ -132,7 +132,7 @@
 124 Give your computer a home in Phnom Penh.
 125 We colocate Macs and desktop PCs. Dedicated residential broadband, a dedicated IP, online around the clock.
 126 From {p1}/mo, broadband, IP and power included
-127 Customer devices in our data center
+127 Data center aisle (illustrative photo)
 128 What we can host.
 129 Mac mini, Mac Studio and other desktop Macs. Small and power-efficient, they are ideal for staying online long term.
 130 Desktop PCs
@@ -298,7 +298,7 @@
 @agree_hosting I have read and agree to the <a Terms>Terms of Service</a> and <a Privacy>Privacy Policy</a>.
 @agree_register I am at least 18 years old and agree to the <a Terms>Terms of Service</a> and <a Privacy>Privacy Policy</a>.
 @login_hint Not signed in? <a Login>Sign in</a> or <a Register>create an account</a> before ordering, and the order is saved to your account.
-@auth_foot_login New to macyun? <a Register>Create an account ›</a>
+@auth_foot_login New to MacYun? <a Register>Create an account ›</a>
 @auth_foot_register Already have an account? <a Login>Sign in ›</a>
 @ssh_step Run <mono>ssh username@ip-address</mono>.
 @order.blurb_mini Choose M4, M6 or M5 Pro
@@ -351,7 +351,7 @@
 @apply.hint_quote We will send you a quote after you submit.
 @apply.units one={n} unit|other={n} units
 @pay.amount_paid Amount paid
-@pay.title_pending Waiting for payment.
+@pay.title_pending Waiting for payment
 @pay.sub_pending Please complete payment within 30 minutes. After that, the order is cancelled automatically.
 @pay.amount_due Amount due
 @pay.foot_pending Already paid? This page updates by itself once we receive the result.
@@ -393,31 +393,31 @@
 @faq.8.a Yes. The conditions are on the Refund Policy page. Cancelling before delivery and refunding after delivery are handled differently.
 @faq.9.q Can you host my own computer?
 @faq.9.a Yes. Ship your Mac or desktop PC to our Phnom Penh data center and it gets the same dedicated residential broadband and dedicated IP. Send a request on the Colocation page.
-@meta.home.title Mac mini Rental: Dedicated Bare Metal Cloud Macs – macyun
+@meta.home.title Mac mini Rental: Dedicated Bare Metal Cloud Macs – MacYun
 @meta.home.desc Rent a dedicated Mac mini or Mac Studio by the month: bare metal cloud Macs in Phnom Penh, Cambodia, each with gigabit broadband and a dedicated IP.
-@meta.mini.title Rent a Mac mini: Bare Metal M4, M6, M5 Pro – macyun
+@meta.mini.title Rent a Mac mini: Bare Metal M4, M6, M5 Pro – MacYun
 @meta.mini.desc Rent a Mac mini by the month: a physical, bare metal machine that is yours alone, not a VM. M4, M6 or M5 Pro, with broadband and a dedicated IP.
-@meta.studio.title Rent a Mac Studio: Bare Metal M5 Max, M5 Ultra – macyun
+@meta.studio.title Rent a Mac Studio: Bare Metal M5 Max, M5 Ultra – MacYun
 @meta.studio.desc Rent a dedicated, bare metal Mac Studio by the month, with up to 512GB of memory for local LLMs, rendering and big builds. Broadband and IP included.
-@meta.hosting.title Mac mini Colocation in Phnom Penh, Gigabit Line – macyun
+@meta.hosting.title Mac mini Colocation in Phnom Penh, Gigabit Line – MacYun
 @meta.hosting.desc Colocate your Mac mini, Mac Studio or desktop PC in Phnom Penh, Cambodia, with gigabit broadband and a dedicated IP. Power included, billed monthly.
-@meta.support.title Support: Connect to Your Cloud Mac, FAQ – macyun
+@meta.support.title Support: Connect to Your Cloud Mac, FAQ – MacYun
 @meta.support.desc Connect to your rented Mac mini or Mac Studio with Screen Sharing, SSH, UU Remote or Sunlogin. Answers on dedicated IPs, payment, setup and refunds.
-@meta.cfg_mini.title Build Your Mac mini Rental: Chip, Memory, SSD – macyun
+@meta.cfg_mini.title Build Your Mac mini Rental: Chip, Memory, SSD – MacYun
 @meta.cfg_mini.desc Build the Mac mini you want to rent: M4, M6 or M5 Pro, memory, storage and term, priced live as you choose. Dedicated hardware, line and IP.
-@meta.cfg_studio.title Build Your Mac Studio Rental: M5 Max or Ultra – macyun
+@meta.cfg_studio.title Build Your Mac Studio Rental: M5 Max or Ultra – MacYun
 @meta.cfg_studio.desc Build the Mac Studio you want to rent: M5 Max or M5 Ultra, cores, memory, storage and term, priced live as you choose. Dedicated hardware, line and IP.
-@meta.terms.title Terms of Service – macyun
-@meta.terms.desc Terms for macyun Mac mini and Mac Studio rental and device colocation: accounts, orders and payment, delivery, renewal, acceptable use and liability.
-@meta.privacy.title Privacy Policy – macyun
-@meta.privacy.desc What information macyun collects, how it is used and stored, what we never look at on your machine, and the rights you have over your data.
-@meta.refund.title Refund Policy – macyun
-@meta.refund.desc When macyun refunds rentals, AI subscriptions and colocation: cancelling before delivery, refunds after delivery, and how to apply.
-@title.apply Request Colocation – macyun
-@title.pay Order Progress – macyun
-@title.account My Devices – macyun
-@title.login Sign In – macyun
-@title.register Create Account – macyun
+@meta.terms.title Terms of Service – MacYun
+@meta.terms.desc Terms for MacYun Mac mini and Mac Studio rental and device colocation: accounts, orders and payment, delivery, renewal, acceptable use and liability.
+@meta.privacy.title Privacy Policy – MacYun
+@meta.privacy.desc What information MacYun collects, how it is used and stored, what we never look at on your machine, and the rights you have over your data.
+@meta.refund.title Refund Policy – MacYun
+@meta.refund.desc When MacYun refunds rentals, AI subscriptions and colocation: cancelling before delivery, refunds after delivery, and how to apply.
+@title.apply Request Colocation – MacYun
+@title.pay Order Progress – MacYun
+@title.account My Devices – MacYun
+@title.login Sign In – MacYun
+@title.register Create Account – MacYun
 @banner This page is available in English.
 @banner_yes Switch to English
 @banner_no No thanks
@@ -496,7 +496,7 @@
 @acct.err_not_found We couldn't find that. Refresh the page and try again.
 @acct.submitting Submitting…
 @acct.loading Loading…
-@acct.reset_title Reset your password.
+@acct.reset_title Reset your password
 @acct.reset_sub Use a code sent to your email to set a new password.
 @acct.signing_in Signing in…
 @acct.reset_go Reset Password and Sign In
@@ -529,18 +529,18 @@
 @acct.pw_saved Password changed. You've been signed out on your other devices.
 @pay.eyebrow Order {no}
 @pay.eyebrow_plain Order
-@pay.title_loading Loading your order.
-@pay.title_missing We can't find this order.
+@pay.title_loading Loading your order
+@pay.title_missing We can't find this order
 @pay.not_found Check that the link is complete, or find the order in your order history under My Devices.
-@pay.title_delivered Your Mac is ready.
+@pay.title_delivered Your Mac is ready
 @pay.sub_delivered Its connection details are under My Devices, and we've sent you an email.
 @pay.foot_delivered Your rental term starts today. You can renew under My Devices before it ends.
-@pay.title_pre Payment received. Your Mac is pre-ordered.
+@pay.title_pre Payment received · Your Mac is pre-ordered
 @pay.sub_pre This configuration isn't in stock right now. We'll have it set up by {time} and email you the moment it's ready.
 @pay.foot_pre Your rental term starts on the day it's set up, so the wait doesn't count.
-@pay.title_cancelled Order cancelled.
+@pay.title_cancelled Order cancelled
 @pay.sub_cancelled This order wasn't paid, so it has been cancelled and you haven't been charged. You can order again any time.
-@pay.title_refunded Order refunded.
+@pay.title_refunded Order refunded
 @pay.sub_refunded The money goes back through your original payment method. How long that takes depends on the payment service.
 @pay.state_cancelled Cancelled
 @pay.state_pre Pre-ordered, ready by {time}
@@ -558,7 +558,7 @@
 @faq.10.a Enter it in the order summary on the configuration page and click Apply to see the discounted total. Discount codes apply to the machine rent only, not to AI subscriptions or ban protection, and you can use one code per order.
 @faq.11.q Which currency do I pay in?
 @faq.11.a Prices are shown in US dollars. With Alipay you pay in Chinese yuan at the rate shown on the order page; with USDT you pay USDT worth the dollar amount; your account balance is charged in dollars. Once your order is placed, the amount doesn’t change.
-@acct.login_title Sign in.
+@acct.login_title Sign in
 @acct.login_sub Manage your devices and orders.
 @acct.sign_in Sign In
 @acct.register Create Account
@@ -583,7 +583,7 @@
 @acct.st_t_closed Closed
 @acct.ticket_meta Ticket {no} · updated {time}
 @acct.who_me You
-@acct.who_staff macyun Support
+@acct.who_staff MacYun Support
 @acct.colon :\s
 @acct.view_thread View conversation
 @acct.hide_thread Hide
@@ -605,7 +605,7 @@
 # balance, crypto payments, API (2026-12)
 362 API Docs
 363 Developers
-364 The macyun API.
+364 The MacYun API.
 365 Check configurations and stock, order Macs and renew them from your account balance, and read connection details, all from your own code. Built for CI pipelines, bulk provisioning and automated operations.
 366 Get started.
 367 Step 1
@@ -774,8 +774,8 @@
 @acct.err_too_many_keys You’ve reached the maximum number of keys. Revoke one you no longer use.
 @acct.err_key_name Give the key a name.
 @acct.err_bad_ip The IP allowlist has an address we can’t read. Please check the format.
-@meta.developers.title API Docs: Order and Renew Cloud Macs from Code – macyun
-@meta.developers.desc The macyun API lets your code check Mac mini and Mac Studio configurations and stock, order and renew from your balance, and read connection details.
+@meta.developers.title API Docs: Order and Renew Cloud Macs from Code – MacYun
+@meta.developers.desc The MacYun API lets your code check Mac mini and Mac Studio configurations and stock, order and renew from your balance, and read connection details.
 @dev_auth Send your key in the <mono>Authorization</mono> header of every request, as <mono>Bearer your-key</mono>:
 @dev_base Every endpoint lives under <mono>{api_base}</mono>, over HTTPS only.
 @dev_json Requests and responses are JSON in UTF-8. Send <mono>Content-Type: application/json</mono> with a request body.
@@ -802,7 +802,7 @@
 @dev_ai_guide Guide for AI (llms.txt)
 @dev_ai_spec API spec (OpenAPI)
 @dev_ai_prompt_label A message you can paste into your AI assistant. Replace the part in brackets with what you need:
-@dev_ai_prompt First read this macyun API guide completely: {api_base}/llms.txt<br>Then write a Python program that (for example: takes a customer ID when I run it, orders one Mac mini M4 for 1 month, and prints the IP address and SSH password). Read the API key from the environment variable MACYUN_KEY. Follow every rule under "Rules your code must follow". Test with "dry_run": true first and show me the result before ordering for real.
+@dev_ai_prompt First read this MacYun API guide completely: {api_base}/llms.txt<br>Then write a Python program that (for example: takes a customer ID when I run it, orders one Mac mini M4 for 1 month, and prints the IP address and SSH password). Read the API key from the environment variable MACYUN_KEY. Follow every rule under "Rules your code must follow". Test with "dry_run": true first and show me the result before ordering for real.
 @dev_ai_note The guide is in English, which AI assistants read most reliably; you can talk to your assistant in any language. Have it test with <mono>"dry_run": true</mono> first: price, stock and balance are all checked, but nothing is charged and no machine is taken.
 @dev_err_400 A parameter is missing, invalid or unknown (a misspelt field name is an error, never silently ignored). <mono>fields</mono> in the response names each one.
 @dev_f_ref Your own ID, optional: your customer number or job number, for example. Find the order again later with <mono>GET /orders?reference=…</mono>.
@@ -900,3 +900,14 @@
 489 The last 50 deliveries to the endpoint
 490 Restart or reset isn’t possible right now: the device isn’t running, the rental has ended, the Mac is unreachable or unsupported, or the last one hasn’t finished.
 491 A reset without {"confirm": "erase"}, or a webhook URL that can’t be used (it must be a public https address; 5 at most).
+@photo_crop cropped
+@gallery_label Product gallery
+@gallery_previous Previous image
+@gallery_next Next image
+@gallery_front Front view
+@gallery_rear Rear view
+@gallery_top Top view
+@gallery_bottom Bottom view
+@gallery_setup With a display
+@gallery_play Play slideshow
+@gallery_pause Pause slideshow

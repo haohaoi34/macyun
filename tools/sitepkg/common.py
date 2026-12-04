@@ -28,7 +28,8 @@ input,textarea{font:inherit;color:inherit}
 @media(max-width:734px){.dt table{min-width:0!important}.dt thead{display:none}.dt tr{display:block;border-top:1px solid #d2d2d7;padding:14px 0}.dt td{display:block;border-top:0!important;padding:0 0 4px!important;white-space:normal!important}.dt td:first-child{font-weight:600}.dt td.dt-tag{display:inline-block;margin-top:6px;padding:2px 8px!important;border-radius:6px;background:#e8e8ed;font-size:12px}}
 .gn{position:relative;z-index:20;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
 .gn-in{display:flex;align-items:center;justify-content:space-between;gap:0 24px;min-height:44px;font-size:12px;letter-spacing:-.01em}
-.gn a.gn-logo{font-size:19px;font-weight:600;letter-spacing:-.01em;opacity:1}
+nav a.gn-logo{gap:7px;flex:none;font-size:19px;font-weight:600;letter-spacing:-.01em;opacity:1;white-space:nowrap}
+.gn-logo img{display:block;width:30px;height:30px;flex:none}
 .gn-list{display:contents}
 .gn-links{display:flex;align-items:center;gap:0 40px}
 .gn-acct{display:flex;align-items:center;gap:0 26px}
@@ -136,13 +137,17 @@ from .i18n import T, LANGS
 ICONS['lang'] = ICONS['globe']
 
 
+def brand_link(href):
+    return '<a class="gn-logo" href="%s"><img src="@@BRAND_MARK@@" width="30" height="30" alt="">MacYun</a>' % href
+
+
 def nav():
     """Global navigation. Every item opens its own page; the last one opens the language page.
     On phones the links fold into a menu that site.js opens full screen, the way apple.com does."""
     t = T['zh-CN']
     return '''<nav class="gn" aria-label="主导航">
 <div class="gn-in" style="@@W@@">
-<a class="gn-logo" href="Main.dc.html">macyun</a>
+@@BRAND_LINK@@
 <button type="button" class="gn-menu" aria-expanded="false" aria-controls="gn-list" aria-label="菜单"><span></span></button>
 <div class="gn-list" id="gn-list">
 <div class="gn-links">
@@ -159,6 +164,7 @@ def nav():
 </div>
 </div>
 </nav>'''.replace('@@W@@', W) \
+        .replace('@@BRAND_LINK@@', brand_link('Main.dc.html')) \
         .replace('@@HOSTING@@', t['nav_hosting']).replace('@@SUPPORT@@', t['nav_support']).replace('@@DEVICES@@', t['nav_devices']) \
         .replace('@@LOGIN@@', t['nav_login']).replace('@@LANGLABEL@@', t['nav_lang_label']) \
         .replace('@@GLOBE@@', icon('lang', 15, 'currentColor', '1.6'))
@@ -188,7 +194,7 @@ def footer(note='', crumbs=None):
     note_html = ('<p style="padding-bottom: 16px">%s</p>\n' % note) if note else ''
     crumb_html = ''
     if crumbs:
-        items = ['<li><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">macyun</a></li>' % home]
+        items = ['<li><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">MacYun</a></li>' % home]
         for label, href in crumbs:
             items.append('<li aria-hidden="true" style="color: #86868b">›</li>')
             items.append('<li><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">%s</a></li>' % (href, label) if href
@@ -210,7 +216,7 @@ def footer(note='', crumbs=None):
 </div>
 <p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">@@DISCLAIMER@@</p>
 <div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">
-<p>© 2026 macyun · @@ENTITY@@</p>
+<p>© 2026 MacYun · @@ENTITY@@</p>
 <a href="Language.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px">@@GLOBE@@<!--k:lang_name--> <span class="vh">@@LANGLABEL@@</span></a>
 </div>
 </div>
@@ -322,7 +328,7 @@ def network_section(subject='机器'):
     return '''<section style="background: #f5f5f7; padding: 104px 0">
 <div style="@@W@@">
 <p style="font-size: 21px; font-weight: 600; line-height: 1.19; color: #6e6e73">网络</p>
-<h2 style="margin-top: 8px; @@H2@@; text-wrap: balance">一台@@S@@。一条宽带。一个 IP。</h2>
+<h2 data-heading-phrases style="margin-top: 8px; @@H2@@; text-wrap: balance">一台@@S@@。一条宽带。一个 IP。</h2>
 <div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 20px">
 <div style="@@TILE@@">
 @@I1@@

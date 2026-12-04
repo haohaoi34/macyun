@@ -25,7 +25,7 @@
 13 Mac Studio von vorn
 14 Auch dein eigener Computer kann einziehen.
 15 Colocation anfragen
-16 Blick in unser Rechenzentrum in Phnom Penh
+16 Serverracks (Beispielfoto)
 17 Eigener Gigabit-Anschluss. Dedizierte IP.
 18 Jedes Gerät bekommt seine eigene Leitung und seine eigene Adresse. Geteilt wird mit niemandem.
 19 Breitband
@@ -49,8 +49,8 @@
 37 Nutzungsbedingungen
 38 Datenschutzerklärung
 39 Erstattungsregeln
-40 macyun ist ein unabhängiger Miet- und Colocation-Dienst. Es besteht keine Verbindung zu Apple, OpenAI, Anthropic oder Google; der Dienst wird von diesen Unternehmen weder unterstützt noch gesponsert. Produktnamen und Marken gehören ihren jeweiligen Inhabern.
-41 © 2026 macyun · [Firmenname / Registernummer]
+40 MacYun ist ein unabhängiger Miet- und Colocation-Dienst. Es besteht keine Verbindung zu Apple, OpenAI, Anthropic oder Google; der Dienst wird von diesen Unternehmen weder unterstützt noch gesponsert. Produktnamen und Marken gehören ihren jeweiligen Inhabern.
+41 © 2026 MacYun · [Firmenname / Registernummer]
 42 Hauptnavigation
 43 Sprache wählen
 44 Mehr über den Mac mini erfahren
@@ -132,7 +132,7 @@
 124 Dein Computer zieht ins Rechenzentrum in Phnom Penh.
 125 Wir nehmen Macs und Desktop-PCs auf. Eigener Privatkunden-Breitbandanschluss, dedizierte IP, rund um die Uhr online.
 126 Ab {p1} pro Monat, inklusive Leitung, IP und Strom
-127 Kundengeräte in unserem Rechenzentrum
+127 Gang in einem Rechenzentrum (Beispielfoto)
 128 Diese Geräte nehmen wir auf.
 129 Mac mini, Mac Studio und andere Desktop-Macs. Klein und sparsam, ideal für den Dauerbetrieb.
 130 Desktop-PCs
@@ -351,7 +351,7 @@
 @apply.hint_quote Nach dem Absenden erhältst du ein Angebot von uns.
 @apply.units one={n} Gerät|other={n} Geräte
 @pay.amount_paid Gezahlter Betrag
-@pay.title_pending Zahlung ausstehend.
+@pay.title_pending Zahlung ausstehend
 @pay.sub_pending Bitte schließe die Zahlung innerhalb von 30 Minuten ab. Danach wird die Bestellung automatisch storniert.
 @pay.amount_due Zu zahlender Betrag
 @pay.foot_pending Schon bezahlt? Die Seite aktualisiert sich von selbst, sobald das Ergebnis bei uns eingeht.
@@ -393,31 +393,31 @@
 @faq.8.a Ja. Die Bedingungen stehen auf der Seite „Erstattungsregeln“. Eine Stornierung vor der Bereitstellung wird anders behandelt als eine Erstattung danach.
 @faq.9.q Kann ich meinen eigenen Computer bei euch unterbringen?
 @faq.9.a Ja. Schick deinen Mac oder Desktop-PC in unser Rechenzentrum in Phnom Penh; er bekommt ebenfalls einen eigenen Privatkunden-Breitbandanschluss und eine dedizierte IP. Die Anfrage stellst du auf der Seite „Colocation“.
-@meta.home.title Mac mini mieten: dedizierte Bare-Metal Cloud-Macs – macyun
+@meta.home.title Mac mini mieten: dedizierte Bare-Metal Cloud-Macs – MacYun
 @meta.home.desc Dedizierten Mac mini oder Mac Studio monatlich mieten: physische Bare-Metal-Macs in Phnom Penh, keine VMs, jeder mit eigenem Breitbandanschluss und eigener IP.
-@meta.mini.title Mac mini mieten: Bare Metal, M4, M6, M5 Pro – macyun
+@meta.mini.title Mac mini mieten: Bare Metal, M4, M6, M5 Pro – MacYun
 @meta.mini.desc Mac mini monatlich mieten: ein physischer Bare-Metal-Mac nur für dich, keine VM. M4, M6 oder M5 Pro, mit eigenem Breitbandanschluss und eigener IP.
-@meta.studio.title Mac Studio mieten: Bare Metal, M5 Max, M5 Ultra – macyun
+@meta.studio.title Mac Studio mieten: Bare Metal, M5 Max, M5 Ultra – MacYun
 @meta.studio.desc Mac Studio monatlich mieten: dediziert, Bare Metal, bis zu 512 GB Speicher für lokale KI-Modelle, Rendering und große Builds. Eigene Leitung und IP.
-@meta.hosting.title Mac mini Colocation in Phnom Penh, Gigabit – macyun
+@meta.hosting.title Mac mini Colocation in Phnom Penh, Gigabit – MacYun
 @meta.hosting.desc Bring deinen Mac mini, Mac Studio oder Desktop-PC in unserem Rechenzentrum in Phnom Penh unter – mit Gigabit-Anschluss und eigener IP. Strom inklusive.
-@meta.support.title Support: Verbindung zum Cloud-Mac und FAQ – macyun
+@meta.support.title Support: Verbindung zum Cloud-Mac und FAQ – MacYun
 @meta.support.desc So verbindest du dich per Bildschirmfreigabe, SSH, UU Remote oder Sunlogin mit deinem Mac. Dazu Antworten zu IP, Zahlung, Einrichtung und Erstattung.
-@meta.cfg_mini.title Mac mini konfigurieren und mieten: Chip, RAM, SSD – macyun
+@meta.cfg_mini.title Mac mini konfigurieren und mieten: Chip, RAM, SSD – MacYun
 @meta.cfg_mini.desc Stell dir den Mac mini zusammen, den du mieten willst: M4, M6 oder M5 Pro, Speicher, SSD und Laufzeit, mit sofortigem Monatspreis. Eigene Hardware und IP.
-@meta.cfg_studio.title Mac Studio konfigurieren: M5 Max oder Ultra – macyun
+@meta.cfg_studio.title Mac Studio konfigurieren: M5 Max oder Ultra – MacYun
 @meta.cfg_studio.desc Stell dir den Mac Studio zusammen, den du mieten willst: M5 Max oder M5 Ultra, Kerne, Speicher, SSD und Laufzeit, mit sofortigem Monatspreis.
-@meta.terms.title Nutzungsbedingungen – macyun
-@meta.terms.desc Bedingungen für die Miete von Mac mini und Mac Studio und die Colocation bei macyun: Konto, Bestellung, Zahlung, Bereitstellung, Verlängerung, Haftung.
-@meta.privacy.title Datenschutzerklärung – macyun
-@meta.privacy.desc Welche Daten macyun erhebt, wie sie genutzt und gespeichert werden, worauf wir auf deinem Gerät nie zugreifen und welche Rechte du hast.
-@meta.refund.title Erstattungsregeln – macyun
-@meta.refund.desc Wann macyun Miete, KI-Abos und Colocation erstattet: Stornierung vor der Bereitstellung, Erstattung danach und wie du sie beantragst.
-@title.apply Colocation anfragen – macyun
-@title.pay Status der Bestellung – macyun
-@title.account Meine Geräte – macyun
-@title.login Anmelden – macyun
-@title.register Konto erstellen – macyun
+@meta.terms.title Nutzungsbedingungen – MacYun
+@meta.terms.desc Bedingungen für die Miete von Mac mini und Mac Studio und die Colocation bei MacYun: Konto, Bestellung, Zahlung, Bereitstellung, Verlängerung, Haftung.
+@meta.privacy.title Datenschutzerklärung – MacYun
+@meta.privacy.desc Welche Daten MacYun erhebt, wie sie genutzt und gespeichert werden, worauf wir auf deinem Gerät nie zugreifen und welche Rechte du hast.
+@meta.refund.title Erstattungsregeln – MacYun
+@meta.refund.desc Wann MacYun Miete, KI-Abos und Colocation erstattet: Stornierung vor der Bereitstellung, Erstattung danach und wie du sie beantragst.
+@title.apply Colocation anfragen – MacYun
+@title.pay Status der Bestellung – MacYun
+@title.account Meine Geräte – MacYun
+@title.login Anmelden – MacYun
+@title.register Konto erstellen – MacYun
 @banner Diese Seite gibt es auch auf Deutsch.
 @banner_yes Zu Deutsch wechseln
 @banner_no Nein danke
@@ -496,7 +496,7 @@
 @acct.err_not_found Nicht gefunden. Lade die Seite neu.
 @acct.submitting Wird gesendet …
 @acct.loading Wird geladen …
-@acct.reset_title Passwort zurücksetzen.
+@acct.reset_title Passwort zurücksetzen
 @acct.reset_sub Leg mit einem Code aus deiner E-Mail ein neues Passwort fest.
 @acct.signing_in Anmeldung läuft …
 @acct.reset_go Passwort zurücksetzen und anmelden
@@ -529,18 +529,18 @@
 @acct.pw_saved Passwort geändert. Auf deinen anderen Geräten wurdest du abgemeldet.
 @pay.eyebrow Bestellung {no}
 @pay.eyebrow_plain Bestellung
-@pay.title_loading Bestellung wird geladen.
-@pay.title_missing Bestellung nicht gefunden.
+@pay.title_loading Bestellung wird geladen
+@pay.title_missing Bestellung nicht gefunden
 @pay.not_found Prüf, ob der Link vollständig ist, oder such die Bestellung im Verlauf unter „Meine Geräte“.
-@pay.title_delivered Dein Mac ist bereit.
+@pay.title_delivered Dein Mac ist bereit
 @pay.sub_delivered Die Verbindungsdaten stehen unter „Meine Geräte“, und wir haben dir eine E-Mail geschickt.
 @pay.foot_delivered Die Mietzeit beginnt heute. Vor Ablauf kannst du unter „Meine Geräte“ verlängern.
-@pay.title_pre Zahlung erhalten – dein Mac ist vorbestellt.
+@pay.title_pre Zahlung erhalten – dein Mac ist vorbestellt
 @pay.sub_pre Diese Konfiguration ist gerade nicht vorrätig. Spätestens am {time} ist sie eingerichtet, und wir schicken dir sofort eine E-Mail, wenn sie bereit ist.
 @pay.foot_pre Die Mietzeit beginnt erst mit der Einrichtung, die Wartezeit geht also nicht davon ab.
-@pay.title_cancelled Bestellung storniert.
+@pay.title_cancelled Bestellung storniert
 @pay.sub_cancelled Diese Bestellung wurde nicht bezahlt und ist storniert – abgebucht wurde nichts. Du kannst jederzeit neu bestellen.
-@pay.title_refunded Bestellung erstattet.
+@pay.title_refunded Bestellung erstattet
 @pay.sub_refunded Das Geld geht auf dem ursprünglichen Zahlungsweg zurück. Wie lange das dauert, hängt vom Zahlungsdienst ab.
 @pay.state_cancelled Storniert
 @pay.state_pre Vorbestellt, bereit spätestens am {time}
@@ -558,7 +558,7 @@
 @faq.10.a Gib ihn auf der Konfigurationsseite in der Bestellübersicht ein und klick auf „Einlösen“ – dann siehst du den reduzierten Betrag. Rabattcodes gelten nur für die Gerätemiete, nicht für KI-Abos oder die Garantie bei Kontosperre, und pro Bestellung ist ein Code möglich.
 @faq.11.q In welcher Währung zahle ich?
 @faq.11.a Die Preise stehen in US-Dollar. Mit Alipay zahlst du in Yuan zum Kurs auf der Bestellseite, mit USDT zahlst du den Dollarbetrag in USDT, und dein Guthaben wird in Dollar belastet. Nach der Bestellung ändert sich der Betrag nicht mehr.
-@acct.login_title Anmelden.
+@acct.login_title Anmelden
 @acct.login_sub Verwalte deine Geräte und Bestellungen.
 @acct.sign_in Anmelden
 @acct.register Konto erstellen
@@ -583,7 +583,7 @@
 @acct.st_t_closed Geschlossen
 @acct.ticket_meta Ticket {no} · aktualisiert {time}
 @acct.who_me Du
-@acct.who_staff macyun Support
+@acct.who_staff MacYun Support
 @acct.colon :\s
 @acct.view_thread Verlauf ansehen
 @acct.hide_thread Ausblenden
@@ -605,7 +605,7 @@
 # balance, crypto payments, API (2026-12)
 362 API-Dokumentation
 363 Entwickler
-364 Die macyun API.
+364 Die MacYun API.
 365 Konfigurationen und Bestand abfragen, Macs mit deinem Guthaben bestellen und verlängern und die Verbindungsdaten abrufen – alles aus deinem eigenen Code. Gemacht für CI-Pipelines, Bereitstellung in großer Zahl und automatisierten Betrieb.
 366 Erste Schritte.
 367 Schritt 1
@@ -774,8 +774,8 @@
 @acct.err_too_many_keys Du hast die Höchstzahl an Schlüsseln erreicht. Widerrufe einen, den du nicht mehr brauchst.
 @acct.err_key_name Gib dem Schlüssel einen Namen.
 @acct.err_bad_ip Die IP-Freigabeliste enthält eine Adresse, die wir nicht lesen können. Prüf das Format.
-@meta.developers.title API: Cloud-Macs per Code bestellen und verlängern – macyun
-@meta.developers.desc Mit der macyun API fragt dein Code Konfigurationen und Bestand von Mac mini und Mac Studio ab, bestellt und verlängert vom Guthaben und liest Zugangsdaten.
+@meta.developers.title API: Cloud-Macs per Code bestellen und verlängern – MacYun
+@meta.developers.desc Mit der MacYun API fragt dein Code Konfigurationen und Bestand von Mac mini und Mac Studio ab, bestellt und verlängert vom Guthaben und liest Zugangsdaten.
 @dev_auth Schick den Schlüssel bei jeder Anfrage im Header <mono>Authorization</mono> mit, im Format <mono>Bearer dein-Schlüssel</mono>:
 @dev_base Alle Endpunkte liegen unter <mono>{api_base}</mono>, nur über HTTPS.
 @dev_json Anfragen und Antworten sind JSON in UTF-8. Mit einem Request-Body schickst du <mono>Content-Type: application/json</mono> mit.
@@ -802,7 +802,7 @@
 @dev_ai_guide Anleitung für KI (llms.txt)
 @dev_ai_spec API-Spezifikation (OpenAPI)
 @dev_ai_prompt_label Eine Nachricht, die du deinem KI-Assistenten schicken kannst. Ersetze den Teil in Klammern durch das, was du brauchst:
-@dev_ai_prompt Lies zuerst diese macyun-API-Anleitung vollständig: {api_base}/llms.txt<br>Schreib dann ein Python-Programm, das (zum Beispiel: beim Start eine Kundennummer entgegennimmt, einen Mac mini M4 für 1 Monat bestellt und IP-Adresse und SSH-Passwort ausgibt). Lies den API-Schlüssel aus der Umgebungsvariable MACYUN_KEY. Halte dich an jede Regel unter „Rules your code must follow“. Teste zuerst mit "dry_run": true und zeig mir das Ergebnis, bevor du wirklich bestellst.
+@dev_ai_prompt Lies zuerst diese MacYun-API-Anleitung vollständig: {api_base}/llms.txt<br>Schreib dann ein Python-Programm, das (zum Beispiel: beim Start eine Kundennummer entgegennimmt, einen Mac mini M4 für 1 Monat bestellt und IP-Adresse und SSH-Passwort ausgibt). Lies den API-Schlüssel aus der Umgebungsvariable MACYUN_KEY. Halte dich an jede Regel unter „Rules your code must follow“. Teste zuerst mit "dry_run": true und zeig mir das Ergebnis, bevor du wirklich bestellst.
 @dev_ai_note Die Anleitung ist auf Englisch, so lesen KI-Assistenten sie am zuverlässigsten; mit deinem Assistenten kannst du trotzdem Deutsch sprechen. Lass ihn zuerst mit <mono>"dry_run": true</mono> testen: Preis, Bestand und Guthaben werden geprüft, aber nichts wird abgebucht und keine Maschine belegt.
 @dev_err_400 Ein Parameter fehlt, ist ungültig oder unbekannt (ein falsch geschriebener Feldname ist ein Fehler und wird nie stillschweigend ignoriert). <mono>fields</mono> in der Antwort nennt das Feld.
 @dev_f_ref Deine eigene Kennung, optional, etwa deine Kunden- oder Auftragsnummer. Damit findest du die Bestellung später über <mono>GET /orders?reference=…</mono> wieder.
@@ -900,3 +900,14 @@
 489 Die letzten 50 Zustellungen an den Endpunkt
 490 Neustart oder Zurücksetzen geht gerade nicht: Das Gerät ist nicht aktiv, die Miete ist abgelaufen, der Mac ist nicht erreichbar oder unterstützt es nicht, oder der letzte Vorgang läuft noch.
 491 Ein Zurücksetzen ohne {"confirm": "erase"} oder eine unbrauchbare Webhook-URL (sie muss eine öffentliche https-Adresse sein; höchstens 5).
+@photo_crop zugeschnitten
+@gallery_label Produktgalerie
+@gallery_previous Vorheriges Bild
+@gallery_next Nächstes Bild
+@gallery_front Vorderansicht
+@gallery_rear Rückansicht
+@gallery_top Draufsicht
+@gallery_bottom Unteransicht
+@gallery_setup Mit einem Display
+@gallery_play Diashow starten
+@gallery_pause Diashow pausieren

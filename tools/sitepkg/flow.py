@@ -1,6 +1,9 @@
 import json
+from pathlib import Path
 from . import prices
 from .common import *
+
+TOOLS_DIR = Path(__file__).resolve().parents[1]
 
 T17 = 'font-size: 17px; font-weight: 600; line-height: 1.24'
 T12 = 'font-size: 12px; line-height: 1.33'
@@ -34,11 +37,42 @@ def grid_cards(lst, count, cols=2, disabled=False, top=18, h=88):
 </div>''' % (top, cols, lst, count, dis, h, T17, T12, T12)
 
 
-def group(gid, title, hint, inner, level='h2', hint_ink='#86868b'):
-    return '''<section aria-labelledby="%s">
-<%s id="%s" style="%s">%s<!--k:sp--><span style="color: %s">%s</span></%s>
+def group(gid, title, hint, inner, level='h2', hint_ink='#86868b', gallery_view=None):
+    gallery_attr = ' data-gallery-section="hardware" data-gallery-view="%s"' % gallery_view if gallery_view else ''
+    return '''<section aria-labelledby="%s"%s>
+<%s id="%s" style="%s"><span data-heading-label>%s</span> <span style="color: %s">%s</span></%s>
 %s
-</section>''' % (gid, level, gid, GH, title, hint_ink, hint, level, inner)
+</section>''' % (gid, gallery_attr, level, gid, GH, title, hint_ink, hint, level, inner)
+
+
+def configurator_gallery():
+    slides = []
+    for prefix, model, last in (('mini', 'Mac mini', 'setup'), ('studio', 'Mac Studio', 'bottom')):
+        for index, (filename, angle) in enumerate(zip(('front', 'rear', 'top', 'angle'), ('front', 'rear', 'top', last))):
+            slides.append(
+                '<div class="cfg-gallery-slide" data-gallery-slide="hardware" data-gallery-for="%s" data-gallery-view="%s"%s>'
+                '<img src="@@GALLERY_ASSETS@@/%s-%s.jpg" width="1600" height="1025" '
+                'alt="%s · <!--k:gallery_%s-->"%s decoding="async"></div>'
+                % (model, angle, ' hidden' if index else '', prefix, filename, model, angle,
+                   ' loading="lazy"' if index else '')
+            )
+    for filename, label in (('chatgpt', 'ChatGPT'), ('claude', 'Claude'), ('gemini', 'Gemini')):
+        slides.append(
+            '<div class="cfg-gallery-slide" data-gallery-slide="ai" data-gallery-view="%s" hidden>'
+            '<p class="cfg-gallery-caption" aria-hidden="true">%s</p>'
+            '<img src="@@GALLERY_ASSETS@@/ai-%s.jpg" width="1600" height="1025" alt="%s" loading="lazy" decoding="async"></div>'
+            % (filename, label, filename, label)
+        )
+    return """<section class="cfg-gallery" data-configurator-gallery data-gallery-model="{{sum.product}}" aria-label="<!--k:gallery_label-->">
+<div class="cfg-gallery-media">%s</div>
+<div class="cfg-gallery-controls">
+<button type="button" data-gallery-toggle data-gallery-play="<!--k:gallery_play-->" data-gallery-pause="<!--k:gallery_pause-->" aria-label="<!--k:gallery_pause-->"></button>
+<button type="button" data-gallery-step="-1" aria-label="<!--k:gallery_previous-->" disabled><span aria-hidden="true">‹</span></button>
+<div class="cfg-gallery-dots" data-gallery-dots></div>
+<button type="button" data-gallery-step="1" aria-label="<!--k:gallery_next-->"><span aria-hidden="true">›</span></button>
+</div>
+<p class="cfg-gallery-status" data-gallery-status aria-live="polite"></p>
+</section>""" % '\n'.join(slides)
 
 
 def contact_fields(prefix, memo_hint, email=True):
@@ -56,39 +90,36 @@ def order(start, title, height):
 <span style="flex: none; %(t12)s; white-space: nowrap; font-variant-numeric: tabular-nums">{{%(g)s.price}}</span>
 </button>
 </sc-if>''' % {'g': g, 't17': T17, 't12': T12}
-    ai_block = lambda name, lst, note, g: '''<div style="margin-top: 22px">
-<h3 style="font-size: 17px; font-weight: 600; line-height: 1.24">%s <span style="font-weight: 400; color: #6e6e73">%s</span></h3>
+    def ai_block(name, lst, note, guard_key):
+        view = name.lower()
+        heading = 'g-ai-' + view
+        return '''<section aria-labelledby="%s" data-gallery-section="ai" data-gallery-view="%s" style="margin-top: 22px">
+<h3 id="%s" style="font-size: 17px; font-weight: 600; line-height: 1.24">%s <span style="font-weight: 400; color: #6e6e73">%s</span></h3>
 %s
 %s
-</div>''' % (name, note, grid_cards(lst, 4, top=10, h=76), guard(g))
-    stage = '''<div class="stick" style="flex: 999 1 440px; min-width: 0">
-<div class="ph ph-stage" data-photo="configure" data-product="{{sum.product}}" data-size="1600×1400" role="img" aria-label="照片位置" style="min-height: 520px; border-radius: 28px; background: #f5f5f7; border: 1px dashed #c7c7cc; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center">
-@@IMG@@
-<p style="font-size: 14px; font-weight: 600; line-height: 1.43; color: #6e6e73">{{sum.product}}</p>
-<p class="ph-hint" style="@@T12@@; color: #6e6e73">实拍照片位置 · 建议 1600×1400</p>
-</div>
-<p style="margin-top: 24px; @@T17@@; line-height: 1.35; text-align: center; text-wrap: balance">{{sum.short}}</p>
-<ul style="margin-top: 26px; padding-top: 26px; border-top: 1px solid #d2d2d7; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; text-align: center; @@T12@@; line-height: 1.4; color: #6e6e73">
+</section>''' % (heading, view, heading, name, note, grid_cards(lst, 4, top=10, h=76), guard(guard_key))
+
+    benefits = '''<ul class="cfg-benefits" style="padding-top: 26px; border-top: 1px solid #d2d2d7; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; text-align: center; @@T12@@; line-height: 1.4; color: #6e6e73">
 <li style="display: flex; flex-direction: column; align-items: center; gap: 10px">@@I1@@<span><span style="display: block; font-weight: 600; color: #1d1d1f">独享实体机</span>金边机房托管</span></li>
 <li style="display: flex; flex-direction: column; align-items: center; gap: 10px">@@I2@@<span><span style="display: block; font-weight: 600; color: #1d1d1f">独享宽带，独立 IP</span>电费与网络全含</span></li>
 <li style="display: flex; flex-direction: column; align-items: center; gap: 10px">@@I3@@<span><span style="display: block; font-weight: 600; color: #1d1d1f">自动开通</span><span style="color: {{stockInk}}">{{stockText}}</span></span></li>
-</ul>
-</div>'''.replace('@@IMG@@', icon('image', 30, '#6e6e73', '1.2')).replace('@@T12@@', T12).replace('@@T17@@', T17).replace('@@I1@@', icon('box', 26)).replace('@@I2@@', icon('home', 26)).replace('@@I3@@', icon('clock', 26))
+</ul>'''.replace('@@T12@@', T12).replace('@@I1@@', icon('box', 26)).replace('@@I2@@', icon('home', 26)).replace('@@I3@@', icon('clock', 26))
 
     options = '\n\n'.join([
-        group('g-prod', '机型。', '想租哪一款？', row_cards('products', 2)),
-        group('g-chip', '芯片。', '选一款性能合适的。', row_cards('chips', 3)),
-        '<sc-if value="{{hasVariants}}" hint-placeholder-val="{{ false }}">\n' + group('g-core', '处理器。', '需要多少核心？', row_cards('variants', 2)) + '\n</sc-if>',
-        group('g-mem', '内存。', '需要多大的统一内存？', row_cards('mems', 3, disabled=True, h=64)),
-        group('g-ssd', '存储。', '需要多大的固态硬盘？', row_cards('ssds', 4, h=64)),
-        '''<section aria-labelledby="g-ai">
-<h2 id="g-ai" style="%s">AI 订阅。<!--k:sp--><span style="color: #86868b">要不要一起开通？</span></h2>
+        group('g-prod', '机型。', '想租哪一款？', row_cards('products', 2), gallery_view='front'),
+        group('g-chip', '芯片。', '选一款性能合适的。', row_cards('chips', 3), gallery_view='front'),
+        '<sc-if value="{{hasVariants}}" hint-placeholder-val="{{ false }}">\n' + group(
+            'g-core', '处理器。', '需要多少核心？', row_cards('variants', 2), gallery_view='front') + '\n</sc-if>',
+        group('g-mem', '内存。', '需要多大的统一内存？', row_cards('mems', 3, disabled=True, h=64), gallery_view='top'),
+        group('g-ssd', '存储。', '需要多大的固态硬盘？', row_cards('ssds', 4, h=64), gallery_view='rear'),
+        '''<section aria-labelledby="g-ai" data-gallery-section="ai" data-gallery-view="chatgpt">
+<h2 id="g-ai" style="%s"><span data-heading-label>AI 订阅。</span> <span style="color: #86868b">要不要一起开通？</span></h2>
 <p style="margin-top: 10px; font-size: 14px; line-height: 1.43; color: #6e6e73">可选。订阅由我们直接在你的机器上开通，每家可选一档；选好档位后，还可以加购封号包赔。</p>
 %s
 %s
 %s
 </section>''' % (GH, ai_block('ChatGPT', 'aiGpt', 'OpenAI', 'gGpt'), ai_block('Claude', 'aiClaude', 'Anthropic', 'gClaude'), ai_block('Gemini', 'aiGemini', 'Google', 'gGemini')),
-        group('g-term', '租期。', '租得越久，月价越低。', grid_cards('terms', 4, h=96)),
+        group('g-term', '租期。', '租得越久，月价越低。', grid_cards('terms', 4, h=96), gallery_view='front'),
     ])
 
     summary = '''<aside aria-labelledby="sum-card" style="flex: 1 1 400px; min-width: 0; @@CARD@@">
@@ -153,17 +184,21 @@ def order(start, title, height):
 
     body = '\n\n'.join([
         NAV,
-        '''<header style="@@W@@; padding-top: 64px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px">
-<div>
+        '''<header class="cfg-config-header cfg-shell cfg-price">
 <p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">自选配置</p>
-<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">租用 {{sum.product}}。</h1>
+<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 56px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">租用 {{sum.product}}。</h1>
+</header>''',
+        '''<div class="cfg-topbar">
+<div class="cfg-topbar-inner cfg-shell">
+<p class="cfg-topbar-model">{{sum.product}}</p>
+<div class="cfg-topbar-price">
+<p>{{sum.monthly}}<span> /月</span></p>
+<p class="cfg-topbar-note">当前配置的月费，含电费与网络</p>
 </div>
-<div class="cfg-price" style="text-align: right">
-<p style="font-size: 24px; font-weight: 600; line-height: 1.17; font-variant-numeric: tabular-nums">{{sum.monthly}}<span style="font-size: 14px; font-weight: 400; color: #6e6e73"> /月</span></p>
-<p style="margin-top: 4px; @@T12@@; color: #6e6e73">当前配置的月费，含电费与网络</p>
 </div>
-</header>'''.replace('@@W@@', W).replace('@@T12@@', T12),
-        '<main style="%s; padding-top: 40px; padding-bottom: 104px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 64px">\n\n%s\n\n<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 60px">\n\n%s\n\n</div>\n</main>' % (W, stage, options),
+</div>''',
+        '<main class="cfg-layout cfg-shell">\n%s\n<div class="cfg-options">\n%s\n</div>\n</main>' % (configurator_gallery(), options),
+        '<div class="cfg-shell cfg-benefits-wrap">%s</div>' % benefits,
         '''<section id="summary" aria-labelledby="sum-h" style="background: #f5f5f7; padding: 88px 0 104px">
 <div style="@@W@@">
 <h2 id="sum-h" style="@@H2@@">你的 {{sum.product}}，配好了。</h2>
@@ -191,7 +226,7 @@ def order(start, title, height):
 </div>'''.replace('@@W@@', W),
         footer('可选配置与月租以本页显示为准。AI 订阅由对应的官方服务提供，使用时需遵守其用户条款。', [(start, 'MacMini.dc.html' if start == 'Mac mini' else 'MacStudio.dc.html'), ('自选配置', None)]),
     ])
-    script = open(__file__.rsplit('/', 2)[0] + '/order_script.js', encoding='utf-8').read().replace("(this.props.start ?? 'Mac mini')", "(this.props.start ?? '%s')" % start) \
+    script = (TOOLS_DIR / 'order_script.js').read_text(encoding='utf-8').replace("(this.props.start ?? 'Mac mini')", "(this.props.start ?? '%s')" % start) \
         .replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
     props = ('"start":{"editor":"enum","options":["Mac mini","Mac Studio"],"default":"%s","section":"Start with"},'
              '"stock":{"editor":"enum","options":["in","pre"],"default":"in","section":"Sample stock"}' % start)
@@ -371,7 +406,7 @@ def pay():
         .replace('@@ROW@@', ROW.replace('#e8e8ed', '#d2d2d7')),
         footer('', [('我的设备', 'Account.dc.html'), ('订单详情', None)]),
     ])
-    script = open(__file__.rsplit('/', 2)[0] + '/pay_script.js', encoding='utf-8').read().replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
+    script = (TOOLS_DIR / 'pay_script.js').read_text(encoding='utf-8').replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
     props = '"status":{"editor":"enum","options":["delivered","preorder","unpaid","cancelled"],"default":"delivered","section":"Order status"}'
     return page('订单详情', body, script, props, 1100)
 
@@ -859,7 +894,7 @@ def account():
         .replace('@@WALLET@@', wallet).replace('@@API@@', api).replace('@@BILLING@@', billing),
         footer('', [('我的设备', None)]),
     ])
-    script = open(__file__.rsplit('/', 2)[0] + '/acct_script.js', encoding='utf-8').read().replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
+    script = (TOOLS_DIR / 'acct_script.js').read_text(encoding='utf-8').replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
     return page('我的设备', body, script, height=1700)
 
 
@@ -901,7 +936,7 @@ def auth(kind):
             .replace('@@PW@@', field('login-pw', '密码', '{{pwType}}', 'autocomplete="current-password"', inner='<button type="button" onClick="{{toggle}}">{{btn}}</button>')) \
             .replace('@@CODE@@', code_row('reset-code')).replace('@@NEWPW@@', f('reset-pw', '新密码', 'password', 'autocomplete="new-password" placeholder="至少 8 位，包含字母和数字"')).replace('@@MSG@@', msg)
         title, sub, foot = '{{title}}', '{{sub}}', '<!--k:auth_foot_login-->'
-        script = open(__file__.rsplit('/', 2)[0] + '/auth_script.js', encoding='utf-8').read().replace('/*KIND*/', "'login'")
+        script = (TOOLS_DIR / 'auth_script.js').read_text(encoding='utf-8').replace('/*KIND*/', "'login'")
         h = 900
     else:
         form = '''<form onSubmit="{{submit}}" style="margin-top: 40px; display: flex; flex-direction: column; gap: 18px">
@@ -918,7 +953,7 @@ def auth(kind):
 </form>'''.replace('@@EMAIL@@', f('reg-email', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"')).replace('@@CODE@@', code_row('reg-code')) \
             .replace('@@PW@@', f('reg-pw', '设置密码', 'password', 'autocomplete="new-password" placeholder="至少 8 位，包含字母和数字"')).replace('@@PW2@@', f('reg-pw2', '确认密码', 'password', 'autocomplete="new-password"')).replace('@@MSG@@', msg)
         title, sub, foot = '创建账户。', '一个账户，管理你租用和托管的所有设备。', '<!--k:auth_foot_register-->'
-        script = open(__file__.rsplit('/', 2)[0] + '/auth_script.js', encoding='utf-8').read().replace('/*KIND*/', "'register'")
+        script = (TOOLS_DIR / 'auth_script.js').read_text(encoding='utf-8').replace('/*KIND*/', "'register'")
         h = 1010
     body = '\n\n'.join([
         NAV,

@@ -27,7 +27,7 @@ def _js_totals(cases):
           + script + '\nconst cases = ' + json.dumps(cases) + ';\n'
           'console.log(JSON.stringify(cases.map((c) => { const x = new Component(); x.props = { start: c.start };'
           ' x.state = Object.assign({}, x.state, c.state); const v = x.renderVals(); return [v.sum.total, v.sum.monthly]; })));')
-    out = subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['node', '-'], input=js, capture_output=True, encoding='utf-8', check=True).stdout
     return json.loads(out)
 
 
