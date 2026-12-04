@@ -6,10 +6,11 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, or_, select
+from sqlalchemy import column, func, or_, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session as DB
 
 import ipaddress
@@ -20,10 +21,10 @@ from markupsafe import Markup
 from .. import billing, fleet, fulfill, health, mailer, notify, pricing, ratelimit, store, totp
 from ..config import settings
 from ..db import get_db
-from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, Device, DiscountCode, HostingRequest, Machine, Order, OutMail, Session,
-                      Setting, TgMessage, TgRecipient, Ticket, TicketMessage, TopUp, User, now, spec_key)
+from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, Device, DiscountCode, FinancialApproval, HostingRequest, Machine, Order,
+                      OutMail, PaymentReceipt, Session, Setting, TgMessage, TgRecipient, Ticket, TicketMessage, TopUp, User, now, spec_key)
 from ..security import (ADMIN_COOKIE, burn_password_time, check_csrf, check_password, clear_admin_cookie, client_ip, csrf_token,
-                        current_admin_session, end_session, hash_password, new_admin_session, seal, set_admin_cookie, unseal)
+                        current_admin_session, end_session, new_admin_session, seal, set_admin_cookie, unseal)
 
 router = APIRouter(prefix='/admin')
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), 'templates'))
@@ -93,6 +94,8 @@ def admin(request: Request, db: DB = Depends(get_db)):
     if not s:
         raise NeedLogin()
     user = s.user
+    if user.admin_role not in ROLES:
+        raise HTTPException(403, '后台角色无效')
     if user.totp_enabled and not s.mfa:
         db.delete(s)                                  # opened before the authenticator was set up: sign in again
         db.commit()
@@ -131,6 +134,8 @@ def step_up(request: Request, f, me: User):
         return '请先在「账户安全」开启两步验证' if settings.admin_require_2fa else None
     if verified(request):
         return None
+    db = DB.object_session(me)
+    db.refresh(me, attribute_names=['totp_secret', 'totp_last'], with_for_update=True)
     step = totp.verify(unseal(me.totp_secret), f.get('otp'), me.totp_last)
     if step is None:
         return '这个操作需要验证码：请输入验证器 App 里新出现的 6 位数字（同一个验证码不能用两次）'
@@ -141,21 +146,25 @@ def step_up(request: Request, f, me: User):
 
 ROLES = {'owner': '超级管理员', 'finance': '财务', 'ops': '运维', 'support': '客服', 'screen': '大屏（只读）'}
 # Who may do what. money: payments, refunds, balances, discounts, credit, giving machines; fleet: machines and the
-# agents; owner: payment and Telegram settings, the agent settings, other admins. Everyone can read every page and
-# handle customers (tickets, hosting requests, sign-in problems).
+# agents; owner: payment and Telegram settings, agent settings, internal audit, and staff identities.
 AREAS = {'money': {'owner', 'finance'}, 'fleet': {'owner', 'ops'}, 'assign': {'owner', 'ops', 'finance'}, 'owner': {'owner'},
          'support': {'owner', 'finance', 'ops', 'support'}}
 
 
 def role_of(u: User):
-    return u.admin_role if u.admin_role in ROLES else 'owner'
+    return u.admin_role if u.admin_role in ROLES else 'unassigned'
+
+
+def require_area(me: User, area):
+    if role_of(me) not in AREAS[area]:
+        raise HTTPException(403, '后台权限不足')
 
 
 def deny(me: User, area):
     """An error message when this admin's role may not do this, else None."""
     if role_of(me) in AREAS[area]:
         return None
-    return '你的后台角色是「%s」，不能做这个操作。需要的话请超级管理员调整你的角色。' % ROLES[role_of(me)]
+    return '你的后台角色是「%s」，不能做这个操作。需要的话请超级管理员调整你的角色。' % ROLES.get(role_of(me), '未分配')
 
 
 def alarm(db: DB, request: Request, text):
@@ -360,7 +369,7 @@ async def login(request: Request, db: DB = Depends(get_db)):
     if not u:
         burn_password_time(f.get('password'))
         return fail()
-    if u.role != 'admin' or u.status != 'active' or not check_password(u.password_hash, (f.get('password') or '')[:256]):
+    if u.role != 'admin' or u.admin_role not in ROLES or u.status != 'active' or not check_password(u.password_hash, (f.get('password') or '')[:256]):
         return fail()
     if u.admin_role == 'screen' and not screen_ip_ok(request, u):
         db.add(AuditLog(actor_id=u.id, action='screen_ip_refused', detail=ip))
@@ -491,24 +500,32 @@ def users(request: Request, q: str = '', status: str = '', page: int = 1, db: DB
 
 
 def _user_page(request, db, u, **extra):
-    sessions = db.execute(select(Session).where(Session.user_id == u.id, Session.expires_at > now()).order_by(Session.created_at.desc())).scalars().all()
-    txns = db.execute(select(BalanceTxn).where(BalanceTxn.user_id == u.id).order_by(BalanceTxn.id.desc()).limit(100)).scalars().all()
-    keys = db.execute(select(ApiKey).where(ApiKey.user_id == u.id).order_by(ApiKey.id.desc())).scalars().all()
-    apps = db.execute(select(ApiApplication).where(ApiApplication.user_id == u.id).order_by(ApiApplication.id.desc()).limit(5)).scalars().all()
-    give = db.execute(select(Machine).where(fleet.deliverable(db)).order_by(Machine.model, Machine.chip, Machine.label)).scalars().all()
+    role = role_of(request.state.admin)
+    financial = role in AREAS['money']
+    sessions = (db.execute(select(Session).where(Session.user_id == u.id, Session.expires_at > now())
+                           .order_by(Session.created_at.desc()).limit(10)).scalars().all() if role == 'owner' else [])
+    txns = (db.execute(select(BalanceTxn).where(BalanceTxn.user_id == u.id)
+                       .order_by(BalanceTxn.id.desc()).limit(100)).scalars().all() if financial else [])
+    keys = (db.execute(select(ApiKey).where(ApiKey.user_id == u.id).order_by(ApiKey.id.desc())).scalars().all() if role == 'owner' else [])
+    apps = (db.execute(select(ApiApplication).where(ApiApplication.user_id == u.id).order_by(ApiApplication.id.desc())
+                       .limit(5)).scalars().all() if role == 'owner' else [])
+    give = (db.execute(select(Machine).where(fleet.deliverable(db)).order_by(Machine.model, Machine.chip, Machine.label))
+            .scalars().all() if financial else [])
     from .. import console, twostep
-    return render(request, 'user.html', nav='users', u=u, sessions=sessions, langs=mailer.LANGS, wallet=billing.state(db, u), txns=txns, give=give,
-                  keys=keys, apps=apps, devices=[d for d in u.devices if d.status != 'released'], orders=u.orders[:100],
-                  events=console.user_timeline(db, u), recovery_left=twostep.recovery_left(u), **extra)
+    return render(request, 'user.html', nav='users', u=u, sessions=sessions, langs=mailer.LANGS,
+                  wallet=billing.state(db, u) if financial else None, txns=txns, give=give, keys=keys, apps=apps,
+                  devices=[d for d in u.devices if d.status != 'released'], orders=u.orders[:100],
+                  events=console.user_timeline(db, u, financial=financial, audit=role == 'owner'),
+                  recovery_left=twostep.recovery_left(u) if role == 'owner' else None, **extra)
 
 
 def _cents(text, allow_negative=False):
     """'19.90' -> 1990. None for anything else."""
     try:
         v = Decimal((text or '').replace(',', '').replace('$', '').strip())
+        if not v.is_finite() or abs(v) > 1000000 or v != v.quantize(Decimal('0.01')) or (v < 0 and not allow_negative):
+            return None
     except InvalidOperation:
-        return None
-    if v != v.quantize(Decimal('0.01')) or (v < 0 and not allow_negative) or abs(v) > 1000000:
         return None
     return int(v * 100)
 
@@ -518,22 +535,30 @@ def user_detail(uid: int, request: Request, db: DB = Depends(get_db), me: User =
     u = db.get(User, uid)
     if not u:
         return back('/admin/users', err='用户不存在')
+    if u.role == 'admin' and u.id != me.id:
+        require_area(me, 'owner')
     return _user_page(request, db, u)
 
 
 @router.post('/users/{uid}')
 async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
     f = await form(request)
-    u = db.get(User, uid)
+    u = db.get(User, uid, with_for_update=True)
     if not u:
         return back('/admin/users', err='用户不存在')
     url = '/admin/users/%d' % uid
     act = f.get('action')
+    if act == 'reset_password':
+        return back(url, err='客户应通过登录页找回密码。后台管理员请使用服务器恢复流程。')
+    if u.role == 'admin':
+        require_area(me, 'owner')
     bad = deny(me, 'money' if act in ('adjust', 'credit', 'discount', 'give_machine')
-               else 'owner' if act in ('make_admin', 'make_user', 'set_role', 'screen_ips') else 'support')
+               else 'owner' if act in ('make_admin', 'make_user', 'set_role', 'screen_ips', 'api_suspend', 'api_restore', 'revoke_key')
+               else 'support')
     if bad:
         return back(url, err=bad)
-    if act in ('adjust', 'credit', 'make_admin', 'make_user', 'discount', 'give_machine', 'set_role', 'screen_ips', 'reset_2fa'):
+    if u.role == 'admin' or act in ('adjust', 'credit', 'make_admin', 'make_user', 'discount', 'give_machine', 'set_role',
+                                    'screen_ips', 'reset_2fa', 'api_suspend', 'api_restore', 'revoke_key'):
         bad = step_up(request, f, me)
         if bad:
             return back(url + ('#wallet' if act in ('adjust', 'credit') else ''), err=bad)
@@ -549,22 +574,17 @@ async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: 
         u.status = 'disabled' if act == 'disable' else 'active'
         if act == 'disable':
             db.query(Session).filter(Session.user_id == u.id).delete()
+            db.query(ApiKey).filter(ApiKey.user_id == u.id, ApiKey.revoked_at.is_(None)).update({ApiKey.revoked_at: now()})
         audit(db, request, 'user_' + act, u.email)
     elif act in ('make_admin', 'make_user'):
         if u.id == me.id:
             return back(url, err='不能修改自己的权限')
         u.role = 'admin' if act == 'make_admin' else 'user'
+        u.admin_role = 'support' if act == 'make_admin' else None
         db.query(Session).filter(Session.user_id == u.id).delete()     # new rights take effect at the next sign-in
+        db.query(ApiKey).filter(ApiKey.user_id == u.id, ApiKey.revoked_at.is_(None)).update({ApiKey.revoked_at: now()})
         audit(db, request, 'user_role', u.email, u.role)
         alarm(db, request, '<b>%s</b>\n账户：%s' % ('设为管理员' if act == 'make_admin' else '取消管理员', notify.e(u.email)))
-    elif act == 'reset_password':
-        pw = secrets.token_urlsafe(9)
-        u.password_hash = hash_password(pw)
-        db.query(Session).filter(Session.user_id == u.id).delete()
-        audit(db, request, 'user_reset_password', u.email)
-        db.commit()
-        db.refresh(u)
-        return _user_page(request, db, u, new_pw=pw, flash_now='已重置密码，并已让这个用户在所有设备上退出登录')
     elif act == 'logout_all':
         db.query(Session).filter(Session.user_id == u.id).delete()
         audit(db, request, 'user_logout_all', u.email)
@@ -623,10 +643,10 @@ async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: 
             return back(url, err='请选择角色')
         if u.id == me.id and f.get('admin_role') != 'owner':
             return back(url, err='不能降低自己的角色（防止后台没有超级管理员）')
-        old = ROLES[role_of(u)]
+        old = ROLES.get(role_of(u), '未分配')
         u.admin_role = f['admin_role']
         if u.id != me.id:
-            db.query(Session).filter(Session.user_id == u.id).delete()     # the new role applies from the next sign-in
+            db.query(Session).filter(Session.user_id == u.id, Session.kind == 'admin').delete()
         audit(db, request, 'admin_role', u.email, '%s → %s' % (old, ROLES[u.admin_role]))
         alarm(db, request, '<b>修改后台角色</b>\n账户：%s\n%s → %s' % (notify.e(u.email), old, ROLES[u.admin_role]))
     elif act == 'discount':
@@ -720,10 +740,60 @@ def order_detail(no: str, request: Request, db: DB = Depends(get_db), me: User =
         others = [m for m in ready if m.spec_key != o.spec_key]
     log = db.execute(select(AuditLog).where(AuditLog.target == o.no).order_by(AuditLog.id.desc())).scalars().all()
     from ..models import Invoice
-    receipt = db.execute(select(Invoice).where(Invoice.order_id == o.id)).scalar_one_or_none()
     from .. import console
+    financial = role_of(me) in AREAS['money']
+    receipt = db.execute(select(Invoice).where(Invoice.order_id == o.id)).scalar_one_or_none() if financial else None
     return render(request, 'order.html', nav='orders', o=o, free=free, others=others, log=log, refundable=billing.refundable(o),
-                  receipt=receipt, events=console.order_timeline(db, o))
+                  receipt=receipt, approvals=pending_financial(db, [o.no]) if financial else {},
+                  events=console.order_timeline(db, o, financial=financial, audit=role_of(me) == 'owner'))
+
+
+def pending_financial(db, targets):
+    q = (select(FinancialApproval).where(FinancialApproval.target.in_(targets), FinancialApproval.approved_at.is_(None))
+         .order_by(FinancialApproval.created_at))
+    grouped = {}
+    for approval in db.scalars(q):
+        grouped.setdefault(approval.target, []).append(approval)
+    return grouped
+
+
+def financial_review(db, request, me, target, action, details, reference_key=None):
+    """Requires custody of the locked order or top-up before recording approval."""
+    if action == 'mark_paid' and reference_key:
+        method = reference_key.split(':', 1)[0]
+        provider = method if method in ('alipay', 'usdt') else None
+        if provider and db.scalar(select(PaymentReceipt.id).where(PaymentReceipt.provider == provider,
+                                 PaymentReceipt.trade_no == details['remark'], PaymentReceipt.local_no != target).limit(1)):
+            return '该外部交易号已属于另一笔付款'
+    existing = pending_financial(db, [target]).get(target, [])
+    candidate = next((item for item in existing if item.action == action), None)
+    if candidate:
+        if candidate.details != details:
+            return '已有待复核申请，请核对并按申请中的数据提交'
+        if candidate.submitted_by == me.id:
+            return '此申请需要由另一位财务操作人复核'
+        candidate.approved_by, candidate.approved_at = me.id, now()
+        audit(db, request, 'financial_approved', target, '%s #%d' % (action, candidate.id))
+        return None
+    values = dict(target=target, action=action, details=details, reference_key=reference_key, created_at=now(), submitted_by=me.id)
+    stmt = pg_insert(FinancialApproval).values(**values).on_conflict_do_nothing(index_elements=['reference_key'])
+    approval_id = db.execute(stmt.returning(FinancialApproval.id)).scalar_one_or_none()
+    if approval_id is None:
+        return '该付款或退款凭证已有记录'
+    if settings.dev_mode:
+        candidate = db.get(FinancialApproval, approval_id)
+        candidate.approved_by, candidate.approved_at = me.id, now()
+        return None
+    audit(db, request, 'financial_requested', target, '%s #%d' % (action, approval_id))
+    db.commit()
+    return '已提交申请，等待另一位财务操作人核对交易凭证'
+
+
+def payment_reference(provider, action, value):
+    value = value.strip()
+    if re.fullmatch(r'[A-Za-z0-9_.:-]{4,128}', value):
+        return '%s:%s:%s' % (provider, action, value)
+    return None
 
 
 @router.post('/orders/{no}')
@@ -758,10 +828,21 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
     elif act == 'mark_paid':
         if o.status not in ('unpaid', 'cancelled'):
             return back(url, err='只有待付款或已取消的订单可以手动确认收款')
-        if not (f.get('remark') or '').strip():
+        remark = (f.get('remark') or '').strip()[:128]
+        if not remark:
             return back(url, err='请填写核对依据，例如支付宝或链上的交易号')
+        reference_key = payment_reference(o.pay_method, 'receipt', remark)
+        if not reference_key and not settings.dev_mode:
+            return back(url, err='请填写独立的外部交易号')
+        review = financial_review(db, request, me, o.no, 'mark_paid', {'remark': remark}, reference_key)
+        if review:
+            return back(url, err=review)
         o.status = 'unpaid'
-        fulfill.on_paid(db, o, 'MANUAL-%d' % me.id, {'manual': me.email, 'remark': f.get('remark', '')[:200]})
+        try:
+            fulfill.on_paid(db, o, remark[:64] if reference_key else 'MANUAL-%d' % me.id, {'manual': me.email, 'remark': remark})
+        except fulfill.FulfillmentError:
+            db.rollback()
+            return back(url, err='订单不满足交付条件，请核对付款并退款或重新处理')
         audit(db, request, 'mark_paid', o.no, f.get('remark'))
         alarm(db, request, '<b>手动确认收款 %s</b>\n订单：<code>%s</code>\n客户：%s\n依据：%s' % (
             _usd(o.total), notify.e(o.no), notify.e(o.user.email), notify.e((f.get('remark') or '')[:200])))
@@ -785,6 +866,14 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
             return back(url, err='原路退回：请先在支付宝或钱包里完成退款，再把退款交易号填在这里')
         full = amount == left
         end = f.get('end_rental') == '1'
+        reference_key = payment_reference(o.pay_method, 'refund', ref) if to == 'original' else None
+        if to == 'original' and not reference_key and not settings.dev_mode:
+            return back(url, err='请填写独立的外部退款交易号')
+        review = financial_review(db, request, me, o.no, 'refund', {
+            'amount': amount, 'to': to, 'ref': ref, 'end_rental': end, 'remark': (f.get('remark') or '').strip()[:200],
+        }, reference_key)
+        if review:
+            return back(url, err=review)
         if to == 'balance':
             billing.refund_order(db, o, actor=me, note=f.get('remark') or ('订单 %s 退款' % o.no), amount=amount)
             ref = ref or '退回账户余额'
@@ -793,7 +882,7 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
         o.refund_ref = ('%s；%s' % (o.refund_ref, ref) if o.refund_ref else ref)[:120]
         if o.refund_amount >= o.total:
             o.status = 'refunded'
-        d = o.device
+        d = db.get(Device, o.device_id, with_for_update=True) if o.device_id else None
         ended = ''
         if d and (end or o.status == 'refunded'):
             if o.kind == 'new':
@@ -801,9 +890,10 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
                     fulfill.release_machine(d.machine, db=db, reason='refunded', actor_id=me.id)
                 d.status = 'released'
                 ended = '，租用已结束，机器已回收'
-            elif o.kind == 'renew' and d.ends_at:
+            elif o.kind == 'renew' and d.ends_at and not o.renewal_reversed:
                 d.ends_at = fulfill.add_months(d.ends_at, -o.months)     # the refunded months come off the rental again
                 d.reminded_days = None
+                o.renewal_reversed = True
                 ended = '，续费的 %d 个月已扣回' % o.months
         audit(db, request, 'refund', o.no, '%s %s %s%s' % (_usd(amount), ref, f.get('remark') or '', ended))
         alarm(db, request, '<b>订单%s退款 %s</b>\n订单：<code>%s</code>（%s）\n客户：%s\n退到：%s\n凭证：%s%s' % (
@@ -833,15 +923,15 @@ def devices(request: Request, status: str = 'active', q: str = '', page: int = 1
     if status in DEVICE_STATUS:
         stmt = stmt.where(Device.status == status)
     if status == 'ai':
-        stmt = stmt.where(Device.status.in_(('active', 'pending')))
+        item = func.json_array_elements(Device.ai).table_valued(column('value')).alias('ai_item')
+        needs_setup = select(1).select_from(item).where(func.json_extract_path_text(item.c.value, 'status').is_distinct_from('active'))
+        stmt = stmt.where(Device.status.in_(('active', 'pending')), needs_setup.exists())
     if q:
         like = '%' + q.strip() + '%'
         stmt = stmt.outerjoin(Machine, Device.machine_id == Machine.id).where(or_(User.email.ilike(like), Machine.label.ilike(like), Machine.ip.ilike(like)))
     order = Device.ends_at if status == 'active' else Device.id.desc()
     rows = db.execute(stmt.order_by(order).offset((max(page, 1) - 1) * PAGE).limit(PAGE)).scalars().all()
-    if status == 'ai':
-        rows = [d for d in rows if any(a.get('status') != 'active' for a in d.ai or [])]
-    total = len(rows) if status == 'ai' else db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
+    total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     return render(request, 'devices.html', nav='devices', rows=rows, status=status, q=q, page=page, total=total,
                   pages=max(1, -(-total // PAGE)), soon=now() + timedelta(days=7))
 
@@ -855,17 +945,14 @@ def device_detail(did: int, request: Request, db: DB = Depends(get_db), me: User
                                             Machine.cpu == d.cpu, Machine.gpu == d.gpu, Machine.memory_gb == d.memory_gb,
                                             Machine.storage_gb == d.storage_gb)).scalars().all()
     renewals = db.execute(select(Order).where(Order.device_id == d.id).order_by(Order.id.desc())).scalars().all()
-    reveal = request.query_params.get('reveal') == '1' and bool(d.machine)
-    if reveal:
-        audit(db, request, 'reveal_secrets', 'machine:%d' % d.machine.id, '设备 #%d' % d.id)
-        db.commit()
     from ..models import Compensation
     comps = db.execute(select(Compensation).where(Compensation.device_id == d.id).order_by(Compensation.id.desc()).limit(50)).scalars().all()
     swap = sorted(swap, key=lambda m: (not m.spare, m.id))          # spares first: they are there for this
     from .. import console
     from ..api.shop import live_of
-    return render(request, 'device.html', nav='devices', d=d, swap=swap, renewals=renewals, reveal=reveal, comps=comps,
-                  events=console.device_timeline(db, d), live=live_of(d))
+    role = role_of(me)
+    return render(request, 'device.html', nav='devices', d=d, swap=swap, renewals=renewals, comps=comps,
+                  events=console.device_timeline(db, d, financial=role in AREAS['money'], audit=role == 'owner'), live=live_of(d))
 
 
 @router.post('/devices/{did}')
@@ -949,21 +1036,37 @@ def machines(request: Request, status: str = '', q: str = '', db: DB = Depends(g
 @router.get('/machines/new', response_class=HTMLResponse)
 @router.get('/machines/{mid:int}', response_class=HTMLResponse)
 def machine_form(request: Request, mid: int | None = None, db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'fleet')
     m = db.get(Machine, mid) if mid else None
     if mid and not m:
         return back('/admin/machines', err='机器不存在')
     dev = db.execute(select(Device).where(Device.machine_id == m.id, Device.status.in_(('active', 'expired')))).scalar_one_or_none() if m else None
-    reveal = request.query_params.get('reveal') == '1' and bool(m)
-    if reveal:
-        audit(db, request, 'reveal_secrets', 'machine:%d' % m.id, m.label)
-        db.commit()
     ctx = {}
     if m:
         from .fleet_views import machine_context
         ctx = machine_context(db, m, request.query_params.get('range', '24h'))
-    return render(request, 'machine.html', nav='machines', m=m, dev=dev, specs=specs_for_select(), reveal=reveal,
+    return render(request, 'machine.html', nav='machines', m=m, dev=dev, specs=specs_for_select(),
                   copy=db.get(Machine, int(request.query_params.get('copy'))) if request.query_params.get('copy', '').isdigit() else None,
                   **ctx)
+
+
+@router.post('/machines/{mid:int}/credentials', response_class=HTMLResponse)
+async def machine_credentials(mid: int, request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'fleet')
+    f = await form(request)
+    reason = (f.get('reason') or '').strip()
+    if not 4 <= len(reason) <= 200:
+        raise HTTPException(400, '请填写工单编号和查看凭据的原因')
+    machine = db.get(Machine, mid)
+    if not machine:
+        raise HTTPException(404, '机器不存在')
+    bad = step_up(request, f, me)
+    if bad:
+        raise HTTPException(403, bad)
+    audit(db, request, 'reveal_secrets', 'machine:%d' % mid, reason)
+    db.commit()
+    values = [unseal(getattr(machine, field)) for field in MACHINE_SECRETS]
+    return render(request, 'machine_credentials.html', nav='machines', machine_id=mid, values=values)
 
 
 @router.post('/machines/new')
@@ -1253,13 +1356,18 @@ async def api_decide(aid: int, request: Request, db: DB = Depends(get_db), me: U
 
 @router.get('/billing', response_class=HTMLResponse)
 def billing_page(request: Request, view: str = 'debt', page: int = 1, db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'money')
     grace = billing.grace_days(db)
     debtors = db.execute(select(User).where(User.balance < 0).order_by(User.debt_since)).scalars().all()
     credit_users = db.execute(select(User).where(User.credit_limit > 0).order_by(User.credit_limit.desc())).scalars().all()
     totals = {'debt': -sum(u.balance for u in debtors), 'overdue': sum(1 for u in debtors if billing.overdue(db, u)),
               'held': db.execute(select(func.coalesce(func.sum(User.balance), 0)).where(User.balance > 0)).scalar_one(),
               'credit': sum(u.credit_limit for u in credit_users)}
-    if view == 'topups':
+    if view == 'exceptions':
+        stmt = select(PaymentReceipt).where(PaymentReceipt.state.in_(('pending', 'review')))
+        total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
+        rows = db.execute(stmt.order_by(PaymentReceipt.id.desc()).offset((max(page, 1) - 1) * PAGE).limit(PAGE)).scalars().all()
+    elif view == 'topups':
         stmt = select(TopUp)
         total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
         rows = db.execute(stmt.order_by(TopUp.id.desc()).offset((max(page, 1) - 1) * PAGE).limit(PAGE)).scalars().all()
@@ -1271,7 +1379,8 @@ def billing_page(request: Request, view: str = 'debt', page: int = 1, db: DB = D
         view, rows, total = 'debt', debtors, len(debtors)
     return render(request, 'billing.html', nav='billing', view=view, rows=rows, total=total, page=page, pages=max(1, -(-total // PAGE)),
                   totals=totals, credit_users=credit_users, grace=grace, due=lambda u: billing.due_at(db, u),
-                  is_overdue=lambda u: billing.overdue(db, u))
+                  is_overdue=lambda u: billing.overdue(db, u),
+                  approvals=pending_financial(db, [row.no for row in rows]) if view == 'topups' else {})
 
 
 @router.post('/topups/{no}')
@@ -1291,7 +1400,13 @@ async def topup_action(no: str, request: Request, db: DB = Depends(get_db), me: 
     remark = (f.get('remark') or '').strip()[:200]
     if not remark:
         return back('/admin/billing?view=topups', err='请填写核对依据，例如支付宝或链上的交易号')
-    billing.credit_topup(db, t, 'MANUAL-%d' % me.id, {'manual': me.email, 'remark': remark})
+    reference_key = payment_reference(t.pay_method, 'receipt', remark)
+    if not reference_key and not settings.dev_mode:
+        return back('/admin/billing?view=topups', err='请填写独立的外部交易号')
+    review = financial_review(db, request, me, t.no, 'mark_paid', {'remark': remark}, reference_key)
+    if review:
+        return back('/admin/billing?view=topups', err=review)
+    billing.credit_topup(db, t, remark[:64] if reference_key else 'MANUAL-%d' % me.id, {'manual': me.email, 'remark': remark})
     audit(db, request, 'topup_mark_paid', t.no, remark)
     alarm(db, request, '<b>手动确认充值 %s</b>\n充值单：<code>%s</code>\n客户：%s\n依据：%s' % (
         _usd(t.amount), notify.e(t.no), notify.e(t.user.email), notify.e(remark)))
@@ -1421,6 +1536,7 @@ async def notify_action(request: Request, db: DB = Depends(get_db), me: User = D
 
 @router.get('/settings', response_class=HTMLResponse)
 def settings_page(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'owner')
     vals = {k: store.get(db, k) for k in store.DEFAULTS if k not in store.SECRET}
     return render(request, 'settings.html', nav='settings', v=vals, has_key=bool(store.get(db, 'epay_key')),
                   has_usdt_key=bool(store.get(db, 'epusdt_key')), notify=settings.site_url + '/api/pay/notify',
@@ -1437,7 +1553,7 @@ async def settings_save(request: Request, db: DB = Depends(get_db), me: User = D
     bad = step_up(request, f, me)
     if bad:
         return back('/admin/settings', err=bad)
-    before = {k: store.get(db, k) for k in ('rate', 'epay_gateway', 'epay_pid', 'epay_key', 'epay_verify', 'epusdt_base', 'epusdt_pid',
+    before = {k: store.get(db, k) for k in ('rate', 'epay_gateway', 'epay_pid', 'epay_key', 'epusdt_base', 'epusdt_pid',
                                            'epusdt_key', 'pay_alipay', 'pay_usdt', 'credit_grace_days')}
     try:
         r = Decimal(f.get('rate') or '').quantize(Decimal('0.0001'))
@@ -1471,7 +1587,6 @@ async def settings_save(request: Request, db: DB = Depends(get_db), me: User = D
     store.put(db, 'epusdt_key', f.get('epusdt_key'))
     store.put(db, 'epusdt_token', token)
     store.put(db, 'epusdt_network', network)
-    store.put(db, 'epay_verify', '1' if f.get('epay_verify') else '0')
     store.put(db, 'pay_alipay', '1' if f.get('pay_alipay') else '0')
     store.put(db, 'pay_usdt', '1' if f.get('pay_usdt') else '0')
     store.put(db, 'credit_grace_days', str(grace))
@@ -1481,7 +1596,7 @@ async def settings_save(request: Request, db: DB = Depends(get_db), me: User = D
                                                                                          f.get('epusdt_pid'), grace))
     changed = [k for k, v in before.items() if store.get(db, k) != v]
     if changed:
-        names = {'rate': '汇率', 'epay_gateway': '易支付地址', 'epay_pid': '易支付商户号', 'epay_key': '易支付密钥', 'epay_verify': '支付宝查单确认',
+        names = {'rate': '汇率', 'epay_gateway': '易支付地址', 'epay_pid': '易支付商户号', 'epay_key': '易支付密钥',
                  'epusdt_base': 'epusdt 地址', 'epusdt_pid': 'epusdt 商户号', 'epusdt_key': 'epusdt 密钥', 'pay_alipay': '支付宝开关',
                  'pay_usdt': 'USDT 开关', 'credit_grace_days': '欠费补款期限'}
         alarm(db, request, '<b>修改了收款设置</b>\n改动：%s' % '、'.join(names[k] for k in changed))
@@ -1509,6 +1624,9 @@ async def mail_retry(mid: int, request: Request, db: DB = Depends(get_db), me: U
 @router.get('/audit', response_class=HTMLResponse)
 def audit_log(request: Request, q: str = '', action: str = '', page: int = 1, export: str = '', db: DB = Depends(get_db),
               me: User = Depends(admin)):
+    require_area(me, 'owner')
+    if export == 'csv' and me.totp_enabled and not verified(request):
+        raise HTTPException(403, '导出前请验证账户安全')
     stmt = select(AuditLog).outerjoin(User, AuditLog.actor_id == User.id)
     if action in ACTIONS:
         stmt = stmt.where(AuditLog.action == action)

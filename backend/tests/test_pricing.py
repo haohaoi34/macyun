@@ -2,6 +2,7 @@
 real configurator script in Node for every configuration and term)."""
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -22,12 +23,12 @@ def _js_totals(cases):
     from sitepkg import l10n, prices as site_prices
     script = open(os.path.join(TOOLS, 'order_script.js'), encoding='utf-8').read()
     script = script.replace('/*PRICES*/null', json.dumps(site_prices.script_data()))
-    script = script.replace('/*PRE:order,acct*/', l10n._preamble('en', 'order,acct'))
+    script = re.sub(r'/\*PRE:([\w,]+)\*/', lambda match: l10n._preamble('en', match.group(1)), script)
     js = ('class DCLogic { constructor() { this.props = {}; } setState(o) { this.state = Object.assign({}, this.state, o); } }\n'
           + script + '\nconst cases = ' + json.dumps(cases) + ';\n'
           'console.log(JSON.stringify(cases.map((c) => { const x = new Component(); x.props = { start: c.start };'
           ' x.state = Object.assign({}, x.state, c.state); const v = x.renderVals(); return [v.sum.total, v.sum.monthly]; })));')
-    out = subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['node', '-'], input=js, capture_output=True, encoding='utf-8', check=True).stdout
     return json.loads(out)
 
 

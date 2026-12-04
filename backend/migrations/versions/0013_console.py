@@ -1,16 +1,16 @@
 """operations screen and customer centre: screen accounts bound to addresses, customer two-step sign-in and notification
 choices, device nicknames, unread ticket replies, hourly machine metrics for 30 / 90-day charts
 
-Revision ID: 0009
-Revises: 0008
+Revision ID: 0013
+Revises: 0012
 Create Date: 2026-12-04 04:00:00
 """
 from alembic import op
 import sqlalchemy as sa
 
 
-revision = '0009'
-down_revision = '0008'
+revision = '0013'
+down_revision = '0012'
 branch_labels = None
 depends_on = None
 

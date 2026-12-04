@@ -25,7 +25,7 @@ from .models import AuditLog, User
 
 log = logging.getLogger('macyun.monitor')
 HOST = socket.gethostname()
-_state = {'worker_at': 0.0, 'started': time.monotonic(), 'ping_at': 0.0}
+_state = {'worker_at': 0.0, 'ping_at': 0.0}
 PING_SECONDS = 300
 
 
@@ -45,19 +45,22 @@ def healthy():
             db.close()
     except Exception as e:
         return False, 'database: %s' % type(e).__name__
-    if settings.run_tasks and time.monotonic() - _state['started'] > 300 and time.monotonic() - _state['worker_at'] > 300:
-        return False, 'background worker has not run for 5 minutes'
+    if settings.run_tasks:
+        if not _state['worker_at']:
+            return False, 'background worker has not completed its first round'
+        if time.monotonic() - _state['worker_at'] > 300:
+            return False, 'background worker has not run for 5 minutes'
     return True, None
 
 
 def ping(db):
     """Called by the worker after a good round: the dead man's switch."""
     url = store.get(db, 'heartbeat_url')
-    if not url or time.monotonic() - _state['ping_at'] < PING_SECONDS:
+    if not url or (_state['ping_at'] and time.monotonic() - _state['ping_at'] < PING_SECONDS):
         return False
     _state['ping_at'] = time.monotonic()
     try:
-        net.fetch('GET', url, timeout=8)
+        net.fetch('GET', url, timeout=8, require_success=True)
         return True
     except net.NetError as e:
         log.warning('heartbeat ping failed: %s', e)
@@ -89,6 +92,7 @@ class _Buffer(logging.Handler):
 
 _buffer = _Buffer()
 _stop = threading.Event()
+_ship_lock = threading.Lock()
 _conf = {'at': 0.0, 'url': '', 'token': '', 'on': False, 'audit_id': None}
 
 
@@ -141,26 +145,35 @@ def _save_audit_id(n):
 
 def ship_once():
     """Send what is waiting. Returns how many records went out (0 when off or on failure)."""
+    if not _ship_lock.acquire(blocking=False):
+        return 0
+    try:
+        return _ship_batch()
+    finally:
+        _ship_lock.release()
+
+
+def _ship_batch():
     c = _config()
     if not (c['on'] and c['url']):
         _buffer.q.clear()
         return 0
-    batch = [_buffer.q.popleft() for _ in range(min(500, len(_buffer.q)))]
     audit = _audit_batch()
+    batch = [_buffer.q.popleft() for _ in range(min(500, len(_buffer.q)))]
     records = batch + audit
     if not records:
         return 0
     headers = {'Authorization': 'Bearer ' + c['token']} if c['token'] else {}
     try:
-        net.fetch('POST', c['url'], json_body=records, timeout=10, headers=headers)
+        net.fetch('POST', c['url'], json_body=records, timeout=10, headers=headers, require_success=True)
     except net.NetError as e:
         for r in reversed(batch):                  # keep them for the next try
             _buffer.q.appendleft(r)
         log.warning('log shipping failed: %s', e)
         return 0
     if audit:
+        _save_audit_id(audit[-1]['audit_id'])
         _conf['audit_id'] = audit[-1]['audit_id']
-        _save_audit_id(_conf['audit_id'])
     return len(records)
 
 

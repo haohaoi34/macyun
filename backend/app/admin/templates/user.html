@@ -6,11 +6,11 @@
   <div><a href="/admin/users">← 用户管理</a><h1 style="margin-top: 6px">{{ u.email }}</h1>
     <div class="sub">{% if u.role == 'admin' %}{{ ROLES[role_of(u)] }}{% else %}客户{% endif %} · 注册于 {{ u.created_at|dt('%Y-%m-%d') }}{% if u.totp_enabled %} · 已开两步验证{% endif %}</div></div>
   <div class="actions">
-    {% if u.status == 'active' %}
+    {% if u.status == 'active' and u.role != 'admin' %}
     <form class="inline" method="post" data-confirm="停用后这个用户将无法登录，正在租用的机器不受影响。确定停用？">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="disable">
       <button class="btn danger" type="submit">停用账户</button></form>
-    {% else %}
+    {% elif u.status != 'active' and u.role != 'admin' %}
     <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="enable">
       <button class="btn" type="submit">恢复账户</button></form>
     {% endif %}
@@ -21,28 +21,20 @@
   <div class="facts">
     <div><span>在租设备</span><b class="num">{{ devices|selectattr('status', 'equalto', 'active')|list|length }} 台</b></div>
     <div><span>已付订单</span><b class="num">{{ orders|selectattr('paid_at')|list|length }} 个</b></div>
-    <div><span>余额</span><b class="num {{ 'bad' if wallet.balance < 0 }}">{{ wallet.balance|usd }}</b></div>
+    {% if wallet %}<div><span>余额</span><b class="num {{ 'bad' if wallet.balance < 0 }}">{{ wallet.balance|usd }}</b></div>{% endif %}
     <div><span>最近登录</span><b class="num">{{ u.last_login_at|dt('%Y-%m-%d %H:%M') if u.last_login_at else '—' }}</b></div>
     <div><span>联系方式</span><b>{{ u.contact or '—' }}</b></div>
   </div>
 </div>
 
-{% if new_pw %}
-<div class="card" style="border: 2px solid var(--blue)">
-  <h2>新密码</h2>
-  <p>请通过可靠渠道把这个临时密码告诉用户，并提醒他登录后在「账户设置」里修改。这个密码只显示这一次。</p>
-  <p class="mono" style="font-size: 20px; user-select: all">{{ new_pw }}</p>
-</div>
-{% endif %}
-
 <div class="two">
   <div class="card">
     <h2>账户信息</h2>
-    {% if u.role == 'admin' %}
+    {% if u.role == 'admin' and role_of(me) == 'owner' %}
     <form class="bar" method="post" style="margin: 0 0 10px">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="set_role">
       <label for="admin_role" style="margin: 0">后台角色</label>
-      <select id="admin_role" name="admin_role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if (u.admin_role or 'owner') == k }}>{{ v }}</option>{% endfor %}</select>
+      <select id="admin_role" name="admin_role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if u.admin_role == k }}>{{ v }}</option>{% endfor %}</select>
       {{ otp(me, verified) }}<button class="btn ghost small" type="submit">保存角色</button>
       <span class="sub">财务：收款、退款、余额、折扣；运维：机器和代理；客服：工单和客户账户；大屏（只读）：只能打开运营大屏，只能从登记的地址登录；超级管理员：全部和所有设置。</span>
     </form>
@@ -70,19 +62,22 @@
         </form>{% endif %}</dd>
       <dt>注册时间</dt><dd>{{ u.created_at|dt }}</dd>
       <dt>最近登录</dt><dd>{{ u.last_login_at|dt }}</dd>
-      <dt>开票抬头</dt><dd>{% if u.bill_company or u.bill_name %}{{ u.bill_company or '' }} {{ u.bill_name or '' }}{% if u.bill_tax_id %}<div class="sub">税号 {{ u.bill_tax_id }}</div>{% endif %}{% if u.bill_address %}<div class="sub" style="white-space: pre-line">{{ u.bill_address }}</div>{% endif %}{% else %}<span class="sub">未填写</span>{% endif %}</dd>
+      {% if wallet %}<dt>开票抬头</dt><dd>{% if u.bill_company or u.bill_name %}{{ u.bill_company or '' }} {{ u.bill_name or '' }}{% if u.bill_tax_id %}<div class="sub">税号 {{ u.bill_tax_id }}</div>{% endif %}{% if u.bill_address %}<div class="sub" style="white-space: pre-line">{{ u.bill_address }}</div>{% endif %}{% else %}<span class="sub">未填写</span>{% endif %}</dd>{% endif %}
+      {% if role_of(me) == 'owner' %}
       <dt>登录中的设备</dt><dd>{{ sessions|length }} 个{% for s in sessions[:5] %}<div class="sub" style="font-size: 12px">{{ s.created_at|dt }} · {{ s.ip }} · {{ (s.user_agent or '')[:60] }}</div>{% endfor %}</dd>
+      {% endif %}
     </dl>
     <div class="actions" style="margin-top: 18px">
-      <form class="inline" method="post" data-confirm="将生成一个新的临时密码，并让这个用户在所有设备上退出登录。继续？">
-        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reset_password">
-        <button class="btn ghost small" type="submit">重置密码</button></form>
+      {% if u.role != 'admin' %}
       <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="logout_all">
         <button class="btn ghost small" type="submit">退出所有登录</button></form>
+      {% endif %}
+      {% if role_of(me) == 'owner' %}
       <form class="inline" method="post" data-confirm="确定修改这个账户的权限？"><input type="hidden" name="csrf" value="{{ csrf }}">
         {{ otp(me, verified) }}{% if u.role == 'admin' %}<input type="hidden" name="action" value="make_user"><button class="btn ghost small" type="submit">取消管理员权限</button>
         {% else %}<input type="hidden" name="action" value="make_admin"><button class="btn ghost small" type="submit">设为管理员</button>{% endif %}
       </form>
+      {% endif %}
     </div>
   </div>
   <form class="card" method="post">
@@ -98,6 +93,7 @@
 </div>
 
 <div class="two">
+  {% if wallet %}
   <div class="card" id="wallet">
     <h2>余额与欠费额度</h2>
     <dl class="kv">
@@ -136,6 +132,8 @@
       {{ otp(me, verified) }}<button class="btn ghost small" type="submit">保存折扣</button>
     </form>
   </div>
+  {% endif %}
+  {% if role_of(me) == 'owner' %}
   <div class="card" id="api">
     <h2>API 权限</h2>
     <dl class="kv">
@@ -159,8 +157,10 @@
     </table></div>
     {% else %}<div class="empty">还没有创建过密钥。</div>{% endif %}
   </div>
+  {% endif %}
 </div>
 
+{% if wallet %}
 <div class="card">
   <h2>余额明细</h2>
   {% if txns %}
@@ -175,6 +175,7 @@
   </table></div>
   {% else %}<div class="empty">还没有余额变动。</div>{% endif %}
 </div>
+{% endif %}
 
 <div class="card">
   <h2>租用的设备</h2>
@@ -219,8 +220,10 @@
   </table></div>
   {% else %}<div class="empty">还没有订单。</div>{% endif %}
 </div>
+{% if role_of(me) == 'owner' %}
 <div class="card">
   <h2>时间线</h2>
   {{ timeline(events) }}
 </div>
+{% endif %}
 {% endblock %}

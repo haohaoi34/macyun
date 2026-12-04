@@ -1,67 +1,108 @@
 #!/bin/sh
-# Start the site, or update it after changes:   sh deploy/deploy.sh
-# 1. checks everything (deploy/preflight.py) and stops if something must be fixed first
-# 2. backs up the database before anything changes (when the site is already running); stops if the backup fails
-# 3. builds the back end, upgrades the database (migrations), then starts PostgreSQL, the back end and Caddy
-# 4. waits until https://SITE_HOST answers, then tells you what is still left to do
-# Emergency only: SKIP_BACKUP=1 sh deploy/deploy.sh deploys without the backup in step 2.
-# Back to the previous version of the program: sh deploy/deploy.sh rollback
+# Publish a complete release, or switch to the previous release if its database schema is compatible.
 set -eu
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")"
+umask 077
+exec 9>.ops.lock
+flock -n 9 || { echo '已有发布或恢复正在运行。'; exit 1; }
 
+compose() { docker compose -f docker-compose.yml --env-file .env "$@"; }
+db() { compose exec -T db psql -X -At -v ON_ERROR_STOP=1 -U minibay -d minibay "$@"; }
+
+release_env() {
+  case "$1" in ''|*[!a-zA-Z0-9._-]*|.|..) echo '无效的发布版本'; return 1 ;; esac
+  MACYUN_APP_IMAGE="macyun/app:$1"
+  MACYUN_STATIC_DIR="./releases/$1/static"
+  MACYUN_CADDY_FILE="./releases/$1/Caddyfile"
+  export MACYUN_APP_IMAGE MACYUN_STATIC_DIR MACYUN_CADDY_FILE
+}
+
+revision() { db -c 'SELECT version_num FROM public.alembic_version ORDER BY version_num'; }
+
+healthy() {
+  host=$(sed -n 's/^SITE_HOST=//p' .env | tail -1 | tr -d '"'"'"' ')
+  test -n "$host"
+  curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-max-time 90 --max-time 10 \
+    --resolve "$host:443:127.0.0.1" "https://$host/api/health" -o /dev/null &&
+  curl --fail --silent --show-error --max-time 10 --resolve "$host:443:127.0.0.1" \
+    "https://$host/_release.txt" | grep -Fxq "$1"
+}
+
+promote() {
+  release_env "$1"
+  compose up -d --no-build --wait --wait-timeout 120 app caddy && healthy "$1"
+}
+
+previous=$(cat releases/current 2>/dev/null || true)
 if [ "${1:-}" = rollback ]; then
-  # Back to the version that ran before the last deploy. The database stays as it is: the deploy backed it up first
-  # (deploy/backups, R2); a migration that must be undone needs deploy/restore.sh with that backup.
-  COMPOSE="docker compose -f deploy/docker-compose.yml --env-file deploy/.env"
-  docker image inspect macyun-app:previous >/dev/null 2>&1 || { echo "没有可以回滚的上一个版本"; exit 1; }
-  CUR=$($COMPOSE images -q app | head -1)
-  docker tag macyun-app:previous "$(docker image inspect --format '{{index .RepoTags 0}}' "$CUR")"
-  $COMPOSE up -d --no-build --force-recreate app
-  echo "✓ 已回滚到上一个版本的程序。数据库没有回滚；如果这次部署升级了数据库结构，请用 deploy/restore.sh 恢复部署前的备份。"
+  target=$(cat releases/previous 2>/dev/null || true)
+  [ -n "$target" ] || { echo '没有保存的上一个完整发布。'; exit 1; }
+  release_env "$target"
+  [ "$(revision)" = "$(cat "releases/$target/schema")" ] || {
+    echo '上一版本的数据库结构与当前不一致。请发布向前修复版，或按恢复预案处理。'; exit 1;
+  }
+  if promote "$target"; then
+    printf '%s\n' "$previous" > releases/previous
+    printf '%s\n' "$target" > releases/current
+    echo "已回滚到 $target。"
+  else
+    [ -z "$previous" ] || promote "$previous"
+    exit 1
+  fi
   exit 0
 fi
 
-python3 deploy/preflight.py
+release="$(date -u +%Y%m%dT%H%M%SZ)-$(git -C .. rev-parse --short HEAD 2>/dev/null || echo local)-$$"
+mkdir -p "releases/$release"
+static="$PWD/releases/$release/static"
+python3 ../tools/site_build.py --output "$static"
+python3 preflight.py --directory "$static"
+python3 ../tools/site_check.py --directory "$static"
+cp Caddyfile "releases/$release/Caddyfile"
+printf '%s\n' "$release" > "releases/$release/static/_release.txt"
+chmod a+rX "releases/$release/static"
+chmod a+r "releases/$release/Caddyfile" "releases/$release/static/_release.txt"
 
-COMPOSE="docker compose -f deploy/docker-compose.yml --env-file deploy/.env"
-
-if [ "${SKIP_BACKUP:-0}" != 1 ] && $COMPOSE ps --status running --services 2>/dev/null | grep -qx db; then
-  echo "部署前先备份数据库…"
-  if ! bash deploy/backup.sh; then
-    echo "备份失败，部署已停止，网站没有任何改动。请先修好备份（原因见上面），再重新部署。"
+release_env "$release"
+compose build app
+compose up -d --no-recreate --wait --wait-timeout 120 db
+has_tables=$(db -c "SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public')")
+if [ "$has_tables" = t ]; then
+  echo '为现有数据库创建发布前备份。'
+  bash backup.sh
+fi
+compose up -d --wait --wait-timeout 120 db
+sh db-roles.sh
+expected=$(compose run --rm --no-deps migrate heads | sed -n 's/ (head)$//p' | sort)
+[ -n "$expected" ] || { echo '无法读取发布镜像的 Alembic 版本。'; exit 1; }
+current=''
+if [ "$has_tables" = t ]; then current=$(revision); fi
+if [ "$current" != "$expected" ]; then
+  compose stop app
+  if ! compose run --rm --no-deps migrate upgrade head; then
+    if [ "$has_tables" = t ] && [ "$(revision)" = "$current" ]; then
+      compose start app || true
+    fi
+    echo '迁移失败，请检查日志及发布前备份。'
     exit 1
   fi
+  sh db-roles.sh
+fi
+[ "$(revision)" = "$expected" ] || { echo '数据库版本与发布镜像不一致。'; exit 1; }
+printf '%s\n' "$expected" > "releases/$release/schema"
+
+if ! promote "$release"; then
+  if [ -n "$previous" ] && [ "$(cat "releases/$previous/schema")" = "$expected" ]; then
+    promote "$previous"
+  fi
+  echo '新版本未通过就绪检查。请检查发布日志。'
+  exit 1
 fi
 
-# Keep the image that is running now, so `sh deploy/deploy.sh rollback` can go back to it.
-PREV=$($COMPOSE images -q app 2>/dev/null | head -1)
-[ -n "$PREV" ] && docker tag "$PREV" macyun-app:previous
-
-$COMPOSE build app
-$COMPOSE up -d --wait db
-echo "升级数据库结构…"
-$COMPOSE run --rm app alembic upgrade head
-$COMPOSE up -d --remove-orphans
-
-HOST=$(grep -E '^SITE_HOST=' deploy/.env | head -1 | cut -d= -f2- | tr -d '"'"'"' ')
-echo "等待 https://$HOST 可以访问（第一次启动要申请 HTTPS 证书，通常一分钟内）…"
-i=0
-until curl -fsS -o /dev/null --max-time 10 "https://$HOST/api/config"; do
-  i=$((i + 1))
-  if [ "$i" -ge 60 ]; then
-    echo "3 分钟后仍无法访问 https://$HOST 。请检查：域名是否已解析到这台服务器、80 和 443 端口是否放行。"
-    echo "查看 Caddy 日志：$COMPOSE logs --tail 80 caddy"
-    exit 1
-  fi
-  sleep 3
-done
-echo "✓ https://$HOST 已经可以访问"
-
-if ! $COMPOSE exec -T app python -m app.cli admins; then
-  echo
-  echo "还没有管理员账户，现在创建一个（密码至少 12 位）："
-  printf '管理员邮箱：'
-  read -r ADMIN
-  $COMPOSE exec app python -m app.cli create-admin "$ADMIN"
-  echo "然后打开 https://$HOST/admin/ 登录，按提示用手机验证器开启两步验证。"
+if [ -n "$previous" ]; then printf '%s\n' "$previous" > releases/previous; fi
+printf '%s\n' "$release" > releases/current.tmp
+mv releases/current.tmp releases/current
+echo "已发布 $release。"
+if ! compose exec -T app python -m app.cli admins; then
+  echo '请运行 docker compose exec app python -m app.cli create-admin 邮箱，然后在后台设置两步验证。'
 fi

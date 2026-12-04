@@ -5,7 +5,7 @@ DOCS = [('Terms.dc.html', '服务条款'), ('Privacy.dc.html', '隐私政策'), 
 # Each section: (heading, [blocks]); a block is a paragraph string, or a list of strings for a bulleted list.
 TERMS = [
     ('服务内容', [
-        'macyun（下称“我们”）通过本网站提供以下服务：Mac mini 与 Mac Studio 实体机的按月租用；用户自有 Mac 或台式电脑的托管；以及在租用时加购的 AI 订阅代开通。',
+        'MacYun（下称“我们”）通过本网站提供以下服务：Mac mini 与 Mac Studio 实体机的按月租用；用户自有 Mac 或台式电脑的托管；以及在租用时加购的 AI 订阅代开通。',
         '租用和托管的设备位于柬埔寨金边的机房。每台设备单独接入一条家庭宽带，并分配一个独立 IP 地址。',
         '你在本网站注册账户、下单或提交托管申请，即表示你已阅读并同意本条款、《隐私政策》和《退款规则》。',
     ]),
@@ -172,7 +172,7 @@ def legal(file, title, sections, intro):
 
 
 def terms():
-    return page('服务条款', legal('Terms.dc.html', '服务条款', TERMS, '这份条款说明你在使用 macyun 的租用、托管和 AI 订阅代开通服务时，你和我们各自的权利与责任。'), height=4200)
+    return page('服务条款', legal('Terms.dc.html', '服务条款', TERMS, '这份条款说明你在使用 MacYun 的租用、托管和 AI 订阅代开通服务时，你和我们各自的权利与责任。'), height=4200)
 
 
 def privacy():

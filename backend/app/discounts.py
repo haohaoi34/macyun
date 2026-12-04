@@ -1,14 +1,11 @@
 """Discount codes. They only reduce the machine rent (never AI subscriptions or ban protection)."""
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DB
 
 from .models import DiscountCode, Order, now
 from .pricing import half_up
-
-PAID = ('preorder', 'delivered')
-
 
 class DiscountError(ValueError):
     def __init__(self, code):
@@ -49,7 +46,7 @@ def find(db: DB, code: str, *, user_id, model, months, kind, lock=False):
         raise DiscountError('new_only')
     if d.per_user is not None and user_id:
         used = db.execute(select(func.count()).select_from(Order).where(
-            Order.user_id == user_id, Order.discount_code == d.code, Order.status.in_(PAID + ('unpaid',)))).scalar_one()
+            Order.user_id == user_id, Order.discount_code == d.code, or_(Order.paid_at.is_not(None), Order.status == 'unpaid'))).scalar_one()
         if used >= d.per_user:
             raise DiscountError('already_used')
     return d

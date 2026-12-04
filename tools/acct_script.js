@@ -1,19 +1,28 @@
 class Component extends DCLogic {
-  state = { tab: 0, me: null, devices: null, orders: null, methods: null, show: {}, copied: '', renew: null, rterm: 0, rpay: 'alipay',
+  state = { tab: 0, me: null, devices: null, orders: null, show: {}, copied: '', renew: null, rterm: 0, rpay: 'alipay',
             rbusy: false, rerr: '', pwBusy: false, pwMsg: '', pwOk: false,
             tickets: null, compose: false, tdev: null, tcat: '', tbusy: false, terr: '', tinfo: '', topen: {}, tsend: {},
             wallet: null, txns: null, more: false, wamt: 10000, wpay: null, wbusy: false, werr: '', winfo: '', wok: false, wdev: '',
             dev: null, avol: '', abusy: false, aerr: '', kscope: 'read', kbusy: false, kerr: '', newKey: '', kcopied: false,
             sbusy: {}, serr: {}, resetFor: null, invoices: null, billBusy: false, billMsg: '', billOk: false,
-            hooks: null, whEv: [], hookBusy: false, hookErr: '', newSecret: '', scopied: false, whInfo: '' };
+            hooks: null, whEv: [], hookBusy: false, hookErr: '', newSecret: '', scopied: false, whInfo: '', loadErrors: {} };
   // Live site: everything on this page belongs to the signed-in user and comes from the back end.
   didMount() {
     if (!this.props.live) return;
-    const api = MacyunRT.api;
-    const want = { devices: 0, overview: 0, orders: 1, balance: 2, tickets: 3, api: 4, settings: 5 }[(location.search.match(/[?&]tab=(\w+)/) || [])[1]];
-    if (want) this.setState({ tab: want });
-    const topup = (location.search.match(/[?&]topup=(TU\d+)/) || [])[1];
-    if (topup) this.watchTopup(topup, 0);
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab');
+    const want = ['devices', 'orders', 'balance', 'tickets', 'api', 'settings'].indexOf(tab === 'overview' ? 'devices' : tab);
+    const topup = params.get('topup') || '';
+    this.topup = /^TU\d+$/.test(topup) ? topup : '';
+    this.setState({ tab: want < 0 ? (this.topup ? 2 : 0) : want });
+    this.requests = new Map();
+    document.addEventListener('visibilitychange', () => {
+      clearTimeout(this.timer);
+      clearTimeout(this.topupTimer);
+      if (document.hidden || !this.state.me) return;
+      if (this.state.tab === 0 && this.deviceDelay) this.reload();
+      if (this.topup && this.topupChecks <= 12) this.watchTopup();
+    });
     // Billing details: filled in once each time the Settings tab opens (repaints keep what the customer is typing).
     document.addEventListener('mb:paint', () => {
       const shown = !!document.getElementById('bill-name');
@@ -25,49 +34,110 @@ class Component extends DCLogic {
       }
       this.billShown = shown && !!b;
     });
-    api('GET', '/api/me').then((r) => {
-      if (!r.ok) {
-        if (window.MacyunNav) window.MacyunNav.signedOut();
-        location.href = 'Login.dc.html?next=' + encodeURIComponent(location.pathname + location.search); return;
-      }
+    this.loadAccount();
+  }
+  signIn() {
+    if (window.MacyunNav) window.MacyunNav.signedOut();
+    location.href = 'Login.dc.html?next=' + encodeURIComponent(location.pathname + location.search);
+  }
+  loadAccount() {
+    this.loadData('me', '/api/me', (data) => ({ me: data })).then((r) => {
+      if (!r.ok) return;
       if (window.MacyunNav) window.MacyunNav.signedIn(r.data);
-      this.setState({ me: r.data });
-      this.reload();
-      api('GET', '/api/config').then((c) => { if (c.ok) this.setState({ methods: c.data.methods }); });
+      this.loadTab(this.state.tab);
+      this.topupChecks = 0;
+      if (this.topup) this.watchTopup();
     });
   }
-  // Back from the payment page with ?topup=TU…: the gateway may confirm a few seconds later, so ask again for a minute.
-  watchTopup(no, n) {
+  loadData(key, url, select) {
+    if (this.requests.has(key)) return this.requests.get(key);
+    const task = MacyunRT.api('GET', url).then((r) => {
+      this.requests.delete(key);
+      if (r.status === 401) { this.signIn(); return r; }
+      this.setState({ ...(r.ok ? select(r.data) : {}), loadErrors: { ...this.state.loadErrors, [key]: !r.ok } });
+      return r;
+    });
+    this.requests.set(key, task);
+    return task;
+  }
+  tabFields(tab) {
+    return [['devices'], ['orders', 'invoices'], ['wallet', 'invoices'], ['tickets', 'devices'], ['dev', 'hooks'], []][tab];
+  }
+  loadTab(tab) {
+    clearTimeout(this.timer);
+    const sources = {
+      devices: ['/api/devices', (d) => ({ devices: d.devices })],
+      orders: ['/api/orders', (d) => ({ orders: d.orders })],
+      invoices: ['/api/invoices', (d) => ({ invoices: d.invoices })],
+      tickets: ['/api/tickets', (d) => ({ tickets: d.tickets })],
+      dev: ['/api/developer', (d) => ({ dev: d })],
+      hooks: ['/api/webhooks', (d) => ({ hooks: d })],
+      wallet: ['/api/wallet', (d) => ({ wallet: d, txns: d.txns, more: d.more })]
+    };
+    this.tabFields(tab).forEach((field) => {
+      if (field !== 'devices' || tab !== 0) {
+        if (this.state[field] == null || this.state.loadErrors[field]) this.loadData(field, ...sources[field]);
+      }
+    });
+    if (tab === 0) this.reload();
+  }
+  pickTab(tab) {
+    this.setState({ tab });
+    if (this.props.live && this.state.me) this.loadTab(tab);
+  }
+  // The gateway can take time to confirm an existing top-up, including after a transient error.
+  watchTopup(manual = false) {
+    clearTimeout(this.topupTimer);
+    if (manual) this.topupChecks = 0;
+    if (!this.topup || this.topupInFlight || document.hidden) return;
+    this.topupInFlight = true;
+    const no = this.topup;
     MacyunRT.api('GET', '/api/wallet/topups/' + encodeURIComponent(no)).then((r) => {
-      if (!r.ok) return;
-      if (r.data.status === 'paid') { this.setState({ winfo: 'paid', wok: true }); this.reloadWallet(); return; }
-      this.setState({ winfo: 'waiting', wok: false });
-      if (n < 12) setTimeout(() => this.watchTopup(no, n + 1), 5000);
+      this.topupInFlight = false;
+      if (r.status === 401) { this.signIn(); return; }
+      if (r.status === 404) { this.topup = ''; this.setState({ winfo: 'missing', wok: false }); return; }
+      if (r.ok && r.data.status === 'paid') {
+        this.topup = '';
+        this.setState({ winfo: 'paid', wok: true });
+        this.reloadWallet();
+        return;
+      }
+      if (r.ok && r.data.status === 'cancelled') {
+        this.topup = '';
+        this.setState({ winfo: 'cancelled', wok: false });
+        return;
+      }
+      this.setState({ winfo: r.ok ? 'waiting' : 'stale', wok: false });
+      if (++this.topupChecks <= 12 && !document.hidden) {
+        this.topupTimer = setTimeout(() => this.watchTopup(), r.ok ? 5000 : Math.min(5000 * this.topupChecks, 30000));
+      }
     });
   }
   reloadWallet() {
-    const api = MacyunRT.api;
-    Promise.all([api('GET', '/api/wallet'), api('GET', '/api/developer'), api('GET', '/api/webhooks')]).then(([w, k, h]) => {
-      this.setState({ wallet: w.ok ? w.data : false, txns: w.ok ? w.data.txns : [], more: w.ok && w.data.more, dev: k.ok ? k.data : false,
-                      hooks: h.ok ? h.data : null });
-    });
+    const tab = this.state.tab;
+    if (tab === 4) {
+      this.loadData('dev', '/api/developer', (d) => ({ dev: d }));
+      this.loadData('hooks', '/api/webhooks', (d) => ({ hooks: d }));
+      return;
+    }
+    this.loadData('wallet', '/api/wallet', (d) => ({ wallet: d, txns: d.txns, more: d.more }));
   }
   reload() {
-    const api = MacyunRT.api;
-    this.reloadWallet();
-    Promise.all([api('GET', '/api/devices'), api('GET', '/api/orders'), api('GET', '/api/tickets'), api('GET', '/api/invoices')]).then(([d, o, t, i]) => {
-      this.setState({ devices: d.ok ? d.data.devices : [], orders: o.ok ? o.data.orders : [], tickets: t.ok ? t.data.tickets : [],
-                      invoices: i.ok ? i.data.invoices : [] });
-      clearTimeout(this.timer);   // a pre-order turns into a running machine, a restart or reset finishes, without a reload
+    clearTimeout(this.timer);
+    if (document.hidden) { this.deviceDelay = 15000; return; }
+    this.loadData('devices', '/api/devices', (d) => ({ devices: d.devices })).then((d) => {
       const busy = (x) => x.self && x.self.job && (x.self.job.status === 'queued' || x.self.job.status === 'sent');
       const working = d.ok && d.data.devices.some(busy);
-      if (d.ok && (working || d.data.devices.some((x) => x.status === 'pending' || (x.ai || []).some((a) => a.status !== 'active')))) {
-        this.timer = setTimeout(() => this.reload(), working ? 15000 : 30000);
+      const pending = d.ok && d.data.devices.some((x) => x.status === 'pending' || (x.ai || []).some((a) => a.status !== 'active'));
+      this.deviceDelay = working ? 15000 : pending || !d.ok ? 30000 : 0;
+      clearTimeout(this.timer);
+      if (this.deviceDelay && this.state.tab === 0 && !document.hidden) {
+        this.timer = setTimeout(() => this.reload(), this.deviceDelay);
       }
     });
   }
   renderVals() {
-    /*PRE:acct,order*/
+    /*PRE:acct,order,ui*/
     const s = this.state || {};
     const live = !!this.props.live;
     const P = /*PRICES*/null;
@@ -76,6 +146,11 @@ class Component extends DCLogic {
     const size = (gb) => (gb >= 1024 ? fmt(L.size_tb, { n: gb / 1024 }) : fmt(L.size_gb, { n: gb }));
     const day = (iso) => { try { return new Intl.DateTimeFormat(L.lang, { dateStyle: 'long' }).format(new Date(iso)); } catch (e) { return iso || ''; } };
     const when = (iso) => { try { return new Intl.DateTimeFormat(L.lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)); } catch (e) { return iso || ''; } };
+    const approve = (method) => (quote) => window.confirm(fmt(L.confirm_payment, {
+      amount: method === 'alipay' ? new Intl.NumberFormat(L.lang, { style: 'currency', currency: 'CNY' }).format(quote.total_cny / 100) : usd(quote.total)
+    }));
+    const checkoutError = (r) => r.data.error === 'price_changed' ? L.price_changed
+      : r.uncertain ? L.billing_duplicate_unknown : err(r.data.error);
     const termLabel = { 1: L.term1, 3: L.term3, 6: L.term6, 12: L.term12 };
     const scale = (c, off) => Math.floor((c * Math.round(off * 100) + 50) / 100);
     const err = (code) => L['err_' + code] || L.err_generic;
@@ -130,12 +205,12 @@ class Component extends DCLogic {
     const devices = live ? s.devices : sample.devices;
     const orders = live ? s.orders : sample.orders;
     const tickets = live ? s.tickets : (s.tickets || sample.tickets);
-    const ready = !!(me && devices && orders && tickets);
-
     const tab = s.tab || 0;
+    const failed = live && (s.loadErrors.me || this.tabFields(tab).some((field) => s.loadErrors[field]));
+    const ready = !live || (!!me && this.tabFields(tab).every((field) => s[field] != null));
     const tabs = [L.tab1, L.tab2, L.tab_balance, L.tab_tickets, L.tab_api, L.tab3].map((name, i) => ({
       name, on: tab === i, line: tab === i ? '#1d1d1f' : 'transparent', ink: tab === i ? '#1d1d1f' : '#6e6e73', weight: tab === i ? 600 : 400,
-      pick: () => this.setState({ tab: i })
+      index: i, pick: () => this.pickTab(i)
     }));
 
     // Monthly price of a rented configuration, for renewals (same rules as the configurator and the server).
@@ -154,7 +229,7 @@ class Component extends DCLogic {
     const wallet = live ? s.wallet : sample.wallet;
     const payName = { alipay: L.pay_alipay, usdt: L.pay_usdt, balance: L.pay_balance, wxpay: L.pay_wechat };
     const pays = [{ key: 'alipay', title: L.pay_alipay }, { key: 'usdt', title: L.pay_usdt }]
-      .filter((p) => !live || !s.methods || s.methods.indexOf(p.key) >= 0)
+      .filter((p) => !live || (wallet && (wallet.methods || []).includes(p.key)))
       .concat(wallet ? [{ key: 'balance', title: L.pay_balance, avail: wallet.available }] : []);
     const ring = (on) => (on ? '0 0 0 2px #0071e3 inset' : '0 0 0 1px #86868b inset');
     const copyText = (text, key) => {
@@ -269,9 +344,12 @@ class Component extends DCLogic {
         orderHref: 'Pay.dc.html?no=' + encodeURIComponent(d.order_no || ''),
         canRenew: (d.status === 'active' || d.status === 'expired') && !!price,
         renewBtn: open ? L.renew_close : L.renew,
-        toggleRenew: () => this.setState({ renew: open ? null : d.id, rerr: '' }),
+        toggleRenew: () => {
+          this.setState({ renew: open ? null : d.id, rerr: '' });
+          if (live && !open && !wallet) this.reloadWallet();
+        },
         renewOpen: open,
-        canAuto: live && !!wallet && (d.status === 'active' || d.status === 'expired') && !!price,
+        canAuto: live && (d.status === 'active' || d.status === 'expired') && !!price,
         autoOn: !!d.auto_renew,
         autoText: d.auto_renew ? L.autorenew_off : L.autorenew_on,
         autoNote: L.autorenew_note,
@@ -282,7 +360,7 @@ class Component extends DCLogic {
         },
         ...selfVals(d),
         canReport: d.status !== 'released',
-        report: () => { this.setState({ tab: 3, compose: true, tdev: d.id, terr: '', tinfo: '' }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} },
+        report: () => { this.setState({ compose: true, tdev: d.id, terr: '', tinfo: '' }); this.pickTab(3); window.scrollTo(0, 0); },
         terms: P.terms.map((t, i) => ({
           title: termLabel[t[0]], sub: price ? usd(termTotal(t[0], t[1])) : '',
           on: ti === i, ring: ring(ti === i), pick: () => this.setState({ rterm: i })
@@ -291,15 +369,18 @@ class Component extends DCLogic {
                                     pick: () => this.setState({ rpay: p.key }) })),
         renewGoText: s.rbusy && open ? L.submitting : fmt(L.renew_go, { total: usd(total) }),
         renewNote: fmt(L.renew_note, { months: pl(L.months, months) }),
-        renewBusy: !!s.rbusy,
-        renewErr: open ? s.rerr : '', hasRenewErr: open && !!s.rerr,
+        renewBusy: !!s.rbusy || !pays.length,
+        renewErr: open ? s.rerr || (s.loadErrors.wallet ? L.err_pay_unavailable : '') : '',
+        hasRenewErr: open && !!(s.rerr || s.loadErrors.wallet),
         renewGo: () => {
           if (!live) { location.href = 'Pay.dc.html'; return; }
-          const pk = pays[payIdx] ? pays[payIdx].key : 'alipay';
-          if (pk === 'balance' && wallet && wallet.available < total) { this.setState({ rerr: L.err_insufficient_funds }); return; }
+          if (s.rbusy || !pays[payIdx]) return;
+          const pk = pays[payIdx].key;
+          const path = '/api/devices/' + d.id + '/renew';
           this.setState({ rbusy: true, rerr: '' });
-          MacyunRT.api('POST', '/api/devices/' + d.id + '/renew', { months, pay_method: pk, lang: L.lang }).then((r) => {
-            if (!r.ok) { this.setState({ rbusy: false, rerr: err(r.data.error) }); return; }
+          MacyunRT.checkout(path, path + '/quote', { months, pay_method: pk, lang: L.lang }, { months }, me.id, approve(pk)).then((r) => {
+            if (r.status === 401) { this.signIn(); return; }
+            if (!r.ok) { this.setState({ rbusy: false, rerr: r.cancelled ? '' : checkoutError(r) }); return; }
             location.href = r.data.pay_url || ('Pay.dc.html?no=' + encodeURIComponent(r.data.no));
           });
         }
@@ -395,7 +476,8 @@ class Component extends DCLogic {
     const wrate = wallet ? wallet.rate : '7.20';
     const kindName = { topup: L.k_topup, charge: L.k_charge, refund: L.k_refund, adjust: L.k_adjust };
     const debtDate = wallet && wallet.due_at ? day(wallet.due_at) : '';
-    const winfoText = { paid: L.w_paid, waiting: L.w_waiting }[s.winfo] || '';
+    const winfoText = { paid: L.w_paid, waiting: L.checking_payment, cancelled: L.st_cancelled,
+      stale: L.status_unavailable + ' ' + L.checking_payment, missing: L.status_unavailable }[s.winfo] || '';
     const walletVals = {
       wBalance: wallet ? susd(wallet.balance) : '', wBalInk: wallet && wallet.balance < 0 ? '#b3261e' : '#1d1d1f',
       wHasCredit: !!(wallet && wallet.credit_limit > 0), wCredit: wallet ? usd(wallet.credit_limit) : '', wAvail: wallet ? usd(wallet.available) : '',
@@ -408,22 +490,33 @@ class Component extends DCLogic {
       wCustom: custom,
       tpays: tpayKeys.map((k) => ({ title: k === 'alipay' ? L.pay_alipay : L.pay_usdt, sub: k === 'alipay' ? L.pay_alipay_sub : L.pay_usdt_sub,
                                     on: wpay === k, ring: ring(wpay === k), pick: () => this.setState({ wpay: k }) })),
-      topupBusy: !!s.wbusy,
+      topupBusy: !!s.wbusy || !wpay,
       topupText: s.wbusy ? L.submitting : custom ? L.w_topup : fmt(L.w_topup_go, { amount: usd(s.wamt) }),
       topupNote: wpay === 'alipay' ? fmt(L.w_note_alipay, { rate: wrate }) : L.w_note_usdt,
-      topupErr: s.werr, hasTopupErr: !!s.werr,
+      topupErr: s.werr || (!wpay ? L.err_pay_unavailable : ''), hasTopupErr: !!s.werr || !wpay,
+      retryTopup: !!(live && this.topup && s.winfo && !s.wok), checkTopup: () => this.watchTopup(true),
       showDevTopup: !!s.wdev, devTopupText: L.w_dev,
       devTopup: () => MacyunRT.api('POST', '/api/dev/topups/' + encodeURIComponent(s.wdev) + '/pay').then(() => { this.setState({ wdev: '', winfo: 'paid', wok: true }); this.reloadWallet(); }),
       topupGo: (e) => {
         if (e && e.preventDefault) e.preventDefault();
+        if (s.wbusy || !wpay) return;
         const cents = custom ? Math.round(parseFloat(String(val('w-amount')).replace(/[^\d.]/g, '')) * 100) : s.wamt;
         if (!(cents >= wmin && cents <= wmax && cents % 100 === 0)) { this.setState({ werr: L.err_bad_amount }); return; }
         if (!live) { this.setState({ winfo: 'paid', wok: true }); return; }
         this.setState({ wbusy: true, werr: '' });
-        MacyunRT.api('POST', '/api/wallet/topups', { amount: cents, pay_method: wpay, lang: L.lang }).then((r) => {
-          if (!r.ok) { this.setState({ wbusy: false, werr: err(r.data.error) }); return; }
+        const spec = { amount: cents, pay_method: wpay };
+        MacyunRT.checkout('/api/wallet/topups', '/api/wallet/topups/quote', { ...spec, lang: L.lang }, spec, me.id, approve(wpay)).then((r) => {
+          if (r.status === 401) { this.signIn(); return; }
+          if (!r.ok) { this.setState({ wbusy: false, werr: r.cancelled ? '' : checkoutError(r) }); return; }
           if (r.data.pay_url) { location.href = r.data.pay_url; return; }
-          this.setState({ wbusy: false, wdev: r.data.no });
+          if (r.data.status === 'paid') {
+            this.setState({ wbusy: false, winfo: 'paid', wok: true });
+            this.reloadWallet();
+          } else if (r.data.status === 'cancelled') {
+            this.setState({ wbusy: false, winfo: 'cancelled', wok: false });
+          } else {
+            this.setState({ wbusy: false, wdev: r.data.no });
+          }
         });
       },
       txns: (txns || []).map((x) => ({
@@ -502,7 +595,8 @@ class Component extends DCLogic {
     const appl = dv && dv.application;
     const volKeys = ['1-5', '6-20', '21-100', '100+'];
     const keys = (dv && dv.keys) || [];
-    const kscope = s.kscope === 'trade' ? 'trade' : 'read';
+    const keyScopes = ['read', 'order', 'device', 'secret', 'hooks', 'trade'];
+    const kscope = keyScopes.includes(s.kscope) ? s.kscope : 'read';
     const apiVals = {
       apiIntro: !!dv && (acc === 'none' || acc === 'rejected'),
       apiForm: !!dv && (acc === 'none' || acc === 'rejected') && dv.open,
@@ -523,11 +617,11 @@ class Component extends DCLogic {
           this.setState({ abusy: false, aerr: r.ok ? '' : err(r.data.error), dev: r.ok ? r.data : s.dev });
         });
       },
-      scopes: ['read', 'trade'].map((k) => ({ title: L['scope_' + k], sub: L['scope_' + k + '_sub'], on: kscope === k, ring: ring(kscope === k),
+      scopes: keyScopes.map((k) => ({ title: L['scope_' + k] || k, sub: L['scope_' + k + '_sub'] || '', on: kscope === k, ring: ring(kscope === k),
                                                pick: () => this.setState({ kscope: k, kerr: '' }) })),
-      needPw: kscope === 'trade',
+      needPw: kscope !== 'read',
       keys: keys.map((k) => ({
-        name: k.name, hint: k.hint, scope: L['scope_' + k.scope], pillBg: k.scope === 'trade' ? '#ffe9c7' : '#e8f2fd', pillInk: k.scope === 'trade' ? '#7a3d00' : '#0058b0',
+        name: k.name, hint: k.hint, scope: L['scope_' + k.scope] || k.scope, pillBg: k.scope === 'trade' ? '#ffe9c7' : '#e8f2fd', pillInk: k.scope === 'trade' ? '#7a3d00' : '#0058b0',
         meta: fmt(L.key_meta, { created: day(k.created_at), used: k.last_used_at ? fmt(L.key_used, { time: when(k.last_used_at), ip: k.last_used_ip || '' }) : L.key_unused }),
         ips: k.allowed_ips && k.allowed_ips.length ? fmt(L.key_ips, { ips: k.allowed_ips.join(L.list_sep) }) : L.key_any_ip,
         revokeText: L.key_revoke,
@@ -546,7 +640,7 @@ class Component extends DCLogic {
         if (!name) { this.setState({ kerr: L.err_key_name }); return; }
         if (!live) { this.setState({ newKey: 'mcy_live_' + 'x'.repeat(40), kerr: '' }); return; }
         this.setState({ kbusy: true, kerr: '' });
-        MacyunRT.api('POST', '/api/developer/keys', { name, scope: kscope, allowed_ips: val('k-ips'), password: kscope === 'trade' ? val('k-pw') : '' }).then((r) => {
+        MacyunRT.api('POST', '/api/developer/keys', { name, scope: kscope, allowed_ips: val('k-ips'), password: kscope !== 'read' ? val('k-pw') : '' }).then((r) => {
           if (!r.ok) { this.setState({ kbusy: false, kerr: err(r.data.error) }); return; }
           ['k-name', 'k-ips', 'k-pw'].forEach((id) => { const n = document.getElementById(id); if (n) n.value = ''; });
           this.setState({ kbusy: false, newKey: r.data.key, kcopied: false });
@@ -561,7 +655,8 @@ class Component extends DCLogic {
     };
     return {
       ...walletVals, ...apiVals,
-      loading: !ready, loadingText: L.loading, ready,
+      loading: !ready && !failed, loadingText: L.loading, ready, showTabs: !!me, loadFailed: !!failed,
+      loadError: L.status_unavailable, retryText: L.retry, retry: () => me ? this.loadTab(tab) : this.loadAccount(),
       email: me ? me.email : '',
       tabs, showMac: tab === 0, showOrders: tab === 1, showWallet: tab === 2, showTickets: tab === 3, showApi: tab === 4, showSettings: tab === 5,
       tickets: ticketRows, noTickets: ready && ticketRows.length === 0 && !s.compose,

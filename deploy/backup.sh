@@ -34,6 +34,8 @@ RECIPIENT=$(val BACKUP_AGE_RECIPIENT)
 command -v age >/dev/null || fail "服务器上没有 age（运行 deploy/server-setup.sh 会安装）"
 
 umask 077
+exec 8>.backup.lock
+flock -w 120 8 || fail "另一项备份或数据库切换仍在运行"
 mkdir -p backups
 chmod 700 backups
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
@@ -41,7 +43,11 @@ NAME="macyun-$STAMP.dump.age"
 OUT="backups/$NAME"
 PART="$OUT.part"
 
-"${COMPOSE[@]}" exec -T db pg_dump -U minibay -Fc minibay | age -r "$RECIPIENT" -o "$PART" || fail "导出或加密数据库时出错"
+role=$("${COMPOSE[@]}" exec -T db psql -X -At -v ON_ERROR_STOP=1 -U minibay -d minibay \
+  -c "SELECT rolname FROM pg_roles WHERE rolname='macyun_backup'")
+dump_args=(-U minibay --no-privileges -Fc minibay)
+if [ "$role" = macyun_backup ]; then dump_args+=(--role=macyun_backup); fi
+"${COMPOSE[@]}" exec -T db pg_dump "${dump_args[@]}" | age -r "$RECIPIENT" -o "$PART" || fail "导出或加密数据库时出错"
 SIZE=$(stat -c %s "$PART")
 [ "$SIZE" -gt 1024 ] || fail "备份文件只有 $SIZE 字节，数据库可能没有导出成功"
 mv "$PART" "$OUT"
@@ -54,7 +60,7 @@ if [ -n "$OFFSITE_BUCKET" ]; then
   command -v rclone >/dev/null || fail "服务器上没有 rclone（运行 deploy/server-setup.sh 会安装）"
   # An "Object Read & Write" token limited to this one bucket is enough; R2 bucket lock rules keep the copies from
   # being deleted or overwritten, even by someone who takes over this server (see README).
-  rclone copyto "$OUT" "offsite:$OFFSITE_BUCKET/$OFFSITE_PREFIX$NAME" --s3-no-check-bucket --retries 5 --low-level-retries 10 \
+  rclone copyto "$OUT" "offsite:$OFFSITE_BUCKET/$OFFSITE_PREFIX$NAME" --immutable --s3-no-check-bucket --retries 5 --low-level-retries 10 \
     || fail "上传到异地存储（R2）失败"
   OFFSITE=yes
 fi

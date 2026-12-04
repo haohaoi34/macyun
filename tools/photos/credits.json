@@ -1,0 +1,19 @@
+{
+  "home-datacenter": {
+    "filename": "home-datacenter.jpg",
+    "page": "/assets/photos/home-datacenter-credit.html",
+    "title": "Wikimedia Foundation Servers",
+    "author": "Victorgrigas",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikimedia_Foundation_Servers-8055_13.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "hosting-hero": {
+    "filename": "hosting-hero.jpg",
+    "title": "Racks Amravati Data Center",
+    "author": "PiDatacenters",
+    "source": "https://commons.wikimedia.org/wiki/File:Racks_Amravati_Data_Center.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}

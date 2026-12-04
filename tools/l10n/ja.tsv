@@ -25,7 +25,7 @@
 13 Mac Studioの正面
 14 お手持ちのパソコンも、データセンターへ。
 15 ハウジングを申し込む
-16 プノンペンのデータセンター内部
+16 サーバーラック（イメージ写真）
 17 専用の1Gbps回線と、固定IP。
 18 回線もIPアドレスも1台ごとに1つ。ほかの利用者と共有しません。
 19 回線
@@ -49,8 +49,8 @@
 37 利用規約
 38 プライバシーポリシー
 39 返金ポリシー
-40 macyunは独立して運営する機器レンタル・ハウジングサービスです。Apple、OpenAI、Anthropic、Googleとの提携関係はなく、各社の承認や後援も受けていません。記載の製品名および商標は各所有者に帰属します。
-41 © 2026 macyun · [会社名 / 登録番号]
+40 MacYunは独立して運営する機器レンタル・ハウジングサービスです。Apple、OpenAI、Anthropic、Googleとの提携関係はなく、各社の承認や後援も受けていません。記載の製品名および商標は各所有者に帰属します。
+41 © 2026 MacYun · [会社名 / 登録番号]
 42 メインナビゲーション
 43 言語を選択
 44 Mac miniについてさらに詳しく
@@ -132,7 +132,7 @@
 124 あなたのパソコンを、プノンペンへ。
 125 Macもデスクトップパソコンもお預かりします。専用の住宅用回線、固定IP、24時間稼働。
 126 月額{p1}〜（回線・IP・電気代込み）
-127 データセンターでお預かり中の機器
+127 データセンターの通路（イメージ写真）
 128 お預かりできる機器。
 129 Mac mini、Mac StudioなどのデスクトップMac。小型で消費電力が低く、長期間の常時稼働に最適です。
 130 デスクトップパソコン
@@ -351,7 +351,7 @@
 @apply.hint_quote お申し込み後、スタッフからお見積もりをお送りします
 @apply.units other={n}台
 @pay.amount_paid お支払い金額
-@pay.title_pending お支払いをお待ちしています。
+@pay.title_pending お支払いをお待ちしています
 @pay.sub_pending 30分以内にお支払いを完了してください。時間を過ぎると、ご注文は自動的にキャンセルされます。
 @pay.amount_due ご請求金額
 @pay.foot_pending お支払いがお済みの場合は、結果を受信しだい、このページが自動的に更新されます。
@@ -378,7 +378,7 @@
 @faq.1.q クラウドMacはベアメタルの物理マシンですか？それとも仮想マシンですか？
 @faq.1.a ベアメタルの物理マシンです。どのプランも実機のMac miniまたはMac Studio 1台に対応しており、ご利用期間中はお客様だけがお使いになれます。仮想化はしておらず、性能もストレージもほかの利用者と共有しません。
 @faq.2.q 専用のMac miniは、一般的なMacクラウドサーバーと何が違うのですか？
-@faq.2.a Macクラウドサーバーには、1台のマシンを分割した仮想マシンや、複数台で1つの出口IPを共有するものが少なくありません。macyunでは、お客様ごとに物理マシンをまるごと1台ご用意し、回線とIPもその1台専用です。
+@faq.2.a Macクラウドサーバーには、1台のマシンを分割した仮想マシンや、複数台で1つの出口IPを共有するものが少なくありません。MacYunでは、お客様ごとに物理マシンをまるごと1台ご用意し、回線とIPもその1台専用です。
 @faq.3.q 回線とIPは本当に専用ですか？
 @faq.3.a はい。マシン1台ごとにプノンペン現地の1Gbps住宅用回線を1本引き込み、固定IPを1つ割り当てます。ほかの利用者と共有することはありません。
 @faq.4.q お支払い後、どのくらいで使えるようになりますか？
@@ -393,31 +393,31 @@
 @faq.8.a できます。条件は「返金ポリシー」のページをご覧ください。納品前のキャンセルと納品後の返金では、取り扱いが異なります。
 @faq.9.q 自分のパソコンを預けることはできますか？
 @faq.9.a できます。Macもデスクトップパソコンも、プノンペンのデータセンターにお送りいただければお預かりし、同じく専用の住宅用回線と固定IPをご用意します。「ハウジング」のページからお申し込みください。
-@meta.home.title Mac miniレンタル｜専用ベアメタルのクラウドMac – macyun
+@meta.home.title Mac miniレンタル｜専用ベアメタルのクラウドMac – MacYun
 @meta.home.desc Mac mini・Mac Studioを月額レンタル。カンボジア・プノンペンのデータセンターにある専用の物理マシンで、仮想マシンではありません。1台ごとに住宅用回線と固定IPつき。
-@meta.mini.title Mac miniレンタル：専用ベアメタル M4・M6・M5 Pro – macyun
+@meta.mini.title Mac miniレンタル：専用ベアメタル M4・M6・M5 Pro – MacYun
 @meta.mini.desc 専用のMac miniを月額でレンタル。仮想マシンではなくベアメタルの物理マシンです。M4・M6・M5 Proから選べ、住宅用回線と固定IP、電気代込み。
-@meta.studio.title Mac Studioレンタル：ベアメタル M5 Max・M5 Ultra – macyun
+@meta.studio.title Mac Studioレンタル：ベアメタル M5 Max・M5 Ultra – MacYun
 @meta.studio.desc 専用のMac Studioを月額でレンタル。最大512GBユニファイドメモリのベアメタル物理マシンで、ローカルLLM、レンダリング、大規模ビルドに最適。住宅用回線と固定IPつき。
-@meta.hosting.title Mac miniハウジング：プノンペン・1Gbps回線 – macyun
+@meta.hosting.title Mac miniハウジング：プノンペン・1Gbps回線 – MacYun
 @meta.hosting.desc お手持ちのMac mini、Mac Studio、デスクトップパソコンをカンボジア・プノンペンのデータセンターでお預かり。1Gbpsの専用回線と固定IPつき、電気代込み。
-@meta.support.title サポート：クラウドMacへの接続方法とよくあるご質問 – macyun
+@meta.support.title サポート：クラウドMacへの接続方法とよくあるご質問 – MacYun
 @meta.support.desc レンタル中のMac mini・Mac Studioに画面共有、SSH、UU Remote、Sunloginで接続する方法と、固定IP、お支払い、開通、返金のよくあるご質問。
-@meta.cfg_mini.title Mac miniをカスタマイズ：チップ・メモリ・ストレージ – macyun
+@meta.cfg_mini.title Mac miniをカスタマイズ：チップ・メモリ・ストレージ – MacYun
 @meta.cfg_mini.desc レンタルするMac miniの構成を選べます。M4、M6、M5 Proチップ、メモリ、ストレージ、契約期間を選ぶと月額がその場でわかります。専用物理マシン、専用回線、固定IP。
-@meta.cfg_studio.title Mac Studioをカスタマイズ：M5 MaxまたはM5 Ultra – macyun
+@meta.cfg_studio.title Mac Studioをカスタマイズ：M5 MaxまたはM5 Ultra – MacYun
 @meta.cfg_studio.desc レンタルするMac Studioを構成できます。M5 MaxかM5 Ultra、コア数、メモリ、ストレージ、期間を選ぶと月額がすぐにわかります。専用マシン、専用回線、固定IP。
-@meta.terms.title 利用規約 – macyun
-@meta.terms.desc macyunのMac mini・Mac Studioレンタルおよび機器ハウジングの利用規約。アカウント、注文と支払い、納品、更新と期間満了、利用上のルール、責任について。
-@meta.privacy.title プライバシーポリシー – macyun
-@meta.privacy.desc macyunのプライバシーポリシー。取得する情報、利用と保管の方法、お客様のマシンで行わないこと、ご自身のデータに関する権利について。
-@meta.refund.title 返金ポリシー – macyun
-@meta.refund.desc macyunの返金ポリシー。納品前のキャンセル、納品後の返金、AIサブスクリプションとハウジングそれぞれの返金条件と申請方法。
-@title.apply ハウジングのお申し込み – macyun
-@title.pay ご注文の進行状況 – macyun
-@title.account マイデバイス – macyun
-@title.login ログイン – macyun
-@title.register 新規登録 – macyun
+@meta.terms.title 利用規約 – MacYun
+@meta.terms.desc MacYunのMac mini・Mac Studioレンタルおよび機器ハウジングの利用規約。アカウント、注文と支払い、納品、更新と期間満了、利用上のルール、責任について。
+@meta.privacy.title プライバシーポリシー – MacYun
+@meta.privacy.desc MacYunのプライバシーポリシー。取得する情報、利用と保管の方法、お客様のマシンで行わないこと、ご自身のデータに関する権利について。
+@meta.refund.title 返金ポリシー – MacYun
+@meta.refund.desc MacYunの返金ポリシー。納品前のキャンセル、納品後の返金、AIサブスクリプションとハウジングそれぞれの返金条件と申請方法。
+@title.apply ハウジングのお申し込み – MacYun
+@title.pay ご注文の進行状況 – MacYun
+@title.account マイデバイス – MacYun
+@title.login ログイン – MacYun
+@title.register 新規登録 – MacYun
 @banner このページは日本語でもご覧いただけます。
 @banner_yes 日本語に切り替える
 @banner_no このまま表示
@@ -496,7 +496,7 @@
 @acct.err_not_found 該当する情報が見つかりません。ページを再読み込みしてください。
 @acct.submitting 送信中…
 @acct.loading 読み込み中…
-@acct.reset_title パスワードの再設定。
+@acct.reset_title パスワードの再設定
 @acct.reset_sub メールに届く確認コードで、新しいパスワードを設定します。
 @acct.signing_in ログイン中…
 @acct.reset_go パスワードを再設定してログイン
@@ -529,18 +529,18 @@
 @acct.pw_saved パスワードを変更しました。ほかの端末ではログアウトしました。
 @pay.eyebrow 注文番号 {no}
 @pay.eyebrow_plain ご注文
-@pay.title_loading ご注文を読み込んでいます。
-@pay.title_missing ご注文が見つかりません。
+@pay.title_loading ご注文を読み込んでいます
+@pay.title_missing ご注文が見つかりません
 @pay.not_found リンクが正しいかご確認いただくか、「マイデバイス」の注文履歴からご確認ください。
-@pay.title_delivered Macのご利用準備が整いました。
+@pay.title_delivered Macのご利用準備が整いました
 @pay.sub_delivered 接続情報は「マイデバイス」に表示されています。メールでもお知らせしました。
 @pay.foot_delivered ご利用期間は本日から始まります。満了前に「マイデバイス」から更新できます。
-@pay.title_pre お支払いを確認し、ご予約を承りました。
+@pay.title_pre お支払いを確認し、ご予約を承りました
 @pay.sub_pre この構成は現在在庫がありません。{time}までに開通し、準備が整いしだいメールでお知らせします。
 @pay.foot_pre ご利用期間は開通日から始まるため、お待ちいただく期間は含まれません。
-@pay.title_cancelled ご注文はキャンセルされました。
+@pay.title_cancelled ご注文はキャンセルされました
 @pay.sub_cancelled このご注文はお支払いがなかったためキャンセルされました。料金は発生していません。必要に応じて、もう一度ご注文ください。
-@pay.title_refunded ご注文は返金済みです。
+@pay.title_refunded ご注文は返金済みです
 @pay.sub_refunded 返金は元のお支払い方法に戻ります。反映までの期間は各決済サービスによって異なります。
 @pay.state_cancelled キャンセル済み
 @pay.state_pre ご予約中・{time}までに開通
@@ -558,7 +558,7 @@
 @faq.10.a 構成ページの注文内容に割引コードを入力し、「適用」を押すと割引後の金額が表示されます。割引コードはマシンのレンタル料金にのみ適用され、AIサブスクリプションとアカウント停止補償には適用されません。1件のご注文に使えるコードは1つです。
 @faq.11.q どの通貨で支払いますか？
 @faq.11.a 価格は米ドルで表示しています。Alipayの場合は注文ページに表示される為替レートで人民元に換算してお支払いいただき、USDTの場合は米ドル金額相当のUSDTでお支払いいただきます。アカウント残高も米ドルで引き落とします。ご注文後に金額が変わることはありません。
-@acct.login_title ログイン。
+@acct.login_title ログイン
 @acct.login_sub デバイスとご注文を管理できます。
 @acct.sign_in ログイン
 @acct.register 新規登録
@@ -583,7 +583,7 @@
 @acct.st_t_closed クローズ
 @acct.ticket_meta チケット {no} · {time} 更新
 @acct.who_me あなた
-@acct.who_staff macyun サポート
+@acct.who_staff MacYun サポート
 @acct.colon ：
 @acct.view_thread やり取りを見る
 @acct.hide_thread 閉じる
@@ -605,7 +605,7 @@
 # balance, crypto payments, API (2026-12)
 362 APIドキュメント
 363 開発者向け
-364 macyun API。
+364 MacYun API。
 365 構成と在庫の確認、アカウント残高からのMacの注文・開通と更新、接続情報の取得を、お客様のプログラムから行えます。CIパイプライン、まとめての開通、運用の自動化に。
 366 はじめに。
 367 ステップ1
@@ -774,8 +774,8 @@
 @acct.err_too_many_keys 有効なAPIキーが上限に達しています。使っていないキーを無効化してください。
 @acct.err_key_name APIキーに名前を付けてください。
 @acct.err_bad_ip IP許可リストに読み取れないアドレスがあります。形式をご確認ください。
-@meta.developers.title APIドキュメント：プログラムからクラウドMacを注文・更新 – macyun
-@meta.developers.desc macyun APIで、Mac mini・Mac Studioの構成と在庫の確認、残高からの注文・開通と更新、接続情報の取得をプログラムから行えます。認証、課金ルール、サンプル、エラーコードを掲載。
+@meta.developers.title APIドキュメント：プログラムからクラウドMacを注文・更新 – MacYun
+@meta.developers.desc MacYun APIで、Mac mini・Mac Studioの構成と在庫の確認、残高からの注文・開通と更新、接続情報の取得をプログラムから行えます。認証、課金ルール、サンプル、エラーコードを掲載。
 @dev_auth すべてのリクエストで、<mono>Authorization</mono>ヘッダーに<mono>Bearer APIキー</mono>の形式でキーを付けてください。
 @dev_base すべてのエンドポイントは<mono>{api_base}</mono>の下にあり、HTTPSのみで利用できます。
 @dev_json リクエストとレスポンスはUTF-8のJSONです。ボディを送るときは<mono>Content-Type: application/json</mono>を付けてください。
@@ -802,7 +802,7 @@
 @dev_ai_guide AI 向けガイド（llms.txt）
 @dev_ai_spec API 仕様（OpenAPI）
 @dev_ai_prompt_label AI にそのまま貼り付けられる文章です。かっこ内をやりたいことに書き換えてください。
-@dev_ai_prompt まず、この macyun API ガイドを最後まで読んでください：{api_base}/llms.txt<br>そのうえで、次のことをする Python プログラムを書いてください：（例：実行時に顧客番号を受け取り、Mac mini M4 を 1 か月分注文して、IP アドレスと SSH パスワードを表示する）。API キーは環境変数 MACYUN_KEY から読み込むこと。ガイドの「Rules your code must follow」をすべて守ること。まず "dry_run": true で試し、結果を私に見せてから本番の注文をすること。
+@dev_ai_prompt まず、この MacYun API ガイドを最後まで読んでください：{api_base}/llms.txt<br>そのうえで、次のことをする Python プログラムを書いてください：（例：実行時に顧客番号を受け取り、Mac mini M4 を 1 か月分注文して、IP アドレスと SSH パスワードを表示する）。API キーは環境変数 MACYUN_KEY から読み込むこと。ガイドの「Rules your code must follow」をすべて守ること。まず "dry_run": true で試し、結果を私に見せてから本番の注文をすること。
 @dev_ai_note ガイドは英語ですが、AI はそのほうが正確に読み取れます。AI とのやり取りは日本語で大丈夫です。まずは <mono>"dry_run": true</mono> で試してもらいましょう。料金・在庫・残高はすべて確認されますが、引き落としもマシンの確保も行われません。
 @dev_err_400 パラメーターが不足している、無効、または不明です（フィールド名のつづり間違いもエラーになり、黙って無視されることはありません）。レスポンスの <mono>fields</mono> がどのフィールドかを示します。
 @dev_f_ref お客様側の管理番号（任意）。顧客番号やジョブ番号など。あとから <mono>GET /orders?reference=…</mono> でこの注文を探せます。
@@ -900,6 +900,26 @@
 489 エンドポイントへの直近 50 件の配信記録
 490 現在は再起動・リセットできません。デバイスが利用中でない、期間が終了している、Mac に接続できない・非対応である、または前回の処理が終わっていません。
 491 リセットに {"confirm": "erase"} が付いていない、または Webhook の URL が使えません（公開された https のアドレスで、最大 5 件）。
+@photo_crop トリミング済み
+@gallery_label 製品ギャラリー
+@gallery_previous 前の画像
+@gallery_next 次の画像
+@gallery_front 正面
+@gallery_rear 背面
+@gallery_top 上面
+@gallery_bottom 底面
+@gallery_setup ディスプレイとの組み合わせ
+@gallery_play スライドショーを再生
+@gallery_pause スライドショーを一時停止
+@ui.skip_content メインコンテンツに移動
+@ui.code_example コード例
+@ui.script_unavailable この機能には JavaScript が必要です。ページを再読み込みするか、サポートへお問い合わせください。
+@ui.retry 再試行
+@ui.status_unavailable 最新の状態を一時的に取得できません。
+@ui.checking_payment お支払いを確認しています。すでにお支払い済みの場合は、少し待ってから再確認してください。
+@ui.confirm_payment 今回のお支払い金額を確認してください：{amount}。
+@ui.price_changed 見積もりが変わりました。再度送信し、最新の金額を確認してください。
+@ui.billing_duplicate_unknown 処理結果を確認できませんでした。同じ操作を再試行するか、注文履歴と残高を確認してください。
 
 # signed-in header, two-step sign-in (2026-12)
 492 アカウントの概要

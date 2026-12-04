@@ -11,7 +11,7 @@ def promo(name, tagline, more_href, rent_href, photo_label, photo_size, dark=Fal
     return '''<section style="background: %s; color: %s; padding: 60px 0 0; text-align: center">
 <div style="%s">
 <h2 style="font-size: clamp(40px, 4.6vw, 56px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.07">%s</h2>
-<p style="margin-top: 8px; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.2; text-wrap: balance">%s</p>
+<p data-heading-phrases style="margin-top: 8px; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.2; text-wrap: balance">%s</p>
 <div style="%s">
 <a class="btn" href="%s" aria-label="%s %s">%s</a>
 %s
@@ -24,8 +24,8 @@ def promo(name, tagline, more_href, rent_href, photo_label, photo_size, dark=Fal
 def tile(name, tagline, links, extra='', dark=False):
     bg, ink, sub = ('#000', '#f5f5f7', '#a1a1a6') if dark else ('#f5f5f7', '#1d1d1f', '#6e6e73')
     return '''<section style="background: %s; color: %s; padding: 52px 32px 40px; text-align: center; display: flex; flex-direction: column; min-height: 440px; box-sizing: border-box">
-<h2 style="font-size: clamp(32px, 3.2vw, 40px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1">%s</h2>
-<p style="margin: 8px auto 0; max-width: 420px; font-size: 21px; line-height: 1.24; color: %s; text-wrap: balance">%s</p>
+<h2 data-heading-phrases style="font-size: clamp(32px, 3.2vw, 40px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1">%s</h2>
+<p data-heading-phrases style="margin: 8px auto 0; max-width: 420px; font-size: 21px; line-height: 1.24; color: %s; text-wrap: balance">%s</p>
 <div style="%s">%s</div>
 <div style="margin-top: 36px; flex: 1; display: flex; flex-direction: column; justify-content: flex-end">%s</div>
 </section>''' % (bg, ink, name, sub, tagline, PILLS, links, extra)
@@ -93,7 +93,7 @@ def services_section():
 ''' % (TILE, icon(i), t, BODY, d) for i, t, d in SERVICE_TILES)
     return '''<section style="background: #f5f5f7; padding: 104px 0">
 <div style="%s">
-<h2 style="%s">租下的，是一整套省心。</h2>
+<h2 data-heading-phrases style="%s">租下的，是一整套省心。</h2>
 <div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%%), 1fr)); gap: 20px">
 %s</div>
 </div>
@@ -128,7 +128,7 @@ def product(title, name, eyebrow, tagline, sub, price, order_href, hero_label, s
     hero = '''<section style="padding: 72px 0 0; text-align: center">
 <div style="%s">
 <h1><span style="display: block; font-size: 24px; font-weight: 600; line-height: 1.17">%s</span>
-<span style="display: block; margin-top: 10px; font-size: clamp(44px, 6.2vw, 88px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.06; text-wrap: balance">%s</span></h1>
+<span data-heading-phrases style="display: block; margin-top: 10px; font-size: clamp(44px, 6.2vw, 88px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.06; text-wrap: balance">%s</span></h1>
 <p style="max-width: 760px; margin: 20px auto 0; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.33; text-wrap: balance">%s</p>
 <div style="%s">
 <a class="btn" href="%s">租用</a>
@@ -140,12 +140,12 @@ def product(title, name, eyebrow, tagline, sub, price, order_href, hero_label, s
 </section>''' % (W, eyebrow, tagline, sub, PILLS.replace('22px', '28px', 1), order_href, price, photo(hero_label, '2400×1000', 440, slot=name.lower().replace(' ', '-') + '-hero'))
     stmt = '''<section style="background: #000; padding: 128px 0">
 <div style="%s">
-<h2 style="max-width: 980px; font-size: clamp(28px, 3.4vw, 48px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: #86868b; text-wrap: pretty">%s</h2>
+<p style="max-width: 980px; font-size: clamp(28px, 3.4vw, 48px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: #86868b; text-wrap: pretty">%s</p>
 </div>
 </section>''' % (W, statement)
     config = '''<section style="padding: 104px 0">
 <div style="%s">
-<h2 style="%s">%s</h2>
+<h2 data-heading-phrases style="%s">%s</h2>
 <p style="margin-top: 14px; max-width: 640px; %s">%s</p>
 <div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%%), 1fr)); gap: 20px">
 %s
@@ -200,11 +200,11 @@ def hosting():
 <p style="margin-top: 16px; font-size: 14px; line-height: 1.43; color: #6e6e73">@@HOST@@/月起，宽带、IP 和电费全含</p>
 <div style="margin-top: 56px; padding-bottom: 96px">%s</div>
 </div>
-</section>''' % (W, PILLS.replace('22px', '28px', 1), photo('机房里托管中的设备', '2400×1000', 440, slot='hosting-hero'))
+</section>''' % (W, PILLS.replace('22px', '28px', 1), photo('数据中心通道（示意图）', '2400×1000', 440, slot='hosting-hero'))
     hero = hero.replace('@@HOST@@', src(host_price('Mac mini')))
     stmt = '''<section style="background: #000; padding: 128px 0">
 <div style="%s">
-<h2 style="max-width: 980px; font-size: clamp(28px, 3.4vw, 48px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: #86868b; text-wrap: pretty"><!--k:stmt_hosting--></h2>
+<p style="max-width: 980px; font-size: clamp(28px, 3.4vw, 48px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: #86868b; text-wrap: pretty"><!--k:stmt_hosting--></p>
 </div>
 </section>''' % W
     dev = [('box', 'Mac', 'Mac mini、Mac Studio 等桌面机型。体积小，功耗低，最适合长期在线。'),

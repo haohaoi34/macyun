@@ -5,7 +5,7 @@ import logging
 import time
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DB
 
 from . import notify, store
@@ -50,19 +50,18 @@ def check_backups(db: DB):
 def reconcile(db: DB):
     """Users whose balance is not the sum of their ledger lines, or whose ledger lines do not chain (each line's
     balance_after must be the previous one plus its amount). Returns the list of e-mail addresses that do not add up."""
-    sums = dict(db.execute(select(BalanceTxn.user_id, func.coalesce(func.sum(BalanceTxn.amount), 0)).group_by(BalanceTxn.user_id)).all())
-    bad = []
-    for uid, email, balance in db.execute(select(User.id, User.email, User.balance).where((User.balance != 0) | User.id.in_(list(sums) or [0]))).all():
-        if int(sums.get(uid, 0)) != int(balance):
-            bad.append((email, int(balance), int(sums.get(uid, 0))))
-    # every line must continue from the previous one: a line edited in the database afterwards breaks the chain
-    prev = {}
-    for uid, amount, after in db.execute(select(BalanceTxn.user_id, BalanceTxn.amount, BalanceTxn.balance_after).order_by(BalanceTxn.id)).all():
-        if prev.get(uid, 0) + int(amount) != int(after):
-            email = db.execute(select(User.email).where(User.id == uid)).scalar_one()
-            if all(b[0] != email for b in bad):
-                bad.append((email, None, None))
-        prev[uid] = int(after)
+    lines = select(BalanceTxn.user_id, BalanceTxn.amount, BalanceTxn.balance_after,
+                   func.lag(BalanceTxn.balance_after, 1, 0).over(
+                       partition_by=BalanceTxn.user_id, order_by=BalanceTxn.id).label('previous')).subquery()
+    ledger = (select(lines.c.user_id, func.sum(lines.c.amount).label('total'),
+                     func.max((lines.c.previous + lines.c.amount != lines.c.balance_after).cast(BalanceTxn.id.type)).label('broken'))
+              .group_by(lines.c.user_id).subquery())
+    total = func.coalesce(ledger.c.total, 0)
+    # A single SQL statement observes the same snapshot for wallet balances and ledger entries.
+    rows = db.execute(select(User.email, User.balance, total).outerjoin(ledger, ledger.c.user_id == User.id)
+                      .where(or_(User.balance != total, ledger.c.broken == 1)).order_by(User.id))
+    bad = [(email, int(balance), int(amount)) if balance != amount else (email, None, None)
+           for email, balance, amount in rows]
     if bad:
         detail = '; '.join('%s 余额 %s ≠ 流水合计 %s' % (e, b, s) if b is not None else '%s 流水前后接不上' % e for e, b, s in bad[:20])
         log.error('reconciliation: %s', detail)

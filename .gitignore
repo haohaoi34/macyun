@@ -1,0 +1,17 @@
+**/.env
+**/.env.*
+!deploy/.env.example
+deploy/backups/
+deploy/releases/
+deploy/.ops.lock
+deploy/.backup.lock
+deploy/agent-packages/*
+!deploy/agent-packages/README.md
+*.dump
+*.dump.age
+*.agekey
+*backup.key
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/

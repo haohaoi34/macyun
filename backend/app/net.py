@@ -20,7 +20,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_NoRedirect)
 
 
-def fetch(method, url, form=None, json_body=None, timeout=8, headers=None):
+def fetch(method, url, form=None, json_body=None, timeout=8, headers=None, require_success=False):
     """The response body as bytes. HTTP error statuses still return their body; network problems raise NetError."""
     scheme = urllib.parse.urlsplit(url).scheme
     if scheme != 'https' and not (settings.dev_mode and scheme == 'http'):
@@ -37,11 +37,16 @@ def fetch(method, url, form=None, json_body=None, timeout=8, headers=None):
     req = urllib.request.Request(url, data=data, method=method, headers=h)
     try:
         with _opener.open(req, timeout=timeout) as r:
+            if require_success and not 200 <= r.status < 300:
+                raise NetError('HTTP %d' % r.status)
             return r.read(1_000_000)
     except urllib.error.HTTPError as e:
-        if 300 <= e.code < 400:
-            raise NetError('redirect refused')
-        return e.read(1_000_000)
+        with e:
+            if 300 <= e.code < 400:
+                raise NetError('redirect refused') from None
+            if require_success:
+                raise NetError('HTTP %d' % e.code) from None
+            return e.read(1_000_000)
     except (urllib.error.URLError, OSError, ValueError) as e:
         raise NetError(e.__class__.__name__)
 

@@ -34,6 +34,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     ctx = b.new_context(viewport={'width': 1280, 'height': 900}, locale='zh-CN')
     page = ctx.new_page()
+    page.on('dialog', lambda dialog: dialog.accept())
     page.on('pageerror', lambda e: errors.append('pageerror: %s' % e))
     page.on('console', lambda m: m.type == 'error' and '401' not in m.text and errors.append('console: %s' % m.text))
 

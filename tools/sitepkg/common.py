@@ -11,7 +11,12 @@ nav a:hover{opacity:1;text-decoration:none}
 footer a{color:#424245}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 footer div>a{display:flex;align-self:flex-start;align-items:center;min-height:28px}
-main p a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+main p a:not([class]),main label a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.skip-content{position:absolute;top:8px;inset-inline-start:8px;z-index:110;padding:10px 16px;background:#fff;border:2px solid #0066cc;transform:translateY(-200%)}
+.skip-content:focus{transform:none}
+#main:focus{outline:none}
+.config-summary dt{flex:0 1 auto!important;min-width:0;overflow-wrap:anywhere}
+.config-summary dd{min-width:0;overflow-wrap:anywhere}
 a.btn,a.btn2,button.btn,button.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:980px;font-size:17px;box-sizing:border-box}
 a.btn,button.btn{background:#0071e3;color:#fff;border:0}a.btn:hover,button.btn:hover{text-decoration:none;background:#0077ed}
 a.btn2,button.btn2{border:1px solid #0071e3;color:#0066cc;background:transparent}a.btn2:hover,button.btn2:hover{text-decoration:none;background:#0071e3;color:#fff}
@@ -28,7 +33,8 @@ input,textarea{font:inherit;color:inherit}
 @media(max-width:734px){.dt table{min-width:0!important}.dt thead{display:none}.dt tr{display:block;border-top:1px solid #d2d2d7;padding:14px 0}.dt td{display:block;border-top:0!important;padding:0 0 4px!important;white-space:normal!important}.dt td:first-child{font-weight:600}.dt td.dt-tag{display:inline-block;margin-top:6px;padding:2px 8px!important;border-radius:6px;background:#e8e8ed;font-size:12px}}
 .gn{position:relative;z-index:20;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
 .gn-in{display:flex;align-items:center;justify-content:space-between;gap:0 24px;min-height:44px;font-size:12px;letter-spacing:-.01em}
-.gn a.gn-logo{font-size:19px;font-weight:600;letter-spacing:-.01em;opacity:1}
+nav a.gn-logo{gap:7px;flex:none;font-size:19px;font-weight:600;letter-spacing:-.01em;opacity:1;white-space:nowrap}
+.gn-logo img{display:block;width:30px;height:30px;flex:none}
 .gn-list{display:contents}
 .gn-links{display:flex;align-items:center;gap:0 40px}
 .gn-acct{display:flex;align-items:center;gap:0 26px}
@@ -40,8 +46,9 @@ input,textarea{font:inherit;color:inherit}
 @media(max-width:1068px){.gn-links{gap:0 26px}.gn-acct{gap:0 18px}}
 @media(max-width:833px){
 .gn-in{min-height:48px}
-.gn-menu{display:inline-flex}
-.gn-list{display:none}
+html.mb-nav-ready .gn-menu{display:inline-flex}
+html.mb-nav-ready:not(.gn-open) .gn-list{display:none}
+html:not(.mb-nav-ready) .gn-in,html:not(.mb-nav-ready) .gn-links,html:not(.mb-nav-ready) .gn-acct{flex-wrap:wrap}
 html.gn-open{overflow:hidden}
 html.gn-open .gn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;overflow-y:auto;background:#fbfbfd;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
 html.gn-open .gn-in{flex-wrap:wrap;align-content:flex-start}
@@ -96,7 +103,8 @@ html.bb-on .bb{visibility:visible;transform:none;transition:transform .3s cubic-
 .bb-price{font-size:17px;font-weight:600;line-height:1.24;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bb-price span{font-size:12px;font-weight:400;color:#6e6e73}
 .bb a.btn{min-height:36px;padding:0 16px;font-size:14px}
-@media(max-width:833px){.bb-cfg{display:none}.bb-buy{flex:1 1 auto;justify-content:space-between}.bb-in{min-height:60px}}
+@media(max-width:833px){.bb-cfg{display:none}.bb-buy{flex:1 1 auto;justify-content:space-between;min-width:0;flex-wrap:wrap}.bb-in{min-height:60px}}
+html.bb-on{scroll-padding-bottom:100px}
 @media(prefers-reduced-motion:reduce){.bb,html.bb-on .bb{transition:none}.ff>label{transition:none}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}
 .rv-wait{opacity:0;transform:translateY(28px)}
@@ -156,13 +164,17 @@ from .i18n import T, LANGS
 ICONS['lang'] = ICONS['globe']
 
 
+def brand_link(href):
+    return '<a class="gn-logo" href="%s"><img src="@@BRAND_MARK@@" width="30" height="30" alt="">MacYun</a>' % href
+
+
 def nav():
     """Global navigation. Every item opens its own page; the last one opens the language page.
     On phones the links fold into a menu that site.js opens full screen, the way apple.com does."""
     t = T['zh-CN']
     return '''<nav class="gn" aria-label="主导航">
 <div class="gn-in" style="@@W@@">
-<a class="gn-logo" href="Main.dc.html">macyun</a>
+@@BRAND_LINK@@
 <button type="button" class="gn-menu" aria-expanded="false" aria-controls="gn-list" aria-label="菜单"><span></span></button>
 <div class="gn-list" id="gn-list">
 <div class="gn-links">
@@ -192,6 +204,7 @@ def nav():
 </div>
 </div>
 </nav>'''.replace('@@W@@', W) \
+        .replace('@@BRAND_LINK@@', brand_link('Main.dc.html')) \
         .replace('@@HOSTING@@', t['nav_hosting']).replace('@@SUPPORT@@', t['nav_support']).replace('@@DEVICES@@', t['nav_devices']) \
         .replace('@@LOGIN@@', t['nav_login']).replace('@@LANGLABEL@@', t['nav_lang_label']) \
         .replace('@@GLOBE@@', icon('lang', 15, 'currentColor', '1.6')).replace('@@DOWN@@', icon('down', 12, 'currentColor', '2'))
@@ -221,7 +234,7 @@ def footer(note='', crumbs=None):
     note_html = ('<p style="padding-bottom: 16px">%s</p>\n' % note) if note else ''
     crumb_html = ''
     if crumbs:
-        items = ['<li><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">macyun</a></li>' % home]
+        items = ['<li><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">MacYun</a></li>' % home]
         for label, href in crumbs:
             items.append('<li aria-hidden="true" style="color: #86868b">›</li>')
             items.append('<li><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">%s</a></li>' % (href, label) if href
@@ -238,12 +251,12 @@ def footer(note='', crumbs=None):
 <div style="@@COL@@"><p style="@@HEAD@@">@@RENT@@</p><a href="MacMini.dc.html">Mac mini</a><a href="MacStudio.dc.html">Mac Studio</a><a href="Order.dc.html">@@CONF@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@HOST@@</p><a href="Hosting.dc.html">@@HOSTING@@</a><a href="HostingApply.dc.html">@@APPLY@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@ACCOUNT@@</p><a href="Account.dc.html">@@DEVICES@@</a><a href="Login.dc.html">@@LOGIN@@</a><a href="Register.dc.html">@@REGISTER@@</a></div>
-<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a><a href="Developers.dc.html">API 文档</a></div>
+<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a>@@FOOTER_SUPPORT_EMAIL@@<a href="Developers.dc.html">API 文档</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@LEGAL@@</p><a href="Terms.dc.html">@@TERMS@@</a><a href="Privacy.dc.html">@@PRIVACY@@</a><a href="Refund.dc.html">@@REFUND@@</a></div>
 </div>
 <p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">@@DISCLAIMER@@</p>
 <div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">
-<p>© 2026 macyun · @@ENTITY@@</p>
+<p>© 2026 MacYun · @@ENTITY@@</p>
 <a href="Language.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px">@@GLOBE@@<!--k:lang_name--> <span class="vh">@@LANGLABEL@@</span></a>
 </div>
 </div>
@@ -355,7 +368,7 @@ def network_section(subject='机器'):
     return '''<section style="background: #f5f5f7; padding: 104px 0">
 <div style="@@W@@">
 <p style="font-size: 21px; font-weight: 600; line-height: 1.19; color: #6e6e73">网络</p>
-<h2 style="margin-top: 8px; @@H2@@; text-wrap: balance">一台@@S@@。一条宽带。一个 IP。</h2>
+<h2 data-heading-phrases style="margin-top: 8px; @@H2@@; text-wrap: balance">一台@@S@@。一条宽带。一个 IP。</h2>
 <div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 20px">
 <div style="@@TILE@@">
 @@I1@@

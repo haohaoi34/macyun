@@ -33,7 +33,7 @@ def security_messages(db):
 
 def test_website_sign_in_does_not_open_the_back_office(client, db):
     db.add(User(email='boss@minibay.test', password_hash=__import__('app.security', fromlist=['x']).hash_password('adminpass1'),
-                role='admin', lang='zh-CN'))
+                role='admin', admin_role='owner', lang='zh-CN'))
     db.commit()
     # the customer sign-in accepts the admin's password, but that session only works on the website
     assert client.post('/api/auth/login', json={'email': 'boss@minibay.test', 'password': 'adminpass1'}).status_code == 200
@@ -197,7 +197,9 @@ def test_a_used_machine_needs_a_wipe_and_new_passwords(client, db):
     assert db.execute(select(AuditLog).where(AuditLog.action == 'machine_wiped')).first()
     # passwords are not in the page until asked for, and asking is logged
     assert 'fresh-1' not in client.get(url).text
-    assert 'fresh-1' in client.get(url + '?reveal=1').text
+    assert 'fresh-1' not in client.get(url + '?reveal=1').text
+    r = client.post(url + '/credentials', data={'csrf': csrf(client, url), 'reason': 'TCK-1042 credential verification'})
+    assert r.status_code == 200 and r.headers['cache-control'] == 'no-store' and 'fresh-1' in r.text
     db.expire_all()
     assert db.execute(select(AuditLog).where(AuditLog.action == 'reveal_secrets')).first()
 
@@ -263,7 +265,7 @@ def test_usdt_callback_must_name_a_trade_we_opened(client, db, monkeypatch):
     db.commit()
     monkeypatch.setattr(epusdt, 'create', lambda *a, **k: {'trade_id': 'TRADE-A', 'payment_url': 'https://pay.example.com/pay/TRADE-A',
                                                            'expiration_time': int(time.time()) + 600})
-    monkeypatch.setattr(epusdt, 'paid_status', lambda base, trade: True)
+    monkeypatch.setattr(epusdt, 'trade_status', lambda base, trade: {'trade_id': trade, 'status': 2})
     signup(client, db)
     add_machine(db)
     no = client.post('/api/orders', json=dict(M4, months=1, pay_method='usdt')).json()['no']
@@ -427,7 +429,8 @@ def test_openapi_and_guide_cover_every_endpoint_and_error(client, db):
     assert paths == {'/api/v1/account', '/api/v1/catalog', '/api/v1/quote', '/api/v1/orders', '/api/v1/orders/{no}', '/api/v1/devices',
                      '/api/v1/devices/{device_id}', '/api/v1/devices/{device_id}/renew', '/api/v1/transactions',
                      '/api/v1/devices/{device_id}/reboot', '/api/v1/devices/{device_id}/reset', '/api/v1/webhooks', '/api/v1/webhooks/{hid}',
-                     '/api/v1/webhooks/{hid}/test', '/api/v1/webhooks/{hid}/deliveries'}
+                     '/api/v1/webhooks/{hid}/test', '/api/v1/webhooks/{hid}/deliveries',
+                     '/api/v1/webhooks/{hid}/deliveries/{event_id}/replay'}
     for p in paths:
         assert p.replace('/api/v1', '').replace('{device_id}', '{id}').replace('{hid}', '{id}') in guide, p
     for code in MESSAGES:

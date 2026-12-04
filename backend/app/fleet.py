@@ -106,18 +106,39 @@ def enroll_key(db, create=False, hours=24):
     return ''
 
 
-def new_enroll_key(db, hours=24):
+def new_enroll_key(db, hours=24, serial=''):
+    if not settings.dev_mode:
+        serial = serial.strip().upper()
+        if not re.fullmatch(r'[A-Z0-9]{6,32}', serial):
+            raise ValueError('bad_serial')
+        hours = 1
+    from .models import Setting
+    db.get(Setting, 'agent_enroll_key', with_for_update=True)
     k = 'mk_' + secrets.token_urlsafe(24)
     store.put(db, 'agent_enroll_key', k)
     store.put(db, 'agent_enroll_key_until', (now() + timedelta(hours=hours)).isoformat())
+    store.put(db, 'agent_enroll_serial', serial)
     return k
 
 
 def install_command(db):
-    k = enroll_key(db)
-    if not k:
-        return ''
-    return 'curl -fsSL %s/api/agent/install.sh | sudo bash -s -- %s' % (settings.site_url, k)
+    return enroll_key(db) if settings.dev_mode else ''
+
+
+def authorize_enrollment(db, fields):
+    from .models import Setting
+    if not settings.dev_mode:
+        db.get(Setting, 'agent_enroll_key', with_for_update=True, populate_existing=True)
+        serial = (fields.get('serial') or '').strip().upper()
+        if not serial or serial != store.get(db, 'agent_enroll_serial'):
+            return False
+    key = enroll_key(db)
+    if not key or not secrets.compare_digest((fields.get('key') or '').encode(), key.encode()):
+        return False
+    if not settings.dev_mode:
+        store.put(db, 'agent_enroll_key_until', '')
+        store.put(db, 'agent_enroll_serial', '')
+    return True
 
 
 # ---------- the agent script itself ----------
@@ -309,10 +330,12 @@ def _queued(db, m, kind):
 
 def common_args(db, m: Machine):
     """What every job needs to know, filled in when the job is handed out."""
-    return {'tenant': m.ssh_user or store.get(db, 'agent_tenant_user') or 'mac',
-            'tenant_admin': store.get(db, 'agent_tenant_admin') or '0',
-            'uu_app': store.get(db, 'agent_uu_app'), 'uu_cli': store.get(db, 'agent_uu_cli'),
-            'sunlogin_app': store.get(db, 'agent_sunlogin_app')}
+    args = {'tenant': m.ssh_user or store.get(db, 'agent_tenant_user') or 'mac',
+            'tenant_admin': '0', 'uu_app': '', 'uu_cli': '', 'sunlogin_app': ''}
+    if settings.dev_mode:
+        for key in ('tenant_admin', 'uu_app', 'uu_cli', 'sunlogin_app'):
+            args[key] = store.get(db, 'agent_' + key)
+    return args
 
 
 def args_lines(args):
@@ -351,7 +374,7 @@ def register(db: DB, f, ip):
         raise ValueError('bad_serial')
     spec = spec_of(hw)
     m = db.execute(select(Machine).where(Machine.serial == serial).with_for_update()).scalar_one_or_none()
-    if m is not None and m.agent_token and m.status != 'recycle':
+    if m is not None and m.agent_token and (not settings.dev_mode or m.status != 'recycle'):
         # Enrolled already: only a Mac released for wiping may register again by itself. Anything else needs an admin to
         # 解除代理绑定 first, so a leaked enrolment key cannot take over a Mac that is listed or rented.
         raise ValueError('already_registered')
@@ -468,17 +491,18 @@ def heartbeat(db: DB, m: Machine, f, ip):
     _, version, sha = agent_script()
     lines = ['ok', 'interval %d' % interval(db), 'agent %s %s' % (version, sha), 'time %d' % int(t.timestamp())]
     outdated = (f.get('sha') and f['sha'] != sha) or (not f.get('sha') and m.agent_version and m.agent_version != version)
-    if (store.get(db, 'agent_auto_update') == '1' and outdated
+    if (settings.dev_mode and store.get(db, 'agent_auto_update') == '1' and outdated
             and not db.execute(select(MachineJob.id).where(MachineJob.machine_id == m.id, MachineJob.kind == 'update',
                                                            MachineJob.created_at > t - timedelta(hours=1))).first()):
         enqueue(db, m, 'update', 'auto')
     if not f.get('busy'):
-        j = db.execute(select(MachineJob).where(MachineJob.machine_id == m.id, MachineJob.status == 'queued')
-                       .order_by(MachineJob.id).limit(1).with_for_update()).scalars().first()
+        pending = select(MachineJob).where(MachineJob.machine_id == m.id, MachineJob.status == 'queued')
+        if not settings.dev_mode:
+            pending = pending.where(MachineJob.kind != 'update')
+        j = db.execute(pending.order_by(MachineJob.id).limit(1).with_for_update()).scalars().first()
         if j:
             args = common_args(db, m)
-            if j.kind == 'setup':
-                args['pkg'] = ['%s|%s|%s' % p for p in packages(db)]
+            args['pkg'] = ['%s|%s|%s' % p for p in packages(db)] if settings.dev_mode and j.kind == 'setup' else []
             if j.kind == 'update':
                 args['sha256'] = sha
             args.update({k: v for k, v in (j.args or {}).items() if k not in args})
@@ -543,8 +567,8 @@ def result(db: DB, m: Machine, f):
         m.provisioned_at = now()
         m.access = 'open'
         if j.kind == 'setup' and (j.args or {}).get('list') == '1' and m.status == 'setup':
-            auto = store.get(db, 'agent_auto_list') == '1'
-            wiped = erased_since_last_rental(db, m)
+            auto = settings.dev_mode and store.get(db, 'agent_auto_list') == '1'
+            wiped = settings.dev_mode and erased_since_last_rental(db, m)
             if wiped and m.dirty:
                 m.dirty = False
                 db.add(AuditLog(action='machine_wiped', target='machine:%d' % m.id, detail='代理检测到 macOS 已抹掉重装'))

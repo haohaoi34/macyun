@@ -241,8 +241,8 @@ def im(lang, wechat, telegram):
     if wechat:
         parts.append(wl + _esc(wechat))
     if telegram:
-        t = telegram.lstrip('@')
-        parts.append('%s<a href="https://t.me/%s" rel="noopener">@%s</a>' % (tl, _esc(t), _esc(t)))
+        url = 'https://t.me/' + _esc(telegram.lstrip('@'))
+        parts.append(f'{tl}<a href="{url}" rel="noopener">{url}</a>')
     return '<br>'.join(parts)
 
 
@@ -324,7 +324,15 @@ def fill(html, lang):
             right = ' ' if (trail and not asian_n) or (lang != 'ja' and CJK.match(n) and ASCII_END.search(v)) else ''
             return left + v + right
         return lead + v + trail
-    return re.sub(r'( ?)(\[[^\[\]<>]{2,80}\])( ?)', one, html)
+    filled = re.sub(r'( ?)(\[[^\[\]<>]{2,80}\])( ?)', one, html)
+    if 'company' in cache and cache['company'] is None:
+        # Hide the unconfigured company field and its separator in the copyright line.
+        company_label = LABELS[lang][0]
+        filled = filled.replace(f' · {company_label}</p>', '</p>')
+    footer_email = '@@FOOTER_SUPPORT_EMAIL@@'
+    if footer_email in filled:
+        filled = filled.replace(footer_email, value(lang, 'email') or '')
+    return filled
 
 
 def unknown(html, lang):

@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
@@ -54,9 +55,13 @@ async def guard(request: Request, call_next):
             api_guard(request)
             # every website API call counts against the address, including the ones that need no sign-in
             # (stock, prices, config): 300 a minute is far above what a person clicking through the site makes
-            ratelimit.hit('api:ip:' + ratelimit.ip_key(client_ip(request)), 300, 60)
+            if path != '/api/health':
+                await run_in_threadpool(ratelimit.hit, 'api:ip:' + ratelimit.ip_key(client_ip(request)), 300, 60)
         except HTTPException as e:
-            return JSONResponse({'error': e.detail}, status_code=e.status_code, headers={'Retry-After': '30'} if e.status_code == 429 else None)
+            headers = {'Cache-Control': 'no-store', **(e.headers or {})}
+            if e.status_code == 429:
+                headers.setdefault('Retry-After', '30')
+            return JSONResponse({'error': e.detail}, status_code=e.status_code, headers=headers)
     response = await call_next(request)
     h = response.headers
     h.setdefault('X-Content-Type-Options', 'nosniff')

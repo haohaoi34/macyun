@@ -6,7 +6,7 @@ import json
 from datetime import timedelta
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app import captcha, fleet, monitor, net, pricing, sla, stock, store, webhooks
 from app.models import (AuditLog, Compensation, Device, Invoice, Machine, MachineJob, Order, OutMail, User, Webhook, WebhookDelivery, now)
@@ -82,6 +82,30 @@ def test_bot_check_lets_people_in_when_cloudflare_is_down(client, db, monkeypatc
     assert r.json()['error'] == 'bad_login'
     monkeypatch.setattr(net, 'fetch_json', lambda *a, **kw: {'success': False, 'error-codes': ['invalid-input-secret']})
     assert client.post('/api/auth/login', json={'email': 'a@example.com', 'password': 'x', 'captcha': 't'}).json()['error'] == 'bad_login'
+
+
+def test_production_turnstile_defers_on_outage_and_checks_intended_form(client, db, monkeypatch):
+    from app.config import settings
+
+    turnstile_on(db)
+    monkeypatch.setattr(settings, 'dev_mode', False)
+    monkeypatch.setattr(settings, 'site_url', 'https://macyun.example')
+    payload = {'email': 'new@example.com', 'purpose': 'register', 'captcha': 'provider-test-fixture'}
+    provider = {'success': False, 'error-codes': ['internal-error']}
+    monkeypatch.setattr(net, 'fetch_json', lambda *args, **kwargs: provider)
+    response = client.post('/api/auth/code', json=payload)
+    assert response.status_code == 503 and response.headers['Retry-After'] == '60'
+    assert db.execute(select(OutMail)).first() is None
+
+    provider = {'success': True, 'hostname': 'macyun.example', 'action': 'login'}
+    rejected = client.post('/api/auth/code', json=payload)
+    assert rejected.status_code == 400 and rejected.json()['error'] == 'captcha_failed'
+    provider = {'success': True, 'hostname': 'macyun.example', 'action': 'code'}
+    assert client.post('/api/auth/code', json=payload).status_code == 200
+    limited = client.post('/api/auth/code', json=payload)
+    assert limited.status_code == 429 and limited.json()['error'] == 'too_many'
+    assert 1 <= int(limited.headers['Retry-After']) <= 60
+    assert db.execute(select(func.count()).select_from(OutMail)).scalar_one() == 1
 
 
 # ---------- outage compensation ----------
@@ -358,8 +382,8 @@ def test_webhooks_are_signed_queued_with_the_change_and_retried(client, db, hook
     assert events == ['device.ready', 'order.paid']
     assert webhooks.deliver(db) == 2
     db.commit()
-    assert [g['event'] for g in hook_server] == ['device.ready', 'order.paid']
-    g = hook_server[0]
+    assert sorted(g['event'] for g in hook_server) == ['device.ready', 'order.paid']
+    g = next(g for g in hook_server if g['event'] == 'device.ready')
     body = json.loads(g['body'])
     assert body['type'] == 'device.ready' and body['data']['device']['connection'] is None and 'ssh-secret' not in g['body'].decode()
     assert g['sig'] == 't=1700000000,v1=' + hmac.new(secret.encode(), b'1700000000.' + g['body'], hashlib.sha256).hexdigest()
@@ -404,6 +428,8 @@ def test_webhooks_through_the_api(client, db, hook_server):
     from test_hardening import api_customer
     key = api_customer(client, db)
     r = client.post('/api/v1/webhooks', json={'url': 'https://hooks.example.com/a', 'events': ['device.ready', 'nope']}, headers=bearer(key))
+    assert r.status_code == 400 and r.json()['error'] == 'webhook_bad_event'
+    r = client.post('/api/v1/webhooks', json={'url': 'https://hooks.example.com/a', 'events': ['device.ready']}, headers=bearer(key))
     assert r.status_code == 201 and r.json()['events'] == ['device.ready'] and r.json()['secret'].startswith('whsec_')
     hid = r.json()['id']
     assert client.get('/api/v1/webhooks', headers=bearer(key)).json()['data'][0]['id'] == hid
@@ -413,6 +439,49 @@ def test_webhooks_through_the_api(client, db, hook_server):
     assert client.get('/api/v1/webhooks/%d/deliveries' % hid, headers=bearer(key)).json()['data'][0]['status'] == 'sent'
     assert client.delete('/api/v1/webhooks/%d' % hid, headers=bearer(key)).json()['ok'] is True
     assert client.get('/api/v1/webhooks', headers=bearer(key)).json()['data'] == []
+
+
+def test_authorised_webhook_replay_preserves_original_delivery(client, db, hook_server):
+    from app.api.v1_schema import Delivery
+    from test_hardening import api_customer
+
+    key = api_customer(client, db)
+    headers = bearer(key)
+    response = client.post('/api/v1/webhooks', json={'url': 'https://hooks.example.com/replay'}, headers=headers)
+    hook_id = response.json()['id']
+    event_id = client.post('/api/v1/webhooks/%d/test' % hook_id, headers=headers).json()['event_id']
+    path = '/api/v1/webhooks/%d/deliveries/%s/replay' % (hook_id, event_id)
+    db.expire_all()
+    row = db.execute(select(WebhookDelivery).where(WebhookDelivery.event_id == event_id)).scalar_one()
+    original_body = row.payload.encode()
+    row.status = 'failed'
+    row.attempts = len(webhooks.RETRY) + 1
+    db.commit()
+
+    reply = client.post(path, headers=headers)
+    assert reply.status_code == 200, reply.text
+    replay = Delivery.model_validate(reply.json())
+    assert (replay.id, replay.status, replay.attempts, replay.replays) == (event_id, 'queued', 0, 1)
+    assert 'secret' not in reply.json()
+    assert client.post(path, headers=headers).json()['error'] == 'webhook_delivery_not_failed'
+    webhooks.deliver(db)
+    assert len(hook_server) == 1 and hook_server[0]['body'] == original_body
+    assert hook_server[0]['id'] == event_id
+    db.refresh(row)
+    assert (row.status, row.replays) == ('sent', 1)
+
+
+def test_webhook_business_event_identity_is_shared_across_receivers(client, db, hook_server):
+    signup(client, db)
+    user = approve(db)
+    webhooks.create(db, user, 'https://hooks.example.com/one', ['order.paid'])
+    webhooks.create(db, user, 'https://hooks.example.com/two', ['order.paid'])
+    assert webhooks.emit(db, user.id, 'order.paid', {'order': {'no': 'demo'}}) == 2
+    db.commit()
+    assert webhooks.deliver(db) == 2
+    payloads = [json.loads(delivery['body']) for delivery in hook_server]
+    assert len({event['id'] for event in payloads}) == 2
+    assert len({event['event_id'] for event in payloads}) == 1
 
 
 # ---------- reports, health, monitoring ----------
