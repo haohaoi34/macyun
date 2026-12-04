@@ -11,7 +11,12 @@ nav a:hover{opacity:1;text-decoration:none}
 footer a{color:#424245}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 footer div>a{display:flex;align-self:flex-start;align-items:center;min-height:28px}
-main p a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+main p a:not([class]),main label a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.skip-content{position:absolute;top:8px;inset-inline-start:8px;z-index:110;padding:10px 16px;background:#fff;border:2px solid #0066cc;transform:translateY(-200%)}
+.skip-content:focus{transform:none}
+#main:focus{outline:none}
+.config-summary dt{flex:0 1 auto!important;min-width:0;overflow-wrap:anywhere}
+.config-summary dd{min-width:0;overflow-wrap:anywhere}
 a.btn,a.btn2,button.btn,button.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:980px;font-size:17px;box-sizing:border-box}
 a.btn,button.btn{background:#0071e3;color:#fff;border:0}a.btn:hover,button.btn:hover{text-decoration:none;background:#0077ed}
 a.btn2,button.btn2{border:1px solid #0071e3;color:#0066cc;background:transparent}a.btn2:hover,button.btn2:hover{text-decoration:none;background:#0071e3;color:#fff}
@@ -41,8 +46,9 @@ nav a.gn-logo{gap:7px;flex:none;font-size:19px;font-weight:600;letter-spacing:-.
 @media(max-width:1068px){.gn-links{gap:0 26px}.gn-acct{gap:0 18px}}
 @media(max-width:833px){
 .gn-in{min-height:48px}
-.gn-menu{display:inline-flex}
-.gn-list{display:none}
+html.mb-nav-ready .gn-menu{display:inline-flex}
+html.mb-nav-ready:not(.gn-open) .gn-list{display:none}
+html:not(.mb-nav-ready) .gn-in,html:not(.mb-nav-ready) .gn-links,html:not(.mb-nav-ready) .gn-acct{flex-wrap:wrap}
 html.gn-open{overflow:hidden}
 html.gn-open .gn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;overflow-y:auto;background:#fbfbfd;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
 html.gn-open .gn-in{flex-wrap:wrap;align-content:flex-start}
@@ -97,7 +103,8 @@ html.bb-on .bb{visibility:visible;transform:none;transition:transform .3s cubic-
 .bb-price{font-size:17px;font-weight:600;line-height:1.24;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bb-price span{font-size:12px;font-weight:400;color:#6e6e73}
 .bb a.btn{min-height:36px;padding:0 16px;font-size:14px}
-@media(max-width:833px){.bb-cfg{display:none}.bb-buy{flex:1 1 auto;justify-content:space-between}.bb-in{min-height:60px}}
+@media(max-width:833px){.bb-cfg{display:none}.bb-buy{flex:1 1 auto;justify-content:space-between;min-width:0;flex-wrap:wrap}.bb-in{min-height:60px}}
+html.bb-on{scroll-padding-bottom:100px}
 @media(prefers-reduced-motion:reduce){.bb,html.bb-on .bb{transition:none}.ff>label{transition:none}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}
 .rv-wait{opacity:0;transform:translateY(28px)}
@@ -211,7 +218,7 @@ def footer(note='', crumbs=None):
 <div style="@@COL@@"><p style="@@HEAD@@">@@RENT@@</p><a href="MacMini.dc.html">Mac mini</a><a href="MacStudio.dc.html">Mac Studio</a><a href="Order.dc.html">@@CONF@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@HOST@@</p><a href="Hosting.dc.html">@@HOSTING@@</a><a href="HostingApply.dc.html">@@APPLY@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@ACCOUNT@@</p><a href="Account.dc.html">@@DEVICES@@</a><a href="Login.dc.html">@@LOGIN@@</a><a href="Register.dc.html">@@REGISTER@@</a></div>
-<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a><a href="Developers.dc.html">API 文档</a></div>
+<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a>@@FOOTER_SUPPORT_EMAIL@@<a href="Developers.dc.html">API 文档</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@LEGAL@@</p><a href="Terms.dc.html">@@TERMS@@</a><a href="Privacy.dc.html">@@PRIVACY@@</a><a href="Refund.dc.html">@@REFUND@@</a></div>
 </div>
 <p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">@@DISCLAIMER@@</p>

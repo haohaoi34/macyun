@@ -1,11 +1,13 @@
 # Checks the built site against the SEO spec: language purity, links, hreflang sets, canonical, h1, titles, noindex, JSON-LD, sitemap.
-import json, os, re, sys, collections
+import argparse, json, os, re, sys, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sitepkg import l10n, i18n
 from sitepkg.pages import PAGES
-OUT = os.path.join(os.path.dirname(HERE), 'dist')
-DOMAIN = json.load(open(os.path.join(HERE, 'site.config.json')))['domain'].rstrip('/')
+parser = argparse.ArgumentParser()
+parser.add_argument('--directory', default=os.path.join(os.path.dirname(HERE), 'dist'))
+OUT = parser.parse_args().directory
+DOMAIN = json.load(open(os.path.join(HERE, 'site.config.json'), encoding='utf-8'))['domain'].rstrip('/')
 pages = {}
 for root, _, files in os.walk(OUT):
     for f in files:
@@ -62,7 +64,7 @@ for path, html in sorted(pages.items()):
                 json.loads(block)
             except Exception as e:
                 problems.append('%s: JSON-LD does not parse: %s' % (path, e))
-    for href in re.findall(r'href="([^"#]+)(?:#[^"]*)?"', html):
+    for href in re.findall(r'(?:href|src)="([^"#]+)(?:#[^"]*)?"', html):
         if href.startswith('/') and not href.startswith('//'):
             target = href if href.endswith('/') else None
             if href.startswith('/assets/'):
@@ -72,6 +74,11 @@ for path, html in sorted(pages.items()):
                 problems.append('%s: broken link %s' % (path, href))
         elif not href.startswith(('http', 'mailto')):
             problems.append('%s: unmapped link %s' % (path, href))
+    for sources in re.findall(r'srcset="([^"]+)"', html):
+        for entry in sources.split(','):
+            image = entry.strip().split()[0]
+            if image.startswith('/assets/') and not os.path.isfile(os.path.join(OUT, image.split('?')[0].lstrip('/'))):
+                problems.append('%s: missing responsive image %s' % (path, image))
 for sub, by_lang in groups.items():
     sets = {json.dumps(sorted(a.items())) for a in by_lang.values()}
     if len(sets) != 1:
@@ -87,7 +94,7 @@ for name, c in (('title', titles), ('description', descs)):
     for text, n in c.items():
         if n > 1:
             problems.append('duplicate %s (%d×): %s' % (name, n, text[:60]))
-sm = re.findall(r'<loc>(.*?)</loc>', open(os.path.join(OUT, 'sitemap.xml')).read())
+sm = re.findall(r'<loc>(.*?)</loc>', open(os.path.join(OUT, 'sitemap.xml'), encoding='utf-8').read())
 for u in sm:
     p = u.replace(DOMAIN, '')
     if p not in pages or 'noindex' in pages[p]:
@@ -98,3 +105,5 @@ for p in problems[:40]:
     print('  ', p)
 if long_t:
     print('titles over 70 characters:', len(long_t)); [print('  ', n, t) for n, t in sorted(long_t, reverse=True)[:12]]
+if problems:
+    sys.exit(1)

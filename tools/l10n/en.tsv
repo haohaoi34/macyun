@@ -911,3 +911,12 @@
 @gallery_setup With a display
 @gallery_play Play slideshow
 @gallery_pause Pause slideshow
+@ui.skip_content Skip to main content
+@ui.code_example Code example
+@ui.script_unavailable This feature needs JavaScript. Refresh the page or contact support.
+@ui.retry Try again
+@ui.status_unavailable The latest status is temporarily unavailable.
+@ui.checking_payment We’re checking your payment. If you’ve already paid, check again shortly.
+@ui.confirm_payment Confirm the amount due now: {amount}.
+@ui.price_changed The quote has changed. Submit again to review and confirm the new amount.
+@ui.billing_duplicate_unknown We couldn’t confirm the result. Retry this action or check your orders and balance first.

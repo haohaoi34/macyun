@@ -3,7 +3,6 @@
  "domain_is_placeholder": false,
  "business_missing": [
   "公司名称 company_name",
-  "客服邮箱 support_email",
   "微信 wechat 或 Telegram telegram（至少一个）",
   "数据存储地区 data_region",
   "条款生效日期 effective_date",

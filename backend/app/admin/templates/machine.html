@@ -86,16 +86,10 @@
       <div class="hint">在向日葵里开启「长期验证码」或设置访问密码。</div></div>
   </div>
   {% if m and (m.ssh_password or m.uu_password or m.sunlogin_code) %}
-  {% if not reveal %}<p class="sub" style="margin-bottom: 16px">已保存的密码不直接显示。<a href="?reveal=1">查看或清除已保存的密码</a>（每次查看都会记进操作日志）</p>
-  {% else %}
-  <details open style="margin-bottom: 16px"><summary class="sub">已保存的密码（这次查看已记进操作日志）</summary>
-    <dl class="kv mono" style="margin-top: 10px">
-      <dt>SSH 密码</dt><dd>{{ m.ssh_password|unseal or '—' }} {% if m.ssh_password %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_ssh_password"> 清除</label>{% endif %}</dd>
-      <dt>UU 连接密码</dt><dd>{{ m.uu_password|unseal or '—' }} {% if m.uu_password %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_uu_password"> 清除</label>{% endif %}</dd>
-      <dt>向日葵验证码</dt><dd>{{ m.sunlogin_code|unseal or '—' }} {% if m.sunlogin_code %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_sunlogin_code"> 清除</label>{% endif %}</dd>
-    </dl>
-  </details>
-  {% endif %}
+  <p class="sub">已保存的密码可留空保留，填写新密码可替换。</p>
+  {% if m.ssh_password %}<label class="check"><input type="checkbox" name="clear_ssh_password">清除 SSH 密码</label>{% endif %}
+  {% if m.uu_password %}<label class="check"><input type="checkbox" name="clear_uu_password">清除 UU 连接密码</label>{% endif %}
+  {% if m.sunlogin_code %}<label class="check"><input type="checkbox" name="clear_sunlogin_code">清除向日葵验证码</label>{% endif %}
   {% endif %}
   <div class="field"><label for="note">备注</label><textarea id="note" name="note" placeholder="机柜位置、采购日期等，只有后台可见">{{ m.note or '' if m else '' }}</textarea></div>
   <div class="actions">
@@ -103,6 +97,19 @@
     {% if not m %}<button class="btn ghost" type="submit" name="again" value="1">保存并继续添加同配置</button>{% endif %}
   </div>
 </form>
+{% if m and (m.ssh_password or m.uu_password or m.sunlogin_code) %}
+<form class="card" method="post" action="/admin/machines/{{ m.id }}/credentials">
+  <h2>查看远程凭据</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="field"><label for="credential-reason">工单编号及查看原因</label>
+    <input required minlength="4" maxlength="200" name="reason" id="credential-reason" type="text">
+  </div>
+  {% if me.totp_enabled and not verified %}<div class="field"><label for="credential-otp">动态验证码</label>
+    <input required name="otp" id="credential-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}">
+  </div>{% endif %}
+  <button class="btn ghost" type="submit">验证并查看</button>
+</form>
+{% endif %}
 
 {% if m and m.status != 'rented' %}
 <form method="post" data-confirm="确定删除这台机器？">

@@ -183,3 +183,15 @@ def test_hook(hid: int, user: User = Depends(require_user), db: DB = Depends(get
     from .. import mailer
     mailer.kick()                     # wakes the background worker, which also sends webhooks
     return {'ok': True, 'event_id': eid}
+
+
+@router.post('/webhooks/{hid}/deliveries/{event_id}/replay')
+def replay_hook_delivery(hid: int, event_id: str, user: User = Depends(require_user), db: DB = Depends(get_db)):
+    _api_user(user)
+    ratelimit.hit('webhook-replay:user:%d' % user.id, 10, 600)
+    try:
+        result = webhooks.replay(db, user.id, hid, event_id)
+    except webhooks.WebhookError as error:
+        raise HTTPException(404 if str(error) == 'not_found' else 409, str(error)) from error
+    db.commit()
+    return result

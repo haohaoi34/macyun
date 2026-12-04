@@ -107,6 +107,8 @@
 		header @home Vary Accept-Language
 		header @home Cache-Control "private, no-store"
 		redir @home /{home_lang}/ 302
+		@developers path /developers /developers/
+		redir @developers /en/developers/ 308
 
 		# Pages carry their own script policy (a <meta> CSP with script hashes); framing is refused here.
 		header X-Frame-Options DENY
@@ -121,12 +123,12 @@
 		}
 		header @assets Cache-Control "public, max-age=86400"
 		@site_bundle {
-			path_regexp ^/assets/site[.][0-9a-f]{10}[.](css|js)$
+			path_regexp ^/assets/(site[.][0-9a-f]{10}[.](css|js)|page[.][a-z0-9-]+[.][a-z0-9-]+[.][0-9a-f]{10}[.]js|photos/[a-z0-9-]+-[0-9a-f]{10}-[0-9]+[.](webp|jpg))$
 			file
 		}
 		header @site_bundle >Cache-Control "public, max-age=31536000, immutable"
 		@pages not path / /assets/* /favicon.ico
-		header @pages Cache-Control "public, max-age=300"
+		header @pages Cache-Control "no-cache"
 
 		file_server
 	}

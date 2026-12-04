@@ -911,3 +911,12 @@
 @gallery_setup Com um monitor
 @gallery_play Reproduzir apresentação
 @gallery_pause Pausar apresentação
+@ui.skip_content Saltar para o conteúdo principal
+@ui.code_example Exemplo de código
+@ui.script_unavailable Esta funcionalidade precisa de JavaScript. Atualiza a página ou contacta o suporte.
+@ui.retry Tentar novamente
+@ui.status_unavailable O estado atual está temporariamente indisponível.
+@ui.checking_payment Estamos a verificar o pagamento. Se já pagaste, consulta o estado novamente daqui a pouco.
+@ui.confirm_payment Confirma o montante a pagar agora: {amount}.
+@ui.price_changed O orçamento mudou. Envia de novo o pedido para rever e confirmar o montante atualizado.
+@ui.billing_duplicate_unknown Não foi possível confirmar o resultado. Repete a operação ou verifica primeiro as encomendas e o saldo.

@@ -10,7 +10,7 @@ Every change of the balance goes through post(), which writes one ledger line (B
 row first (lock()) so two requests cannot spend the same money."""
 from datetime import timedelta
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DB
 
 from . import fulfill, mailer, notify, store
@@ -139,10 +139,8 @@ def credit_topup(db: DB, topup: TopUp, trade_no, raw):
 
 def cancel_stale_topups(db: DB, minutes):
     cutoff = now() - timedelta(minutes=minutes)
-    rows = db.execute(select(TopUp).where(TopUp.status == 'unpaid', TopUp.created_at < cutoff)).scalars().all()
-    for t in rows:
-        t.status = 'cancelled'
-    return len(rows)
+    result = db.execute(update(TopUp).where(TopUp.status == 'unpaid', TopUp.created_at < cutoff).values(status='cancelled'))
+    return result.rowcount
 
 
 def warn_overdue(db: DB):

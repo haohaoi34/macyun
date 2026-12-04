@@ -122,7 +122,7 @@ def order(start, title, height):
         group('g-term', '租期。', '租得越久，月价越低。', grid_cards('terms', 4, h=96), gallery_view='front'),
     ])
 
-    summary = '''<aside aria-labelledby="sum-card" style="flex: 1 1 400px; min-width: 0; @@CARD@@">
+    summary = '''<aside class="config-summary" aria-labelledby="sum-card" style="flex: 1 1 400px; min-width: 0; @@CARD@@">
 <h3 id="sum-card" style="font-size: 21px; font-weight: 600; line-height: 1.19">订单摘要</h3>
 <dl style="margin-top: 18px; font-size: 14px; line-height: 1.43; font-variant-numeric: tabular-nums">
 <div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">机型</dt><dd style="text-align: right">{{sum.product}} · {{sum.chip}}</dd></div>
@@ -172,7 +172,9 @@ def order(start, title, height):
 <a class="btn lg" href="Pay.dc.html" style="margin-top: 20px">提交订单并付款</a>
 </sc-if>
 <sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
-<button type="button" class="btn lg" onClick="{{submit}}" disabled="{{busy}}" style="margin-top: 20px">{{submitText}}</button>
+<button type="button" class="btn lg" onClick="{{submit}}" disabled="{{submitDisabled}}" style="margin-top: 20px">{{submitText}}</button>
+<sc-if value="{{paymentNotice}}"><p role="status" style="margin-top: 12px">{{paymentNotice}}</p></sc-if>
+<sc-if value="{{retryOptions}}"><button type="button" class="btn2" style="margin-top: 12px" onClick="{{retry}}">{{retryText}}</button></sc-if>
 </sc-if>
 <sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}">
 <p role="alert" style="margin-top: 12px; font-size: 14px; line-height: 1.43; color: #b3261e">{{err}}</p>
@@ -320,7 +322,7 @@ def hosting_apply():
         const agree = document.getElementById('h-agree');
         if (!agree || !agree.checked) { this.setState({ err: L.err_agree }); return; }
         this.setState({ busy: true, err: '' });
-        MacyunRT.captcha().then((captcha) => MacyunRT.api('POST', '/api/hosting', { device_type: kinds[type], spec: val('h-model'), quantity: qty, email,
+        MacyunRT.captcha('hosting').then((captcha) => MacyunRT.api('POST', '/api/hosting', { device_type: kinds[type], spec: val('h-model'), quantity: qty, email,
                                                 contact: val('h-im'), note: val('h-memo'), lang: L.lang, captcha })).then((r) => {
           this.setState(r.ok ? { busy: false, done: true } : { busy: false, err: L['err_' + r.data.error] || L.err_generic });
         });
@@ -399,6 +401,8 @@ def pay():
 <sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}">
 <p role="status" style="font-size: 17px; line-height: 1.47; color: #6e6e73">{{wait}}</p>
 </sc-if>
+<sc-if value="{{statusUnavailable}}"><p role="alert" style="margin-top: 16px">{{statusText}}</p></sc-if>
+<sc-if value="{{retryStatus}}"><button type="button" class="btn2" onClick="{{retry}}" style="margin-top: 16px">{{retryText}}</button></sc-if>
 </main>'''.replace('@@W@@', W).replace('@@CARD@@', CARD.replace('#fff', '#f5f5f7'))
         .replace('@@D1@@', dd('机型', '{{d.product}}')).replace('@@D2@@', dd('处理器', '{{d.cores}}')).replace('@@D3@@', dd('内存', '{{d.mem}}'))
         .replace('@@D4@@', dd('存储', '{{d.ssd}}')).replace('@@D5@@', dd('机房与网络', '柬埔寨金边 · 独享千兆宽带 · 独立 IP')).replace('@@D6@@', dd('AI 订阅', '{{d.ai}}'))
@@ -614,6 +618,7 @@ def account():
     stat = '<div><p style="font-size: 14px; font-weight: 600; color: #6e6e73">%s</p><p style="margin-top: 4px; font-size: %dpx; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; font-variant-numeric: tabular-nums; color: %s">%s</p></div>'
     wallet = '''<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 20px">
 <sc-if value="{{hasWInfo}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 17px; line-height: 1.47; color: {{wInfoInk}}">{{wInfo}}</p></sc-if>
+<sc-if value="{{retryTopup}}"><button class="btn2" type="button" onClick="{{checkTopup}}" style="margin-top: 12px">{{retryText}}</button></sc-if>
 <div style="@@PANEL@@">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 64px">
 @@BAL@@
@@ -864,12 +869,15 @@ def account():
         page_head('账户', '我的设备。', '{{email}} · <button type="button" onClick="{{logout}}" style="padding: 0; background: none; border: 0; color: #0066cc; font-size: inherit">退出登录</button>'),
         '''<main style="@@W@@; padding-top: 32px; padding-bottom: 104px">
 <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 17px; color: #6e6e73">{{loadingText}}</p></sc-if>
-<sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{loadFailed}}"><p role="alert" style="margin-top: 16px">{{loadError}}</p><button type="button" class="btn2" onClick="{{retry}}">{{retryText}}</button></sc-if>
+<sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
 <div class="acct-tabs" style="display: flex; flex-wrap: wrap; gap: 0 36px; border-bottom: 1px solid #d2d2d7">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
-<button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 48px; padding: 0; background: none; border: 0; border-bottom: 2px solid {{t.line}}; margin-bottom: -1px; font-size: 17px; font-weight: {{t.weight}}; color: {{t.ink}}">{{t.name}}</button>
+<button id="account-tab-{{t.index}}" type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 48px; padding: 0; background: none; border: 0; border-bottom: 2px solid {{t.line}}; margin-bottom: -1px; font-size: 17px; font-weight: {{t.weight}}; color: {{t.ink}}">{{t.name}}</button>
 </sc-for>
 </div>
+</sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{showMac}}" hint-placeholder-val="{{ true }}">
 @@DEVICES@@
 </sc-if>
@@ -900,9 +908,10 @@ def account():
 
 def auth(kind):
     f = field
+    captcha_slot = '<div data-auth-captcha hidden style="min-width: 0; text-align: center"></div>'
     code_row = lambda fid: '''<div class="ff-row">
 %s
-<button type="button" onClick="{{sendCode}}" disabled="{{codeWait}}">{{codeBtn}}</button>
+<button type="button" data-code-button onClick="{{sendCode}}" disabled="{{codeWait}}">{{codeBtn}}</button>
 </div>''' % field(fid, '邮箱验证码', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位数字"', fit=True)
     msg = '''<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="font-size: 14px; line-height: 1.43; color: #b3261e">{{err}}</p></sc-if>
 <sc-if value="{{hasInfo}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 14px; line-height: 1.43; color: #1d7a36">{{info}}</p></sc-if>'''
@@ -916,9 +925,10 @@ def auth(kind):
 <input id="login-keep" type="checkbox" checked style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0071e3">
 <label for="login-keep" style="font-size: 14px; color: #424245">在这台设备上保持登录</label>
 </div>
-<button type="button" onClick="{{toReset}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 14px">忘记密码？</button>
+<button type="button" onClick="{{toReset}}" disabled="{{authPending}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 14px">忘记密码？</button>
 </div>
 @@MSG@@
+@@CAPTCHA@@
 <button type="submit" class="btn lg" disabled="{{busy}}">{{submitText}}</button>
 </form>
 </sc-if>
@@ -929,11 +939,12 @@ def auth(kind):
 @@CODE@@
 @@NEWPW@@
 @@MSG@@
+@@CAPTCHA@@
 <button type="submit" class="btn lg" disabled="{{busy}}">{{resetText}}</button>
-<button type="button" onClick="{{toLogin}}" style="align-self: center; min-height: 44px; padding: 0 8px; background: none; border: 0; color: #0066cc; font-size: 17px">返回登录</button>
+<button type="button" onClick="{{toLogin}}" disabled="{{authPending}}" style="align-self: center; min-height: 44px; padding: 0 8px; background: none; border: 0; color: #0066cc; font-size: 17px">返回登录</button>
 </form>
 </sc-if>'''.replace('@@EMAIL@@', f('login-email', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"')) \
-            .replace('@@PW@@', field('login-pw', '密码', '{{pwType}}', 'autocomplete="current-password"', inner='<button type="button" onClick="{{toggle}}">{{btn}}</button>')) \
+            .replace('@@PW@@', field('login-pw', '密码', '{{pwType}}', 'autocomplete="current-password"', inner='<button type="button" onClick="{{toggle}}" disabled="{{authPending}}">{{btn}}</button>')) \
             .replace('@@CODE@@', code_row('reset-code')).replace('@@NEWPW@@', f('reset-pw', '新密码', 'password', 'autocomplete="new-password" placeholder="至少 8 位，包含字母和数字"')).replace('@@MSG@@', msg)
         title, sub, foot = '{{title}}', '{{sub}}', '<!--k:auth_foot_login-->'
         script = (TOOLS_DIR / 'auth_script.js').read_text(encoding='utf-8').replace('/*KIND*/', "'login'")
@@ -949,12 +960,14 @@ def auth(kind):
 <label for="reg-agree" style="font-size: 14px; line-height: 1.55; color: #424245"><!--k:agree_register--></label>
 </div>
 @@MSG@@
+@@CAPTCHA@@
 <button type="submit" class="btn lg" disabled="{{busy}}">{{submitText}}</button>
 </form>'''.replace('@@EMAIL@@', f('reg-email', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"')).replace('@@CODE@@', code_row('reg-code')) \
             .replace('@@PW@@', f('reg-pw', '设置密码', 'password', 'autocomplete="new-password" placeholder="至少 8 位，包含字母和数字"')).replace('@@PW2@@', f('reg-pw2', '确认密码', 'password', 'autocomplete="new-password"')).replace('@@MSG@@', msg)
         title, sub, foot = '创建账户。', '一个账户，管理你租用和托管的所有设备。', '<!--k:auth_foot_register-->'
         script = (TOOLS_DIR / 'auth_script.js').read_text(encoding='utf-8').replace('/*KIND*/', "'register'")
         h = 1010
+    form = form.replace('@@CAPTCHA@@', captcha_slot)
     body = '\n\n'.join([
         NAV,
         '''<main style="max-width: 420px; margin: 0 auto; padding: 64px 22px 104px">

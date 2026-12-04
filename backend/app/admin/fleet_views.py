@@ -15,7 +15,7 @@ from ..config import settings
 from ..db import get_db
 from ..models import Device, Machine, MachineJob, MachineMetric, Order, User, now
 from ..security import check_csrf
-from .views import CST, admin, alarm, audit, back, deny, form, render, router, step_up, templates
+from .views import CST, admin, alarm, audit, back, deny, form, render, require_area, router, step_up, templates, verified
 
 
 # ---------- template helpers ----------
@@ -106,11 +106,13 @@ def machine_alerts(m, dev, off_minutes, version, last_job):
 # ---------- 机群监控 ----------
 
 @router.get('/fleet', response_class=HTMLResponse)
-def fleet_page(request: Request, f: str = 'all', q: str = '', sort: str = 'label', db: DB = Depends(get_db), me: User = Depends(admin)):
+def fleet_page(request: Request, f: str = 'all', q: str = '', sort: str = 'label', page: int = 1,
+               db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'fleet')
     t = now()
     off = fleet.offline_minutes(db)
     _, version, _ = fleet.agent_script()
-    machines = db.execute(select(Machine).order_by(Machine.model, Machine.chip, Machine.label).limit(3000)).scalars().all()
+    machines = db.execute(select(Machine).order_by(Machine.model, Machine.chip, Machine.label, Machine.id)).scalars().all()
     rent = renters(db)
     rate = store.rate(db)
     rev_all, rev_month = revenue.per_machine(db), revenue.per_machine(db, since=revenue.month_start())
@@ -189,7 +191,11 @@ def fleet_page(request: Request, f: str = 'all', q: str = '', sort: str = 'label
                             .where(MachineJob.status == 'failed', MachineJob.done_at > t - timedelta(hours=24))).scalar_one()
     rented_offline = [r for r in rows if r['online'] is False and r['m'].status == 'rented']
     locked_alerts = [r for r in rows if r['m'].activation_lock]
-    return render(request, 'fleet.html', nav='fleet', rows=shown, counts=counts, f=f, q=q, sort=sort, totals=totals,
+    total = len(shown)
+    pages = max(1, -(-total // 100))
+    page = max(1, min(page, pages))
+    return render(request, 'fleet.html', nav='fleet', rows=shown[(page - 1) * 100:page * 100], counts=counts,
+                  page=page, pages=pages, total=total, f=f, q=q, sort=sort, totals=totals,
                   months=months, chart=charts.bar_chart(months, _usd_txt), mrr=mrr, cost=cost, cost_usd=cost_usd_all, cost_rent=cost_rent,
                   spec_rows=spec_rows, failed_24h=failed_24h, rented_offline=rented_offline, locked_alerts=locked_alerts,
                   off=off, version=version, batch=BATCH, has_key=bool(fleet.enroll_key(db)))
@@ -274,7 +280,7 @@ def machine_context(db: DB, m: Machine, rng: str = '24h'):
                                                        'per_month': ra.get('rent', 0) / months if months >= 1 else None,
                                                        'payback': ra.get('rent', 0) * 100.0 / cost_usd(m.cost_cny, store.rate(db)) if m.cost_cny else None},
             'online': fleet.online(m, fleet.offline_minutes(db)), 'version': version, 'samples': len(rows),
-            'install_cmd': fleet.install_command(db)}
+            'dev_fleet': settings.dev_mode}
 
 
 @router.post('/machines/{mid:int}/job')
@@ -346,6 +352,7 @@ RESERVED = {'root', 'daemon', 'nobody', 'admin', 'wheel', 'guest', 'macyun'}
 
 @router.get('/fleet/settings', response_class=HTMLResponse)
 def fleet_settings(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'owner')
     v = {k: store.get(db, k) for k in store.DEFAULTS if k.startswith('agent_') and k not in store.SECRET}
     pkgs = []
     for key, label in (('agent_pkg_uu', 'UU 远程'), ('agent_pkg_sunlogin', '向日葵')):
@@ -356,7 +363,8 @@ def fleet_settings(request: Request, db: DB = Depends(get_db), me: User = Depend
             url, sha, problem = fleet.resolve_package(line)
             pkgs.append({'label': '其他', 'source': line.strip(), 'url': url, 'sha': sha, 'problem': problem})
     _, version, sha = fleet.agent_script()
-    return render(request, 'fleet_settings.html', nav='fleet_settings', v=v, key=fleet.enroll_key(db), cmd=fleet.install_command(db),
+    key = fleet.enroll_key(db) if settings.dev_mode or verified(request) else ''
+    return render(request, 'fleet_settings.html', nav='fleet_settings', v=v, cmd=key, dev_fleet=settings.dev_mode,
                   key_until=fleet.enroll_key_until(db), key_hours=fleet.KEY_HOURS,
                   pkgs=pkgs, files=fleet.package_files(), pkg_dir=settings.agent_packages_dir, version=version, sha=sha,
                   site=settings.site_url, https=settings.site_url.startswith('https://'), retention=settings.retention_days)
@@ -381,7 +389,12 @@ async def fleet_settings_save(request: Request, db: DB = Depends(get_db), me: Us
     if act in ('new_key', 'rotate_key'):
         hours = int(f.get('key_hours') or 24) if (f.get('key_hours') or '').isdigit() else 24
         hours = hours if hours in fleet.KEY_HOURS else 24
-        fleet.new_enroll_key(db, hours)
+        try:
+            fleet.new_enroll_key(db, hours, f.get('enroll_serial') or '')
+        except ValueError:
+            return back(url, err='请输入已核验的 Mac 序列号')
+        if not settings.dev_mode:
+            hours = 1
         audit(db, request, 'fleet_key', None, '新密钥，%d 小时有效' % hours)
         alarm(db, request, '<b>生成了新的 Mac 安装命令</b>（%d 小时有效）' % hours)
         db.commit()

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" dir="ltr" data-lang="ko" data-langs="zh-cn zh-tw en ja ko es fr de pt ru">
+<html lang="ko" dir="ltr" data-lang="ko" data-langs="zh-cn zh-tw en ja ko es fr de pt ru" data-route="developers/">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -44,10 +44,11 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="ru_RU">
-<link rel="stylesheet" href="/assets/site.bf5e29639d.css">
+<link rel="stylesheet" href="/assets/site.8b11101b0f.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MacYun", "item": "https://macyun.top/ko/"}, {"@type": "ListItem", "position": 2, "name": "지원", "item": "https://macyun.top/ko/support/"}, {"@type": "ListItem", "position": 3, "name": "API 문서", "item": "https://macyun.top/ko/developers/"}]}</script>
 </head>
 <body>
+<a class="skip-content" href="#main">본문으로 건너뛰기</a>
 <div id="app">
 <div>
 
@@ -70,7 +71,7 @@
 </div>
 </div>
 </nav>
-<main id="main">
+<main id="main" tabindex="-1">
 
 <header style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 64px">
 <p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">개발자</p>
@@ -124,7 +125,7 @@
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
 <h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">인증</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">모든 요청의 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Authorization</span> 헤더에 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Bearer API키</span> 형식으로 키를 넣으세요.</p>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl https://macyun.top/api/v1/account \
+<pre tabindex="0" role="region" aria-label="코드 예제" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl https://macyun.top/api/v1/account \
   -H "Authorization: Bearer mcy_live_…"</code></pre>
 <ul style="margin-top: 20px; max-width: 760px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">
 <li>API 키는 발급할 때 한 번만 표시됩니다. 저희는 키의 지문만 저장하므로 고객지원 담당자도 키를 볼 수 없습니다.</li>
@@ -181,7 +182,7 @@
 <h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">주문과 개통</h2>
 <h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Mac mini 한 대 주문하기</h3>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">구성은 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /catalog</span>에서 확인할 수 있는 <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">sku</span>로 지정합니다. <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">model</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">chip</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">cpu_cores</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gpu_cores</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">memory_gb</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">storage_gb</span>를 따로 보내도 됩니다.</p>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl -X POST https://macyun.top/api/v1/orders \
+<pre tabindex="0" role="region" aria-label="코드 예제" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl -X POST https://macyun.top/api/v1/orders \
   -H "Authorization: Bearer $MACYUN_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: build-2026-12-03-001" \
@@ -193,7 +194,7 @@
     "reference": "job-1042"
   }'</code></pre>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">재고가 있으면 바로 개통되고, 응답에 접속 정보가 함께 담깁니다.</p>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 201 Created
+<pre tabindex="0" role="region" aria-label="코드 예제" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 201 Created
 
 {
   "order": {
@@ -231,7 +232,7 @@
               "debt": {"amount": 0, "since": null, "due_at": null, "overdue": false}}
 }</code></pre>
 <h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Python으로 호출하기</h3>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>import os, uuid, requests
+<pre tabindex="0" role="region" aria-label="코드 예제" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>import os, uuid, requests
 
 API = "https://macyun.top/api/v1"
 H = {"Authorization": "Bearer " + os.environ["MACYUN_KEY"]}
@@ -256,7 +257,7 @@ print(device["connection"]["ip"])</code></pre>
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
 <h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">오류</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">오류가 나면 해당 HTTP 상태 코드와 JSON을 돌려줍니다. <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">error</span>는 프로그램이 판단하는 데 쓰는 오류 코드이고, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">message</span>는 영어 설명입니다.</p>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 402 Payment Required
+<pre tabindex="0" role="region" aria-label="코드 예제" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 402 Payment Required
 
 {
   "error": "insufficient_funds",
@@ -277,7 +278,7 @@ print(device["connection"]["ip"])</code></pre>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">임대하기</p><a href="/ko/mac-mini/">Mac mini</a><a href="/ko/mac-studio/">Mac Studio</a><a href="/ko/configure/mac-mini/">맞춤 구성</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">코로케이션</p><a href="/ko/hosting/">코로케이션</a><a href="/ko/hosting/apply/">코로케이션 신청</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">계정</p><a href="/ko/account/">내 기기</a><a href="/ko/login/">로그인</a><a href="/ko/register/">회원가입</a></div>
-<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">지원</p><a href="/ko/support/">지원</a><a href="/ko/support/">접속 가이드</a><a href="/ko/support/">문의하기</a><a href="/ko/developers/">API 문서</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">지원</p><a href="/ko/support/">지원</a><a href="/ko/support/">접속 가이드</a><a href="/ko/support/">문의하기</a><a href="mailto:support@macyun.top">support@macyun.top</a><a href="/ko/developers/">API 문서</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">약관</p><a href="/ko/legal/terms/">이용약관</a><a href="/ko/legal/privacy/">개인정보 처리방침</a><a href="/ko/legal/refund/">환불 규정</a></div>
 </div>
 <p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">MacYun은 독립적으로 운영되는 기기 임대 및 코로케이션 서비스입니다. Apple, OpenAI, Anthropic, Google과 제휴 관계가 없으며, 이들 회사의 승인이나 후원을 받지 않았습니다. 본문에 언급된 제품명과 상표는 각 소유자의 자산입니다.</p>
@@ -290,6 +291,6 @@ print(device["connection"]["ip"])</code></pre>
 
 </div>
 </div>
-<script src="/assets/site.8c767e20d9.js"></script>
+<script src="/assets/site.8f6890444b.js" defer></script>
 </body>
 </html>

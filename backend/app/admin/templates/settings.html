@@ -22,8 +22,7 @@
     <div class="field"><label for="epay_pid">商户 ID（pid）</label><input id="epay_pid" name="epay_pid" type="text" class="mono" value="{{ v.epay_pid }}"></div>
     <div class="field"><label for="epay_key">商户密钥（KEY）</label><input id="epay_key" name="epay_key" type="password" class="mono" placeholder="{{ '已保存，留空不修改' if has_key else '' }}"></div>
   </div>
-  <div class="field"><label class="check"><input type="checkbox" name="epay_verify" {{ 'checked' if v.epay_verify == '1' }}> 入账前再向易支付查一次单（推荐）</label>
-    <div class="hint">收到支付宝回调后，除了验证签名和金额，还会调用易支付的 api.php?act=order 确认这笔订单确实已付款。你的易支付平台如果不支持这个接口，所有支付宝付款都会卡住不入账，这时才关闭。</div></div>
+  <p class="sub">收到异步通知后，系统会核对网关订单、交易号、金额和付款状态再入账。核对失败时可在「余额与欠费」查看待处理交易。</p>
   <div class="field"><label>异步通知地址</label><div class="mono" style="user-select: all">{{ notify }}</div>
     <div class="hint">下单时会自动带上这个地址，一般不需要在易支付后台另外填写。</div></div>
 

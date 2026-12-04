@@ -911,3 +911,12 @@
 @gallery_setup 搭配顯示器
 @gallery_play 播放圖片
 @gallery_pause 暫停輪播
+@ui.skip_content 跳至主要內容
+@ui.code_example 程式碼範例
+@ui.script_unavailable 此功能需要載入指令碼。請重新整理頁面，或聯絡支援。
+@ui.retry 重試
+@ui.status_unavailable 暫時無法取得最新狀態。
+@ui.checking_payment 正在確認付款。若已付款，請稍後重試查詢。
+@ui.confirm_payment 確認本次應付金額：{amount}。
+@ui.price_changed 目前報價已變更。請再次提交以查看並確認最新金額。
+@ui.billing_duplicate_unknown 暫時無法確認操作結果。請重試目前操作，或先查看你的訂單與餘額。

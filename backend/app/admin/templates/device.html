@@ -58,10 +58,12 @@
   <h2>客户看到的连接信息</h2>
   <dl class="kv">
     <dt>IP 地址</dt><dd class="mono">{{ d.machine.ip or '—' }}</dd>
-    {% set hide = '•••••• <a href="?reveal=1">查看</a>'|safe %}
-    <dt>SSH</dt><dd class="mono">{{ d.machine.ssh_user or '—' }} / {% if reveal %}{{ d.machine.ssh_password|unseal or '—' }}{% else %}{{ hide }}{% endif %}</dd>
-    <dt>UU 远程</dt><dd class="mono">{{ d.machine.uu_code or '—' }} / {% if reveal %}{{ d.machine.uu_password|unseal or '—' }}{% else %}{{ hide }}{% endif %}</dd>
-    <dt>向日葵</dt><dd class="mono">{{ d.machine.sunlogin_id or '—' }} / {% if reveal %}{{ d.machine.sunlogin_code|unseal or '—' }}{% else %}{{ hide }}{% endif %}</dd>
+    {% if role_of(me) in ('owner', 'ops') %}
+    <dt>SSH</dt><dd class="mono">{{ d.machine.ssh_user or '—' }}</dd>
+    <dt>UU 远程</dt><dd class="mono">{{ d.machine.uu_code or '—' }}</dd>
+    <dt>向日葵</dt><dd class="mono">{{ d.machine.sunlogin_id or '—' }}</dd>
+    <dt>远程凭据</dt><dd><a href="/admin/machines/{{ d.machine.id }}">进入机器页面验证后查看</a></dd>
+    {% endif %}
   </dl>
   <p class="sub">要修改连接信息，请到 <a href="/admin/machines/{{ d.machine.id }}">机器详情</a>，保存后客户页面立即更新。</p>
 </div>

@@ -1,0 +1,16 @@
+**
+!backend/
+!backend/app/
+!backend/app/**
+!backend/migrations/
+!backend/migrations/**
+!backend/requirements.lock
+!backend/alembic.ini
+!tools/
+!tools/prices.json
+!tools/site.config.json
+**/__pycache__/
+**/*.py[cod]
+**/.env*
+**/*.key
+**/*.dump*

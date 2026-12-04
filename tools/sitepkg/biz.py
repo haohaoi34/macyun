@@ -329,6 +329,9 @@ def fill(html, lang):
         # Hide the unconfigured company field and its separator in the copyright line.
         company_label = LABELS[lang][0]
         filled = filled.replace(f' · {company_label}</p>', '</p>')
+    footer_email = '@@FOOTER_SUPPORT_EMAIL@@'
+    if footer_email in filled:
+        filled = filled.replace(footer_email, value(lang, 'email') or '')
     return filled
 
 

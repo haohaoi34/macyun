@@ -911,3 +911,12 @@
 @gallery_setup ディスプレイとの組み合わせ
 @gallery_play スライドショーを再生
 @gallery_pause スライドショーを一時停止
+@ui.skip_content メインコンテンツに移動
+@ui.code_example コード例
+@ui.script_unavailable この機能には JavaScript が必要です。ページを再読み込みするか、サポートへお問い合わせください。
+@ui.retry 再試行
+@ui.status_unavailable 最新の状態を一時的に取得できません。
+@ui.checking_payment お支払いを確認しています。すでにお支払い済みの場合は、少し待ってから再確認してください。
+@ui.confirm_payment 今回のお支払い金額を確認してください：{amount}。
+@ui.price_changed 見積もりが変わりました。再度送信し、最新の金額を確認してください。
+@ui.billing_duplicate_unknown 処理結果を確認できませんでした。同じ操作を再試行するか、注文履歴と残高を確認してください。

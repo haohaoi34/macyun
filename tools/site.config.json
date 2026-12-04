@@ -12,7 +12,7 @@
     "registration": "",
     "_公司": "company_name 显示在中文和日文页脚；company_name_latin 是英文或拉丁字母写法，显示在其余语言页脚，不填就都用 company_name；registration 是公司编号或备案号，可留空。",
 
-    "support_email": "",
+    "support_email": "support@macyun.top",
     "wechat": "",
     "telegram": "",
     "_联系方式": "support_email 必填。wechat 和 telegram 至少填一个；telegram 填用户名，不带 @ 也可以。",

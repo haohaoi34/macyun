@@ -911,3 +911,12 @@
 @gallery_setup Avec un écran
 @gallery_play Lancer le diaporama
 @gallery_pause Mettre le diaporama en pause
+@ui.skip_content Aller au contenu principal
+@ui.code_example Exemple de code
+@ui.script_unavailable Cette fonctionnalité nécessite JavaScript. Actualise la page ou contacte l’assistance.
+@ui.retry Réessayer
+@ui.status_unavailable Le statut actuel est temporairement indisponible.
+@ui.checking_payment Nous vérifions ton paiement. Si tu as déjà payé, vérifie de nouveau dans un instant.
+@ui.confirm_payment Confirme le montant à payer maintenant : {amount}.
+@ui.price_changed Le devis a changé. Soumets à nouveau la demande pour vérifier et confirmer le nouveau montant.
+@ui.billing_duplicate_unknown Nous n’avons pas pu confirmer le résultat. Réessaie ou vérifie d’abord tes commandes et ton solde.

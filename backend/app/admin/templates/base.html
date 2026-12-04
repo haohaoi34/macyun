@@ -100,25 +100,33 @@ pre.out { white-space: pre-wrap; word-break: break-all; background: var(--bg); b
     <a href="/admin/" class="{{ 'on' if nav == 'home' }}">概览</a>
     <a href="/admin/orders" class="{{ 'on' if nav == 'orders' }}">订单</a>
     <a href="/admin/devices" class="{{ 'on' if nav == 'devices' }}">租用中的设备</a>
+    {% if role_of(me) in ('owner', 'ops') %}
     <a href="/admin/fleet" class="{{ 'on' if nav == 'fleet' }}">机群监控</a>
     <a href="/admin/machines" class="{{ 'on' if nav == 'machines' }}">机器库存</a>
+    {% endif %}
     <a href="/admin/stock" class="{{ 'on' if nav == 'stock' }}">库存预测</a>
     <a href="/admin/users" class="{{ 'on' if nav == 'users' }}">用户管理</a>
+    {% if role_of(me) in ('owner', 'finance') %}
     <a href="/admin/billing" class="{{ 'on' if nav == 'billing' }}">余额与欠费</a>
+    {% endif %}
     <a href="/admin/api" class="{{ 'on' if nav == 'api' }}">API 申请{% if request.state.api_pending %} <span class="pill orange" style="min-height: 20px; padding: 0 8px">{{ request.state.api_pending }}</span>{% endif %}</a>
     <a href="/admin/discounts" class="{{ 'on' if nav == 'discounts' }}">折扣码</a>
     <a href="/admin/prices" class="{{ 'on' if nav == 'prices' }}">价格</a>
     <a href="/admin/reports" class="{{ 'on' if nav == 'reports' }}">报表导出</a>
     <a href="/admin/tickets" class="{{ 'on' if nav == 'tickets' }}">工单{% if request.state.open_tickets %} <span class="pill orange" style="min-height: 20px; padding: 0 8px">{{ request.state.open_tickets }}</span>{% endif %}</a>
     <a href="/admin/hosting" class="{{ 'on' if nav == 'hosting' }}">托管申请</a>
+    {% if role_of(me) == 'owner' %}
     <a href="/admin/webhooks" class="{{ 'on' if nav == 'webhooks' }}">Webhook</a>
+    {% endif %}
     <div class="sep"></div>
+    {% if role_of(me) == 'owner' %}
     <a href="/admin/settings" class="{{ 'on' if nav == 'settings' }}">汇率与支付</a>
     <a href="/admin/notify" class="{{ 'on' if nav == 'notify' }}">Telegram 通知</a>
     <a href="/admin/fleet/settings" class="{{ 'on' if nav == 'fleet_settings' }}">代理设置</a>
     <a href="/admin/ops" class="{{ 'on' if nav == 'ops' }}">运营设置</a>
     <a href="/admin/mail" class="{{ 'on' if nav == 'mail' }}">邮件记录</a>
     <a href="/admin/audit" class="{{ 'on' if nav == 'audit' }}">操作日志</a>
+    {% endif %}
     <a href="/admin/security" class="{{ 'on' if nav == 'security' }}">账户安全{% if not me.totp_enabled %} <span class="pill red" style="min-height: 20px; padding: 0 8px">未开启</span>{% endif %}</a>
     <div class="sep"></div>
     <a href="/" target="_blank" rel="noopener">打开网站 ↗</a>

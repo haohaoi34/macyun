@@ -911,3 +911,12 @@
 @gallery_setup Mit einem Display
 @gallery_play Diashow starten
 @gallery_pause Diashow pausieren
+@ui.skip_content Zum Hauptinhalt springen
+@ui.code_example Codebeispiel
+@ui.script_unavailable Diese Funktion benötigt JavaScript. Lade die Seite neu oder kontaktiere den Support.
+@ui.retry Erneut versuchen
+@ui.status_unavailable Der aktuelle Status ist vorübergehend nicht verfügbar.
+@ui.checking_payment Wir prüfen deine Zahlung. Wenn du bereits bezahlt hast, prüfe den Status in Kürze erneut.
+@ui.confirm_payment Bestätige den jetzt fälligen Betrag: {amount}.
+@ui.price_changed Das Angebot hat sich geändert. Sende die Anfrage erneut, um den aktuellen Betrag zu prüfen und zu bestätigen.
+@ui.billing_duplicate_unknown Wir konnten das Ergebnis nicht bestätigen. Versuche es erneut oder prüfe zuerst deine Bestellungen und dein Guthaben.

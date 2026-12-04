@@ -468,3 +468,12 @@
 @gallery_setup 搭配显示器
 @gallery_play 播放图片
 @gallery_pause 暂停轮播
+@ui.skip_content 跳转到主要内容
+@ui.code_example 代码示例
+@ui.script_unavailable 此功能需要加载脚本。请刷新页面，或联系支持。
+@ui.retry 重试
+@ui.status_unavailable 暂时无法获取最新状态。
+@ui.checking_payment 正在确认付款。若已付款，请稍后重试查询。
+@ui.confirm_payment 确认本次应付金额：{amount}。
+@ui.price_changed 当前报价已变更。请再次提交以查看并确认最新金额。
+@ui.billing_duplicate_unknown 暂时无法确认操作结果。请重试当前操作，或先查看你的订单和余额。

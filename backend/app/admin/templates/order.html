@@ -64,18 +64,39 @@
 
 <div class="card">
   <h2>操作</h2>
+  {% set pending = approvals.get(o.no, []) %}
+  {% for approval in pending %}
+  <form class="card" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="{{ approval.action }}">
+    <input type="hidden" name="remark" value="{{ approval.details.remark }}">
+    <h3>待复核 · {{ '收款' if approval.action == 'mark_paid' else '退款' }} #{{ approval.id }}</h3>
+    {% if approval.action == 'refund' %}
+    <input type="hidden" name="refund_amount" value="{{ '%.2f' % (approval.details.amount / 100) }}">
+    <input type="hidden" name="refund_to" value="{{ approval.details.to }}">
+    <input type="hidden" name="refund_ref" value="{{ approval.details.ref }}">
+    <input type="hidden" name="end_rental" value="{{ '1' if approval.details.end_rental else '0' }}">
+    <p>{{ approval.details.amount|usd }} · {{ '退到余额' if approval.details.to == 'balance' else '原路退回' }}{% if approval.details.ref %} · {{ approval.details.ref }}{% endif %}{% if approval.details.end_rental %} · 调整租期{% endif %}</p>
+    {% endif %}
+    <p>{{ approval.details.remark }}</p>
+    {% if approval.submitted_by != me.id %}
+    {{ otp(me, verified) }}<button class="btn" type="submit">核对凭证并批准</button>
+    {% else %}<p class="sub">等待另一位财务操作人复核。</p>{% endif %}
+  </form>
+  {% endfor %}
   <div class="actions">
-    {% if o.status in ('unpaid', 'cancelled') %}
+    {% set financial = role_of(me) in ('owner', 'finance') %}
+    {% if financial and o.status in ('unpaid', 'cancelled') and not pending %}
     <form class="inline" method="post" data-confirm="只在确认已经收到这笔钱（例如线下转账）时使用。确认后会立即自动开通。继续？">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="mark_paid">
       <input type="text" name="remark" placeholder="核对依据：支付宝或链上交易号" required style="min-height: 34px; width: 220px">
-      {{ otp(me, verified) }}<button class="btn ghost" type="submit">手动确认收款</button></form>
+      {{ otp(me, verified) }}<button class="btn ghost" type="submit">提交收款确认</button></form>
     {% endif %}
     {% if o.status == 'unpaid' %}
     <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel">
       <button class="btn ghost" type="submit">取消订单</button></form>
     {% endif %}
-    {% if o.status in ('preorder', 'delivered') and refundable > 0 %}
+    {% if financial and o.status in ('preorder', 'delivered') and refundable > 0 and not pending %}
     <form method="post" style="width: 100%; margin-top: 8px" data-confirm="确定退款？退到余额会立即入账；原路退回请先在支付宝或钱包里完成退款。">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="refund">
       <h3 style="margin: 0 0 8px; font-size: 15px">退款 <span class="sub" style="font-weight: 400">· 还可退 {{ refundable|usd }}</span></h3>
@@ -92,7 +113,7 @@
           <label class="check"><input type="checkbox" name="end_rental" value="1">{% if o.kind == 'renew' %}扣回这次续费的 {{ o.months }} 个月{% else %}结束租用并回收机器{% endif %}</label>
           <div class="hint">全额退款时会自动{% if o.kind == 'renew' %}扣回月数{% else %}结束租用{% endif %}。部分退款（例如补偿）不勾选，机器照常使用。</div></div>
       </div>
-      {{ otp(me, verified) }}<button class="btn danger" type="submit">退款</button>
+      {{ otp(me, verified) }}<button class="btn danger" type="submit">提交退款申请</button>
     </form>
     {% endif %}
   </div>

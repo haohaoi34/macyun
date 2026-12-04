@@ -26,7 +26,7 @@ export DEBIAN_FRONTEND=noninteractive
 echo "== 系统更新与基础软件"
 apt-get update -q
 apt-get -y -q upgrade
-apt-get -y -q install ca-certificates curl gnupg ufw fail2ban unattended-upgrades python3 cron age rclone
+apt-get -y -q install ca-certificates curl gnupg ufw fail2ban unattended-upgrades python3 python3-pil nodejs cron age rclone
 
 echo "== Docker"
 if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then

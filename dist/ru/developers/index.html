@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" dir="ltr" data-lang="ru" data-langs="zh-cn zh-tw en ja ko es fr de pt ru">
+<html lang="ru" dir="ltr" data-lang="ru" data-langs="zh-cn zh-tw en ja ko es fr de pt ru" data-route="developers/">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -44,10 +44,11 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="pt_BR">
-<link rel="stylesheet" href="/assets/site.bf5e29639d.css">
+<link rel="stylesheet" href="/assets/site.8b11101b0f.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MacYun", "item": "https://macyun.top/ru/"}, {"@type": "ListItem", "position": 2, "name": "Поддержка", "item": "https://macyun.top/ru/support/"}, {"@type": "ListItem", "position": 3, "name": "Документация API", "item": "https://macyun.top/ru/developers/"}]}</script>
 </head>
 <body>
+<a class="skip-content" href="#main">К основному содержанию</a>
 <div id="app">
 <div>
 
@@ -70,7 +71,7 @@
 </div>
 </div>
 </nav>
-<main id="main">
+<main id="main" tabindex="-1">
 
 <header style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 64px">
 <p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">Разработчикам</p>
@@ -124,7 +125,7 @@
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
 <h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Аутентификация</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Передавайте ключ в заголовке <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Authorization</span> каждого запроса в формате <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Bearer ваш-ключ</span>:</p>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl https://macyun.top/api/v1/account \
+<pre tabindex="0" role="region" aria-label="Пример кода" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl https://macyun.top/api/v1/account \
   -H "Authorization: Bearer mcy_live_…"</code></pre>
 <ul style="margin-top: 20px; max-width: 760px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">
 <li>Ключ показывается один раз — при создании. Мы храним только его отпечаток, поэтому даже служба поддержки не может его увидеть.</li>
@@ -181,7 +182,7 @@
 <h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Заказ</h2>
 <h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Заказ Mac mini</h3>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Конфигурацию задайте через <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">sku</span> из <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /catalog</span> или передайте по отдельности <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">model</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">chip</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">cpu_cores</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gpu_cores</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">memory_gb</span> и <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">storage_gb</span>.</p>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl -X POST https://macyun.top/api/v1/orders \
+<pre tabindex="0" role="region" aria-label="Пример кода" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl -X POST https://macyun.top/api/v1/orders \
   -H "Authorization: Bearer $MACYUN_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: build-2026-12-03-001" \
@@ -193,7 +194,7 @@
     "reference": "job-1042"
   }'</code></pre>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Если машина есть в наличии, она сразу запускается, а ответ уже содержит данные для подключения:</p>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 201 Created
+<pre tabindex="0" role="region" aria-label="Пример кода" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 201 Created
 
 {
   "order": {
@@ -231,7 +232,7 @@
               "debt": {"amount": 0, "since": null, "due_at": null, "overdue": false}}
 }</code></pre>
 <h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Из Python</h3>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>import os, uuid, requests
+<pre tabindex="0" role="region" aria-label="Пример кода" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>import os, uuid, requests
 
 API = "https://macyun.top/api/v1"
 H = {"Authorization": "Bearer " + os.environ["MACYUN_KEY"]}
@@ -256,7 +257,7 @@ print(device["connection"]["ip"])</code></pre>
 <div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
 <h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Ошибки</h2>
 <p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">При ошибке возвращается соответствующий HTTP-статус и JSON: <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">error</span> — код, который удобно проверять в программе, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">message</span> — пояснение на английском.</p>
-<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 402 Payment Required
+<pre tabindex="0" role="region" aria-label="Пример кода" style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 402 Payment Required
 
 {
   "error": "insufficient_funds",
@@ -277,7 +278,7 @@ print(device["connection"]["ip"])</code></pre>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Арендовать</p><a href="/ru/mac-mini/">Mac mini</a><a href="/ru/mac-studio/">Mac Studio</a><a href="/ru/configure/mac-mini/">Конфигуратор</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Колокация</p><a href="/ru/hosting/">Колокация</a><a href="/ru/hosting/apply/">Заявка на колокацию</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Аккаунт</p><a href="/ru/account/">Мои устройства</a><a href="/ru/login/">Войти</a><a href="/ru/register/">Регистрация</a></div>
-<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Поддержка</p><a href="/ru/support/">Поддержка</a><a href="/ru/support/">Инструкции по подключению</a><a href="/ru/support/">Связаться с нами</a><a href="/ru/developers/">Документация API</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Поддержка</p><a href="/ru/support/">Поддержка</a><a href="/ru/support/">Инструкции по подключению</a><a href="/ru/support/">Связаться с нами</a><a href="mailto:support@macyun.top">support@macyun.top</a><a href="/ru/developers/">Документация API</a></div>
 <div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Правовая информация</p><a href="/ru/legal/terms/">Условия обслуживания</a><a href="/ru/legal/privacy/">Политика конфиденциальности</a><a href="/ru/legal/refund/">Правила возврата</a></div>
 </div>
 <p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">MacYun — независимый сервис аренды и размещения оборудования. Он не связан с компаниями Apple, OpenAI, Anthropic и Google, не одобрен и не спонсируется ими. Названия продуктов и товарные знаки принадлежат их владельцам.</p>
@@ -290,6 +291,6 @@ print(device["connection"]["ip"])</code></pre>
 
 </div>
 </div>
-<script src="/assets/site.8c767e20d9.js"></script>
+<script src="/assets/site.8f6890444b.js" defer></script>
 </body>
 </html>

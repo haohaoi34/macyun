@@ -17,7 +17,7 @@ CELL = 'padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align
 
 
 def code(text):
-    return '<pre style="%s"><code>%s</code></pre>' % (PRE, text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
+    return '<pre tabindex="0" role="region" aria-label="@@CODE_EXAMPLE@@" style="%s"><code>%s</code></pre>' % (PRE, text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
 
 
 def section(sid, title, inner, grey=False):

@@ -5,7 +5,7 @@ before the promised time runs out."""
 import logging
 from datetime import timedelta
 
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session as DB
 
 from . import fleet, mailer, notify, receipts, webhooks
@@ -13,6 +13,10 @@ from .config import settings
 from .models import AuditLog, Device, DiscountCode, Machine, Order, now
 
 log = logging.getLogger('macyun.fulfill')
+
+
+class FulfillmentError(ValueError):
+    pass
 
 
 def add_months(dt, months):
@@ -62,16 +66,22 @@ def on_paid(db: DB, order: Order, trade_no: str, raw: dict):
     """Called once per order when the payment gateway confirms it. Idempotent: the caller holds a row lock."""
     if order.status != 'unpaid':
         return False
+    discount = None
+    if order.discount_code:
+        discount = db.execute(select(DiscountCode).where(DiscountCode.code == order.discount_code)
+                              .with_for_update().execution_options(populate_existing=True)).scalar_one_or_none()
+    if order.kind == 'renew':
+        dev = db.execute(select(Device).where(Device.id == order.device_id).with_for_update()
+                         .execution_options(populate_existing=True)).scalar_one_or_none()
+        if dev is None or dev.user_id != order.user_id or dev.status not in ('active', 'expired') or not dev.machine_id:
+            raise FulfillmentError('cannot_renew')
     order.paid_at = now()
     order.trade_no = trade_no
     order.pay_raw = raw
     receipts.issue_order(db, order)
-    if order.discount_code:
-        d = db.execute(select(DiscountCode).where(DiscountCode.code == order.discount_code).with_for_update()).scalar_one_or_none()
-        if d:
-            d.used_count += 1
+    if discount:
+        discount.used_count += 1
     if order.kind == 'renew':
-        dev = order.device
         start = max(dev.ends_at or now(), now())
         dev.ends_at = add_months(start, order.months)
         dev.reminded_days = None                 # reminders start over for the new end date
@@ -111,7 +121,9 @@ def on_paid(db: DB, order: Order, trade_no: str, raw: dict):
 
 def serve_preorders(db: DB, limit=50):
     """Give newly available machines to waiting pre-orders, oldest first. Returns how many were delivered."""
-    waiting = db.execute(select(Order).where(Order.status == 'preorder').order_by(Order.paid_at).limit(limit)).scalars().all()
+    waiting = db.execute(select(Order).where(Order.status == 'preorder').order_by(Order.paid_at, Order.id)
+                         .limit(limit).with_for_update(skip_locked=True)
+                         .execution_options(populate_existing=True)).scalars().all()
     done = 0
     for order in waiting:
         dev = order.device
@@ -181,10 +193,8 @@ def manual_assign(db: DB, order: Order, machine: Machine, actor_id):
 def cancel_stale(db: DB):
     """Unpaid orders are cancelled after UNPAID_MINUTES."""
     cutoff = now() - timedelta(minutes=settings.unpaid_minutes)
-    rows = db.execute(select(Order).where(Order.status == 'unpaid', Order.created_at < cutoff)).scalars().all()
-    for o in rows:
-        o.status = 'cancelled'
-    return len(rows)
+    result = db.execute(update(Order).where(Order.status == 'unpaid', Order.created_at < cutoff).values(status='cancelled'))
+    return result.rowcount
 
 
 def release_machine(machine, status='recycle', db=None, reason='released', actor_id=None):
@@ -202,7 +212,8 @@ def expire(db: DB):
     """Mark devices past their end date as expired; after the retention period, release the machine for wiping."""
     t = now()
     n = 0
-    for d in db.execute(select(Device).where(Device.status == 'active', Device.ends_at < t)).scalars().all():
+    for d in db.execute(select(Device).where(Device.status == 'active', Device.ends_at < t)
+                        .with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalars().all():
         d.status = 'expired'
         d.reminded_days = 0
         fleet.lock(db, d.machine, 'expired')               # the agent closes remote access and replaces the UU code
@@ -215,7 +226,8 @@ def expire(db: DB):
             mailer.datetime_('zh-CN', d.ends_at + timedelta(days=settings.retention_days))))
         n += 1
     cutoff = t - timedelta(days=settings.retention_days)
-    for d in db.execute(select(Device).where(Device.status == 'expired', Device.ends_at < cutoff)).scalars().all():
+    for d in db.execute(select(Device).where(Device.status == 'expired', Device.ends_at < cutoff)
+                        .with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalars().all():
         d.status = 'released'
         release_machine(d.machine, db=db)   # wiped (or re-installed with the agent) before anyone else rents it
         db.add(AuditLog(action='released', target='device:%d' % d.id))

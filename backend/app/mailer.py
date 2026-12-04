@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import object_session
 
 from .config import settings
+from .mail_template import BRAND, SIGNATURE, render
 from .mail_texts import CNY, MONTHS, SIZE, T, USD, ZONE
 from .models import OutMail, now
 
@@ -125,8 +126,8 @@ def queue(db, to, subject, body, kind):
 def _compose(lang, key_body, **kw):
     t = T[lang]
     kw.setdefault('support', link(lang, 'support/'))
-    body = t[key_body].format(**kw)
-    return '%s\n\n%s\n\n—\nmacyun\n%s' % (t['hello'], body, t['footer'].format(**kw))
+    body = t[key_body].replace('macyun', BRAND).format(**kw)
+    return '%s\n\n%s%s%s\n%s' % (t['hello'].replace('macyun', BRAND), body, SIGNATURE, BRAND, t['footer'].format(**kw))
 
 
 def send_code(db, email, lang, purpose, code, minutes=10):
@@ -392,10 +393,13 @@ def wait(seconds):
 def _smtp():
     if settings.smtp_tls == 'ssl':
         s = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=20, context=ssl.create_default_context())
-    else:
+    elif settings.smtp_tls == 'starttls':
         s = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=20)
-        if settings.smtp_tls == 'starttls':
-            s.starttls(context=ssl.create_default_context())
+        s.starttls(context=ssl.create_default_context())
+    elif settings.dev_mode and settings.smtp_tls == 'none':
+        s = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=20)
+    else:
+        raise RuntimeError('Invalid SMTP_TLS configuration')
     if settings.smtp_user:
         s.login(settings.smtp_user, settings.smtp_password or '')
     return s
@@ -405,6 +409,18 @@ def scrub(m):
     """Verification codes are not kept in the database once the email has gone out."""
     m.subject = re.sub(r'\d{6}', '••••••', m.subject)
     m.body = '(verification code email, content removed after sending)'
+
+
+def _message(mail):
+    subject = re.sub(r'\bmacyun\b(?![.])', BRAND, mail.subject)
+    msg = EmailMessage()
+    msg['From'] = formataddr((BRAND, settings.smtp_from))
+    msg['To'] = mail.to
+    msg['Subject'] = subject
+    msg['Message-ID'] = make_msgid(domain=(settings.smtp_from or 'macyun.top').split('@')[-1])
+    msg.set_content(mail.body)
+    msg.add_alternative(render(subject, mail.body, mail.kind, settings.site_url), subtype='html')
+    return msg
 
 
 def deliver(db, limit=20):
@@ -421,13 +437,7 @@ def deliver(db, limit=20):
             if settings.smtp_host:
                 if conn is None:
                     conn = _smtp()
-                msg = EmailMessage()
-                msg['From'] = formataddr(('macyun', settings.smtp_from))
-                msg['To'] = m.to
-                msg['Subject'] = m.subject
-                msg['Message-ID'] = make_msgid(domain=(settings.smtp_from or 'macyun.top').split('@')[-1])
-                msg.set_content(m.body)
-                conn.send_message(msg)
+                conn.send_message(_message(m))
             else:
                 log.info('mail (not sent, no SMTP) to=%s subject=%s\n%s', m.to, m.subject, m.body)
             m.status, m.sent_at, m.error = 'sent', now(), None
