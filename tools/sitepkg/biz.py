@@ -241,8 +241,8 @@ def im(lang, wechat, telegram):
     if wechat:
         parts.append(wl + _esc(wechat))
     if telegram:
-        t = telegram.lstrip('@')
-        parts.append('%s<a href="https://t.me/%s" rel="noopener">@%s</a>' % (tl, _esc(t), _esc(t)))
+        url = 'https://t.me/' + _esc(telegram.lstrip('@'))
+        parts.append(f'{tl}<a href="{url}" rel="noopener">{url}</a>')
     return '<br>'.join(parts)
 
 

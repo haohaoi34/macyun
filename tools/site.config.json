@@ -14,7 +14,7 @@
 
     "support_email": "support@macyun.top",
     "wechat": "",
-    "telegram": "",
+    "telegram": "macyun666",
     "_联系方式": "support_email 必填。wechat 和 telegram 至少填一个；telegram 填用户名，不带 @ 也可以。",
 
     "support_hours": {"days": "daily", "from": "09:00", "to": "23:00", "utc_offset": 8},
