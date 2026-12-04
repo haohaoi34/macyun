@@ -12,15 +12,12 @@ L10 You must be at least 18 years old and have the authority to use the services
 L12 You are responsible for keeping your account and password secure. Anything done through your account is treated as done by you. If you believe someone else is using your account, contact us immediately.
 L13 3. Orders, prices and payment
 L14 The price is the amount shown on the order page and is paid in full, in advance, for the term you select. The monthly rent includes power and network costs; there are no separate charges for them.
-L15 We collect payment through third-party payment providers and currently accept Alipay and WeChat Pay. An order takes effect once payment succeeds.
+L15 We collect payment through third-party payment providers and currently accept Alipay and cryptocurrency (USDT). You can also pay from your account balance. An order takes effect once payment succeeds.
 L16 An order that is not paid within 30 minutes of being placed is cancelled automatically.
-L17 4. Setup and delivery
 L20 Please change the initial password the first time you sign in.
-L21 5. Renewal, expiry and your data
 L22 You can renew under My Devices at any time before the term ends.
 L23 If a term ends without renewal, access to the device stops and your data is kept for [retention days] days; renewing within that period restores access. After the retention period we erase the entire drive and reclaim the device, and the data cannot be recovered.
 L24 You are responsible for backing up the data on your device. We are not liable for the loss of data that was not backed up.
-L25 6. Acceptable use
 L26 You have administrator access to the device you rent or colocate and may install software and configure the system as you wish. You may not use the device for:
 L27 any activity that breaks applicable laws or regulations;
 L28 network attacks, port scanning, sending spam or distributing malware;
@@ -29,34 +26,25 @@ L30 subletting or reselling the device to a third party without our written cons
 L31 modifying the hardware, flashing firmware, or anything else that may damage the device.
 L32 You must comply with the licence terms of the operating system and software running on the device.
 L33 If you breach this section, we may suspend or terminate the service after notifying you. In serious cases, fees already paid are not refunded.
-L34 7. Network and availability
 L35 Each device uses a dedicated residential broadband line and a dedicated IP address. Actual speeds depend on the carrier's network; the bandwidth specification is the one shown on the order page or confirmed by our support team: [download / upload speed].
 L36 We do our best to keep devices online around the clock. We give advance notice of planned maintenance. If there is a power cut, a network outage or a hardware fault, we restore service as quickly as we can, and if the hardware cannot be repaired we replace it with a device of equivalent specification.
 L155 If a device is continuously unavailable for more than [outage threshold] for reasons within our control, we extend your term by twice the time it was unavailable; if you prefer, we instead refund the fees for that period, calculated per day.
-L38 8. Colocation
 L39 A colocated device remains your property at all times. Please back up your data and insure the shipment before sending it. Damage or loss in transit is handled between the carrier and the sender under the terms of carriage.
 L40 On receipt we inspect the device's exterior and check that it powers on, and we contact you first if anything looks wrong. The colocation term starts once the device is installed and the login details have been sent.
 L156 Colocation is billed monthly and includes broadband, a dedicated IP and power. When colocation ends, we ship the device back to the address you specify, at your expense.
 L42 If colocation fees are more than [grace period] days overdue, we may take the device offline and suspend the service until the balance is paid.
-L43 9. AI subscription setup
 L44 ChatGPT, Claude and Gemini subscriptions added to an order are provided by OpenAI, Anthropic and Google respectively. We only arrange activation and renewal on your behalf; we are not the provider of those services.
 L45 When using those services you must comply with the relevant provider's terms and usage policies. Features, usage limits, regional availability, and the suspension or termination of accounts are decided by the provider.
 L157 If a provider changes its prices, features or policies so that a subscription cannot continue, we will notify you and refund the unused part of the subscription fee and of any ban protection fee, prorated by day.
-L47 10. Privacy and boundaries
 L48 We do not view or record your screen, log your keystrokes or access the files on your device.
 L49 If maintenance requires signing in to your system, we ask for your consent first.
 L50 The Privacy Policy explains how we collect and use your account and order information.
-L51 11. Refunds
 L52 The conditions, amounts and procedure for refunds are set out in the Refund Policy.
-L53 12. Limitation of liability
 L54 To the extent permitted by law, we are not liable for indirect losses, loss of data or loss of profits arising from the use of, or inability to use, the services.
 L55 Our total liability to you is limited to the fees you have paid for the order concerned.
-L56 13. Changes and termination
 L57 We may update these terms. For significant changes we give advance notice on the website or by email. Continuing to use the services after a change takes effect means you accept the updated terms.
 L58 You may stop using the services and ask us to close your account at any time. We may stop providing the services to you if you seriously breach these terms.
-L59 14. Governing law and disputes
 L60 These terms are governed by [governing law]. The parties will first try to resolve any dispute arising from these terms amicably; failing that, the dispute will be submitted to [court or arbitration body].
-L61 15. Contact us
 L62 If you have any questions about these terms, contact us at [support email].
 L63 Privacy Policy.
 L64 This policy explains what information we collect, how we use it, and what we never do.
@@ -67,7 +55,7 @@ L68 Contact details: the WeChat ID or Telegram account you enter when ordering o
 L69 Order information: the configuration, term, amount, payment method and payment status;
 L70 Colocation information: device model and quantity, and the delivery address and phone number needed to return the device;
 L71 Technical information: the time, IP address and browser type when you sign in to this website, and the online status of your device.
-L72 Payments are processed by third-party payment providers. We receive only the payment result and transaction number; we do not obtain or store your Alipay, WeChat or bank card account details.
+L72 Payments are processed by third-party payment providers. We receive only the payment result and transaction number (for USDT, the on-chain transaction hash); we do not obtain or store your Alipay or bank card account details.
 L73 2. What we do not collect
 L74 The device you rent or colocate is entirely under your control. We do not view or record the screen, log keystrokes, read files on the device or monitor the programs you run.
 L75 Our staff sign in to your system only when you have asked for maintenance and given clear consent, and they do only what you asked for.
@@ -124,7 +112,7 @@ L126 6. AI subscriptions
 L127 If you cancel before an AI subscription is activated, you receive a full refund.
 L128 Once a subscription is activated, the fee for the current period has been paid to the provider and is not refundable; later months that were prepaid but not yet activated are refunded in full.
 L129 7. Refund method and timing
-L130 Refunds are returned through the original payment method. We initiate the refund within [processing time] of approving it; when it arrives depends on the payment provider.
+L130 Refunds are returned through the original payment method: Alipay orders to Alipay; orders paid from your account balance to your balance; and orders paid in USDT as USDT worth the US dollar amount paid, sent to an address you provide. We initiate the refund within [processing time] of approving it; when it arrives depends on the payment provider.
 L131 8. How to apply
 L132 Sign in, find the order under My Devices and open a ticket, or contact us at [support email] with your order number and the reason for the refund.
 L133 7. Cookies
@@ -138,11 +126,33 @@ L142 using it for model distillation, or bypassing the provider’s safety measu
 L143 any other use that breaks the provider’s usage policies;
 L144 any non-coding work, that is, any use unrelated to writing and debugging code.
 L146 Please provide a valid email address and contact details. Verification codes, setup notices and invoices are sent to the email address on your account.
-L147 Prices on this website are shown in US dollars. At checkout, the amount is converted into Chinese yuan (CNY) at the exchange rate shown on the order page at that time. Once an order has been created, the amount due no longer changes with the exchange rate.
+L147 Prices on this website are shown in US dollars. When you pay with Alipay, the amount is converted into Chinese yuan (CNY) at the exchange rate shown on the order page at that time; when you pay with USDT, you pay USDT worth the US dollar amount. Once an order has been created, the amount due no longer changes with the exchange rate.
 L148 Discount codes reduce the machine rent only and cannot be applied to AI subscriptions or ban protection. One discount code can be used per order. The validity period, eligible models, minimum term and number of uses of each code are as stated when the code is issued.
 L149 After payment, if the configuration you chose is in stock, the system assigns a device to you and sets it up immediately. If it is not in stock, the order becomes a pre-order and we complete setup within 72 hours of payment.
 L150 Once setup is complete, the IP address, SSH username and password, and the connection details for UU Remote (UU远程) and Sunlogin (向日葵) are shown under My Devices, and we also notify you by email. Delivery takes place when these details are shown under My Devices. The rental term starts on that day; time spent waiting for a pre-order does not count toward it.
 L151 We activate subscriptions directly on the device you rent, and you can follow their status under My Devices.
 L152 to send verification codes, setup notices, expiry reminders and invoices;
 L153 If a pre-order has not been set up within 72 hours of payment, you may keep waiting or request a full refund.
-L154 Refunds are calculated on the amount you actually paid in CNY. For orders that used a discount code, this is the amount paid after the discount.
+L154 Refunds are calculated on the amount you actually paid: in CNY for Alipay orders, and in US dollars for orders paid in USDT or from your balance. For orders that used a discount code, this is the amount paid after the discount.
+
+# balance, crypto payments, API (2026-12)
+L159 4. Account balance and credit line
+L160 You can add funds to your account. The balance is kept in US dollars and can be used for orders and renewals. It earns no interest and cannot be transferred to another account.
+L161 Depending on our relationship with you, we may grant your account a credit line. Within it, your balance can go below zero, so you can start machines first and pay afterwards. Whether to grant a credit line, and how large, is our decision, and we may change or withdraw it.
+L162 When your balance is below zero, you need to add funds to bring it back to zero by the date shown in your account. Until you do, the account cannot start new devices or renew existing ones; devices already running can be used until the end of their term, after which the section “Renewal, expiry and your data” applies.
+L163 If you close your account, any unused balance is handled under the Refund Policy; any outstanding debt must still be paid.
+L170 API access must be applied for separately and is granted once we approve it. We may decline an application, and we may suspend or revoke API access if we detect abuse, a security risk or a breach of these Terms.
+L171 Requests made with your API keys, including orders and renewals, are treated as your own actions, and the charges are deducted from your account balance. Keep your keys safe, and revoke a key at once if it may have leaked.
+L172 Use the API reasonably: keep to the rate limits in the API documentation, and do not use the API to disrupt the service or other customers.
+L164 5. Setup and delivery
+L165 6. Renewal, expiry and your data
+L166 7. Acceptable use
+L167 8. Network and availability
+L168 9. Colocation
+L169 10. AI subscription setup
+L173 12. Privacy and boundaries
+L174 13. Refunds
+L175 14. Limitation of liability
+L176 15. Changes and termination
+L177 16. Governing law and disputes
+L178 17. Contact us

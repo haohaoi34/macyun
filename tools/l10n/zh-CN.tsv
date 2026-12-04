@@ -97,7 +97,7 @@
 @faq.4.q 付款后多久可以用？
 @faq.4.a 有现货的配置，付款成功后系统会自动开通，连接信息马上显示在「我的设备」中，同时发邮件通知你。暂时没有现货的配置为预定，我们会在 72 小时内开通。
 @faq.5.q 支持哪些付款方式？
-@faq.5.a 支持支付宝和微信支付。付款页面会显示订单金额，确认后扫码或跳转支付即可。
+@faq.5.a 支持支付宝和加密货币（USDT），也可以先充值，再用账户余额付款。选好付款方式后会跳转到对应的付款页面，按页面提示完成付款即可。
 @faq.6.q AI 订阅是怎么开通的？
 @faq.6.a 下单时选好档位，订阅由我们直接在你租用的机器上开通，开通进度可以在「我的设备」里查看。订阅由对应的官方服务提供，使用时需遵守其用户条款。选了封号包赔的订阅，在订阅期内被封的，我们 48 小时内免费补一个同档位的新号。包赔只保障在本机上写代码的正常使用，在其他设备上登录、蒸馏、越狱（破甲）等违规用法，以及非代码工作，都不在包赔范围内。
 @faq.7.q 到期后数据怎么处理？
@@ -248,8 +248,11 @@
 @apply.sent_short 已提交
 @faq.10.q 折扣码怎么用？
 @faq.10.a 在下单页的订单摘要里填写折扣码，点「使用」就能看到优惠后的金额。折扣码只抵扣机器租金，不抵扣 AI 订阅和封号包赔，每个订单只能用一个。
-@faq.11.q 为什么用人民币付款？
-@faq.11.a 网站价格以美元标示，付款通过支付宝或微信支付，以人民币收取，所以会按下单页显示的汇率换算。下单后金额就不再变动。
+@faq.11.q 付款用什么货币结算？
+@faq.11.a 网站价格以美元标示。用支付宝付款时，按下单页显示的汇率换算成人民币收取；用 USDT 付款时，按美元金额支付等值的 USDT；账户余额也按美元扣款。下单后金额就不再变动。
+
+@faq.12.q 可以用程序自动开通机器吗？
+@faq.12.a 可以。在「我的设备」的 API 页面申请 API 权限，审核通过后创建密钥，你的程序就能查询配置和库存、从账户余额下单开通、续费，并读取连接信息。详细用法见 API 文档。
 
 # support tickets
 @acct.tab_tickets 工单
@@ -286,3 +289,171 @@
 @acct.sample_a1 查到原因了：机房上游线路今天上午有一段拥堵，现在已经恢复。麻烦你再测一下，如果还是慢，直接回复这个工单。
 @acct.sample_q2 ChatGPT Pro 登录时提示账户需要验证，能帮忙处理一下吗？
 @acct.sample_a2 已经在你的机器上重新完成验证，现在可以正常使用了。这个工单我们先关闭，有问题随时回复。
+
+# balance, crypto payments, API (2026-12)
+@order.pay_usdt 加密货币
+@order.pay_usdt_sub 用 USDT 付款，可选多条网络
+@order.pay_balance 账户余额
+@order.pay_balance_sub 可用 {n}
+@order.pay_usdt_line 用加密货币支付等值 {usd} 的 USDT
+@order.pay_balance_line 从账户余额扣除 {usd}
+@pay.usdt_line 用 USDT 按美元金额付款
+@pay.balance_line 从账户余额扣款
+@acct.tab_balance 余额
+@acct.tab_api API
+@acct.w_note_plain 下单和续费时选「账户余额」，就从这里扣款。
+@acct.w_note_credit 余额不够时，可以先用欠费额度开机。欠费需要在 {days} 天内充值补齐。
+@acct.w_debt 当前欠费 {amount}，请在 {date} 前充值补齐。
+@acct.w_overdue 欠费 {amount} 已超过补款期限（{date}）。补齐之前不能开通新机器或续费，正在使用的机器不受影响。
+@acct.w_topup 去付款
+@acct.w_topup_go 去付款 · {amount}
+@acct.w_note_alipay 支付宝按 1 美元 = {rate} 元换算成人民币付款。
+@acct.w_note_usdt 用 USDT 按美元金额等值付款，可以在收银台选择网络。
+@acct.w_custom 其他金额
+@acct.w_paid 充值已到账，余额已经更新。
+@acct.w_waiting 正在确认付款。到账后余额会自动更新，你可以先离开这个页面。
+@acct.w_dev 模拟付款（开发模式）
+@acct.k_topup 充值
+@acct.k_charge 扣款
+@acct.k_refund 退款
+@acct.k_adjust 调整
+@acct.t_order 订单 {no}
+@acct.more 显示更早的记录
+@acct.sample_adjust 网络故障补偿
+@acct.sample_key CI 构建服务器
+@acct.api_apply 提交申请
+@acct.api_rejected 上次的申请没有通过，补充说明后可以重新提交。
+@acct.api_review_note 审核说明：{note}
+@acct.vol_0 1–5 台
+@acct.vol_1 6–20 台
+@acct.vol_2 21–100 台
+@acct.vol_3 100 台以上
+@acct.scope_read 只读
+@acct.scope_read_sub 查询账户、配置、订单和设备，看不到机器密码
+@acct.scope_trade 交易
+@acct.scope_trade_sub 还能下单、续费，并读取连接信息
+@acct.key_meta 创建于 {created} · {used}
+@acct.key_used 最近使用 {time}，来自 {ip}
+@acct.key_unused 还没有使用过
+@acct.key_ips IP 白名单：{ips}
+@acct.key_any_ip 不限 IP
+@acct.key_create 创建密钥
+@acct.key_revoke 吊销
+@acct.key_revoke_confirm 吊销后，使用这个密钥的程序会立即无法调用。确定吊销吗？
+@acct.key_done 我已保存
+@acct.keys_left 还可以创建 {n} 个
+@acct.err_bad_amount 请输入 10 到 10,000 之间的整数金额（美元）。
+@acct.err_insufficient_funds 余额和可用额度不够支付这笔订单，请先充值，或换一种付款方式。
+@acct.err_account_overdue 账户欠费已逾期，充值补齐后才能开通新机器或续费。
+@acct.err_use_case_short 请把用途写得具体一些，至少 20 个字。
+@acct.err_already_applied 你已经提交过申请了，请等待审核结果。
+@acct.err_api_closed 暂时不接受新的 API 申请。
+@acct.err_api_suspended 你的 API 权限已停用，请联系客服。
+@acct.err_api_not_approved API 权限还没有开通。
+@acct.err_too_many_keys 有效密钥已经到上限，请先吊销不用的密钥。
+@acct.err_key_name 请给密钥起个名字。
+@acct.err_bad_ip IP 白名单里有无法识别的地址，请检查格式。
+@meta.developers.title API 文档：用程序开通云 Mac、续费与查询 – macyun
+@meta.developers.desc macyun API 让你的程序查询 Mac mini 和 Mac Studio 的配置与库存，从账户余额下单开通、续费，并读取连接信息。含认证、扣款规则、示例和错误码。
+@dev_auth 在每个请求的 <mono>Authorization</mono> 头里带上密钥，格式是 <mono>Bearer 你的密钥</mono>：
+@dev_base 所有接口都在 <mono>{api_base}</mono> 下，只接受 HTTPS。
+@dev_json 请求和响应都是 UTF-8 编码的 JSON。带请求体时加上 <mono>Content-Type: application/json</mono>。
+@dev_money 金额都以美元计，单位是美分，用整数表示：<mono>9990</mono> 就是 US$99.90。
+@dev_time 时间采用 ISO 8601 格式并带时区，例如 <mono>2026-12-03T08:14:05+00:00</mono>。
+@dev_page 列表按时间从新到旧排列。<mono>limit</mono> 控制每页条数（1–100，默认 20）；响应里 <mono>has_more</mono> 为 true 时，把最后一条的编号作为 <mono>starting_after</mono> 再请求，就能拿到下一页。
+@dev_rate 每个密钥每分钟最多 120 次请求，每个账户每分钟最多下单和续费 30 次。超出后返回 <mono>429</mono>，请按 <mono>Retry-After</mono> 头等待后重试。
+@dev_funds 余额加上可用的欠费额度不够时，返回 <mono>402 insufficient_funds</mono>：不扣款，也不生成订单。
+@dev_overdue 欠费超过期限后，下单和续费都会返回 <mono>402 account_overdue</mono>，充值补齐后自动恢复。正在使用的机器不受影响。
+@dev_preorder 愿意等到货的话，传 <mono>"allow_preorder": true</mono>：订单会先扣款并转为预定，72 小时内开通，开通后状态变成 <mono>delivered</mono>。
+@dev_idem 下单和续费请求必须带 <mono>Idempotency-Key</mono> 头（1–64 个字母、数字或 <mono>- _ . :</mono>）。每次新下单用一个新值，比如 UUID；网络超时后重试，用同一个值：会直接返回第一次的结果，不会重复扣款。同一个值用在不同的请求内容上，返回 <mono>409 idempotency_conflict</mono>；不带这个头，返回 <mono>400 missing_idempotency_key</mono>。
+@dev_order_body 用 <mono>sku</mono> 指定配置，可以在 <mono>GET /catalog</mono> 里查到。也可以分别传 <mono>model</mono>、<mono>chip</mono>、<mono>cpu_cores</mono>、<mono>gpu_cores</mono>、<mono>memory_gb</mono> 和 <mono>storage_gb</mono>。
+@dev_f_sku 配置编号，来自 <mono>GET /catalog</mono>。也可以不传 sku，改传 model、chip、cpu_cores、gpu_cores、memory_gb 和 storage_gb。
+@dev_f_months 租期：<mono>1</mono>、<mono>3</mono>、<mono>6</mono> 或 <mono>12</mono> 个月，租得越久折扣越多。
+@dev_f_ai AI 订阅，选填。每一项写 <mono>provider</mono>（<mono>gpt</mono>、<mono>claude</mono> 或 <mono>gemini</mono>）、<mono>tier</mono>（档位，从 1 开始）和 <mono>ban_protection</mono>（是否加封号包赔）。
+@dev_f_pre 没有现货时是否接受预定，默认 <mono>false</mono>：这时不下单、不扣款，返回 <mono>409 out_of_stock</mono>。
+@dev_errors 出错时返回对应的 HTTP 状态码和一个 JSON：<mono>error</mono> 是给程序判断用的错误码，<mono>message</mono> 是英文说明。
+
+# API docs for AI, stricter API (2026-12)
+@dev_ai_title 交给 AI 对接。
+@dev_ai_lead 不会写代码也没关系：把下面这份完整说明发给你的 AI 助手（ChatGPT、Claude、Gemini 等），告诉它你想做什么，它就能写出可以直接运行的对接程序。说明里写清了每个接口、每个错误码和必须遵守的规则，还附了一个拿来就能用的 Python 程序。
+@dev_ai_guide AI 对接说明（llms.txt）
+@dev_ai_spec 接口规范（OpenAPI）
+@dev_ai_prompt_label 可以直接复制给 AI 的一段话，把括号里的内容换成你要做的事：
+@dev_ai_prompt 请先完整阅读这份 macyun API 说明：{api_base}/llms.txt<br>然后用 Python 写一个程序：（例如：运行时输入客户编号，下单一台 Mac mini M4，租 1 个月，把 IP 和 SSH 密码打印出来）。API 密钥从环境变量 MACYUN_KEY 读取。严格遵守说明里「Rules your code must follow」的每一条。先用 "dry_run": true 试运行，把结果给我看过之后再真正下单。
+@dev_ai_note 说明是英文的，AI 读起来最准确，你用中文和它交流就行。让 AI 先用 <mono>"dry_run": true</mono> 试运行：价格、库存、余额都照常检查，但不扣款，也不占用机器。
+@dev_err_400 参数缺失、无效或者不认识（字段名写错也会报错，不会被悄悄忽略）。响应里的 <mono>fields</mono> 会指出是哪个字段。
+@dev_f_ref 你自己的编号，选填，比如你的客户编号或任务编号。之后可以用 <mono>GET /orders?reference=…</mono> 找到这个订单。
+@dev_f_dry 设为 <mono>true</mono> 时只检查、不下单：价格、库存、余额和欠费状态都照常检查，但不扣款，也不占用机器。
+
+# API docs for AI, stricter API (2026-12)
+@dev_err_discount 折扣码不能用在这个订单上：不存在、已过期、已用完，或者不满足使用条件。去掉折扣码再下单，或者换一个。
+@dev_err_405 这个路径不支持这种请求方法，请对照上面的接口表。
+@dev_err_unpaid 账户在网站上有太多未付款的订单。先在网站上付款或取消，再通过 API 下单。
+@dev_err_500 我们这边出了问题。几秒后用同一个 <mono>Idempotency-Key</mono> 重试同一个请求，不会重复扣款。
+
+# customer discounts (2026-12)
+@order.member_row 专属折扣
+@order.member_ai_row AI 订阅专属折扣
+
+# auto-renew (2026-12)
+@acct.autorenew_on 开启自动续费
+@acct.autorenew_off 关闭自动续费
+@acct.autorenew_note 自动续费已开启：到期前 2 天从账户余额续费 1 个月。余额不够时我们会发邮件提醒。
+
+# self-service, receipts, billing details, webhooks, bot check (2026-12-04)
+@acct.self_title 维护
+@acct.self_reboot 重启
+@acct.self_reset 重置系统
+@acct.self_reset_close 取消重置
+@acct.self_idle 卡住或连不上时，可以在这里自己重启这台 Mac。
+@acct.self_reboot_running 正在重启，大约 2 分钟后就能重新连接。
+@acct.self_reset_running 正在重置，大约需要 10 分钟。完成后连接密码会更新，我们也会发邮件通知你。
+@acct.self_done_reboot {time} 已重启。
+@acct.self_done_reset {time} 已重置，连接密码已更新。
+@acct.self_failed {time} 的操作没有完成。我们已经收到通知，会尽快处理。
+@acct.self_offline 这台 Mac 现在联系不上，我们已经收到通知。恢复后，离线的时间会自动补到你的租期里。
+@acct.self_unavailable 这台 Mac 暂时不支持自助重启和重置，需要时请提交工单。
+@acct.self_old 管理程序正在更新，请几分钟后再试。
+@acct.reset_warn 重置会删除这台 Mac 上你的用户账户，以及里面的全部文件和应用设置，换成一个全新的账户；登录密码和远程连接密码都会更换。删除后无法恢复，请先备份需要的文件。macOS 和预装的软件会保留。
+@acct.reset_erase 确认重置并删除全部数据
+@acct.reboot_confirm 现在重启这台 Mac？正在运行的程序会被关闭。
+@acct.comp_line {time}：离线约 {minutes} 分钟，已补偿 {hours} 小时租期。
+@acct.comp_manual {time}：已为你延长 {hours} 小时租期。
+@acct.receipt 收据
+@acct.bill_saved 开票信息已保存，之后开出的收据会使用新的信息。
+@acct.err_captcha_failed 人机验证没有通过，请重试。
+@acct.err_machine_offline 这台 Mac 现在联系不上，暂时不能操作。我们已经收到通知。
+@acct.err_job_running 上一次重启或重置还没完成，请稍等。
+@acct.err_locked 租期已结束，续费后才能操作。
+@acct.err_inactive 这台设备没有在使用中。
+@acct.err_no_agent 这台 Mac 不支持自助操作，请提交工单。
+@acct.err_agent_old 管理程序正在更新，请几分钟后再试。
+@acct.err_webhook_https_only Webhook 地址需要以 https:// 开头。
+@acct.err_webhook_bad_url 这个地址不能用作 Webhook。
+@acct.err_webhook_private_address Webhook 地址必须是公网地址，不能是内网或本机地址。
+@acct.err_webhook_unresolvable 这个域名解析不到，请检查地址。
+@acct.err_webhook_limit 最多只能添加 5 个地址，请先删除一个。
+@acct.wh_all 全部事件
+@acct.wh_all_sub 以后新增的事件也会推送
+@acct.wh_add 添加地址
+@acct.wh_test 发送测试
+@acct.wh_delete 删除
+@acct.wh_enable 重新启用
+@acct.wh_last_ok 最近一次成功送达：{time}
+@acct.wh_never 还没有成功送达过
+@acct.wh_fail 最近的错误：{error}
+@acct.wh_off 已停用：{why}
+@acct.wh_left 还可以添加 {n} 个地址
+@acct.wh_test_sent 已发送测试事件，几秒内到达。
+@acct.wh_delete_confirm 删除这个地址？之后的事件不会再推送给它。
+@acct.wh_secret_title 签名密钥
+@acct.wh_secret_note 这是唯一一次显示完整密钥，请现在复制保存。用它校验每个请求头里的 Macyun-Signature。
+@acct.ev_order_paid 订单付款成功
+@acct.ev_device_ready 机器已开通
+@acct.ev_device_renewed 续费到账
+@acct.ev_device_expiring 即将到期（7、3、1 天前）
+@acct.ev_device_expired 已到期
+@acct.ev_device_released 机器已收回
+@acct.ev_device_compensated 故障补偿
+@acct.ev_device_reset 重置完成
+@acct.ev_order_refunded 订单退款

@@ -1,0 +1,693 @@
+"""The public API, v1: for customers' own programs, with an API key instead of a browser sign-in.
+
+Authentication: 'Authorization: Bearer mcy_live_…'. A key works only while its owner's API access is approved and
+the account is active, and only from the key's allowed addresses when it has any. 'read' keys can look; 'trade' keys
+can also order and renew machines (paid from the account balance and credit line) and see connection details.
+
+Conventions: JSON in and out; money in integer US cents; times in ISO 8601 with offset; lists newest first with
+'limit' and 'starting_after'; errors as {"error": code, "message": text} with the HTTP status of the problem (and
+"fields" naming each wrong field). Unknown fields are refused, so a misspelt field never silently orders something
+else. Ordering and renewing need an 'Idempotency-Key' header: repeating a request with the same key returns the order
+the first attempt created instead of ordering again. "dry_run": true checks an order or renewal completely (price,
+stock, funds, account state) without charging anything.
+
+The full guide for people and for AI assistants: GET /api/v1/llms.txt; the machine-readable spec: GET /api/v1/openapi.json."""
+import hashlib
+import json
+import re
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session as DB
+
+import ipaddress
+
+from .. import billing, mailer, pricing, ratelimit
+from ..config import settings
+from ..db import get_db
+from ..models import ApiKey, BalanceTxn, Device, Order, User, now, spec_key
+from ..security import client_ip, unseal
+from .shop import SpecIn, create_order, priced, stock_counts
+from .wallet import hash_key
+
+router = APIRouter(prefix='/api/v1')
+
+MESSAGES = {
+    'missing_key': 'Send your API key in the Authorization header: "Bearer mcy_live_…".',
+    'invalid_key': 'This API key does not exist or has been revoked.',
+    'api_not_approved': 'API access for this account is not approved.',
+    'api_suspended': 'API access for this account is suspended. Contact support.',
+    'account_disabled': 'This account is disabled. Contact support.',
+    'ip_not_allowed': 'This API key cannot be used from your IP address.',
+    'insufficient_scope': 'This API key is read-only. Create a key with the "trade" scope to order or renew.',
+    'rate_limited': 'Too many requests. Wait a little and try again.',
+    'bad_request': 'The request body or a parameter is missing or invalid.',
+    'bad_idempotency_key': 'Idempotency-Key must be 1 to 64 characters: letters, digits, "-", "_", ".", ":".',
+    'idempotency_conflict': 'This Idempotency-Key was already used for a different request.',
+    'bad_sku': 'Unknown sku. Get valid values from GET /api/v1/catalog.',
+    'bad_model': 'Unknown model.', 'bad_chip': 'This chip is not available for this model.',
+    'bad_variant': 'This CPU/GPU combination is not available for this chip.', 'bad_memory': 'This memory size is not available.',
+    'bad_storage': 'This storage size is not available.', 'bad_term': 'months must be 1, 3, 6 or 12.', 'bad_ai': 'Unknown AI subscription tier.',
+    'out_of_stock': 'No machine with this configuration is free right now. Nothing was charged. Retry later, or set allow_preorder to true.',
+    'insufficient_funds': 'Balance plus credit line is less than the order total. Nothing was charged. Add funds and try again.',
+    'account_overdue': 'The account balance is past due. New orders and renewals are paused until it is repaid.',
+    'cannot_renew': 'This device cannot be renewed (it is pending, released or has no machine).',
+    'not_found': 'Not found. Check the path and the id or order number.',
+    'method_not_allowed': 'This path does not accept this HTTP method. See GET /api/v1/openapi.json.',
+    'missing_idempotency_key': 'Send an Idempotency-Key header (a new UUID for each new order or renewal; the same one when retrying).',
+    'bad_reference': 'reference must be 1 to 64 characters: letters, digits, "-", "_", ".", ":", "/", "#".',
+    'server_error': 'Something went wrong on our side. Nothing was charged unless GET /api/v1/orders shows the order. Retry with the same Idempotency-Key.',
+    'too_many_unpaid': 'Too many unpaid orders on this account.',
+    'discount_invalid': 'Unknown or inactive discount code.', 'discount_expired': 'This discount code has expired.',
+    'discount_used_up': 'This discount code has been used up.', 'discount_already_used': 'You have already used this discount code.',
+    'discount_min_months': 'This discount code needs a longer term.', 'discount_wrong_model': 'This discount code is for another model.',
+    'discount_new_only': 'This discount code is for new orders only.', 'discount_not_started': 'This discount code is not active yet.',
+    'inactive': 'This device is not running (it is pending, expired or released).',
+    'no_agent': 'This Mac is managed by hand: restart and reset are not available. Open a support ticket instead.',
+    'agent_old': 'The management agent on this Mac is being updated. Try again in a few minutes.',
+    'locked': 'Remote access to this Mac is closed (the rental expired). Renew it first.',
+    'machine_offline': 'The Mac is not reachable right now, so it cannot take the command. We are notified automatically; downtime is compensated.',
+    'job_running': 'A restart, reset or set-up is already in progress on this Mac. Wait until it finishes.',
+    'confirm_required': 'Resetting deletes every file on the Mac. Send {"confirm": "erase"} to go ahead.',
+    'webhook_https_only': 'Webhook URLs must start with https://.',
+    'webhook_bad_url': 'This is not a usable webhook URL.',
+    'webhook_private_address': 'Webhook URLs must point to a public address (not a private, loopback or link-local one).',
+    'webhook_unresolvable': 'The webhook host name does not resolve.',
+    'webhook_limit': 'An account can have at most 5 webhook endpoints. Delete one first.',
+}
+IDEM = re.compile(r'^[A-Za-z0-9_.:\-]{1,64}$')
+REF = re.compile(r'^[A-Za-z0-9_.:/#\-]{1,64}$')
+AI_KEYS = {'provider', 'tier', 'ban_protection'}
+
+
+def message(code):
+    return MESSAGES.get(code, 'Request failed.')
+
+
+class ApiError(HTTPException):
+    """An error that also names the fields that are wrong: {"error", "message", "fields": [{"field", "problem"}]}."""
+    def __init__(self, status, code, fields=None, headers=None):
+        super().__init__(status, code, headers=headers)
+        self.fields = fields
+
+
+def validation_fields(errors):
+    """FastAPI's validation errors, as {"field": "body.months", "problem": "..."} a person or an AI can act on."""
+    out = []
+    for e in errors[:20]:
+        loc = [str(x) for x in e.get('loc', ()) if x != 'body']
+        field = '.'.join(loc) or 'body'
+        t = e.get('type', '')
+        if t == 'extra_forbidden':
+            problem = 'unknown field: check the spelling against GET /api/v1/openapi.json'
+        elif t == 'missing':
+            problem = 'required'
+        elif t == 'json_invalid':
+            field, problem = 'body', 'not valid JSON'
+        else:
+            problem = str(e.get('msg', 'invalid'))[:200]
+        out.append({'field': field, 'problem': problem})
+    return out
+
+
+# ---------- authentication ----------
+
+def ip_ok(k: ApiKey, ip):
+    if not k.allowed_ips:
+        return True
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr in ipaddress.ip_network(n, strict=False) for n in k.allowed_ips.split(',') if n)
+
+
+def api_key(request: Request, db: DB = Depends(get_db)) -> ApiKey:
+    """The API key of this request. Browser cookies are never looked at here, so a signed-in browser cannot be made
+    to call this API (no CSRF)."""
+    auth = request.headers.get('authorization') or ''
+    scheme, _, token = auth.partition(' ')
+    token = token.strip()
+    if scheme.lower() != 'bearer' or not token:
+        raise HTTPException(401, 'missing_key', headers={'WWW-Authenticate': 'Bearer'})
+    ip = client_ip(request)
+    ratelimit.hit('v1:ip:' + ratelimit.ip_key(ip), 600, 60)                      # guessing keys from one address
+    k = db.execute(select(ApiKey).where(ApiKey.key_hash == hash_key(token))).scalar_one_or_none()
+    if not k or k.revoked_at:
+        raise HTTPException(401, 'invalid_key', headers={'WWW-Authenticate': 'Bearer'})
+    u = k.user
+    if u.status != 'active':
+        raise HTTPException(403, 'account_disabled')
+    if u.api_access == 'suspended':
+        raise HTTPException(403, 'api_suspended')
+    if u.api_access != 'approved':
+        raise HTTPException(403, 'api_not_approved')
+    if not ip_ok(k, ip):
+        raise HTTPException(403, 'ip_not_allowed')
+    try:
+        ratelimit.hit('v1:key:%d' % k.id, 120, 60)
+    except HTTPException:
+        raise HTTPException(429, 'rate_limited', headers={'Retry-After': '30'})
+    t = now()
+    if not k.last_used_at or (t - k.last_used_at).total_seconds() > 60 or k.last_used_ip != ip:
+        k.last_used_at, k.last_used_ip = t, ip
+        db.commit()
+    request.state.api_key = k
+    return k
+
+
+def trade_key(k: ApiKey = Depends(api_key)) -> ApiKey:
+    if k.scope != 'trade':
+        raise HTTPException(403, 'insufficient_scope')
+    try:
+        ratelimit.hit('v1:trade:%d' % k.user_id, 30, 60)
+    except HTTPException:
+        raise HTTPException(429, 'rate_limited', headers={'Retry-After': '30'})
+    return k
+
+
+# ---------- serialisation ----------
+
+def iso(dt):
+    return dt.isoformat() if dt else None
+
+
+def _slug(s):
+    return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
+
+
+def sku(model, chip, cpu, gpu, memory_gb, storage_gb):
+    return '%s_%s_%dc%dg_%dgb_%dgb' % (_slug(model), _slug(chip), cpu, gpu, memory_gb, storage_gb)
+
+
+def spec_json(x):
+    return {'sku': sku(x.model, x.chip, x.cpu, x.gpu, x.memory_gb, x.storage_gb), 'model': x.model, 'chip': x.chip, 'cpu_cores': x.cpu,
+            'gpu_cores': x.gpu, 'memory_gb': x.memory_gb, 'storage_gb': x.storage_gb}
+
+
+def ai_json(items):
+    return [{'provider': a.get('provider'), 'tier': a.get('tier'), 'name': ('%s %s' % (a.get('brand') or '', a.get('name') or '')).strip(),
+             'ban_protection': bool(a.get('guard')), **({'status': a['status']} if 'status' in a else {})} for a in items or []]
+
+
+def order_json(o: Order):
+    return {'no': o.no, 'reference': o.reference, 'type': o.kind, 'status': o.status, 'spec': spec_json(o), 'months': o.months, 'ai': ai_json(o.ai),
+            'amounts': {'currency': 'USD', 'machine_monthly': o.machine_monthly, 'rent': o.rent, 'ai_monthly': o.ai_monthly,
+                        'discount': o.discount, 'ai_discount': o.ai_discount or 0, 'total': o.total},
+            'discount_code': o.discount_code, 'pay_method': o.pay_method, 'device_id': o.device_id, 'created_at': iso(o.created_at),
+            'paid_at': iso(o.paid_at), 'delivered_at': iso(o.delivered_at), 'preorder_deadline': iso(o.deadline_at) if o.status == 'preorder' else None}
+
+
+def device_json(d: Device, secrets_ok):
+    j = {'id': d.id, 'status': d.status, 'spec': spec_json(d), 'ai': ai_json(d.ai), 'order_no': d.order.no if d.order else None,
+         'starts_at': iso(d.starts_at), 'ends_at': iso(d.ends_at), 'connection': None}
+    if d.status == 'active' and d.machine:
+        m = d.machine
+        c = {'ip': m.ip, 'ssh_user': m.ssh_user, 'uu_code': m.uu_code, 'sunlogin_id': m.sunlogin_id}
+        if secrets_ok:
+            c.update(ssh_password=unseal(m.ssh_password) or None, uu_password=unseal(m.uu_password) or None,
+                     sunlogin_code=unseal(m.sunlogin_code) or None)
+        j['connection'] = c
+    return j
+
+
+def account_json(db: DB, u: User):
+    s = billing.state(db, u)
+    return {'email': u.email, 'currency': 'USD', 'balance': s['balance'], 'credit_limit': s['credit_limit'], 'available': s['available'],
+            'debt': {'amount': s['debt'], 'since': iso(s['debt_since']), 'due_at': iso(s['due_at']), 'overdue': s['overdue']}}
+
+
+def txn_json(t: BalanceTxn):
+    return {'id': t.id, 'type': t.kind, 'amount': t.amount, 'balance_after': t.balance_after, 'order_no': t.order.no if t.order else None,
+            'note': t.note, 'created_at': iso(t.created_at)}
+
+
+# ---------- endpoints ----------
+
+@router.get('/account')
+def account(k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    return account_json(db, k.user)
+
+
+@router.get('/catalog')
+def catalog(model: str = '', in_stock: bool = False, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    stock = stock_counts(db)
+    cat = pricing.catalog()
+    items = []
+    for s in pricing.all_specs():
+        if model and s[0].lower() != model.lower():
+            continue
+        free = stock.get(spec_key(*s), 0)
+        if in_stock and not free:
+            continue
+        items.append({'sku': sku(*s), 'model': s[0], 'chip': s[1], 'cpu_cores': s[2], 'gpu_cores': s[3], 'memory_gb': s[4], 'storage_gb': s[5],
+                      'monthly': pricing.machine_monthly(*s), 'in_stock': free})
+    terms = [{'months': t[0], 'rent_multiplier': t[1]} for t in cat['terms']]
+    ai = [{'provider': p, 'tier': i + 1, 'name': '%s %s' % (t['brand'], t['name']), 'monthly': t['price'], 'ban_protection_monthly': t['guard']}
+          for p, tiers in cat['ai'].items() for i, t in enumerate(tiers)]
+    return {'currency': 'USD', 'terms': terms, 'ai': ai, 'machines': items, 'preorder_hours': settings.preorder_hours}
+
+
+class SpecV1(BaseModel):
+    model_config = ConfigDict(extra='forbid')     # a misspelt field is an error, never silently ignored
+    sku: str = ''
+    model: str = ''
+    chip: str = ''
+    cpu_cores: int = 0
+    gpu_cores: int = 0
+    memory_gb: int = 0
+    storage_gb: int = 0
+    months: int = 1
+    ai: list[dict] = Field(default_factory=list)          # [{"provider": "claude", "tier": 1, "ban_protection": false}]
+    discount_code: str = ''
+
+
+def to_spec(b: SpecV1):
+    if b.sku:
+        hit = next((s for s in pricing.all_specs() if sku(*s) == b.sku.strip().lower()), None)
+        if not hit:
+            raise HTTPException(400, 'bad_sku')
+        model, chip, cpu, gpu, mem, ssd = hit
+    else:
+        model, chip, cpu, gpu, mem, ssd = b.model, b.chip, b.cpu_cores, b.gpu_cores, b.memory_gb, b.storage_gb
+    ai = {}
+    for i, a in enumerate(b.ai or []):
+        extra = sorted(set(a) - AI_KEYS) if isinstance(a, dict) else []
+        if extra:
+            raise ApiError(400, 'bad_request', fields=[{'field': 'ai[%d].%s' % (i, k), 'problem': 'unknown field: check the spelling '
+                                                        '(allowed: provider, tier, ban_protection)'} for k in extra])
+        if (not isinstance(a, dict) or a.get('provider') not in ('gpt', 'claude', 'gemini') or a.get('provider') in ai
+                or isinstance(a.get('tier'), bool) or not isinstance(a.get('tier'), int) or not isinstance(a.get('ban_protection', False), bool)):
+            raise HTTPException(400, 'bad_ai')
+        ai[a['provider']] = {'tier': a['tier'], 'guard': a.get('ban_protection', False)}
+    if len(b.discount_code) > 40:
+        raise HTTPException(400, 'discount_invalid')
+    return SpecIn(model=model, chip=chip, cpu=cpu, gpu=gpu, memory_gb=mem, storage_gb=ssd, months=b.months, ai=ai, code=b.discount_code)
+
+
+def code_attempt(k: ApiKey, s):
+    if s.code.strip():
+        try:
+            ratelimit.hit('v1:code:%d' % k.user_id, 30, 600)        # guessing discount codes
+        except HTTPException:
+            raise HTTPException(429, 'rate_limited', headers={'Retry-After': '600'})
+
+
+@router.post('/quote')
+def quote(body: SpecV1, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    s = to_spec(body)
+    code_attempt(k, s)
+    q, d, _ = priced(db, s, k.user, strict=bool(s.code))
+    free = stock_counts(db).get(spec_key(s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb), 0)
+    return {'spec': {'sku': sku(s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb), 'model': s.model, 'chip': s.chip,
+                     'cpu_cores': s.cpu, 'gpu_cores': s.gpu, 'memory_gb': s.memory_gb, 'storage_gb': s.storage_gb},
+            'months': s.months, 'in_stock': free,
+            'amounts': {'currency': 'USD', 'machine_monthly': q['machine_monthly'], 'rent': q['rent'], 'ai_monthly': q['ai_monthly'],
+                        'discount': q['discount'], 'ai_discount': q['ai_discount'], 'total': q['total']},
+            'account': account_json(db, k.user)}
+
+
+class OrderV1(SpecV1):
+    allow_preorder: bool = False
+    note: str = Field('', max_length=1000)
+    reference: str | None = None                  # your own id for this order: your customer, your job
+    dry_run: bool = False                         # check everything, charge nothing
+
+
+def clean_reference(value):
+    if value is None or value == '':
+        return None
+    if not REF.match(value):
+        raise HTTPException(400, 'bad_reference')
+    return value
+
+
+def request_hash(**parts):
+    """A fingerprint of what was asked for, so the same Idempotency-Key with a different request is refused."""
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def spec_parts(s):
+    return {'spec': [s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb], 'months': s.months,
+            'ai': sorted([p, v.get('tier'), bool(v.get('guard'))] for p, v in (s.ai or {}).items()), 'code': (s.code or '').strip().upper()}
+
+
+def dry_run_result(db: DB, k: ApiKey, s, kind, allow_preorder=True, device=None):
+    """What placing this order or renewal would do, checked the same way, without changing anything. Errors are the
+    same as for the real request (402 insufficient_funds, 409 out_of_stock, 402 account_overdue, 400 ...)."""
+    u = k.user
+    if billing.overdue(db, u):
+        raise HTTPException(402, 'account_overdue')
+    q, d, _ = priced(db, s, u, kind=kind, strict=True)
+    free = stock_counts(db).get(spec_key(s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb), 0)
+    if kind == 'new' and not free and not allow_preorder:
+        raise HTTPException(409, 'out_of_stock')
+    if u.balance + u.credit_limit < q['total']:
+        raise HTTPException(402, 'insufficient_funds')
+    return {'dry_run': True, 'type': kind, 'device_id': device.id if device else None,
+            'spec': spec_json(SimpleSpec(s)), 'months': s.months, 'in_stock': free,
+            'would_be': 'delivered' if kind == 'renew' or free else 'preorder',
+            'amounts': {'currency': 'USD', 'machine_monthly': q['machine_monthly'], 'rent': q['rent'], 'ai_monthly': q['ai_monthly'],
+                        'discount': q['discount'], 'ai_discount': q['ai_discount'], 'total': q['total']},
+            'balance_after': u.balance - q['total'], 'account': account_json(db, u)}
+
+
+class SimpleSpec:
+    def __init__(self, s):
+        self.model, self.chip, self.cpu, self.gpu, self.memory_gb, self.storage_gb = s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb
+
+
+def idem_key(value, required=True):
+    if value is None or not value.strip():
+        if required:
+            raise HTTPException(400, 'missing_idempotency_key')
+        return None
+    value = value.strip()
+    if not IDEM.match(value):
+        raise HTTPException(400, 'bad_idempotency_key')
+    return value
+
+
+def replay(db: DB, user_id, key):
+    return db.execute(select(Order).where(Order.user_id == user_id, Order.idempotency_key == key)).scalar_one_or_none() if key else None
+
+
+def placed(db: DB, o: Order, secrets_ok, response: Response, status):
+    response.status_code = status
+    return {'order': order_json(o), 'device': device_json(o.device, secrets_ok) if o.device else None, 'account': account_json(db, o.user)}
+
+
+def _same(o: Order, s, kind, h, device_id=None):
+    if o.idempotency_hash:
+        return o.idempotency_hash == h
+    return (o.kind == kind and o.months == s.months and (o.model, o.chip, o.cpu, o.gpu, o.memory_gb, o.storage_gb) ==
+            (s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb) and (device_id is None or o.device_id == device_id))
+
+
+@router.post('/orders')
+def place_order(body: OrderV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(trade_key),
+                db: DB = Depends(get_db)):
+    s = to_spec(body)
+    ref = clean_reference(body.reference)
+    if body.dry_run:
+        idem_key(idempotency_key, required=False)
+        code_attempt(k, s)
+        return dry_run_result(db, k, s, 'new', allow_preorder=body.allow_preorder)
+    key = idem_key(idempotency_key)
+    h = request_hash(kind='new', allow_preorder=body.allow_preorder, note=body.note, reference=ref, **spec_parts(s))
+    old = replay(db, k.user_id, key)
+    if not old:
+        code_attempt(k, s)
+    if old:
+        if not _same(old, s, 'new', h):
+            raise HTTPException(409, 'idempotency_conflict')
+        return placed(db, old, True, response, 200)
+    try:
+        o, _ = create_order(db, k.user, s, 'new', 'balance', k.user.lang, note=body.note, api_key=k, idem=key,
+                            allow_preorder=body.allow_preorder)
+        o.idempotency_hash, o.reference = h, ref
+        db.commit()
+    except IntegrityError:                    # the same Idempotency-Key arrived twice at the same moment
+        db.rollback()
+        old = replay(db, k.user_id, key)
+        if not old:
+            raise
+        return placed(db, old, True, response, 200)
+    mailer.kick()
+    return placed(db, o, True, response, 201)
+
+
+def page(q, limit):
+    return max(1, min(100, limit))              # 1 to 100 items, default 20
+
+
+@router.get('/orders')
+def list_orders(limit: int = Query(20), starting_after: str = '', reference: str = '', status: str = '', k: ApiKey = Depends(api_key),
+                db: DB = Depends(get_db)):
+    q = select(Order).where(Order.user_id == k.user_id)
+    if reference:
+        q = q.where(Order.reference == clean_reference(reference))
+    if status:
+        q = q.where(Order.status == status)
+    if starting_after:
+        ref = db.execute(select(Order.id).where(Order.user_id == k.user_id, Order.no == starting_after)).scalar_one_or_none()
+        if ref is None:
+            raise HTTPException(400, 'bad_request')
+        q = q.where(Order.id < ref)
+    n = page(q, limit)
+    rows = db.execute(q.order_by(Order.id.desc()).limit(n + 1)).scalars().all()
+    return {'data': [order_json(o) for o in rows[:n]], 'has_more': len(rows) > n}
+
+
+@router.get('/orders/{no}')
+def get_order(no: str, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    o = db.execute(select(Order).where(Order.user_id == k.user_id, Order.no == no)).scalar_one_or_none()
+    if not o:
+        raise HTTPException(404, 'not_found')
+    return {'order': order_json(o), 'device': device_json(o.device, k.scope == 'trade') if o.device else None}
+
+
+@router.get('/devices')
+def list_devices(status: str = '', k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    q = select(Device).where(Device.user_id == k.user_id, Device.status != 'released')
+    if status:
+        q = q.where(Device.status == status)
+    rows = db.execute(q.order_by(Device.id.desc())).scalars().all()
+    return {'data': [device_json(d, k.scope == 'trade') for d in rows]}
+
+
+def my_device(db: DB, k: ApiKey, device_id):
+    d = db.execute(select(Device).where(Device.id == device_id, Device.user_id == k.user_id)).scalar_one_or_none()
+    if not d:
+        raise HTTPException(404, 'not_found')
+    return d
+
+
+@router.get('/devices/{device_id}')
+def get_device(device_id: int, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    return device_json(my_device(db, k, device_id), k.scope == 'trade')
+
+
+class RenewV1(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    months: int = 1
+    discount_code: str = ''
+    reference: str | None = None
+    dry_run: bool = False
+
+
+@router.post('/devices/{device_id}/renew')
+def renew(device_id: int, body: RenewV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(trade_key),
+          db: DB = Depends(get_db)):
+    d = my_device(db, k, device_id)
+    ref = clean_reference(body.reference)
+    ai = {a['provider']: {'tier': a.get('tier'), 'guard': a.get('guard')} for a in d.ai or [] if a.get('tier')}
+    s = SpecIn(model=d.model, chip=d.chip, cpu=d.cpu, gpu=d.gpu, memory_gb=d.memory_gb, storage_gb=d.storage_gb, months=body.months,
+               ai=ai, code=body.discount_code)
+    if body.dry_run:
+        idem_key(idempotency_key, required=False)
+        if d.status not in ('active', 'expired') or not d.machine_id:
+            raise HTTPException(409, 'cannot_renew')
+        code_attempt(k, s)
+        return dry_run_result(db, k, s, 'renew', device=d)
+    key = idem_key(idempotency_key)
+    h = request_hash(kind='renew', device=d.id, reference=ref, **spec_parts(s))
+    old = replay(db, k.user_id, key)
+    if not old:
+        code_attempt(k, s)
+    if old:
+        if not _same(old, s, 'renew', h, d.id):
+            raise HTTPException(409, 'idempotency_conflict')
+        return placed(db, old, True, response, 200)
+    if d.status not in ('active', 'expired') or not d.machine_id:
+        raise HTTPException(409, 'cannot_renew')
+    try:
+        o, _ = create_order(db, k.user, s, 'renew', 'balance', k.user.lang, device=d, api_key=k, idem=key)
+        o.idempotency_hash, o.reference = h, ref
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        old = replay(db, k.user_id, key)
+        if not old:
+            raise
+        return placed(db, old, True, response, 200)
+    mailer.kick()
+    return placed(db, o, True, response, 201)
+
+
+@router.post('/devices/{device_id}/reboot')
+def reboot(device_id: int, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+    """Restart the Mac (about 2 minutes). Rate-limited to 5 per hour per device."""
+    from .account import start_job
+    d = db.execute(select(Device).where(Device.id == device_id, Device.user_id == k.user_id).with_for_update()).scalar_one_or_none()
+    if not d:
+        raise HTTPException(404, 'not_found')
+    ratelimit.hit('reboot:device:%d' % d.id, 5, 3600)
+    start_job(db, d, 'reboot', k.user_id)
+    db.commit()
+    return {'ok': True, 'device': device_json(d, k.scope == 'trade')}
+
+
+class ResetV1(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    confirm: str = ''
+
+
+@router.post('/devices/{device_id}/reset')
+def reset(device_id: int, body: ResetV1, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+    """Delete the user account on the Mac with every file in it and create a fresh one with new passwords (about 10
+    minutes; the device.reset webhook says when). Rate-limited to 2 per day per device."""
+    from .account import start_job
+    if body.confirm != 'erase':
+        raise HTTPException(400, 'confirm_required')
+    d = db.execute(select(Device).where(Device.id == device_id, Device.user_id == k.user_id).with_for_update()).scalar_one_or_none()
+    if not d:
+        raise HTTPException(404, 'not_found')
+    ratelimit.hit('reset:device:%d' % d.id, 2, 86400)
+    start_job(db, d, 'reset', k.user_id)
+    db.commit()
+    return {'ok': True, 'device': device_json(d, k.scope == 'trade')}
+
+
+# ---------- webhooks ----------
+
+class WebhookV1(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    url: str = Field(max_length=500)
+    events: list[str] = Field(default_factory=list, max_length=20)
+
+
+def _hook(db: DB, k: ApiKey, hid):
+    from ..models import Webhook
+    w = db.execute(select(Webhook).where(Webhook.id == hid, Webhook.user_id == k.user_id)).scalar_one_or_none()
+    if not w:
+        raise HTTPException(404, 'not_found')
+    return w
+
+
+@router.get('/webhooks')
+def list_webhooks(k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    from .. import webhooks
+    from ..models import Webhook
+    rows = db.execute(select(Webhook).where(Webhook.user_id == k.user_id).order_by(Webhook.id)).scalars().all()
+    return {'data': [webhooks.json_of(w) for w in rows], 'events': list(webhooks.EVENTS)}
+
+
+@router.post('/webhooks', status_code=201)
+def create_webhook(body: WebhookV1, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+    """The answer includes the signing secret; it is never shown again."""
+    from .. import webhooks
+    ratelimit.hit('webhook:user:%d' % k.user_id, 20, 3600)
+    try:
+        w, secret = webhooks.create(db, k.user, body.url, body.events)
+    except webhooks.WebhookError as e:
+        raise HTTPException(400, str(e))
+    db.commit()
+    return dict(webhooks.json_of(w), secret=secret)
+
+
+@router.delete('/webhooks/{hid}')
+def delete_webhook(hid: int, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+    from ..models import AuditLog
+    w = _hook(db, k, hid)
+    db.add(AuditLog(actor_id=k.user_id, action='webhook_delete', target='webhook:%d' % w.id, detail=w.url[:200]))
+    db.delete(w)
+    db.commit()
+    return {'ok': True}
+
+
+@router.post('/webhooks/{hid}/test')
+def test_webhook(hid: int, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+    from .. import webhooks
+    ratelimit.hit('webhook-test:user:%d' % k.user_id, 10, 600)
+    w = _hook(db, k, hid)
+    if not w.enabled:
+        w.enabled, w.disabled_reason, w.fails = True, None, 0
+    eid = webhooks.test(db, w)
+    db.commit()
+    mailer.kick()
+    return {'ok': True, 'event_id': eid}
+
+
+@router.get('/webhooks/{hid}/deliveries')
+def webhook_deliveries(hid: int, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    from .. import webhooks
+    return {'data': webhooks.deliveries_of(db, _hook(db, k, hid), 50)}
+
+
+@router.get('/transactions')
+def transactions(limit: int = Query(20), starting_after: int = 0, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    q = select(BalanceTxn).where(BalanceTxn.user_id == k.user_id)
+    if starting_after:
+        q = q.where(BalanceTxn.id < starting_after)
+    n = page(q, limit)
+    rows = db.execute(q.order_by(BalanceTxn.id.desc()).limit(n + 1)).scalars().all()
+    return {'data': [txn_json(t) for t in rows[:n]], 'has_more': len(rows) > n}
+
+
+# ---------- documentation: the AI guide and the OpenAPI spec (no key needed) ----------
+
+_docs = {}
+
+
+def guide_text():
+    """llms.md with this site's addresses filled in (the website copies the same file to /developers/llms.txt)."""
+    if 'guide' not in _docs:
+        import os
+        raw = open(os.path.join(os.path.dirname(__file__), 'llms.md'), encoding='utf-8').read()
+        _docs['guide'] = raw.replace('{base}', settings.site_url + '/api/v1').replace('{site}', settings.site_url)
+    return _docs['guide']
+
+
+def openapi_spec():
+    """OpenAPI 3.1 for the v1 endpoints: request bodies, parameters and headers come from the code above, response
+    shapes from v1_schema (which tests check against real responses)."""
+    if 'openapi' in _docs:
+        return _docs['openapi']
+    from fastapi.openapi.utils import get_openapi
+    from . import v1_schema as S
+    spec = get_openapi(title='macyun API', version='1.0.0', routes=[r for r in router.routes if getattr(r, 'include_in_schema', True)],
+                       description='Order, renew and manage rented Mac mini and Mac Studio machines. The complete guide, written '
+                                   'for people and AI assistants: ' + settings.site_url + '/api/v1/llms.txt',
+                       servers=[{'url': settings.site_url}])
+    comps = spec.setdefault('components', {})
+    schemas = comps.setdefault('schemas', {})
+    for m in S.MODELS:
+        js = m.model_json_schema(ref_template='#/components/schemas/{model}')
+        for name, sub in js.pop('$defs', {}).items():
+            schemas[name] = sub
+        schemas[m.__name__] = js
+    comps['securitySchemes'] = {'apiKey': {'type': 'http', 'scheme': 'bearer', 'description': 'An API key: mcy_live_…'}}
+    spec['security'] = [{'apiKey': []}]
+    err = {'description': 'Error: see the "error" code', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/Error'}}}}
+    for (method, path), (status, model, summary) in S.RESPONSES.items():
+        op = spec['paths'][path][method]
+        op['summary'] = summary
+        op['responses'] = {str(status): {'description': 'OK', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/' + model.__name__}}}}}
+        if method == 'post' and path in ('/api/v1/orders', '/api/v1/devices/{device_id}/renew'):
+            op['responses']['200'] = {'description': 'A repeat of an earlier request with the same Idempotency-Key, or a dry_run',
+                                      'content': {'application/json': {'schema': {'oneOf': [{'$ref': '#/components/schemas/' + model.__name__},
+                                                                                            {'$ref': '#/components/schemas/DryRun'}]}}}}
+            for prm in op.get('parameters', []):
+                if prm['name'].lower() == 'idempotency-key':
+                    prm['description'] = 'Required unless dry_run is true. A new UUID per purchase; the same value when retrying it.'
+        for code in ('400', '401', '402', '403', '404', '409', '429'):
+            op['responses'].setdefault(code, err)
+    _docs['openapi'] = spec
+    return spec
+
+
+@router.get('/openapi.json', include_in_schema=False)
+def openapi_json(request: Request):
+    ratelimit.hit('v1:docs:' + ratelimit.ip_key(client_ip(request)), 60, 60)
+    from fastapi.responses import JSONResponse
+    return JSONResponse(openapi_spec(), headers={'Cache-Control': 'public, max-age=300'})
+
+
+@router.get('/llms.txt', include_in_schema=False)
+def llms_txt(request: Request):
+    ratelimit.hit('v1:docs:' + ratelimit.ip_key(client_ip(request)), 60, 60)
+    from fastapi.responses import PlainTextResponse
+    return PlainTextResponse(guide_text(), media_type='text/markdown; charset=utf-8', headers={'Cache-Control': 'public, max-age=300'})

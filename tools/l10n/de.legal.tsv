@@ -12,15 +12,12 @@ L10 Sie müssen mindestens 18 Jahre alt und berechtigt sein, die Leistungen für
 L12 Für die sichere Aufbewahrung von Konto und Passwort sind Sie selbst verantwortlich. Handlungen, die über Ihr Konto erfolgen, gelten als Ihre eigenen. Wenn Sie feststellen, dass Dritte Ihr Konto nutzen, informieren Sie uns bitte umgehend.
 L13 3. Bestellung, Preise und Zahlung
 L14 Es gilt der auf der Bestellseite angezeigte Preis; er ist für die gewählte Laufzeit im Voraus in einer Summe zu zahlen. Die Monatsmiete enthält Strom- und Netzwerkkosten; sie werden nicht gesondert berechnet.
-L15 Zahlungen wickeln wir über externe Zahlungsdienstleister ab; derzeit akzeptieren wir Alipay und WeChat Pay. Die Bestellung wird mit erfolgreicher Zahlung wirksam.
+L15 Wir nehmen Zahlungen über externe Zahlungsdienstleister entgegen und akzeptieren derzeit Alipay und Kryptowährung (USDT). Du kannst auch mit deinem Guthaben bezahlen. Eine Bestellung wird wirksam, sobald die Zahlung erfolgreich ist.
 L16 Wird eine Bestellung nicht innerhalb von 30 Minuten bezahlt, wird sie automatisch storniert.
-L17 4. Einrichtung und Bereitstellung
 L20 Bitte ändern Sie das Startpasswort nach der ersten Anmeldung.
-L21 5. Verlängerung, Ablauf und Daten
 L22 Sie können die Miete vor Ablauf der Laufzeit unter „Meine Geräte“ verlängern.
 L23 Endet die Laufzeit ohne Verlängerung, wird der Zugriff auf das Gerät gesperrt; Ihre Daten bleiben [Aufbewahrungstage] Tage erhalten, und eine Verlängerung in dieser Zeit stellt den Zugriff wieder her. Nach Ablauf dieser Frist löschen wir den gesamten Datenträger und nehmen das Gerät zurück; die Daten lassen sich dann nicht wiederherstellen.
 L24 Für die Sicherung der Daten auf dem Gerät sind Sie selbst verantwortlich. Für den Verlust nicht gesicherter Daten haften wir nicht.
-L25 6. Zulässige Nutzung
 L26 Sie haben auf dem gemieteten oder untergebrachten Gerät Administratorrechte und dürfen Software installieren und das System einrichten. Nicht gestattet ist die Nutzung des Geräts für:
 L27 Tätigkeiten, die gegen geltende Gesetze und Vorschriften verstoßen;
 L28 Netzwerkangriffe, Portscans, den Versand von Spam oder die Verbreitung von Schadsoftware;
@@ -29,34 +26,25 @@ L30 die Untervermietung oder den Weiterverkauf des Geräts an Dritte ohne unsere
 L31 Umbauten an der Hardware, das Aufspielen von Firmware oder sonstige Eingriffe, die das Gerät beschädigen können.
 L32 Sie halten die Lizenzbedingungen des Betriebssystems und der Software ein, die auf dem Gerät laufen.
 L33 Bei Verstößen gegen diesen Abschnitt dürfen wir die Leistung nach Mitteilung an Sie aussetzen oder beenden. In schwerwiegenden Fällen werden bereits gezahlte Entgelte nicht erstattet.
-L34 7. Netzwerk und Verfügbarkeit
 L35 Jedes Gerät nutzt einen eigenen Privatkunden-Breitbandanschluss und eine dedizierte IP-Adresse. Die tatsächliche Geschwindigkeit hängt vom Netz des Anbieters ab; maßgeblich ist die auf der Bestellseite angegebene oder vom Support bestätigte Bandbreite: [Download / Upload].
 L36 Wir bemühen uns nach Kräften, die Geräte rund um die Uhr online zu halten. Geplante Wartungsarbeiten kündigen wir vorab an. Bei Stromausfall, Netzstörung oder Hardwaredefekt stellen wir den Betrieb so schnell wie möglich wieder her; lässt sich die Hardware nicht reparieren, ersetzen wir sie durch ein Gerät gleicher Ausstattung.
 L155 Ist ein Gerät aus von uns zu vertretenden Gründen länger als [Ausfallschwelle] am Stück nicht nutzbar, verlängern wir die Laufzeit um das Doppelte der Ausfallzeit; auf Wunsch erstatten wir stattdessen das Entgelt für diesen Zeitraum, tageweise berechnet.
-L38 8. Colocation
 L39 Ein untergebrachtes Gerät bleibt jederzeit Ihr Eigentum. Bitte sichern Sie vor dem Versand Ihre Daten und versichern Sie die Sendung. Für Schäden oder Verlust auf dem Transportweg gelten die Beförderungsbedingungen zwischen Transportunternehmen und Absender.
 L40 Nach Eingang prüfen wir das Gerät äußerlich und auf Funktion der Stromversorgung; bei Auffälligkeiten melden wir uns zuerst bei Ihnen. Die Colocation-Laufzeit beginnt, sobald das Gerät eingebaut ist und die Zugangsdaten versandt wurden.
 L156 Die Colocation wird monatlich abgerechnet und umfasst Breitbandanschluss, dedizierte IP und Strom. Nach Beendigung senden wir das Gerät an die von Ihnen genannte Adresse zurück; die Versandkosten tragen Sie.
 L42 Ist das Colocation-Entgelt mehr als [Karenztage] Tage überfällig, dürfen wir das Gerät vom Netz nehmen und die Leistung aussetzen, bis der Betrag beglichen ist.
-L43 9. Einrichtung von KI-Abos
 L44 Hinzugebuchte Abos für ChatGPT, Claude und Gemini werden von OpenAI, Anthropic bzw. Google bereitgestellt. Wir übernehmen lediglich die Aktivierung und Verlängerung in Ihrem Auftrag und sind nicht Anbieter dieser Dienste.
 L45 Bei der Nutzung dieser Dienste gelten die Nutzungsbedingungen und Richtlinien des jeweiligen Anbieters. Über Funktionsumfang, Nutzungskontingente, regionale Verfügbarkeit sowie die Sperrung oder Kündigung von Konten entscheidet der Anbieter.
 L157 Kann ein Abo nicht fortgeführt werden, weil ein Anbieter Preise, Funktionen oder Richtlinien ändert, informieren wir Sie und erstatten den nicht genutzten Teil des Abo-Entgelts und der Garantie bei Kontosperre, tageweise anteilig berechnet.
-L47 10. Privatsphäre und Datengrenzen
 L48 Wir sehen Ihren Bildschirm nicht ein und zeichnen ihn nicht auf, protokollieren keine Tastatureingaben und greifen nicht auf Dateien auf dem Gerät zu.
 L49 Ist für Wartungsarbeiten eine Anmeldung an Ihrem System erforderlich, holen wir vorher Ihre Zustimmung ein.
 L50 Wie wir Konto- und Bestelldaten erheben und verwenden, erläutert die Datenschutzerklärung.
-L51 11. Erstattungen
 L52 Voraussetzungen, Höhe und Ablauf von Erstattungen sind in den Erstattungsregeln festgelegt.
-L53 12. Haftungsbeschränkung
 L54 Soweit gesetzlich zulässig, haften wir nicht für mittelbare Schäden, Datenverlust oder entgangenen Gewinn, die aus der Nutzung oder der fehlenden Nutzbarkeit der Leistungen entstehen.
 L55 Unsere Gesamthaftung Ihnen gegenüber ist auf die Entgelte begrenzt, die Sie für die betreffende Bestellung gezahlt haben.
-L56 13. Änderungen und Beendigung
 L57 Wir können diese Bedingungen aktualisieren. Wesentliche Änderungen kündigen wir vorab auf der Website oder per E-Mail an. Nutzen Sie die Leistungen nach Inkrafttreten einer Änderung weiter, gilt dies als Zustimmung zu den geänderten Bedingungen.
 L58 Sie können die Nutzung jederzeit beenden und die Löschung Ihres Kontos beantragen. Bei schwerwiegenden Verstößen gegen diese Bedingungen können auch wir die Leistungserbringung beenden.
-L59 14. Anwendbares Recht und Streitbeilegung
 L60 Für diese Bedingungen gilt [anwendbares Recht]. Streitigkeiten aus diesen Bedingungen versuchen die Parteien zunächst einvernehmlich beizulegen; gelingt dies nicht, wird die Streitigkeit [zuständiges Gericht oder Schiedsstelle] vorgelegt.
-L61 15. Kontakt
 L62 Bei Fragen zu diesen Bedingungen erreichen Sie uns unter [Support-E-Mail].
 L63 Datenschutzerklärung.
 L64 Diese Erklärung beschreibt, welche Daten wir erheben, wie wir sie verwenden und was wir nicht tun.
@@ -67,7 +55,7 @@ L68 Kontaktdaten: die WeChat-ID oder das Telegram-Konto, das Sie bei einer Beste
 L69 Bestelldaten: gewählte Konfiguration, Laufzeit, Betrag, Zahlungsart und Zahlungsstatus;
 L70 Colocation-Daten: Gerätemodell und Anzahl sowie die für die Rücksendung nötige Lieferadresse und Telefonnummer;
 L71 Technische Daten: Zeitpunkt, IP-Adresse und Browsertyp bei der Anmeldung auf dieser Website sowie der Onlinestatus Ihres Geräts.
-L72 Zahlungen werden von externen Zahlungsdienstleistern abgewickelt. Wir erhalten nur das Zahlungsergebnis und die Transaktionsnummer; die Daten Ihres Alipay-, WeChat- oder Bankkartenkontos erhalten und speichern wir nicht.
+L72 Zahlungen werden von externen Zahlungsdienstleistern abgewickelt. Wir erhalten nur das Zahlungsergebnis und die Transaktionsnummer (bei USDT den Transaktions-Hash auf der Blockchain); Daten deines Alipay-Kontos oder deiner Bankkarte erhalten oder speichern wir nicht.
 L73 2. Was wir nicht erheben
 L74 Das gemietete oder untergebrachte Gerät steht vollständig unter Ihrer Kontrolle. Wir sehen den Bildschirm nicht ein und zeichnen ihn nicht auf, protokollieren keine Tastatureingaben, lesen keine Dateien auf dem Gerät und überwachen nicht, welche Programme Sie ausführen.
 L75 Unsere Mitarbeiter melden sich nur dann an Ihrem System an, wenn Sie eine Wartung beauftragt und ausdrücklich zugestimmt haben, und führen nur die gewünschten Arbeiten aus.
@@ -124,7 +112,7 @@ L126 6. KI-Abos
 L127 Stornieren Sie vor der Aktivierung eines KI-Abos, erstatten wir den vollen Betrag.
 L128 Nach der Aktivierung ist das Entgelt für den laufenden Zeitraum bereits an den jeweiligen Anbieter gezahlt und wird nicht erstattet; im Voraus bezahlte, noch nicht aktivierte Folgemonate erstatten wir vollständig.
 L129 7. Erstattungsweg und Dauer
-L130 Erstattungen erfolgen über die ursprüngliche Zahlungsart. Wir veranlassen die Erstattung innerhalb von [Bearbeitungsfrist] nach ihrer Bestätigung; wann der Betrag eingeht, hängt vom Zahlungsdienstleister ab.
+L130 Erstattungen erfolgen über das ursprüngliche Zahlungsmittel: Alipay-Bestellungen auf Alipay, mit Guthaben bezahlte Bestellungen auf dein Guthaben und in USDT bezahlte Bestellungen in USDT im Gegenwert des gezahlten Dollarbetrags an eine Adresse, die du uns nennst. Wir veranlassen die Erstattung innerhalb von [Bearbeitungsfrist] nach ihrer Bestätigung; wann sie ankommt, hängt vom Zahlungsdienstleister ab.
 L131 8. Antrag
 L132 Melden Sie sich an, wählen Sie unter „Meine Geräte“ die betreffende Bestellung und erstellen Sie ein Ticket, oder schreiben Sie uns unter Angabe von Bestellnummer und Grund an [Support-E-Mail].
 L133 7. Cookies
@@ -138,11 +126,33 @@ L142 die Nutzung zur Modell-Destillation oder das Umgehen der Sicherheitsvorkehr
 L143 jede sonstige Nutzung, die gegen die Nutzungsrichtlinien des Anbieters verstößt;
 L144 jede Tätigkeit außer Programmierarbeit, also jede Nutzung, die nichts mit dem Schreiben und Debuggen von Code zu tun hat.
 L146 Bitte geben Sie eine gültige E-Mail-Adresse und Kontaktdaten an. Bestätigungscodes, Bereitstellungsmitteilungen und Rechnungen senden wir an die in Ihrem Konto hinterlegte E-Mail-Adresse.
-L147 Die Preise auf dieser Website sind in US-Dollar angegeben. Bei der Zahlung wird der Betrag zu dem Wechselkurs, der zu diesem Zeitpunkt auf der Bestellseite angezeigt wird, in chinesische Yuan (CNY) umgerechnet; nach Erstellung der Bestellung ändert sich der zu zahlende Betrag nicht mehr mit dem Wechselkurs.
+L147 Die Preise auf dieser Website sind in US-Dollar angegeben. Bei Zahlung mit Alipay wird der Betrag zu dem Wechselkurs in chinesische Yuan (CNY) umgerechnet, der zum Zeitpunkt der Bestellung auf der Bestellseite angezeigt wird; bei Zahlung mit USDT zahlst du den Dollarbetrag in USDT. Sobald eine Bestellung angelegt ist, ändert sich der fällige Betrag nicht mehr mit dem Wechselkurs.
 L148 Rabattcodes können nur auf die Gerätemiete angerechnet werden, nicht auf KI-Abos oder die Garantie bei Kontosperre. Pro Bestellung kann nur ein Rabattcode verwendet werden. Gültigkeitszeitraum, berechtigte Modelle, Mindestmietdauer und Anzahl der Nutzungen eines Codes richten sich nach den Angaben bei seiner Ausgabe.
 L149 Ist die gewählte Konfiguration nach der Zahlung vorrätig, weist das System Ihnen automatisch ein Gerät zu und richtet es sofort ein. Ist sie nicht vorrätig, wird die Bestellung zur Vorbestellung, und wir schließen die Einrichtung innerhalb von 72 Stunden nach der Zahlung ab.
 L150 Nach der Einrichtung werden IP-Adresse, SSH-Benutzername und -Passwort sowie die Verbindungsdaten für UU Remote (UU远程) und Sunlogin (向日葵) unter „Meine Geräte“ angezeigt; zusätzlich benachrichtigen wir Sie per E-Mail. Mit der Anzeige dieser Daten unter „Meine Geräte“ gilt das Gerät als bereitgestellt. Die Mietlaufzeit beginnt an diesem Tag; die Wartezeit einer Vorbestellung wird nicht angerechnet.
 L151 Wir richten die Abos direkt auf dem von Ihnen gemieteten Gerät ein; den Stand können Sie unter „Meine Geräte“ verfolgen.
 L152 um Bestätigungscodes, Bereitstellungsmitteilungen, Ablauferinnerungen und Rechnungen zu versenden;
 L153 Ist eine Vorbestellung nicht innerhalb von 72 Stunden nach der Zahlung eingerichtet, können Sie weiter warten oder die volle Erstattung verlangen.
-L154 Erstattungen werden auf Grundlage des tatsächlich in CNY gezahlten Betrags berechnet, bei Bestellungen mit Rabattcode auf Grundlage des nach Abzug des Rabatts gezahlten Betrags.
+L154 Erstattet wird auf Basis des tatsächlich gezahlten Betrags: bei Alipay-Bestellungen in Yuan, bei Zahlung in USDT oder mit Guthaben in US-Dollar. Bei Bestellungen mit Rabattcode zählt der nach Abzug des Rabatts gezahlte Betrag.
+
+# balance, crypto payments, API (2026-12)
+L159 4. Guthaben und Kreditrahmen
+L160 Du kannst Guthaben auf dein Konto laden. Das Guthaben wird in US-Dollar geführt und kann für Bestellungen und Verlängerungen genutzt werden; es wird nicht verzinst und kann nicht auf ein anderes Konto übertragen werden.
+L161 Je nach Geschäftsbeziehung können wir einzelnen Konten einen Kreditrahmen einräumen. Innerhalb dieses Rahmens darf das Guthaben unter null fallen, sodass du Maschinen zuerst starten und später bezahlen kannst. Ob und in welcher Höhe wir einen Kreditrahmen einräumen, entscheiden wir; wir können ihn ändern oder widerrufen.
+L162 Steht dein Guthaben unter null, musst du es bis zu dem in deinem Konto angezeigten Datum wieder auf null aufladen. Bis dahin kann das Konto keine neuen Geräte starten und keine bestehenden verlängern; bereits laufende Geräte kannst du bis zum Ende ihrer Laufzeit nutzen, danach gilt der Abschnitt „Verlängerung, Ablauf und Daten“.
+L163 Schließt du dein Konto, wird ungenutztes Guthaben nach den Erstattungsbedingungen behandelt; noch offene Beträge bleiben zu zahlen.
+L170 Der API-Zugang muss gesondert beantragt werden und wird erst nach unserer Prüfung und Freigabe eingerichtet. Wir können Anträge ablehnen und den API-Zugang bei Missbrauch, einem Sicherheitsrisiko oder einem Verstoß gegen diese Bedingungen sperren oder entziehen.
+L171 Anfragen mit deinen API-Schlüsseln, einschließlich Bestellungen und Verlängerungen, gelten als deine eigenen Handlungen; die Kosten werden von deinem Guthaben abgebucht. Bewahre deine Schlüssel sicher auf und widerrufe einen Schlüssel sofort, wenn er nach außen gelangt sein könnte.
+L172 Nutze die API in angemessenem Umfang, halte die Ratenlimits aus der API-Dokumentation ein und verwende die API nicht, um den Dienst oder andere Kunden zu stören.
+L164 5. Einrichtung und Bereitstellung
+L165 6. Verlängerung, Ablauf und Daten
+L166 7. Zulässige Nutzung
+L167 8. Netzwerk und Verfügbarkeit
+L168 9. Colocation
+L169 10. Einrichtung von KI-Abos
+L173 12. Privatsphäre und Datengrenzen
+L174 13. Erstattungen
+L175 14. Haftungsbeschränkung
+L176 15. Änderungen und Beendigung
+L177 16. Anwendbares Recht und Streitbeilegung
+L178 17. Kontakt

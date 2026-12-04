@@ -106,7 +106,7 @@
 95 前往選購 ›
 96 三個步驟，用上你的 Mac mini。
 97 選規格，線上付款
-98 選好處理器、記憶體、儲存空間和租期，用支付寶或微信支付完成付款。
+98 選好處理器、記憶體、儲存空間和租期，用支付寶或 USDT 付款，也可以從帳號餘額扣款。
 101 收到連線資訊
 103 現在就選一台 Mac mini。
 104 {p1}/月起，最短租一個月。
@@ -384,7 +384,7 @@
 @faq.4.q 付款後多久可以開始用？
 @faq.4.a 有現貨的配置，付款成功後系統會自動開通，連線資訊會立即顯示在「我的設備」中，同時寄信通知你。暫時沒有現貨的配置為預訂，我們會在 72 小時內開通。
 @faq.5.q 有哪些付款方式？
-@faq.5.a 目前支援支付寶和微信支付。付款頁面會顯示訂單金額，確認後掃描 QR Code 或開啟 App 付款即可。
+@faq.5.a 目前支援支付寶和加密貨幣（USDT），也可以先儲值，再用帳號餘額付款。選好付款方式後會前往對應的付款頁面，依頁面指示完成付款即可。
 @faq.6.q AI 訂閱是怎麼開通的？
 @faq.6.a 下單時選好方案，訂閱會由我們直接在你租用的機器上開通，進度可以在「我的設備」查看。訂閱由各家官方服務提供，使用時須遵守其使用條款。加購停權包賠的訂閱，若在訂閱期間被停權，我們會在 48 小時內免費補一個同方案的新帳號。包賠僅保障在本機上寫程式的正常使用，在其他裝置上登入、蒸餾、越獄（破甲）等違規用法，以及非程式碼工作，都不在包賠範圍內。
 @faq.7.q 到期後資料會怎麼處理？
@@ -556,8 +556,8 @@
 @apply.sent_short 已送出
 @faq.10.q 折扣碼怎麼用？
 @faq.10.a 在下單頁的訂單摘要填入折扣碼，按「使用」就能看到折扣後的金額。折扣碼只折抵機器租金，不折抵 AI 訂閱和停權包賠，每筆訂單只能用一組。
-@faq.11.q 為什麼用人民幣付款？
-@faq.11.a 網站價格以美元標示，但付款透過支付寶或微信支付，以人民幣收款，所以會依下單頁顯示的匯率換算。下單後金額就不會再變動。
+@faq.11.q 付款用什麼貨幣結算？
+@faq.11.a 網站價格以美元標示。用支付寶付款時，依下單頁顯示的匯率換算成人民幣收款；用 USDT 付款時，依美元金額支付等值的 USDT；帳號餘額也以美元扣款。下單後金額就不會再變動。
 @acct.login_title 登入。
 @acct.login_sub 管理你的設備和訂單。
 @acct.sign_in 登入
@@ -601,3 +601,302 @@
 @acct.sample_a1 找到原因了：機房上游線路今天早上有一段壅塞，現在已經恢復。麻煩你再測一次，如果還是很慢，直接回覆這張工單。
 @acct.sample_q2 ChatGPT Pro 登入時顯示帳號需要驗證，可以幫忙處理嗎？
 @acct.sample_a2 已經在你的機器上重新完成驗證，現在可以正常使用了。這張工單我們先關閉，有問題隨時回覆。
+
+# balance, crypto payments, API (2026-12)
+362 API 文件
+363 開發者
+364 macyun API。
+365 用程式查詢規格和庫存、從帳號餘額下單開通 Mac、續約，並讀取連線資訊。適合 CI 流程、大量開通和自動化維運。
+366 開始使用。
+367 第 1 步
+368 申請 API 權限
+369 登入後到「我的設備」的 API 頁面送出申請，寫清楚用途。我們審核後會寄信通知你。
+370 第 2 步
+371 建立金鑰
+372 核准後，在同一個頁面建立金鑰。唯讀金鑰用來查詢，交易金鑰用來下單和續約。
+373 第 3 步
+374 準備餘額
+375 在「餘額」頁面儲值。長期合作的客戶可以聯絡我們開通信用額度，先開機、後付款。
+376 第 4 步
+377 呼叫 API
+378 程式在每個請求裡帶上金鑰。下單成功後，有現貨的機器會立即開通。
+379 認證。
+380 金鑰只會在建立時顯示一次。我們只保存它的指紋，連客服也看不到你的金鑰。
+381 唯讀金鑰可以查詢帳號、規格、訂單和設備，但看不到機器密碼；交易金鑰還能下單、續約，並讀取連線資訊。
+382 每組金鑰都可以設定 IP 白名單，只讓你的伺服器使用。
+383 金鑰外洩時，請立即在 API 頁面撤銷，再建立一組新的。
+384 API 只接受金鑰，不接受網頁登入狀態。請只從伺服器呼叫，不要把金鑰放進網頁或手機 App。
+385 慣例。
+386 項目
+387 說明
+388 網址
+389 格式
+390 時間
+391 分頁
+392 頻率限制
+393 扣款與欠款。
+394 下單和續約都從帳號餘額扣款，扣款和開通在同一步完成。
+395 有信用額度的帳號，餘額可以扣到負數，最低到負的額度。欠款需要在帳號頁顯示的期限內儲值補齊。
+396 沒有現貨時，預設不下單、不扣款。
+397 安全重試。
+398 API 端點。
+399 方法與路徑
+400 用途
+401 金鑰
+402 餘額、信用額度和欠款狀態
+403 唯讀
+404 可以下單的規格、月租、現貨數量、長租折扣和 AI 訂閱
+405 計算某個規格的價格，不下單
+406 下單開通，從餘額扣款
+407 交易
+408 訂單列表
+409 單一訂單和它的設備
+410 設備列表，包含預訂中和已到期的
+411 單一設備
+412 續約，從目前的到期日往後延
+413 餘額明細：儲值、扣款、退款和調整
+414 下單開通。
+415 下單開通一台 Mac mini
+416 有現貨時會立即開通，回應裡就有連線資訊：
+417 用 Python 呼叫
+418 請求欄位
+419 欄位
+420 折扣碼，選填。和網站上一樣，只折抵機器租金。
+421 給我們的備註，選填，最多 1000 字。
+422 錯誤。
+423 錯誤代碼
+424 意思
+426 沒有帶金鑰，或金鑰不存在、已撤銷。
+427 餘額和可用額度不足，沒有扣款。
+428 欠款已逾期，補齊前不能下單或續約。
+429 唯讀金鑰不能下單或續約。
+430 IP 不在白名單裡，或帳號的 API 權限尚未開通、已停用。
+431 訂單或設備不存在，或不屬於你的帳號。
+432 沒有現貨；同一個冪等鍵用在不同的請求上；或這台設備不能續約。
+433 請求太頻繁，請依 Retry-After 標頭等待後再試。
+434 帳號餘額
+435 信用額度
+436 可用
+437 儲值。
+438 儲值到帳後，下單和續約時選「帳號餘額」就能直接扣款，不必每次付款。餘額以美元計。
+439 儲值金額
+440 其他金額（美元）
+441 付款方式
+442 餘額明細
+443 目前還沒有餘額異動。
+444 明細
+445 餘額
+446 用 API 開通機器。
+447 適合需要大量或自動開通 Mac 的團隊：你的程式可以查詢規格和庫存、從帳號餘額下單開通、續約，並讀取連線資訊。API 權限需要另外申請，核准後就能建立金鑰。
+448 閱讀 API 文件 ›
+449 申請 API 權限。
+450 公司或團隊（選填）
+451 網站（選填）
+452 預計每月開通
+453 聯絡方式（選填）
+454 申請已送出。
+455 我們會盡快審核，結果會寄到你的信箱。審核期間可以先看看 API 文件。
+456 目前暫不受理新的 API 申請。
+457 如果你需要大量開通，請開一張工單告訴我們。
+458 API 權限已停用。
+459 你的金鑰目前都無法使用。如有疑問，請開工單聯絡我們。
+460 程式在請求標頭裡帶上金鑰就能呼叫。唯讀金鑰只能查詢；交易金鑰可以下單、續約，也能讀取機器的連線資訊，請只交給你信任的程式。
+461 API 文件 ›
+462 新金鑰已建立。
+463 這是唯一一次顯示完整金鑰，請現在複製，存放在安全的地方。
+464 目前還沒有金鑰。
+465 名稱
+466 權限
+467 IP 白名單（選填）
+468 每行一個 IP 位址或網段，例如 203.0.113.10 或 203.0.113.0/24。留空代表不限。
+469 交易金鑰可以動用你的餘額，建立時需要再確認一次登入密碼。
+470 例如：CI 流程每天自動開通 3 台 Mac mini 編譯 iOS App，用完續約或到期釋出
+471 例如：CI 建置伺服器
+@order.pay_usdt 加密貨幣
+@order.pay_usdt_sub 以 USDT 付款，可選多條網路
+@order.pay_balance 帳號餘額
+@order.pay_balance_sub 可用 {n}
+@order.pay_usdt_line 以加密貨幣支付等值 {usd} 的 USDT
+@order.pay_balance_line 從帳號餘額扣除 {usd}
+@pay.usdt_line 以 USDT 依美元金額付款
+@pay.balance_line 從帳號餘額扣款
+@acct.tab_balance 餘額
+@acct.tab_api API
+@acct.w_note_plain 下單和續約時選「帳號餘額」，就會從這裡扣款。
+@acct.w_note_credit 餘額不足時，可以先用信用額度開機。欠款需要在 {days} 天內儲值補齊。
+@acct.w_debt 目前欠款 {amount}，請在 {date} 前儲值補齊。
+@acct.w_overdue 欠款 {amount} 已超過補款期限（{date}）。補齊前不能開通新機器或續約，正在使用的機器不受影響。
+@acct.w_topup 前往付款
+@acct.w_topup_go 前往付款 · {amount}
+@acct.w_note_alipay 支付寶依 1 美元 = {rate} 人民幣換算付款。
+@acct.w_note_usdt 以 USDT 依美元金額等值付款，可以在收銀台選擇網路。
+@acct.w_custom 其他金額
+@acct.w_paid 儲值已到帳，餘額已更新。
+@acct.w_waiting 正在確認付款。到帳後餘額會自動更新，你可以先離開這個頁面。
+@acct.w_dev 模擬付款（開發模式）
+@acct.k_topup 儲值
+@acct.k_charge 扣款
+@acct.k_refund 退款
+@acct.k_adjust 調整
+@acct.t_order 訂單 {no}
+@acct.more 顯示更早的紀錄
+@acct.sample_adjust 網路故障補償
+@acct.sample_key CI 建置伺服器
+@acct.api_apply 送出申請
+@acct.api_rejected 上次的申請沒有通過，補充說明後可以重新送出。
+@acct.api_review_note 審核說明：{note}
+@acct.vol_0 1–5 台
+@acct.vol_1 6–20 台
+@acct.vol_2 21–100 台
+@acct.vol_3 100 台以上
+@acct.scope_read 唯讀
+@acct.scope_read_sub 查詢帳號、規格、訂單和設備，看不到機器密碼
+@acct.scope_trade 交易
+@acct.scope_trade_sub 還能下單、續約，並讀取連線資訊
+@acct.key_meta 建立於 {created} · {used}
+@acct.key_used 最近使用 {time}，來自 {ip}
+@acct.key_unused 尚未使用
+@acct.key_ips IP 白名單：{ips}
+@acct.key_any_ip 不限 IP
+@acct.key_create 建立金鑰
+@acct.key_revoke 撤銷
+@acct.key_revoke_confirm 撤銷後，使用這組金鑰的程式會立即無法呼叫。確定要撤銷嗎？
+@acct.key_done 我已保存
+@acct.keys_left 還可以建立 {n} 組
+@acct.err_bad_amount 請輸入 10 到 10,000 之間的整數金額（美元）。
+@acct.err_insufficient_funds 餘額和可用額度不足以支付這筆訂單，請先儲值，或改用其他付款方式。
+@acct.err_account_overdue 帳號欠款已逾期，儲值補齊後才能開通新機器或續約。
+@acct.err_use_case_short 請把用途寫得具體一點，至少 20 個字。
+@acct.err_already_applied 你已經送出申請了，請等候審核結果。
+@acct.err_api_closed 目前暫不受理新的 API 申請。
+@acct.err_api_suspended 你的 API 權限已停用，請聯絡客服。
+@acct.err_api_not_approved API 權限尚未開通。
+@acct.err_too_many_keys 有效金鑰已達上限，請先撤銷不用的金鑰。
+@acct.err_key_name 請幫金鑰取個名稱。
+@acct.err_bad_ip IP 白名單裡有無法辨識的位址，請檢查格式。
+@meta.developers.title API 文件：用程式開通雲端 Mac、續約與查詢 – macyun
+@meta.developers.desc macyun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。
+@dev_auth 在每個請求的 <mono>Authorization</mono> 標頭裡帶上金鑰，格式是 <mono>Bearer 你的金鑰</mono>：
+@dev_base 所有 API 都在 <mono>{api_base}</mono> 底下，只接受 HTTPS。
+@dev_json 請求和回應都是 UTF-8 編碼的 JSON。有請求主體時，請加上 <mono>Content-Type: application/json</mono>。
+@dev_money 金額都以美元計，單位是美分，用整數表示：<mono>9990</mono> 就是 US$99.90。
+@dev_time 時間採 ISO 8601 格式並帶時區，例如 <mono>2026-12-03T08:14:05+00:00</mono>。
+@dev_page 列表依時間從新到舊排列。<mono>limit</mono> 控制每頁筆數（1–100，預設 20）；回應裡的 <mono>has_more</mono> 為 true 時，把最後一筆的編號當作 <mono>starting_after</mono> 再請求一次，就能取得下一頁。
+@dev_rate 每組金鑰每分鐘最多 120 次請求，每個帳號每分鐘最多下單和續約 30 次。超過時會回傳 <mono>429</mono>，請依 <mono>Retry-After</mono> 標頭等待後重試。
+@dev_funds 餘額加上可用的信用額度不足時，會回傳 <mono>402 insufficient_funds</mono>：不扣款，也不建立訂單。
+@dev_overdue 欠款超過期限後，下單和續約都會回傳 <mono>402 account_overdue</mono>，儲值補齊後自動恢復。正在使用的機器不受影響。
+@dev_preorder 願意等到貨的話，請傳 <mono>"allow_preorder": true</mono>：訂單會先扣款並轉為預訂，72 小時內開通，開通後狀態會變成 <mono>delivered</mono>。
+@dev_idem 下單和續約的請求必須帶上 <mono>Idempotency-Key</mono> 標頭（1–64 個英數字或 <mono>- _ . :</mono>）。每次新下單用一個新值，例如 UUID；網路逾時後重試，請用同一個值：會直接回傳第一次的結果，不會重複扣款。同一個值用在不同的請求內容上，會回傳 <mono>409 idempotency_conflict</mono>；沒帶這個標頭，會回傳 <mono>400 missing_idempotency_key</mono>。
+@dev_order_body 用 <mono>sku</mono> 指定規格，可以在 <mono>GET /catalog</mono> 查到；也可以分別傳 <mono>model</mono>、<mono>chip</mono>、<mono>cpu_cores</mono>、<mono>gpu_cores</mono>、<mono>memory_gb</mono> 和 <mono>storage_gb</mono>。
+@dev_f_sku 規格編號，來自 <mono>GET /catalog</mono>。也可以不傳 sku，改傳 model、chip、cpu_cores、gpu_cores、memory_gb 和 storage_gb。
+@dev_f_months 租期：<mono>1</mono>、<mono>3</mono>、<mono>6</mono> 或 <mono>12</mono> 個月，租得越久折扣越多。
+@dev_f_ai AI 訂閱，選填。每一項寫 <mono>provider</mono>（<mono>gpt</mono>、<mono>claude</mono> 或 <mono>gemini</mono>）、<mono>tier</mono>（方案，從 1 開始）和 <mono>ban_protection</mono>（是否加購停權包賠）。
+@dev_f_pre 沒有現貨時是否接受預訂，預設 <mono>false</mono>：這時不下單、不扣款，回傳 <mono>409 out_of_stock</mono>。
+@dev_errors 發生錯誤時，會回傳對應的 HTTP 狀態碼和一個 JSON：<mono>error</mono> 是給程式判斷用的錯誤代碼，<mono>message</mono> 是英文說明。
+@faq.12.q 可以用程式自動開通機器嗎？
+@faq.12.a 可以。到「我的設備」的 API 頁面申請 API 權限，核准後建立金鑰，你的程式就能查詢規格和庫存、從帳號餘額下單開通、續約，並讀取連線資訊。詳細用法請見 API 文件。
+
+# API docs for AI, stricter API (2026-12)
+@dev_ai_title 交給 AI 串接。
+@dev_ai_lead 不會寫程式也沒關係：把下面這份完整說明交給你的 AI 助理（ChatGPT、Claude、Gemini 等），告訴它你想做什麼，它就能寫出可以直接執行的串接程式。說明裡寫清楚了每個介面、每個錯誤代碼和必須遵守的規則，還附了一支拿來就能用的 Python 程式。
+@dev_ai_guide AI 串接說明（llms.txt）
+@dev_ai_spec 介面規格（OpenAPI）
+@dev_ai_prompt_label 可以直接複製給 AI 的一段話，把括號裡的內容換成你要做的事：
+@dev_ai_prompt 請先完整閱讀這份 macyun API 說明：{api_base}/llms.txt<br>然後用 Python 寫一支程式：（例如：執行時輸入客戶編號，下單一台 Mac mini M4，租 1 個月，把 IP 和 SSH 密碼印出來）。API 金鑰從環境變數 MACYUN_KEY 讀取。嚴格遵守說明裡「Rules your code must follow」的每一條。先用 "dry_run": true 試跑，把結果給我看過之後再真正下單。
+@dev_ai_note 說明是英文的，AI 讀起來最準確，你用中文和它溝通就好。讓 AI 先用 <mono>"dry_run": true</mono> 試跑：價格、庫存、餘額都照常檢查，但不扣款，也不佔用機器。
+@dev_err_400 參數缺少、無效或無法辨識（欄位名稱拼錯也會報錯，不會被默默忽略）。回應裡的 <mono>fields</mono> 會指出是哪個欄位。
+@dev_f_ref 你自己的編號，選填，例如你的客戶編號或工作編號。之後可以用 <mono>GET /orders?reference=…</mono> 找到這筆訂單。
+@dev_f_dry 設為 <mono>true</mono> 時只檢查、不下單：價格、庫存、餘額和欠款狀態都照常檢查，但不扣款，也不佔用機器。
+
+# API docs for AI, stricter API (2026-12)
+@dev_err_discount 折扣碼不能用在這筆訂單：不存在、已過期、已用完，或不符合使用條件。拿掉折扣碼再下單，或換一個。
+@dev_err_405 這個路徑不支援這種請求方法，請對照上面的介面表。
+@dev_err_unpaid 帳戶在網站上有太多未付款的訂單。請先在網站上付款或取消，再透過 API 下單。
+@dev_err_500 我們這邊出了問題。幾秒後用同一個 <mono>Idempotency-Key</mono> 重試同一個請求，不會重複扣款。
+
+# customer discounts (2026-12)
+@order.member_row 專屬折扣
+@order.member_ai_row AI 訂閱專屬折扣
+
+# auto-renew (2026-12)
+@acct.autorenew_on 開啟自動續約
+@acct.autorenew_off 關閉自動續約
+@acct.autorenew_note 自動續約已開啟：到期前 2 天從帳戶餘額續約 1 個月。餘額不足時我們會寄信提醒。
+
+# self-service, receipts, billing details, webhooks, bot check (2026-12-04)
+472 不必反覆查詢：機器開通、續約、即將到期、故障補償等事件發生時，我們會把 JSON 推送到你伺服器的網址，每個請求都附有簽章。格式與驗證方式請見 API 文件。
+473 新增網址
+474 Webhook 網址
+475 推送的事件
+476 開立資訊
+477 會印在之後開立的收據上，已開立的收據不會變更。收據可在「訂單」中開啟，並列印或儲存為 PDF。
+478 姓名（選填）
+479 公司名稱（選填）
+480 統一編號（選填）
+481 地址（選填）
+482 儲存開立資訊
+@acct.self_title 維護
+@acct.self_reboot 重新啟動
+@acct.self_reset 重設系統
+@acct.self_reset_close 取消重設
+@acct.self_idle 卡住或連不上時，可以在這裡自行重新啟動這台 Mac。
+@acct.self_reboot_running 正在重新啟動，大約 2 分鐘後就能重新連線。
+@acct.self_reset_running 正在重設，大約需要 10 分鐘。完成後連線密碼會更新，我們也會寄信通知你。
+@acct.self_done_reboot 已於 {time} 重新啟動。
+@acct.self_done_reset 已於 {time} 重設，連線密碼已更新。
+@acct.self_failed {time} 的操作沒有完成。我們已收到通知，會盡快處理。
+@acct.self_offline 這台 Mac 目前聯繫不上，我們已收到通知。恢復後，離線的時間會自動補進你的租期。
+@acct.self_unavailable 這台 Mac 暫不支援自助重新啟動與重設，需要時請提交工單。
+@acct.self_old 管理程式正在更新，請幾分鐘後再試。
+@acct.reset_warn 重設會刪除這台 Mac 上你的使用者帳號，以及其中所有的檔案與 App 設定，換成一個全新的帳號；登入密碼和遠端連線密碼都會更換。刪除後無法復原，請先備份需要的檔案。macOS 和預先安裝的軟體會保留。
+@acct.reset_erase 確認重設並刪除所有資料
+@acct.reboot_confirm 現在重新啟動這台 Mac？正在執行的程式會被關閉。
+@acct.comp_line {time}：離線約 {minutes} 分鐘，已補償 {hours} 小時租期。
+@acct.comp_manual {time}：已為你延長 {hours} 小時租期。
+@acct.receipt 收據
+@acct.bill_saved 開立資訊已儲存，之後開立的收據會使用新的資訊。
+@acct.err_captcha_failed 人機驗證沒有通過，請再試一次。
+@acct.err_machine_offline 這台 Mac 目前聯繫不上，暫時無法操作。我們已收到通知。
+@acct.err_job_running 上一次重新啟動或重設還沒完成，請稍候。
+@acct.err_locked 租期已結束，續約後才能操作。
+@acct.err_inactive 這台裝置目前沒有在使用中。
+@acct.err_no_agent 這台 Mac 不支援自助操作，請提交工單。
+@acct.err_agent_old 管理程式正在更新，請幾分鐘後再試。
+@acct.err_webhook_https_only Webhook 網址需要以 https:// 開頭。
+@acct.err_webhook_bad_url 這個網址無法用作 Webhook。
+@acct.err_webhook_private_address Webhook 網址必須是公開網路位址，不能是內網或本機位址。
+@acct.err_webhook_unresolvable 這個網域無法解析，請檢查網址。
+@acct.err_webhook_limit 最多只能新增 5 個網址，請先刪除一個。
+@acct.wh_all 全部事件
+@acct.wh_all_sub 日後新增的事件也會推送
+@acct.wh_add 新增網址
+@acct.wh_test 傳送測試
+@acct.wh_delete 刪除
+@acct.wh_enable 重新啟用
+@acct.wh_last_ok 最近一次成功送達：{time}
+@acct.wh_never 還沒有成功送達過
+@acct.wh_fail 最近的錯誤：{error}
+@acct.wh_off 已停用：{why}
+@acct.wh_left 還可以新增 {n} 個網址
+@acct.wh_test_sent 已傳送測試事件，幾秒內送達。
+@acct.wh_delete_confirm 刪除這個網址？之後的事件不會再推送給它。
+@acct.wh_secret_title 簽章金鑰
+@acct.wh_secret_note 這是唯一一次顯示完整金鑰，請現在複製保存。用它驗證每個請求標頭中的 Macyun-Signature。
+@acct.ev_order_paid 訂單付款成功
+@acct.ev_device_ready 機器已開通
+@acct.ev_device_renewed 續約完成
+@acct.ev_device_expiring 即將到期（7、3、1 天前）
+@acct.ev_device_expired 已到期
+@acct.ev_device_released 機器已收回
+@acct.ev_device_compensated 故障補償
+@acct.ev_device_reset 重設完成
+@acct.ev_order_refunded 訂單退款
+483 重新啟動這台 Mac
+484 重設：刪除使用者帳號及其中所有檔案，換成新帳號與新密碼
+485 你的 Webhook 網址
+486 新增 Webhook 網址，回應中附有簽章金鑰（只顯示這一次）
+487 刪除一個 Webhook 網址
+488 傳送一個測試事件到這個網址
+489 這個網址最近 50 次推送紀錄
+490 現在無法重新啟動或重設：裝置不在使用中、租期已結束、機器聯繫不上、不支援，或上一次還沒完成。
+491 重設時沒有帶 {"confirm": "erase"}；或是 Webhook 網址無法使用（必須是公開的 https 網址，最多 5 個）。

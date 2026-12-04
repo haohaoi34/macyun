@@ -5,16 +5,23 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 
 from . import tasks
+from .admin import fleet_views, ops_views  # noqa: F401  (add their pages to the admin router before it is included)
 from .admin.views import Hidden, NeedLogin, NeedTwoStep, router as admin_router
+from .api.account import router as account_router
+from .api.agent import router as agent_router
 from .api.auth import router as auth_router
 from .api.shop import router as shop_router
 from .api.tickets import router as tickets_router
+from .api.v1 import message as v1_message, router as v1_router, validation_fields
+from .api.wallet import router as wallet_router
 from .config import settings
-from .security import api_guard
+from . import ratelimit
+from .security import api_guard, client_ip
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
 
@@ -34,12 +41,21 @@ app = FastAPI(title='macyun', lifespan=lifespan, docs_url='/api/docs' if setting
 @app.middleware('http')
 async def guard(request: Request, call_next):
     path = request.url.path
-    # The payment gateway posts to /api/pay/* without our header; everything else under /api needs it.
-    if path.startswith('/api/') and not path.startswith('/api/pay/'):
+    if path.startswith('/api/v1/') and len(path) > 8 and path.endswith('/'):
+        # API clients get the same answer with or without a trailing slash (no redirect a client might not follow)
+        path = path.rstrip('/')
+        request.scope['path'] = path
+        request.scope['raw_path'] = path.encode()
+    # The payment gateway posts to /api/pay/*, API clients authenticate /api/v1/* with a key and the Mac agents
+    # /api/agent/* with a bearer token; none of them uses cookies. Everything else under /api needs the header.
+    if path.startswith('/api/') and not path.startswith(('/api/pay/', '/api/v1/', '/api/agent/')):
         try:
             api_guard(request)
+            # every website API call counts against the address, including the ones that need no sign-in
+            # (stock, prices, config): 300 a minute is far above what a person clicking through the site makes
+            ratelimit.hit('api:ip:' + ratelimit.ip_key(client_ip(request)), 300, 60)
         except HTTPException as e:
-            return JSONResponse({'error': e.detail}, status_code=e.status_code)
+            return JSONResponse({'error': e.detail}, status_code=e.status_code, headers={'Retry-After': '30'} if e.status_code == 429 else None)
     response = await call_next(request)
     h = response.headers
     h.setdefault('X-Content-Type-Options', 'nosniff')
@@ -74,29 +90,82 @@ async def hidden(request: Request, exc: Hidden):
     return PlainTextResponse('Not Found', status_code=404)
 
 
-@app.exception_handler(HTTPException)
-async def http_error(request: Request, exc: HTTPException):
-    return JSONResponse({'error': exc.detail}, status_code=exc.status_code, headers=getattr(exc, 'headers', None))
+ROUTER_ERRORS = {'Not Found': 'not_found', 'Method Not Allowed': 'method_not_allowed'}
+
+
+def _error(request: Request, code, status, headers=None, fields=None):
+    code = ROUTER_ERRORS.get(code, code) if isinstance(code, str) else 'bad_request'
+    if request.url.path.startswith('/api/v1/'):
+        code = 'rate_limited' if code == 'too_many' else code
+        body = {'error': code, 'message': v1_message(code)}
+        if fields:
+            body['fields'] = fields
+        return JSONResponse(body, status_code=status, headers=headers)
+    return JSONResponse({'error': code}, status_code=status, headers=headers)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    """Every HTTP error, including unknown paths and wrong methods, in the same {"error": …} shape."""
+    if not request.url.path.startswith('/api/') and exc.status_code in (404, 405) and not isinstance(exc, HTTPException):
+        return PlainTextResponse('Not Found' if exc.status_code == 404 else 'Method Not Allowed', status_code=exc.status_code)
+    return _error(request, exc.detail, exc.status_code, getattr(exc, 'headers', None), getattr(exc, 'fields', None))
 
 
 @app.exception_handler(RequestValidationError)
 async def bad_input(request: Request, exc: RequestValidationError):
-    return JSONResponse({'error': 'bad_request'}, status_code=400)
+    return _error(request, 'bad_request', 400, fields=validation_fields(exc.errors()) if request.url.path.startswith('/api/v1/') else None)
+
+
+@app.exception_handler(Exception)
+async def crashed(request: Request, exc: Exception):
+    """Any unexpected error: a plain 500 for the client (no details), the traceback in the log, and a Telegram security
+    message (at most one per kind of error every ten minutes)."""
+    import traceback
+    from . import notify
+    logging.getLogger('macyun').exception('unhandled error on %s %s', request.method, request.url.path)
+    where = traceback.extract_tb(exc.__traceback__)[-1] if exc.__traceback__ else None
+    key = '%s:%s:%s' % (type(exc).__name__, where.filename if where else '', where.lineno if where else '')
+    notify.security_once('crash:' + key, '<b>程序出错</b>\n%s %s\n%s: %s\n位置：%s:%s' % (
+        notify.e(request.method), notify.e(request.url.path[:120]), notify.e(type(exc).__name__), notify.e(str(exc)[:300]),
+        notify.e((where.filename.rsplit('/', 1)[-1]) if where else '?'), where.lineno if where else '?'))
+    return _error(request, 'server_error', 500)
 
 
 @app.get('/api/health')
 def health():
+    """For uptime monitors: 200 while the database answers and the background worker runs, else 503 (see monitor.py)."""
+    from . import monitor
+    ok, problem = monitor.healthy()
+    if not ok:
+        logging.getLogger('macyun.health').error('health check failed: %s', problem)
+        return JSONResponse({'ok': False}, status_code=503, headers={'Cache-Control': 'no-store'})
     return {'ok': True}
 
 
+app.include_router(account_router)
+app.include_router(agent_router)
 app.include_router(auth_router)
 app.include_router(shop_router)
 app.include_router(tickets_router)
+app.include_router(wallet_router)
+app.include_router(v1_router)
 app.include_router(admin_router)
 app.mount('/admin/static', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'admin', 'static')), name='admin-static')
 
-# Development convenience: serve the built website from the same origin (in production Caddy serves ../dist).
+# Development convenience: serve the built website from the same origin (in production Caddy serves ../dist and
+# the agent installers in deploy/agent-packages at /agent-files/).
 if settings.dev_mode:
+    if os.path.isdir(settings.agent_packages_dir):
+        app.mount('/agent-files', StaticFiles(directory=settings.agent_packages_dir), name='agent-files')
     _dist = os.environ.get('STATIC_DIR') or os.path.join(os.path.dirname(__file__), '..', '..', 'dist')
+
+    class _DevSite(StaticFiles):
+        """The built website, except under /api/, where an unknown path is an API error like in production."""
+        async def __call__(self, scope, receive, send):
+            if scope['type'] == 'http' and scope['path'].startswith('/api/'):
+                raise StarletteHTTPException(404, 'Not Found')
+            await super().__call__(scope, receive, send)
+
     if os.path.isdir(_dist):
-        app.mount('/', StaticFiles(directory=_dist, html=True), name='site')
+        app.mount('/', _DevSite(directory=_dist, html=True), name='site')

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill, pager, otp %}
+{% block title %}余额与欠费{% endblock %}
+{% block main %}
+<div class="top"><h1>余额与欠费</h1></div>
+<div class="grid">
+  <div class="stat">欠费合计<b class="{{ 'bad' if totals.debt }}">{{ totals.debt|usd }}</b></div>
+  <div class="stat">已逾期客户<b class="{{ 'bad' if totals.overdue }}">{{ totals.overdue }}</b></div>
+  <div class="stat">客户余额合计<b>{{ totals.held|usd }}</b><span class="sub">已收款、尚未消费</span></div>
+  <div class="stat">已授信额度<b>{{ totals.credit|usd }}</b><span class="sub">{{ credit_users|length }} 个客户</span></div>
+</div>
+<div class="tabs">
+  <a href="/admin/billing?view=debt" class="{{ 'on' if view == 'debt' }}">欠费客户</a>
+  <a href="/admin/billing?view=topups" class="{{ 'on' if view == 'topups' }}">充值记录</a>
+  <a href="/admin/billing?view=ledger" class="{{ 'on' if view == 'ledger' }}">全部余额明细</a>
+</div>
+<div class="card">
+{% if view == 'debt' %}
+  <p class="sub" style="margin-top: 0">欠费要在 {{ grace }} 天内补齐；逾期的客户不能再开通新机器或续费，正在用的机器不受影响，充值补齐后自动恢复。</p>
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>客户</th><th>欠费</th><th>欠费额度</th><th>开始欠费</th><th>补款期限</th><th>状态</th></tr>
+    {% for u in rows %}<tr><td><a href="/admin/users/{{ u.id }}#wallet">{{ u.email }}</a><div class="sub">{{ u.contact or '' }}</div></td>
+      <td class="bad">{{ (-u.balance)|usd }}</td><td>{{ u.credit_limit|usd }}</td><td class="nw">{{ u.debt_since|dt }}</td><td class="nw">{{ due(u)|dt }}</td>
+      <td>{% if is_overdue(u) %}<span class="pill red">已逾期</span>{% else %}<span class="pill orange">期限内</span>{% endif %}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有欠费的客户。</div>{% endif %}
+  {% if credit_users %}
+  <h3 style="margin-top: 24px">已授信的客户</h3>
+  <div class="scroll"><table>
+    <tr><th>客户</th><th>欠费额度</th><th>余额</th><th>可用</th></tr>
+    {% for u in credit_users %}<tr><td><a href="/admin/users/{{ u.id }}#wallet">{{ u.email }}</a></td><td>{{ u.credit_limit|usd }}</td>
+      <td class="{{ 'bad' if u.balance < 0 }}">{{ u.balance|usd }}</td><td>{{ (u.balance + u.credit_limit)|usd }}</td></tr>{% endfor %}
+  </table></div>
+  {% endif %}
+{% elif view == 'topups' %}
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>充值单</th><th>客户</th><th>金额</th><th>支付方式</th><th>状态</th><th>创建</th><th>到账</th><th></th></tr>
+    {% for t in rows %}<tr><td class="mono">{{ t.no }}</td><td><a href="/admin/users/{{ t.user_id }}#wallet">{{ t.user.email }}</a></td>
+      <td>{{ t.amount|usd }}{% if t.pay_method == 'alipay' %}<div class="sub">{{ t.amount_cny|cny }}</div>{% endif %}</td>
+      <td>{{ PAY_METHOD.get(t.pay_method, t.pay_method) }}</td><td>{{ pill(TOPUP_STATUS, t.status) }}</td>
+      <td class="nw">{{ t.created_at|dt }}</td><td class="nw">{{ t.paid_at|dt }}<div class="sub mono">{{ t.trade_no or '' }}</div></td>
+      <td>{% if t.status != 'paid' %}<form method="post" action="/admin/topups/{{ t.no }}" data-confirm="只有在支付宝或链上确认收到这笔钱之后才手动确认。确认后余额会增加 {{ t.amount|usd }}。继续？" style="display: flex; gap: 6px">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="mark_paid">
+        <input type="text" name="remark" placeholder="交易号" required style="min-height: 30px; width: 130px">{{ otp(me, verified) }}<button class="btn ghost small" type="submit">确认到账</button></form>{% endif %}</td></tr>{% endfor %}
+  </table></div>
+  {{ pager(page, pages, total, '/admin/billing?view=topups&') }}
+  {% else %}<div class="empty">还没有充值记录。</div>{% endif %}
+{% else %}
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>时间</th><th>客户</th><th>类型</th><th>金额</th><th>变动后余额</th><th>关联</th><th>说明</th></tr>
+    {% for t in rows %}<tr><td class="nw">{{ t.created_at|dt }}</td><td><a href="/admin/users/{{ t.user_id }}#wallet">#{{ t.user_id }}</a></td><td>{{ pill(TXN_KIND, t.kind) }}</td>
+      <td class="nw {{ 'good' if t.amount > 0 }}">{{ '+' if t.amount > 0 }}{{ t.amount|usd }}</td><td class="nw">{{ t.balance_after|usd }}</td>
+      <td class="mono">{% if t.order %}<a href="/admin/orders/{{ t.order.no }}">{{ t.order.no }}</a>{% elif t.topup %}{{ t.topup.no }}{% else %}—{% endif %}</td>
+      <td>{{ t.note or '' }}{% if t.actor %}<div class="sub">{{ t.actor.email }}</div>{% endif %}</td></tr>{% endfor %}
+  </table></div>
+  {{ pager(page, pages, total, '/admin/billing?view=ledger&') }}
+  {% else %}<div class="empty">还没有余额变动。</div>{% endif %}
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,266 @@
+"""Webhooks for resellers: a customer with approved API access registers HTTPS addresses of their own server and we
+POST each event there as JSON, signed with the endpoint's secret.
+
+  Macyun-Event: device.ready            Macyun-Delivery: <event id, the same on every retry>
+  Macyun-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>
+
+A 2xx answer within 10 seconds counts as delivered; anything else is retried after 1 min, 5 min, 30 min, 2 h, 6 h,
+12 h and 24 h, then given up. An endpoint that fails 50 deliveries in a row is switched off (the customer sees why in
+the account page and can switch it on again). Payloads never contain passwords or remote-access codes: the reseller
+reads those with a trade key from GET /api/v1/devices/{id}.
+
+Safety: only https:// on a public address (no private, loopback or link-local ranges, checked again for every
+delivery and pinned for the connection, so a DNS answer cannot be switched to an internal address in between), no
+redirects followed, at most 64 KB of the answer read."""
+import hashlib
+import hmac
+import http.client
+import ipaddress
+import json
+import logging
+import secrets
+import socket
+import ssl
+import time
+from datetime import timedelta
+from urllib.parse import urlsplit
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session as DB
+
+from .config import settings
+from .models import AuditLog, User, Webhook, WebhookDelivery, now
+from .security import seal, unseal
+
+log = logging.getLogger('macyun.webhooks')
+
+EVENTS = {
+    'order.paid': '订单付款成功（新购或续费）',
+    'device.ready': '机器已开通，可以连接',
+    'device.renewed': '续费到账，到期时间已延长',
+    'device.expiring': '即将到期（到期前 7、3、1 天）',
+    'device.expired': '已到期，远程已关闭',
+    'device.released': '保留期结束，机器已收回',
+    'device.compensated': '故障补偿，到期时间已延长',
+    'device.reset': '客户环境已重置，连接密码已更换',
+    'order.refunded': '订单退款',
+}
+RETRY = (60, 300, 1800, 7200, 21600, 43200, 86400)
+DISABLE_AFTER = 50
+MAX_PER_USER = 5
+TIMEOUT = 10
+
+
+class WebhookError(ValueError):
+    pass
+
+
+# ---------- addresses ----------
+
+def _public(ip):
+    a = ipaddress.ip_address(ip)
+    if isinstance(a, ipaddress.IPv6Address) and a.ipv4_mapped:
+        a = a.ipv4_mapped
+    return a.is_global and not (a.is_private or a.is_loopback or a.is_link_local or a.is_multicast or a.is_reserved or a.is_unspecified)
+
+
+def check_url(url):
+    """The normalised URL, or WebhookError(code). Resolves the host: every address it has must be public."""
+    url = (url or '').strip()
+    if len(url) > 500:
+        raise WebhookError('webhook_bad_url')
+    u = urlsplit(url)
+    dev = settings.dev_mode
+    if u.scheme != 'https' and not (dev and u.scheme == 'http'):
+        raise WebhookError('webhook_https_only')
+    if not u.hostname or u.username or u.password or '\\' in url or ' ' in url:
+        raise WebhookError('webhook_bad_url')
+    try:
+        port = u.port or (443 if u.scheme == 'https' else 80)
+    except ValueError:
+        raise WebhookError('webhook_bad_url')
+    resolve(u.hostname, port)
+    return url
+
+
+def resolve(host, port):
+    """A public address to connect to, or WebhookError."""
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except (socket.gaierror, UnicodeError, OSError):
+        raise WebhookError('webhook_unresolvable')
+    ips = sorted({i[4][0] for i in infos})
+    if not ips:
+        raise WebhookError('webhook_unresolvable')
+    if not settings.dev_mode and not all(_public(ip) for ip in ips):
+        raise WebhookError('webhook_private_address')
+    return ips[0]
+
+
+class _Pinned(http.client.HTTPSConnection):
+    """HTTPS to one already checked address, with the certificate checked for the host name."""
+    def __init__(self, host, port, ip, timeout):
+        super().__init__(host, port, timeout=timeout, context=ssl.create_default_context())
+        self._ip = ip
+
+    def connect(self):
+        sock = socket.create_connection((self._ip, self.port), self.timeout)
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+
+
+class _PinnedPlain(http.client.HTTPConnection):     # development only
+    def __init__(self, host, port, ip, timeout):
+        super().__init__(host, port, timeout=timeout)
+        self._ip = ip
+
+    def connect(self):
+        self.sock = socket.create_connection((self._ip, self.port), self.timeout)
+
+
+def sign(secret, body: bytes, t=None):
+    t = int(t if t is not None else time.time())
+    mac = hmac.new(secret.encode(), b'%d.' % t + body, hashlib.sha256).hexdigest()
+    return 't=%d,v1=%s' % (t, mac)
+
+
+def post(url, secret, body: bytes, event, event_id):
+    """POST one delivery. Returns (http status or None, error text or None)."""
+    try:
+        u = urlsplit(url)
+        port = u.port or (443 if u.scheme == 'https' else 80)
+        ip = resolve(u.hostname, port)
+    except (WebhookError, ValueError) as e:
+        return None, str(e)
+    cls = _Pinned if u.scheme == 'https' else _PinnedPlain
+    conn = cls(u.hostname, port, ip, TIMEOUT)
+    path = (u.path or '/') + ('?' + u.query if u.query else '')
+    headers = {'Content-Type': 'application/json', 'User-Agent': 'macyun-webhooks/1', 'Macyun-Event': event,
+               'Macyun-Delivery': event_id, 'Macyun-Signature': sign(secret, body)}
+    try:
+        conn.request('POST', path, body=body, headers=headers)
+        r = conn.getresponse()
+        r.read(65536)
+        return r.status, None if 200 <= r.status < 300 else 'HTTP %d' % r.status
+    except (OSError, http.client.HTTPException, ssl.SSLError) as e:
+        return None, type(e).__name__ + (': ' + str(e)[:120] if str(e) else '')
+    finally:
+        conn.close()
+
+
+# ---------- endpoints ----------
+
+def new_secret():
+    return 'whsec_' + secrets.token_urlsafe(24)
+
+
+def create(db: DB, user: User, url, events):
+    if user.api_access != 'approved':
+        raise WebhookError('api_not_approved')
+    n = db.execute(select(Webhook.id).where(Webhook.user_id == user.id)).all()
+    if len(n) >= MAX_PER_USER:
+        raise WebhookError('webhook_limit')
+    events = sorted({e for e in (events or []) if e in EVENTS})
+    url = check_url(url)
+    secret = new_secret()
+    w = Webhook(user_id=user.id, url=url, secret=seal(secret), events=events, enabled=True)
+    db.add(w)
+    db.flush()
+    db.add(AuditLog(actor_id=user.id, action='webhook_create', target='webhook:%d' % w.id, detail=url[:200]))
+    return w, secret
+
+
+def json_of(w: Webhook):
+    return {'id': w.id, 'url': w.url, 'events': w.events or [], 'all_events': not w.events, 'enabled': w.enabled,
+            'disabled_reason': w.disabled_reason, 'failures_in_a_row': w.fails,
+            'last_success_at': w.last_ok_at.isoformat() if w.last_ok_at else None, 'last_error': w.last_error,
+            'created_at': w.created_at.isoformat() if w.created_at else None}
+
+
+def deliveries_of(db: DB, w: Webhook, limit=20):
+    rows = db.execute(select(WebhookDelivery).where(WebhookDelivery.webhook_id == w.id).order_by(WebhookDelivery.id.desc()).limit(limit)).scalars()
+    return [{'id': x.event_id, 'event': x.event, 'status': x.status, 'attempts': x.attempts, 'response_code': x.response_code,
+             'error': x.error, 'created_at': x.created_at.isoformat(), 'sent_at': x.sent_at.isoformat() if x.sent_at else None}
+            for x in rows]
+
+
+# ---------- events ----------
+
+def order_data(o):
+    from .api.v1 import order_json
+    j = order_json(o)
+    if o.refund_amount:
+        j['refunded'] = o.refund_amount
+    return {'order': j}
+
+
+def device_data(d, compensation=None):
+    from .api.v1 import device_json
+    j = {'device': dict(device_json(d, False), connection=None)}      # never passwords: read them with a trade key
+    if compensation is not None:
+        j['compensation'] = {'hours': compensation.hours, 'downtime_minutes': compensation.minutes,
+                             'outage_from': compensation.outage_from.isoformat() if compensation.outage_from else None,
+                             'outage_to': compensation.outage_to.isoformat() if compensation.outage_to else None}
+    return j
+
+
+def emit(db: DB, user_id, event, data):
+    """Queue `event` for every enabled endpoint of this customer that wants it (inside the caller's transaction, so a
+    rolled-back change never notifies). Returns how many deliveries were queued."""
+    hooks = db.execute(select(Webhook).join(User, User.id == Webhook.user_id).where(
+        Webhook.user_id == user_id, Webhook.enabled.is_(True), User.api_access == 'approved')).scalars().all()
+    n = 0
+    for w in hooks:
+        if w.events and event not in w.events:
+            continue
+        eid = 'evt_' + secrets.token_hex(12)
+        payload = json.dumps({'id': eid, 'type': event, 'created_at': now().isoformat(), 'data': data}, ensure_ascii=False,
+                             separators=(',', ':'))
+        db.add(WebhookDelivery(webhook_id=w.id, event_id=eid, event=event, payload=payload, status='queued', attempts=0, next_at=now()))
+        n += 1
+    return n
+
+
+def test(db: DB, w: Webhook):
+    """A 'ping' event, sent at the next delivery round (within a few seconds)."""
+    eid = 'evt_' + secrets.token_hex(12)
+    payload = json.dumps({'id': eid, 'type': 'ping', 'created_at': now().isoformat(), 'data': {'webhook_id': w.id}}, separators=(',', ':'))
+    db.add(WebhookDelivery(webhook_id=w.id, event_id=eid, event='ping', payload=payload, status='queued', attempts=0, next_at=now()))
+    return eid
+
+
+def deliver(db: DB, limit=20):
+    """Send due deliveries. Returns how many were attempted."""
+    q = (select(WebhookDelivery).where(WebhookDelivery.status == 'queued', WebhookDelivery.next_at <= now())
+         .order_by(WebhookDelivery.next_at).limit(limit))
+    if db.bind.dialect.name == 'postgresql':
+        q = q.with_for_update(skip_locked=True)
+    rows = db.execute(q).scalars().all()
+    for x in rows:
+        w = x.webhook
+        if not w.enabled:
+            x.status, x.error = 'failed', 'endpoint disabled'
+            continue
+        code, err = post(w.url, unseal(w.secret), x.payload.encode(), x.event, x.event_id)
+        x.attempts += 1
+        x.response_code = code
+        x.error = (err or '')[:300] or None
+        if err is None:
+            x.status, x.sent_at = 'sent', now()
+            w.fails, w.last_ok_at, w.last_error = 0, now(), None
+            continue
+        w.fails += 1
+        w.last_error = ('%s · %s' % (x.event, err))[:300]
+        if x.attempts > len(RETRY):
+            x.status = 'failed'
+        else:
+            x.next_at = now() + timedelta(seconds=RETRY[x.attempts - 1])
+        if w.fails >= DISABLE_AFTER and w.enabled:
+            w.enabled = False
+            w.disabled_reason = 'failed %d deliveries in a row' % w.fails
+            db.add(AuditLog(action='webhook_disabled', target='webhook:%d' % w.id, detail=w.last_error))
+    return len(rows)
+
+
+def cleanup(db: DB):
+    from sqlalchemy import delete
+    db.execute(delete(WebhookDelivery).where(WebhookDelivery.status != 'queued', WebhookDelivery.created_at < now() - timedelta(days=30)))

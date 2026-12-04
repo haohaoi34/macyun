@@ -114,6 +114,9 @@ def order(start, title, height):
 <sc-if value="{{sum.hasAi}}" hint-placeholder-val="{{ false }}">
 <div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">AI 订阅 × 月数</dt><dd style="text-align: right">{{sum.aiMonthly}} × {{sum.months}}</dd></div>
 </sc-if>
+<sc-if value="{{sum.hasAiDiscount}}" hint-placeholder-val="{{ false }}">
+<div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">{{sum.aiDiscountLabel}}</dt><dd style="text-align: right; color: #b64400">− {{sum.aiDiscount}}</dd></div>
+</sc-if>
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 0 0; border-top: 1px solid #d2d2d7"><dt style="font-size: 17px; font-weight: 600">应付合计</dt><dd style="font-size: 32px; font-weight: 600; line-height: 1.13; letter-spacing: -0.01em">{{sum.total}}</dd></div>
 </dl>
 <p style="margin-top: 4px; text-align: right; @@T12@@; color: #6e6e73">{{sum.payLine}}</p>
@@ -189,7 +192,7 @@ def order(start, title, height):
         footer('可选配置与月租以本页显示为准。AI 订阅由对应的官方服务提供，使用时需遵守其用户条款。', [(start, 'MacMini.dc.html' if start == 'Mac mini' else 'MacStudio.dc.html'), ('自选配置', None)]),
     ])
     script = open(__file__.rsplit('/', 2)[0] + '/order_script.js', encoding='utf-8').read().replace("(this.props.start ?? 'Mac mini')", "(this.props.start ?? '%s')" % start) \
-        .replace('/*PRICES*/null', json.dumps(prices.script_data()))
+        .replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
     props = ('"start":{"editor":"enum","options":["Mac mini","Mac Studio"],"default":"%s","section":"Start with"},'
              '"stock":{"editor":"enum","options":["in","pre"],"default":"in","section":"Sample stock"}' % start)
     return page(title, body, script, props, height)
@@ -237,6 +240,7 @@ def hosting_apply():
     ])
     script = '''class Component extends DCLogic {
   state = { type: 0, qty: 1, busy: false, err: '', done: false };
+  didMount() { if (this.props.live) MacyunRT.captchaWarm(); }
   renderVals() {
     /*PRE:apply,acct*/
     const s = this.state || {};
@@ -245,9 +249,9 @@ def hosting_apply():
     const kinds = ['Mac mini', 'Mac Studio', 'desktop', 'other'];
     // Sample colocation prices; the live site reads them from the back office. A price of 0 means a quote is needed.
     const data = [
-      { name: 'Mac mini', price: @@H1@@ },
-      { name: 'Mac Studio', price: @@H2@@ },
-      { name: L.dev_desktop, price: @@H3@@ },
+      { name: 'Mac mini', price: MacyunRT.hostPrice('Mac mini', @@H1@@, this) },
+      { name: 'Mac Studio', price: MacyunRT.hostPrice('Mac Studio', @@H2@@, this) },
+      { name: L.dev_desktop, price: MacyunRT.hostPrice('desktop', @@H3@@, this) },
       { name: L.dev_other, price: 0 }
     ];
     const type = s.type >= 0 && s.type < data.length ? s.type : 0;
@@ -281,8 +285,8 @@ def hosting_apply():
         const agree = document.getElementById('h-agree');
         if (!agree || !agree.checked) { this.setState({ err: L.err_agree }); return; }
         this.setState({ busy: true, err: '' });
-        MacyunRT.api('POST', '/api/hosting', { device_type: kinds[type], spec: val('h-model'), quantity: qty, email, contact: val('h-im'),
-                                                note: val('h-memo'), lang: L.lang }).then((r) => {
+        MacyunRT.captcha().then((captcha) => MacyunRT.api('POST', '/api/hosting', { device_type: kinds[type], spec: val('h-model'), quantity: qty, email,
+                                                contact: val('h-im'), note: val('h-memo'), lang: L.lang, captcha })).then((r) => {
           this.setState(r.ok ? { busy: false, done: true } : { busy: false, err: L['err_' + r.data.error] || L.err_generic });
         });
       }
@@ -347,6 +351,9 @@ def pay():
 <sc-if value="{{d.hasDiscount}}" hint-placeholder-val="{{ false }}">
 <div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">{{d.promoLabel}}</dt><dd style="text-align: right; color: #b64400">− {{d.discount}}</dd></div>
 </sc-if>
+<sc-if value="{{d.hasAiDiscount}}" hint-placeholder-val="{{ false }}">
+<div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">{{d.aiDiscountLabel}}</dt><dd style="text-align: right; color: #b64400">− {{d.aiDiscount}}</dd></div>
+</sc-if>
 @@D8@@
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 0 0; border-top: 1px solid #d2d2d7"><dt style="font-size: 17px; font-weight: 600">{{amountLabel}}</dt><dd style="font-size: 32px; font-weight: 600; line-height: 1.13; letter-spacing: -0.01em">{{d.total}}</dd></div>
 </dl>
@@ -364,7 +371,7 @@ def pay():
         .replace('@@ROW@@', ROW.replace('#e8e8ed', '#d2d2d7')),
         footer('', [('我的设备', 'Account.dc.html'), ('订单详情', None)]),
     ])
-    script = open(__file__.rsplit('/', 2)[0] + '/pay_script.js', encoding='utf-8').read().replace('/*PRICES*/null', json.dumps(prices.script_data()))
+    script = open(__file__.rsplit('/', 2)[0] + '/pay_script.js', encoding='utf-8').read().replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
     props = '"status":{"editor":"enum","options":["delivered","preorder","unpaid","cancelled"],"default":"delivered","section":"Order status"}'
     return page('订单详情', body, script, props, 1100)
 
@@ -417,6 +424,33 @@ def account():
 </dl>
 </div>
 </sc-if>
+<sc-if value="{{d.hasSelf}}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 16px; background: #fff; border-radius: 12px; padding: 16px 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
+<div style="min-width: 0; max-width: 640px">
+<h3 style="font-size: 14px; font-weight: 600; line-height: 1.43">{{d.selfTitle}}</h3>
+<p role="status" style="margin-top: 2px; font-size: 14px; line-height: 1.43; color: {{d.selfInk}}">{{d.selfText}}</p>
+</div>
+<sc-if value="{{d.selfButtons}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px">
+<button type="button" onClick="{{d.reboot}}" disabled="{{d.selfBusy}}" style="@@LINK@@; padding: 0; background: none; border: 0; color: #0066cc">{{d.rebootText}}</button>
+<sc-if value="{{d.canReset}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{d.toggleReset}}" disabled="{{d.selfBusy}}" aria-expanded="{{d.resetOpen}}" style="@@LINK@@; padding: 0; background: none; border: 0; color: #b3261e">{{d.resetText}}</button></sc-if>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{d.resetOpen}}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{d.resetGo}}" style="margin-top: 16px; display: flex; flex-direction: column; gap: 14px">
+<p role="alert" style="max-width: 680px; font-size: 14px; line-height: 1.43; color: #b3261e">{{d.resetWarn}}</p>
+@@RESETPW@@
+<div><button type="submit" class="btn" disabled="{{d.selfBusy}}" style="background: #b3261e">{{d.resetGoText}}</button></div>
+</form>
+</sc-if>
+<sc-if value="{{d.hasSelfErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin-top: 10px; font-size: 14px; line-height: 1.43; color: #b3261e">{{d.selfErr}}</p></sc-if>
+<sc-for list="{{d.comps}}" as="c" hint-placeholder-count="1">
+<p style="margin-top: 8px; font-size: 14px; line-height: 1.43; color: #1d7a36">{{c.text}}</p>
+</sc-for>
+</div>
+</sc-if>
 <sc-if value="{{d.hasNote}}" hint-placeholder-val="{{ false }}">
 <p style="margin-top: 20px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">{{d.note}}</p>
 </sc-if>
@@ -426,9 +460,13 @@ def account():
 <a href="Support.dc.html" style="@@LINK@@">连接指南 ›</a>
 <sc-if value="{{d.canReport}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{d.report}}" style="@@LINK@@; padding: 0; background: none; border: 0; color: #0066cc">报修 ›</button></sc-if>
 <sc-if value="{{d.pending}}" hint-placeholder-val="{{ false }}"><a href="{{d.orderHref}}" style="@@LINK@@">查看进度 ›</a></sc-if>
+<sc-if value="{{d.canAuto}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{d.toggleAuto}}" aria-pressed="{{d.autoOn}}" style="@@LINK@@; padding: 0; background: none; border: 0; color: #0066cc">{{d.autoText}}</button></sc-if>
 <sc-if value="{{d.canRenew}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{d.toggleRenew}}">{{d.renewBtn}}</button></sc-if>
 </div>
 </div>
+<sc-if value="{{d.autoOn}}" hint-placeholder-val="{{ false }}">
+<p style="margin-top: 8px; font-size: 14px; line-height: 1.43; color: #1d7a36">{{d.autoNote}}</p>
+</sc-if>
 <sc-if value="{{d.renewOpen}}" hint-placeholder-val="{{ false }}">
 <div style="margin-top: 20px; background: #fff; border-radius: 12px; padding: 24px">
 <h3 style="font-size: 17px; font-weight: 600; line-height: 1.24">续费 {{d.name}}</h3>
@@ -452,7 +490,8 @@ def account():
 </article>
 </sc-for>
 </div>'''.replace('@@PANEL@@', panel).replace('@@LINE@@', line).replace('@@MONO@@', mono).replace('@@LINK@@', link).replace('@@SMALL@@', small_btn) \
-        .replace('@@THUMB@@', thumb('box', 'white')).replace('@@CHOICE_T@@', choice % 't').replace('@@CHOICE_P@@', choice % 'p')
+        .replace('@@THUMB@@', thumb('box', 'white')).replace('@@CHOICE_T@@', choice % 't').replace('@@CHOICE_P@@', choice % 'p') \
+        .replace('@@RESETPW@@', field('reset-pw', '当前密码', 'password', 'autocomplete="current-password"', style='max-width: 360px'))
     cols = 'display: grid; grid-template-columns: 1.3fr 2.2fr 0.8fr 0.7fr 0.8fr 0.9fr 0.8fr; gap: 16px'
     orders = '''<div style="margin-top: 16px; overflow-x: auto">
 <sc-if value="{{noOrders}}" hint-placeholder-val="{{ false }}"><p style="padding: 24px 0; font-size: 17px; color: #6e6e73">还没有订单。</p></sc-if>
@@ -464,7 +503,7 @@ def account():
 <div role="row" style="@@COLS@@; align-items: center; min-height: 64px; border-top: 1px solid #d2d2d7">
 <span role="cell">{{o.no}}</span><span role="cell">{{o.spec}}</span><span role="cell">{{o.term}}</span><span role="cell">{{o.amount}}</span><span role="cell">{{o.pay}}</span>
 <span role="cell"><span style="display: inline-flex; align-items: center; min-height: 26px; padding: 0 12px; border-radius: 980px; background: {{o.bg}}; color: {{o.ink}}; font-size: 12px; font-weight: 600">{{o.status}}</span></span>
-<span role="cell"><a href="{{o.href}}" style="display: inline-flex; align-items: center; min-height: 44px">{{o.action}}</a></span>
+<span role="cell" style="display: flex; flex-wrap: wrap; gap: 0 14px"><a href="{{o.href}}" style="display: inline-flex; align-items: center; min-height: 44px">{{o.action}}</a><sc-if value="{{o.hasReceipt}}" hint-placeholder-val="{{ false }}"><a href="{{o.receiptHref}}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px">{{o.receiptText}}</a></sc-if></span>
 </div>
 </sc-for>
 </div>
@@ -537,6 +576,246 @@ def account():
 </sc-for>
 </div>'''.replace('@@PANEL@@', panel).replace('@@LABEL@@', LABEL).replace('@@CHOICE_X@@', choice % 'x').replace('@@CHOICE_C@@', choice % 'c') \
         .replace('@@BODY@@', textarea('t-body', '问题描述', '例如：从什么时候开始的、做过哪些操作、看到了什么提示', rows=5))
+    stat = '<div><p style="font-size: 14px; font-weight: 600; color: #6e6e73">%s</p><p style="margin-top: 4px; font-size: %dpx; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; font-variant-numeric: tabular-nums; color: %s">%s</p></div>'
+    wallet = '''<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{hasWInfo}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 17px; line-height: 1.47; color: {{wInfoInk}}">{{wInfo}}</p></sc-if>
+<div style="@@PANEL@@">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 64px">
+@@BAL@@
+<sc-if value="{{wHasCredit}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 48px">
+@@CREDIT@@
+@@AVAIL@@
+</div>
+</sc-if>
+</div>
+<p style="margin-top: 16px; max-width: 680px; font-size: 14px; line-height: 1.43; color: #6e6e73">{{wNote}}</p>
+<sc-if value="{{wHasDebt}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin-top: 12px; max-width: 680px; font-size: 17px; line-height: 1.47; font-weight: 600; color: {{wDebtInk}}">{{wDebt}}</p></sc-if>
+</div>
+<form onSubmit="{{topupGo}}" style="@@PANEL@@; display: flex; flex-direction: column; gap: 22px">
+<div>
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">充值。</h2>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">充值到账后，下单和续费时选「账户余额」就能直接扣款，不用每次付款。余额以美元计。</p>
+</div>
+<div role="group" aria-labelledby="w-amt-h">
+<p id="w-amt-h" style="@@LABEL@@">充值金额</p>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 10px">
+<sc-for list="{{amounts}}" as="m" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="@@CHOICE_M@@; min-height: 56px"><span style="font-size: 17px; font-weight: 600">{{m.title}}</span></button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{wCustom}}" hint-placeholder-val="{{ false }}">
+@@CUSTOM@@
+</sc-if>
+<div role="group" aria-labelledby="w-pay-h">
+<p id="w-pay-h" style="@@LABEL@@">付款方式</p>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px">
+<sc-for list="{{tpays}}" as="p" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="@@CHOICE_P@@"><span style="font-size: 17px; font-weight: 600">{{p.title}}</span><span style="font-size: 12px; color: #6e6e73">{{p.sub}}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<button type="submit" class="btn" disabled="{{topupBusy}}">{{topupText}}</button>
+<span style="font-size: 12px; line-height: 1.5; color: #6e6e73">{{topupNote}}</span>
+</div>
+<sc-if value="{{hasTopupErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="font-size: 14px; line-height: 1.43; color: #b3261e">{{topupErr}}</p></sc-if>
+<sc-if value="{{showDevTopup}}" hint-placeholder-val="{{ false }}"><div><button type="button" class="btn2" onClick="{{devTopup}}">{{devTopupText}}</button></div></sc-if>
+</form>
+<div>
+<h2 style="margin-top: 20px; font-size: 24px; font-weight: 600; line-height: 1.17">余额明细</h2>
+<sc-if value="{{noTxns}}" hint-placeholder-val="{{ false }}"><p style="padding: 20px 0; font-size: 17px; color: #6e6e73">还没有余额变动。</p></sc-if>
+<div style="margin-top: 12px; overflow-x: auto">
+<div role="table" aria-label="余额明细" style="min-width: 640px; font-size: 14px; line-height: 1.43; font-variant-numeric: tabular-nums">
+<div role="row" style="@@TCOLS@@; padding: 14px 0; font-size: 12px; color: #6e6e73">
+<span role="columnheader">时间</span><span role="columnheader">明细</span><span role="columnheader" style="text-align: right">金额</span><span role="columnheader" style="text-align: right">余额</span>
+</div>
+<sc-for list="{{txns}}" as="x" hint-placeholder-count="4">
+<div role="row" style="@@TCOLS@@; align-items: center; min-height: 60px; border-top: 1px solid #d2d2d7">
+<span role="cell">{{x.at}}</span><span role="cell"><span style="font-weight: 600">{{x.kind}}</span> <span style="color: #6e6e73">{{x.detail}}</span><sc-if value="{{x.hasReceipt}}" hint-placeholder-val="{{ false }}"> · <a href="{{x.receiptHref}}" target="_blank" rel="noopener">{{x.receiptText}}</a></sc-if></span><span role="cell" style="text-align: right; font-weight: 600; color: {{x.ink}}">{{x.amount}}</span><span role="cell" style="text-align: right">{{x.after}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{moreTxns}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{loadMore}}" style="margin-top: 12px; min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 17px">{{moreText}}</button></sc-if>
+</div>
+</div>'''.replace('@@PANEL@@', panel).replace('@@LABEL@@', LABEL).replace('@@CHOICE_M@@', choice % 'm').replace('@@CHOICE_P@@', choice % 'p') \
+        .replace('@@BAL@@', stat % ('账户余额', 48, '{{wBalInk}}', '{{wBalance}}')).replace('@@CREDIT@@', stat % ('欠费额度', 28, '#1d1d1f', '{{wCredit}}')) \
+        .replace('@@AVAIL@@', stat % ('可用', 28, '#1d1d1f', '{{wAvail}}')) \
+        .replace('@@CUSTOM@@', field('w-amount', '其他金额（美元）', 'text', 'inputmode="numeric" maxlength="5" placeholder="10 – 10000"', style='max-width: 320px')) \
+        .replace('@@TCOLS@@', 'display: grid; grid-template-columns: 1.4fr 3fr 1fr 1fr; gap: 16px')
+    keys_form = '''<form onSubmit="{{makeKey}}" style="@@PANEL@@; display: flex; flex-direction: column; gap: 22px">
+<h3 style="font-size: 21px; font-weight: 600; line-height: 1.19">创建密钥</h3>
+@@KNAME@@
+<div role="group" aria-labelledby="k-scope-h">
+<p id="k-scope-h" style="@@LABEL@@">权限</p>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px">
+<sc-for list="{{scopes}}" as="c" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="@@CHOICE_C@@"><span style="font-size: 17px; font-weight: 600">{{c.title}}</span><span style="font-size: 12px; color: #6e6e73">{{c.sub}}</span></button>
+</sc-for>
+</div>
+</div>
+@@KIPS@@
+<p style="margin-top: -12px; font-size: 12px; line-height: 1.5; color: #6e6e73">每行一个 IP 地址或网段，例如 203.0.113.10 或 203.0.113.0/24。留空表示不限。</p>
+<sc-if value="{{needPw}}" hint-placeholder-val="{{ false }}">
+@@KPW@@
+<p style="margin-top: 8px; font-size: 12px; line-height: 1.5; color: #6e6e73">交易密钥可以花你的余额，创建时需要再确认一次登录密码。</p>
+</sc-if>
+<sc-if value="{{hasKeyErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="font-size: 14px; line-height: 1.43; color: #b3261e">{{keyErr}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px"><button type="submit" class="btn" disabled="{{keyBusy}}">{{keyBtn}}</button><span style="font-size: 12px; color: #6e6e73">{{keysLeft}}</span></div>
+</form>'''.replace('@@PANEL@@', panel).replace('@@LABEL@@', LABEL).replace('@@CHOICE_C@@', choice % 'c') \
+        .replace('@@KNAME@@', field('k-name', '名称', 'text', 'maxlength="60" placeholder="例如：CI 构建服务器"', style='max-width: 460px')) \
+        .replace('@@KIPS@@', textarea('k-ips', 'IP 白名单（选填）', '203.0.113.10', rows=2, style='max-width: 460px')) \
+        .replace('@@KPW@@', field('k-pw', '当前密码', 'password', 'autocomplete="current-password"', style='max-width: 460px'))
+    hooks = '''<div style="margin-top: 36px; display: flex; flex-direction: column; gap: 20px">
+<div>
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">Webhook</h2>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">不用反复查询：机器开通、续费、即将到期、故障补偿等事件发生时，我们把 JSON 推送到你服务器的地址，每个请求都带签名。格式和校验方法见 API 文档。</p>
+</div>
+<sc-if value="{{hasNewSecret}}" hint-placeholder-val="{{ false }}">
+<div style="@@PANEL@@; background: #e8f2fd">
+<h3 style="font-size: 21px; font-weight: 600; line-height: 1.19">{{whSecretTitle}}</h3>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">{{whSecretNote}}</p>
+<p style="margin-top: 16px; padding: 14px 16px; background: #fff; border-radius: 12px; @@MONO@@; font-size: 15px; overflow-wrap: anywhere; user-select: all">{{newSecret}}</p>
+<div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px"><button type="button" class="btn" onClick="{{copySecret}}">{{copySecretText}}</button><button type="button" class="btn2" onClick="{{doneSecret}}">{{doneKeyText}}</button></div>
+</div>
+</sc-if>
+<sc-if value="{{hasWhInfo}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 17px; line-height: 1.47; color: #1d7a36">{{whInfo}}</p></sc-if>
+<sc-for list="{{hooks}}" as="h" hint-placeholder-count="1">
+<article style="@@PANEL@@">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px">
+<div style="min-width: 0">
+<p style="@@MONO@@; font-size: 15px; overflow-wrap: anywhere">{{h.url}}</p>
+<p style="margin-top: 6px; font-size: 14px; line-height: 1.43; color: #6e6e73">{{h.events}}</p>
+<p style="margin-top: 2px; font-size: 14px; line-height: 1.43; color: {{h.ink}}">{{h.state}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px">
+<sc-if value="{{h.canEnable}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{h.enable}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 17px">{{h.enableText}}</button></sc-if>
+<button type="button" onClick="{{h.test}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 17px">{{h.testText}}</button>
+<button type="button" onClick="{{h.remove}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #b3261e; font-size: 17px">{{h.removeText}}</button>
+</div>
+</div>
+</article>
+</sc-for>
+<sc-if value="{{canAddHook}}" hint-placeholder-val="{{ true }}">
+<form onSubmit="{{addHook}}" style="@@PANEL@@; display: flex; flex-direction: column; gap: 22px">
+<h3 style="font-size: 21px; font-weight: 600; line-height: 1.19">添加地址</h3>
+@@WURL@@
+<div role="group" aria-labelledby="w-ev-h">
+<p id="w-ev-h" style="@@LABEL@@">推送的事件</p>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px">
+<sc-for list="{{whEvents}}" as="v" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{v.on}}" onClick="{{v.pick}}" style="@@CHOICE_V@@; min-height: 52px"><span style="font-size: 14px; font-weight: 600; @@MONO@@">{{v.title}}</span><span style="font-size: 12px; color: #6e6e73">{{v.sub}}</span></button>
+</sc-for>
+</div>
+</div>
+@@WPW@@
+<sc-if value="{{hasHookErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="font-size: 14px; line-height: 1.43; color: #b3261e">{{hookErr}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px"><button type="submit" class="btn" disabled="{{hookBusy}}">{{hookBtn}}</button><span style="font-size: 12px; color: #6e6e73">{{hooksLeft}}</span></div>
+</form>
+</sc-if>
+</div>'''.replace('@@PANEL@@', panel).replace('@@LABEL@@', LABEL).replace('@@MONO@@', mono).replace('@@CHOICE_V@@', choice % 'v') \
+        .replace('@@WURL@@', field('w-url', 'Webhook 地址', 'text', 'maxlength="500" inputmode="url" placeholder="https://"', style='max-width: 560px')) \
+        .replace('@@WPW@@', field('w-pw', '当前密码', 'password', 'autocomplete="current-password"', style='max-width: 360px'))
+    api = '''<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{apiIntro}}" hint-placeholder-val="{{ false }}">
+<div style="@@PANEL@@">
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">用 API 开通机器。</h2>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">适合需要批量或自动开通 Mac 的团队：你的程序可以查询配置和库存、从账户余额下单开通、续费，并读取连接信息。API 权限需要单独申请，审核通过后就能创建密钥。</p>
+<a href="Developers.dc.html" style="@@LINK@@">阅读 API 文档 ›</a>
+</div>
+</sc-if>
+<sc-if value="{{apiRejected}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 17px; line-height: 1.47; color: #b64400">{{apiRejectedText}}</p></sc-if>
+<sc-if value="{{apiForm}}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{applyApi}}" style="@@PANEL@@; display: flex; flex-direction: column; gap: 22px">
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">申请 API 权限。</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
+@@ACOMPANY@@
+@@ASITE@@
+</div>
+@@AUSE@@
+<div role="group" aria-labelledby="a-vol-h">
+<p id="a-vol-h" style="@@LABEL@@">预计每月开通</p>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px">
+<sc-for list="{{volumes}}" as="v" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{v.on}}" onClick="{{v.pick}}" style="@@CHOICE_V@@; min-height: 52px"><span style="font-size: 14px; font-weight: 600">{{v.title}}</span></button>
+</sc-for>
+</div>
+</div>
+@@ACONTACT@@
+<sc-if value="{{hasApplyErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="font-size: 14px; line-height: 1.43; color: #b3261e">{{applyErr}}</p></sc-if>
+<div><button type="submit" class="btn" disabled="{{applyBusy}}">{{applyBtn}}</button></div>
+</form>
+</sc-if>
+<sc-if value="{{apiPending}}" hint-placeholder-val="{{ false }}">
+<div style="@@PANEL@@">
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">申请已提交。</h2>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">我们会尽快审核，结果会发到你的邮箱。审核期间可以先读一读 API 文档。</p>
+<a href="Developers.dc.html" style="@@LINK@@">阅读 API 文档 ›</a>
+</div>
+</sc-if>
+<sc-if value="{{apiClosed}}" hint-placeholder-val="{{ false }}">
+<div style="@@PANEL@@">
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">暂不接受新的 API 申请。</h2>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">如果你需要批量开通，请提交工单告诉我们。</p>
+</div>
+</sc-if>
+<sc-if value="{{apiSuspended}}" hint-placeholder-val="{{ false }}">
+<div style="@@PANEL@@">
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">API 权限已停用。</h2>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">你的密钥目前都无法使用。如有疑问，请提交工单联系我们。</p>
+</div>
+</sc-if>
+<sc-if value="{{apiOn}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px">
+<p style="max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">程序在请求头里带上密钥就能调用。只读密钥只能查询；交易密钥可以下单、续费，并能读取机器的连接信息，请只交给你信任的程序。</p>
+<a href="Developers.dc.html" style="@@LINK@@">API 文档 ›</a>
+</div>
+<sc-if value="{{hasNewKey}}" hint-placeholder-val="{{ false }}">
+<div style="@@PANEL@@; background: #e8f2fd">
+<h3 style="font-size: 21px; font-weight: 600; line-height: 1.19">新密钥已创建。</h3>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">这是唯一一次显示完整密钥，请现在复制，保存到安全的地方。</p>
+<p style="margin-top: 16px; padding: 14px 16px; background: #fff; border-radius: 12px; @@MONO@@; font-size: 15px; overflow-wrap: anywhere; user-select: all">{{newKey}}</p>
+<div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px"><button type="button" class="btn" onClick="{{copyKey}}">{{copyKeyText}}</button><button type="button" class="btn2" onClick="{{doneKey}}">{{doneKeyText}}</button></div>
+</div>
+</sc-if>
+<sc-if value="{{noKeys}}" hint-placeholder-val="{{ false }}"><p style="padding: 8px 0; font-size: 17px; color: #6e6e73">还没有密钥。</p></sc-if>
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="2">
+<article style="@@PANEL@@; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div style="min-width: 0">
+<h3 style="font-size: 21px; font-weight: 600; line-height: 1.19">{{k.name}} <span style="display: inline-flex; align-items: center; min-height: 26px; margin-left: 8px; padding: 0 12px; border-radius: 980px; background: {{k.pillBg}}; color: {{k.pillInk}}; font-size: 12px; font-weight: 600; vertical-align: middle">{{k.scope}}</span></h3>
+<p style="margin-top: 6px; @@MONO@@; font-size: 14px; color: #424245">{{k.hint}}</p>
+<p style="margin-top: 6px; font-size: 14px; line-height: 1.43; color: #6e6e73">{{k.meta}}</p>
+<p style="margin-top: 2px; font-size: 14px; line-height: 1.43; color: #6e6e73">{{k.ips}}</p>
+</div>
+<button type="button" onClick="{{k.revoke}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #b3261e; font-size: 17px">{{k.revokeText}}</button>
+</article>
+</sc-for>
+@@KEYFORM@@
+@@HOOKS@@
+</sc-if>
+</div>'''.replace('@@PANEL@@', panel).replace('@@LABEL@@', LABEL).replace('@@LINK@@', link).replace('@@MONO@@', mono).replace('@@CHOICE_V@@', choice % 'v') \
+        .replace('@@ACOMPANY@@', field('a-company', '公司或团队（选填）', 'text', 'maxlength="160" autocomplete="organization"')) \
+        .replace('@@ASITE@@', field('a-site', '网站（选填）', 'text', 'maxlength="255" inputmode="url" placeholder="https://"')) \
+        .replace('@@AUSE@@', textarea('a-use', '用途', '例如：CI 流水线每天自动开通 3 台 Mac mini 编译 iOS 应用，用完续费或到期释放', rows=4)) \
+        .replace('@@ACONTACT@@', field('a-contact', '联系方式（选填）', 'text', 'maxlength="120" placeholder="微信号或 Telegram"', style='max-width: 460px')) \
+        .replace('@@KEYFORM@@', keys_form).replace('@@HOOKS@@', hooks)
+    billing = '''<form onSubmit="{{saveBill}}" style="margin-top: 56px; max-width: 560px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">开票信息</h2>
+<p style="margin-top: 8px; font-size: 14px; line-height: 1.43; color: #6e6e73">会印在之后开出的收据上，已经开出的收据不会改变。收据在「订单」里打开，可以打印或保存为 PDF。</p>
+</div>
+@@BNAME@@
+@@BCOMP@@
+@@BTAX@@
+@@BADDR@@
+<button type="submit" class="btn" disabled="{{billBusy}}" style="align-self: flex-start">保存开票信息</button>
+<sc-if value="{{hasBillMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 14px; line-height: 1.43; color: {{billInk}}">{{billMsg}}</p></sc-if>
+</form>'''.replace('@@BNAME@@', field('bill-name', '姓名（选填）', 'text', 'maxlength="120" autocomplete="name"')) \
+        .replace('@@BCOMP@@', field('bill-company', '公司名称（选填）', 'text', 'maxlength="160" autocomplete="organization"')) \
+        .replace('@@BTAX@@', field('bill-tax', '税号（选填）', 'text', 'maxlength="64"')) \
+        .replace('@@BADDR@@', textarea('bill-addr', '地址（选填）', ' ', rows=3))
     settings = '''<form onSubmit="{{savePw}}" style="margin-top: 32px; max-width: 460px; display: flex; flex-direction: column; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 8px"><span style="@@LABEL@@">登录邮箱</span><span style="font-size: 17px; line-height: 1.47">{{email}}</span></div>
 @@OLD@@
@@ -552,7 +831,7 @@ def account():
 <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 17px; color: #6e6e73">{{loadingText}}</p></sc-if>
 <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
 <div class="acct-tabs" style="display: flex; flex-wrap: wrap; gap: 0 36px; border-bottom: 1px solid #d2d2d7">
-<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
 <button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 48px; padding: 0; background: none; border: 0; border-bottom: 2px solid {{t.line}}; margin-bottom: -1px; font-size: 17px; font-weight: {{t.weight}}; color: {{t.ink}}">{{t.name}}</button>
 </sc-for>
 </div>
@@ -562,17 +841,25 @@ def account():
 <sc-if value="{{showOrders}}" hint-placeholder-val="{{ false }}">
 @@ORDERS@@
 </sc-if>
+<sc-if value="{{showWallet}}" hint-placeholder-val="{{ false }}">
+@@WALLET@@
+</sc-if>
 <sc-if value="{{showTickets}}" hint-placeholder-val="{{ false }}">
 @@TICKETS@@
 </sc-if>
+<sc-if value="{{showApi}}" hint-placeholder-val="{{ false }}">
+@@API@@
+</sc-if>
 <sc-if value="{{showSettings}}" hint-placeholder-val="{{ false }}">
 @@SETTINGS@@
+@@BILLING@@
 </sc-if>
 </sc-if>
-</main>'''.replace('@@W@@', W).replace('@@DEVICES@@', devices).replace('@@ORDERS@@', orders).replace('@@TICKETS@@', tickets).replace('@@SETTINGS@@', settings),
+</main>'''.replace('@@W@@', W).replace('@@DEVICES@@', devices).replace('@@ORDERS@@', orders).replace('@@TICKETS@@', tickets).replace('@@SETTINGS@@', settings) \
+        .replace('@@WALLET@@', wallet).replace('@@API@@', api).replace('@@BILLING@@', billing),
         footer('', [('我的设备', None)]),
     ])
-    script = open(__file__.rsplit('/', 2)[0] + '/acct_script.js', encoding='utf-8').read().replace('/*PRICES*/null', json.dumps(prices.script_data()))
+    script = open(__file__.rsplit('/', 2)[0] + '/acct_script.js', encoding='utf-8').read().replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
     return page('我的设备', body, script, height=1700)
 
 

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru" dir="ltr" data-lang="ru" data-langs="zh-cn zh-tw en ja ko es fr de pt ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API: заказ и продление облачных Mac из кода – macyun</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="/assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta name="description" content="API macyun позволяет из кода смотреть конфигурации и наличие Mac mini и Mac Studio, заказывать и продлевать с баланса и получать данные для подключения.">
+<link rel="canonical" href="https://macyun.top/ru/developers/">
+<link rel="alternate" hreflang="zh-Hans" href="https://macyun.top/zh-cn/developers/">
+<link rel="alternate" hreflang="zh-Hant" href="https://macyun.top/zh-tw/developers/">
+<link rel="alternate" hreflang="en" href="https://macyun.top/en/developers/">
+<link rel="alternate" hreflang="ja" href="https://macyun.top/ja/developers/">
+<link rel="alternate" hreflang="ko" href="https://macyun.top/ko/developers/">
+<link rel="alternate" hreflang="es" href="https://macyun.top/es/developers/">
+<link rel="alternate" hreflang="fr" href="https://macyun.top/fr/developers/">
+<link rel="alternate" hreflang="de" href="https://macyun.top/de/developers/">
+<link rel="alternate" hreflang="pt" href="https://macyun.top/pt/developers/">
+<link rel="alternate" hreflang="ru" href="https://macyun.top/ru/developers/">
+<link rel="alternate" hreflang="x-default" href="https://macyun.top/en/developers/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="macyun">
+<meta property="og:title" content="API: заказ и продление облачных Mac из кода – macyun">
+<meta property="og:description" content="API macyun позволяет из кода смотреть конфигурации и наличие Mac mini и Mac Studio, заказывать и продлевать с баланса и получать данные для подключения.">
+<meta property="og:url" content="https://macyun.top/ru/developers/">
+<meta property="og:image" content="https://macyun.top/assets/og.png">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API: заказ и продление облачных Mac из кода – macyun">
+<meta name="twitter:description" content="API macyun позволяет из кода смотреть конфигурации и наличие Mac mini и Mac Studio, заказывать и продлевать с баланса и получать данные для подключения.">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="pt_BR">
+<link rel="stylesheet" href="/assets/site.css?v=e88e84954b">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "macyun", "item": "https://macyun.top/ru/"}, {"@type": "ListItem", "position": 2, "name": "Поддержка", "item": "https://macyun.top/ru/support/"}, {"@type": "ListItem", "position": 3, "name": "Документация API", "item": "https://macyun.top/ru/developers/"}]}</script>
+</head>
+<body>
+<div id="app">
+<div>
+
+<nav class="gn" aria-label="Основная навигация">
+<div class="gn-in" style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<a class="gn-logo" href="/ru/">macyun</a>
+<button type="button" class="gn-menu" aria-expanded="false" aria-controls="gn-list" aria-label="Меню"><span></span></button>
+<div class="gn-list" id="gn-list">
+<div class="gn-links">
+<a href="/ru/mac-mini/">Mac mini</a>
+<a href="/ru/mac-studio/">Mac Studio</a>
+<a href="/ru/hosting/">Колокация</a>
+<a href="/ru/support/">Поддержка</a>
+</div>
+<div class="gn-acct">
+<a href="/ru/account/">Мои устройства</a>
+<a href="/ru/login/">Войти</a>
+<a class="gn-lang" href="/choose-language/#developers/"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>Русский <span class="vh">Выбрать язык</span></a>
+</div>
+</div>
+</div>
+</nav>
+<main id="main">
+
+<header style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 64px">
+<p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">Разработчикам</p>
+<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">API macyun.</h1>
+<p style="margin-top: 14px; max-width: 720px; font-size: 21px; line-height: 1.38; color: #6e6e73">Смотрите конфигурации и наличие, заказывайте и продлевайте Mac с баланса аккаунта и получайте данные для подключения прямо из своего кода. Для CI-конвейеров, массового запуска и автоматизации.</p>
+</header>
+
+<section id="start" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">С чего начать.</h2>
+<ol style="margin-top: 36px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 20px">
+<li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
+<p style="font-size: 14px; font-weight: 600; color: #6e6e73">Шаг 1</p>
+<h3 style="margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.19">Подайте заявку на API</h3>
+<p style="margin-top: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">Войдите в аккаунт и подайте заявку на вкладке «API» в разделе «Мои устройства», коротко описав задачу. Мы рассмотрим её и ответим по почте.</p>
+</li>
+<li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
+<p style="font-size: 14px; font-weight: 600; color: #6e6e73">Шаг 2</p>
+<h3 style="margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.19">Создайте ключ</h3>
+<p style="margin-top: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">После одобрения создайте ключи на той же вкладке. Ключи для чтения только смотрят данные, ключи для заказов ещё и заказывают и продлевают.</p>
+</li>
+<li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
+<p style="font-size: 14px; font-weight: 600; color: #6e6e73">Шаг 3</p>
+<h3 style="margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.19">Пополните баланс</h3>
+<p style="margin-top: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">Пополните баланс на вкладке «Баланс». Постоянным клиентам по запросу открываем кредитный лимит: сначала запуск, оплата потом.</p>
+</li>
+<li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
+<p style="font-size: 14px; font-weight: 600; color: #6e6e73">Шаг 4</p>
+<h3 style="margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.19">Отправляйте запросы</h3>
+<p style="margin-top: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">Ваш код передаёт ключ в каждом запросе. Как только заказ оформлен, машина из наличия сразу запускается.</p>
+</li>
+</ol>
+</div>
+</section>
+
+<section id="ai" style="padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Поручите это ИИ.</h2>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Уметь программировать не нужно. Отдайте ИИ-ассистенту (ChatGPT, Claude, Gemini или другому) полное руководство ниже, скажите, что вам нужно, — и он напишет работающую интеграцию. В руководстве описаны все эндпоинты, все коды ошибок и правила, которых должен придерживаться код, а также есть готовая программа на Python.</p>
+<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://macyun.top/api/v1/llms.txt" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 980px; background: #0071e3; color: #fff; font-size: 17px; text-decoration: none">Руководство для ИИ (llms.txt)</a>
+<a href="https://macyun.top/api/v1/openapi.json" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 980px; border: 1px solid #0071e3; color: #0066cc; font-size: 17px; text-decoration: none">Спецификация API (OpenAPI)</a>
+</div>
+<p style="margin-top: 36px; max-width: 760px; font-size: 17px; font-weight: 600">Сообщение, которое можно вставить в чат с ИИ-ассистентом. Замените текст в скобках на свою задачу:</p>
+<div style="margin-top: 12px; max-width: 760px; background: #fff; border: 1px solid #d2d2d7; border-radius: 18px; padding: 20px 24px; font-size: 16px; line-height: 1.6; color: #1d1d1f; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere">Сначала полностью прочитай руководство по API macyun: https://macyun.top/api/v1/llms.txt<br>Затем напиши программу на Python, которая (например: при запуске получает номер клиента, заказывает один Mac mini M4 на 1 месяц и выводит IP-адрес и пароль SSH). Ключ API читай из переменной окружения MACYUN_KEY. Соблюдай все правила из раздела «Rules your code must follow». Сначала проверь работу с "dry_run": true и покажи мне результат, и только потом делай настоящий заказ.</div>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Руководство написано по-английски — так ИИ-ассистенты понимают его точнее всего, а общаться с ассистентом можно по-русски. Пусть он сначала проверит всё с <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">"dry_run": true</span>: цена, наличие и баланс проверяются, но деньги не списываются и машина не занимается.</p>
+</div>
+</section>
+
+<section id="auth" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Аутентификация.</h2>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Передавайте ключ в заголовке <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Authorization</span> каждого запроса в формате <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Bearer ваш-ключ</span>:</p>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl https://macyun.top/api/v1/account \
+  -H "Authorization: Bearer mcy_live_…"</code></pre>
+<ul style="margin-top: 20px; max-width: 760px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">
+<li>Ключ показывается один раз — при создании. Мы храним только его отпечаток, поэтому даже служба поддержки не может его увидеть.</li>
+<li>Ключи для чтения видят аккаунт, конфигурации, заказы и устройства, но никогда не видят пароли машин. Ключи для заказов вдобавок могут заказывать, продлевать и получать данные для подключения.</li>
+<li>Для каждого ключа можно задать список разрешённых IP, чтобы им пользовались только ваши серверы.</li>
+<li>Если ключ утёк, сразу отзовите его на вкладке «API» и создайте новый.</li>
+<li>API принимает только ключи и не использует вход в браузере. Вызывайте его со своих серверов и никогда не встраивайте ключ в веб-страницу или мобильное приложение.</li>
+</ul>
+</div>
+</section>
+
+<section id="conventions" style="padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Общие правила.</h2>
+<div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
+<thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Тема</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Подробности</th></tr></thead>
+<tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Базовый адрес</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Все методы находятся по адресу <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">https://macyun.top/api/v1</span>, только по HTTPS.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Формат</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Запросы и ответы — JSON в UTF-8. Если у запроса есть тело, передайте <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Content-Type: application/json</span>.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Сумма</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Суммы указаны в долларах США в целых центах: <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">9990</span> — это 99,90 $.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Дата и время</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Дата и время — в формате ISO 8601 с часовым поясом, например <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">2026-12-03T08:14:05+00:00</span>.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Постраничный вывод</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Списки идут от новых к старым. <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">limit</span> задаёт размер страницы (1–100, по умолчанию 20). Если <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">has_more</span> равно true, передайте ID последнего элемента в <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">starting_after</span>, чтобы получить следующую страницу.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Ограничения частоты</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Один ключ может отправлять до 120 запросов в минуту, один аккаунт — до 30 заказов и продлений в минуту. Сверх этого вернётся <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">429</span>; подождите столько, сколько указано в заголовке <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Retry-After</span>, и повторите.</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="billing" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Списания и кредит.</h2>
+<ul style="margin-top: 24px; max-width: 760px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.47; color: #6e6e73">
+<li>Заказы и продления оплачиваются с баланса аккаунта; списание и запуск происходят за один шаг.</li>
+<li>Если баланса вместе с доступным кредитом не хватает, вернётся <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">402 insufficient_funds</span>: ничего не списывается, заказ не создаётся.</li>
+<li>У аккаунтов с кредитным лимитом баланс может уходить в минус — до суммы лимита. Задолженность нужно погасить до даты, указанной в аккаунте.</li>
+<li>Когда задолженность просрочена, заказы и продления возвращают <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">402 account_overdue</span>, пока вы не пополните баланс. Уже работающие машины это не затрагивает.</li>
+<li>Если машины нет в наличии, по умолчанию заказ не создаётся и деньги не списываются. Если вы готовы подождать поступления, передайте <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">"allow_preorder": true</span>: заказ оплачивается и становится предзаказом, машина запускается в течение 72 часов, после чего статус меняется на <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">delivered</span>.</li>
+</ul>
+</div>
+</section>
+
+<section id="idempotency" style="padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Безопасные повторы.</h2>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">В заказах и продлениях обязателен заголовок <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Idempotency-Key</span> (1–64 латинские буквы, цифры или <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">- _ . :</span>). Для каждого нового заказа берите новое значение, например UUID, а при повторе после таймаута сети — то же самое: вернётся первый результат, и деньги не спишутся дважды. То же значение с другим запросом вернёт <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">409 idempotency_conflict</span>; без заголовка придёт <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">400 missing_idempotency_key</span>.</p>
+</div>
+</section>
+
+<section id="endpoints" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Методы.</h2>
+<div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
+<thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Метод и путь</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Подробности</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Ключ</th></tr></thead>
+<tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /account</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Баланс, кредитный лимит и задолженность</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /catalog</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Доступные конфигурации: цена в месяц, наличие, скидки за срок и подписки на ИИ</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /quote</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Рассчитать цену конфигурации без заказа</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /orders</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказать и запустить машину с оплатой с баланса</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказы</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /orders</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Список заказов</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /orders/{no}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Один заказ и его устройство</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /devices</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Список устройств, включая предзаказы и завершённые</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /devices/{id}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Одно устройство</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/renew</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Продлить с текущей даты окончания</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказы</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/reboot</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Перезагрузить Mac</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказы</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/reset</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Сброс: удалить учётную запись со всеми файлами и создать новую с новыми паролями</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказы</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /transactions</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">История баланса: пополнения, списания, возвраты и корректировки</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /webhooks</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Ваши адреса вебхуков</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /webhooks</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Добавить адрес вебхука; в ответе будет секрет подписи (показывается только один раз)</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказы</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">DELETE /webhooks/{id}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Удалить адрес вебхука</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказы</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /webhooks/{id}/test</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Отправить тестовое событие на адрес</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказы</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /webhooks/{id}/deliveries</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Последние 50 доставок на этот адрес</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Чтение</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="orders" style="padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Заказ.</h2>
+<h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Заказ Mac mini</h3>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Конфигурацию задайте через <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">sku</span> из <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /catalog</span> или передайте по отдельности <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">model</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">chip</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">cpu_cores</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gpu_cores</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">memory_gb</span> и <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">storage_gb</span>.</p>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl -X POST https://macyun.top/api/v1/orders \
+  -H "Authorization: Bearer $MACYUN_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: build-2026-12-03-001" \
+  -d '{
+    "sku": "mac-mini_m4_10c10g_16gb_256gb",
+    "months": 1,
+    "ai": [{"provider": "claude", "tier": 1, "ban_protection": false}],
+    "allow_preorder": false,
+    "reference": "job-1042"
+  }'</code></pre>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">Если машина есть в наличии, она сразу запускается, а ответ уже содержит данные для подключения:</p>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 201 Created
+
+{
+  "order": {
+    "no": "MB20261203482913",
+    "type": "new",
+    "status": "delivered",
+    "spec": {"sku": "mac-mini_m4_10c10g_16gb_256gb", "model": "Mac mini", "chip": "M4",
+             "cpu_cores": 10, "gpu_cores": 10, "memory_gb": 16, "storage_gb": 256},
+    "months": 1,
+    "amounts": {"currency": "USD", "machine_monthly": 9990, "rent": 9990,
+                "ai_monthly": 3000, "discount": 0, "total": 12990},
+    "pay_method": "balance",
+    "device_id": 128,
+    "paid_at": "2026-12-03T08:14:05+00:00",
+    "delivered_at": "2026-12-03T08:14:05+00:00",
+    "preorder_deadline": null,
+    "reference": "job-1042"
+  },
+  "device": {
+    "id": 128,
+    "status": "active",
+    "starts_at": "2026-12-03T08:14:05+00:00",
+    "ends_at": "2027-01-03T08:14:05+00:00",
+    "connection": {
+      "ip": "203.0.113.24",
+      "ssh_user": "admin",
+      "ssh_password": "…",
+      "uu_code": "832 541 907",
+      "uu_password": "…",
+      "sunlogin_id": "1 284 556 790",
+      "sunlogin_code": "…"
+    }
+  },
+  "account": {"currency": "USD", "balance": 37010, "credit_limit": 0, "available": 37010,
+              "debt": {"amount": 0, "since": null, "due_at": null, "overdue": false}}
+}</code></pre>
+<h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Из Python</h3>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>import os, uuid, requests
+
+API = "https://macyun.top/api/v1"
+H = {"Authorization": "Bearer " + os.environ["MACYUN_KEY"]}
+
+stock = requests.get(API + "/catalog", params={"model": "Mac mini", "in_stock": "true"}, headers=H, timeout=30).json()
+sku = stock["machines"][0]["sku"]
+
+r = requests.post(API + "/orders", headers={**H, "Idempotency-Key": str(uuid.uuid4())},
+                  json={"sku": sku, "months": 1}, timeout=30)
+r.raise_for_status()
+device = r.json()["device"]
+print(device["connection"]["ip"])</code></pre>
+<h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Поля запроса</h3>
+<div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
+<thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Поле</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Подробности</th></tr></thead>
+<tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">sku</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">ID конфигурации из <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /catalog</span>. Вместо sku можно передать model, chip, cpu_cores, gpu_cores, memory_gb и storage_gb.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">months</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Срок: <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">1</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">3</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">6</span> или <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">12</span> месяцев. Чем дольше срок, тем дешевле месяц.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">ai</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Подписки на ИИ, необязательно. Каждый элемент содержит <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">provider</span> (<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gpt</span>, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">claude</span> или <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gemini</span>), <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">tier</span> (тариф, с 1) и <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">ban_protection</span> (гарантия от блокировки).</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">discount_code</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Промокод, необязательно. Как и на сайте, уменьшает только аренду машины.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">allow_preorder</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Принимать ли предзаказ, если машины нет в наличии. По умолчанию <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">false</span>: заказ не создаётся, деньги не списываются, возвращается <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">409 out_of_stock</span>.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">reference</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Ваш собственный идентификатор, необязательно: например, номер вашего клиента или задачи. Потом заказ можно найти через <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /orders?reference=…</span>.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">dry_run</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Со значением <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">true</span> выполняется только проверка, без заказа: цена, наличие, баланс и состояние аккаунта проверяются, но деньги не списываются и машина не занимается.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">note</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Комментарий для нас, необязательно, до 1000 символов.</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="errors" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Ошибки.</h2>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">При ошибке возвращается соответствующий HTTP-статус и JSON: <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">error</span> — код, который удобно проверять в программе, <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">message</span> — пояснение на английском.</p>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 402 Payment Required
+
+{
+  "error": "insufficient_funds",
+  "message": "Balance plus credit line is less than the order total. Nothing was charged. Add funds and try again."
+}</code></pre>
+<div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
+<thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">HTTP</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Код ошибки</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">Значение</th></tr></thead>
+<tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">400</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">bad_request · missing_idempotency_key · bad_idempotency_key · bad_reference · bad_sku · bad_term · bad_ai</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Параметр отсутствует, неверен или неизвестен (поле с опечаткой в названии — это ошибка, а не молча пропущенное значение). Поле <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">fields</span> в ответе укажет, какое именно.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">400</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">discount_…</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Промокод не подходит к этому заказу: его нет, срок истёк, лимит исчерпан или не выполнены условия. Оформите заказ без промокода или используйте другой.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">401</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">missing_key · invalid_key</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Ключ не передан, не существует или отозван.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">402</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">insufficient_funds</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Баланса и доступного кредита не хватает. Ничего не списано.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">402</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">account_overdue</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Задолженность просрочена. Пока она не погашена, заказы и продления недоступны.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">403</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">insufficient_scope</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Ключ для чтения не может заказывать и продлевать.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">403</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">ip_not_allowed · api_suspended · api_not_approved · account_disabled</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Ваш IP не входит в список разрешённых, либо доступ аккаунта к API не одобрен или приостановлен.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">404</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">not_found</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Заказ или устройство не существует или не принадлежит вашему аккаунту.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">405</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">method_not_allowed</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Этот путь не поддерживает такой HTTP-метод. Сверьтесь со списком эндпоинтов выше.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">409</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">out_of_stock · idempotency_conflict · cannot_renew</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Нет в наличии; тот же ключ идемпотентности использован в другом запросе; или устройство нельзя продлить.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">409</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">inactive · locked · machine_offline · no_agent · agent_old · job_running</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Сейчас перезагрузить или сбросить нельзя: устройство не активно, аренда закончилась, Mac недоступен или не поддерживает это, либо предыдущая операция ещё не завершена.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">400</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">confirm_required · webhook_…</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Сброс без {"confirm": "erase"} или непригодный URL вебхука (нужен публичный адрес https; не больше 5).</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">429</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">rate_limited</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Слишком много запросов. Подождите столько, сколько указано в заголовке Retry-After, и повторите.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">429</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">too_many_unpaid</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">На сайте слишком много неоплаченных заказов этого аккаунта. Оплатите или отмените их на сайте, а потом заказывайте через API.</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">500</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">server_error</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">У нас что-то пошло не так. Через несколько секунд повторите тот же запрос с тем же <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Idempotency-Key</span> — деньги дважды не спишутся.</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+</main>
+<footer style="background: #f5f5f7; font-size: 12px; line-height: 1.5; color: #6e6e73">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 22px; padding-bottom: 26px">
+<ol aria-label="Навигационная цепочка" style="list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; border-top: 1px solid #d2d2d7; border-bottom: 1px solid #d2d2d7; margin-bottom: 22px"><li><a href="/ru/" style="display: inline-flex; align-items: center; min-height: 44px">macyun</a></li><li aria-hidden="true" style="color: #86868b">›</li><li><a href="/ru/support/" style="display: inline-flex; align-items: center; min-height: 44px">Поддержка</a></li><li aria-hidden="true" style="color: #86868b">›</li><li aria-current="page" style="color: #1d1d1f">Документация API</li></ol>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 26px 24px">
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Арендовать</p><a href="/ru/mac-mini/">Mac mini</a><a href="/ru/mac-studio/">Mac Studio</a><a href="/ru/configure/mac-mini/">Конфигуратор</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Колокация</p><a href="/ru/hosting/">Колокация</a><a href="/ru/hosting/apply/">Заявка на колокацию</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Аккаунт</p><a href="/ru/account/">Мои устройства</a><a href="/ru/login/">Войти</a><a href="/ru/register/">Регистрация</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Поддержка</p><a href="/ru/support/">Поддержка</a><a href="/ru/support/">Инструкции по подключению</a><a href="/ru/support/">Связаться с нами</a><a href="/ru/developers/">Документация API</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">Правовая информация</p><a href="/ru/legal/terms/">Условия обслуживания</a><a href="/ru/legal/privacy/">Политика конфиденциальности</a><a href="/ru/legal/refund/">Правила возврата</a></div>
+</div>
+<p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">macyun — независимый сервис аренды и размещения оборудования. Он не связан с компаниями Apple, OpenAI, Anthropic и Google, не одобрен и не спонсируется ими. Названия продуктов и товарные знаки принадлежат их владельцам.</p>
+<div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">
+<p>© 2026 macyun · [Название компании / регистрационный номер]</p>
+<a href="/choose-language/#developers/" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>Русский <span class="vh">Выбрать язык</span></a>
+</div>
+</div>
+</footer>
+
+</div>
+</div>
+<script src="/assets/site.js?v=8c767e20d9"></script>
+</body>
+</html>

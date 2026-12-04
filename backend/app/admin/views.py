@@ -1,5 +1,6 @@
 """Back office (Chinese). Server-rendered pages under /admin; every form carries a CSRF token."""
 import os
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -16,13 +17,13 @@ import ipaddress
 import segno
 from markupsafe import Markup
 
-from .. import fulfill, mailer, pricing, ratelimit, store, totp
+from .. import billing, fleet, fulfill, health, mailer, notify, pricing, ratelimit, store, totp
 from ..config import settings
 from ..db import get_db
-from ..models import (AuditLog, Device, DiscountCode, HostingRequest, Machine, Order, OutMail, Session, Ticket, TicketMessage, User, now,
-                      spec_key)
-from ..security import (burn_password_time, check_csrf, check_password, client_ip, csrf_token, current_user, end_session,
-                        hash_password, new_session, seal, set_cookie, clear_cookie, unseal)
+from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, Device, DiscountCode, HostingRequest, Machine, Order, OutMail, Session,
+                      Setting, TgMessage, TgRecipient, Ticket, TicketMessage, TopUp, User, now, spec_key)
+from ..security import (ADMIN_COOKIE, burn_password_time, check_csrf, check_password, clear_admin_cookie, client_ip, csrf_token,
+                        current_admin_session, end_session, hash_password, new_admin_session, seal, set_admin_cookie, unseal)
 
 router = APIRouter(prefix='/admin')
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), 'templates'))
@@ -52,16 +53,76 @@ def ip_allowed(request: Request):
     return any(ip in ipaddress.ip_network(n, strict=False) for n in settings.admin_allow_ips)
 
 
-def admin(request: Request, user: User | None = Depends(current_user), db: DB = Depends(get_db)):
+def admin(request: Request, db: DB = Depends(get_db)):
+    """The signed-in admin. Only a back-office session counts (never a website sign-in), and once the admin uses an
+    authenticator, only a session that was opened with its code."""
     if not ip_allowed(request):
         raise Hidden()
-    if not user or user.role != 'admin':
+    s = current_admin_session(request, db)
+    if not s:
+        raise NeedLogin()
+    user = s.user
+    if user.totp_enabled and not s.mfa:
+        db.delete(s)                                  # opened before the authenticator was set up: sign in again
+        db.commit()
         raise NeedLogin()
     request.state.admin = user
+    request.state.admin_session = s
     request.state.open_tickets = db.execute(select(func.count()).select_from(Ticket).where(Ticket.status == 'open')).scalar_one()
+    request.state.api_pending = db.execute(select(func.count()).select_from(ApiApplication).where(ApiApplication.status == 'pending')).scalar_one()
     if settings.admin_require_2fa and not user.totp_enabled and request.url.path not in ('/admin/security', '/admin/logout'):
         raise NeedTwoStep()
     return user
+
+
+STEP_UP = timedelta(minutes=5)
+
+
+def verified(request: Request):
+    s = getattr(request.state, 'admin_session', None)
+    return bool(s and s.verified_until and s.verified_until > now())
+
+
+def step_up(request: Request, f, me: User):
+    """Money and security actions need the authenticator code again, so a session left open on a computer is not
+    enough to move money. One correct code covers this session's next 5 minutes (like "sudo"), so several actions in
+    a row need one code. Returns an error message, or None when allowed (an admin without an authenticator is only
+    possible in a development setup)."""
+    if not me.totp_enabled:
+        return '请先在「账户安全」开启两步验证' if settings.admin_require_2fa else None
+    if verified(request):
+        return None
+    step = totp.verify(unseal(me.totp_secret), f.get('otp'), me.totp_last)
+    if step is None:
+        return '这个操作需要验证码：请输入验证器 App 里新出现的 6 位数字（同一个验证码不能用两次）'
+    me.totp_last = step
+    request.state.admin_session.verified_until = now() + STEP_UP
+    return None
+
+
+ROLES = {'owner': '超级管理员', 'finance': '财务', 'ops': '运维', 'support': '客服'}
+# Who may do what. money: payments, refunds, balances, discounts, credit, giving machines; fleet: machines and the
+# agents; owner: payment and Telegram settings, the agent settings, other admins. Everyone can read every page and
+# handle customers (tickets, hosting requests, sign-in problems).
+AREAS = {'money': {'owner', 'finance'}, 'fleet': {'owner', 'ops'}, 'assign': {'owner', 'ops', 'finance'}, 'owner': {'owner'},
+         'support': {'owner', 'finance', 'ops', 'support'}}
+
+
+def role_of(u: User):
+    return u.admin_role if u.admin_role in ROLES else 'owner'
+
+
+def deny(me: User, area):
+    """An error message when this admin's role may not do this, else None."""
+    if role_of(me) in AREAS[area]:
+        return None
+    return '你的后台角色是「%s」，不能做这个操作。需要的话请超级管理员调整你的角色。' % ROLES[role_of(me)]
+
+
+def alarm(db: DB, request: Request, text):
+    """A Telegram security message about something an admin just did."""
+    me = getattr(request.state, 'admin', None)
+    notify.security(db, '%s\n操作人：%s · IP %s' % (text, notify.e(me.email if me else '?'), notify.e(client_ip(request))))
 
 
 # ---------- template helpers ----------
@@ -117,20 +178,42 @@ ACTIONS = {'auto_assign': '自动分配机器', 'manual_assign': '手动分配�
            'device_ends_at': '调整到期时间', 'admin_login_failed_2fa': '后台登录：两步验证失败', 'admin_2fa_on': '开启两步验证',
            'admin_2fa_off': '关闭两步验证', 'admin_logout_others': '退出其他设备', 'device_swap': '更换机器', 'device_release': '手动回收', 'machine_save': '保存机器',
            'machine_delete': '删除机器', 'discount_save': '保存折扣码', 'hosting_update': '处理托管申请', 'settings': '修改设置',
-           'ticket_reply': '回复工单', 'ticket_close': '关闭工单', 'ticket_reopen': '重新打开工单'}
+           'ticket_reply': '回复工单', 'ticket_close': '关闭工单', 'ticket_reopen': '重新打开工单', 'refund_balance': '退款到余额',
+           'balance_adjust': '调整余额', 'credit_limit': '设置欠费额度', 'topup_paid': '充值到账', 'topup_mark_paid': '手动确认充值',
+           'overdue': '客户欠费逾期', 'api_approve': '批准 API 申请', 'api_reject': '拒绝 API 申请', 'api_suspend': '停用 API 权限',
+           'api_restore': '恢复 API 权限', 'api_key_revoke': '吊销 API 密钥', 'pay_unknown': '收到未知订单的付款回调',
+           'tg_settings': '修改 Telegram 设置', 'tg_recipient': '修改 Telegram 接收人', 'api_key_create': '客户创建 API 密钥',
+           'machine_wiped': '机器已重装并更换密码', 'reveal_secrets': '查看机器密码', 'reconcile': '对账不平', 'audit_export': '导出操作日志',
+           'agent_register': '代理登记', 'agent_spec': '代理识别出配置', 'agent_listed': '初始化完成自动上架', 'machine_job': '下发机器任务',
+           'machine_unbind': '解除代理绑定', 'fleet_settings': '修改代理设置', 'fleet_key': '更换登记密钥', 'job_cancel': '取消机器任务',
+           'user_discount': '修改客户专属折扣', 'admin_role': '修改后台角色', 'give_machine': '后台直接分配机器', 'auto_renewed': '自动续费', 'auto_renew_on': '客户开启自动续费',
+           'auto_renew_off': '客户关闭自动续费', 'sla_compensated': '故障自动补偿', 'compensation_manual': '手动补偿时长',
+           'compensation_revoke': '撤销补偿', 'customer_reboot': '客户自助重启', 'customer_reset': '客户自助重置', 'machine_spare': '设置备用机',
+           'prices_edit': '修改价格', 'prices_reset': '价格恢复为文件', 'ops_settings': '修改运营设置', 'report_export': '导出报表',
+           'webhook_create': '客户添加 Webhook', 'webhook_delete': '删除 Webhook', 'webhook_disabled': 'Webhook 连续失败被停用',
+           'webhook_disable': '后台停用 Webhook', 'webhook_enable': '后台启用 Webhook'}
+PAY_METHOD = {'alipay': '支付宝', 'usdt': 'USDT', 'balance': '账户余额', 'wxpay': '微信支付', 'manual': '后台分配'}
+TXN_KIND = {'topup': ('充值', 'green'), 'charge': ('扣款', 'blue'), 'refund': ('退款', 'orange'), 'adjust': ('人工调整', 'gray')}
+TOPUP_STATUS = {'unpaid': ('待付款', 'gray'), 'paid': ('已到账', 'green'), 'cancelled': ('已取消', 'gray')}
+API_STATUS = {'none': ('未申请', 'gray'), 'pending': ('待审核', 'orange'), 'approved': ('已开通', 'green'), 'rejected': ('未通过', 'red'),
+              'suspended': ('已停用', 'red')}
+VOLUME = {'1-5': '1–5 台', '6-20': '6–20 台', '21-100': '21–100 台', '100+': '100 台以上'}
 ORDER_STATUS = {'unpaid': ('待付款', 'gray'), 'cancelled': ('已取消', 'gray'), 'preorder': ('预定中', 'orange'),
                 'delivered': ('已开通', 'green'), 'refunded': ('已退款', 'red')}
 DEVICE_STATUS = {'pending': ('待分配', 'orange'), 'active': ('使用中', 'green'), 'expired': ('已到期', 'red'), 'released': ('已回收', 'gray')}
-MACHINE_STATUS = {'available': ('空闲', 'green'), 'rented': ('出租中', 'blue'), 'maintenance': ('维护中', 'orange'), 'recycle': ('待清理', 'red')}
+MACHINE_STATUS = {'available': ('空闲', 'green'), 'rented': ('出租中', 'blue'), 'setup': ('初始化中', 'orange'), 'maintenance': ('维护中', 'orange'),
+                  'recycle': ('待清理', 'red')}
 HOSTING_STATUS = {'new': ('新申请', 'orange'), 'quoted': ('已报价', 'blue'), 'done': ('已成交', 'green'), 'closed': ('已关闭', 'gray')}
 TICKET_STATUS = {'open': ('待处理', 'orange'), 'answered': ('已回复，等客户', 'blue'), 'closed': ('已关闭', 'gray')}
 templates.env.filters.update(usd=_usd, cny=_cny, dt=_dt, size=_size, spec=_spec, left=_left, unseal=unseal, speclabel=_speclabel)
+templates.env.globals.update(ROLES=ROLES, role_of=role_of, PAY_METHOD=PAY_METHOD, TXN_KIND=TXN_KIND, TOPUP_STATUS=TOPUP_STATUS, API_STATUS=API_STATUS, VOLUME=VOLUME,
+                             TG_EVENTS=notify.EVENTS)
 templates.env.globals.update(ORDER_STATUS=ORDER_STATUS, DEVICE_STATUS=DEVICE_STATUS, MACHINE_STATUS=MACHINE_STATUS,
                              HOSTING_STATUS=HOSTING_STATUS, TICKET_STATUS=TICKET_STATUS, TICKET_CATEGORY=mailer.CATEGORY_CN, ACTIONS=ACTIONS, PROVIDER={'gpt': 'ChatGPT', 'claude': 'Claude', 'gemini': 'Gemini'})
 
 
 def render(request: Request, name, **ctx):
-    ctx.update(request=request, csrf=csrf_token(request), me=getattr(request.state, 'admin', None),
+    ctx.update(request=request, csrf=csrf_token(request), me=getattr(request.state, 'admin', None), verified=verified(request), now=now(),
                flash=ctx.get('flash_now') or request.query_params.get('ok'),
                error=ctx.get('error') or request.query_params.get('err'), nav=ctx.get('nav', ''))
     return templates.TemplateResponse(request, name, ctx)
@@ -185,7 +268,7 @@ async def login(request: Request, db: DB = Depends(get_db)):
     f = await request.form()
     email = (f.get('email') or '').strip().lower()[:254]
     ip = client_ip(request)
-    ratelimit.hit('admin-login:' + ip, 10, 900)
+    ratelimit.hit('admin-login:' + ratelimit.ip_key(ip), 10, 900)
     ratelimit.hit('admin-login-mail:' + email, 20, 3600)
     fail = lambda: render(request, 'login.html', error='邮箱、密码或两步验证码不正确，或该账户没有后台权限。', email=email)
     u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
@@ -194,30 +277,37 @@ async def login(request: Request, db: DB = Depends(get_db)):
         return fail()
     if u.role != 'admin' or u.status != 'active' or not check_password(u.password_hash, (f.get('password') or '')[:256]):
         return fail()
+    mfa = False
     if u.totp_enabled:
         step = totp.verify(unseal(u.totp_secret), f.get('otp'), u.totp_last)
         if step is None:
             db.add(AuditLog(actor_id=u.id, action='admin_login_failed_2fa', detail=ip))
+            notify.security(db, '<b>后台登录：两步验证码错误</b>\n账户：%s · IP %s\n密码是对的，如果不是你本人，请立即改密码。' % (
+                notify.e(u.email), notify.e(ip)))
             db.commit()
             return fail()
         u.totp_last = step
-    token, days = new_session(db, u, request, remember=False)
+        mfa = True
+        # back-office sessions of this admin that never showed a code are no longer of any use
+        db.query(Session).filter(Session.user_id == u.id, Session.kind == 'admin', Session.mfa.is_(False)).delete()
+    token = new_admin_session(db, u, request, mfa=mfa)
     db.add(AuditLog(actor_id=u.id, action='admin_login', detail=ip))
     mailer.notify_admin_login(db, u, ip, request.headers.get('user-agent', ''))
+    notify.security(db, '<b>后台登录</b>\n账户：%s · IP %s' % (notify.e(u.email), notify.e(ip)))
     db.commit()
     mailer.kick()
     r = RedirectResponse('/admin/', status_code=303)
-    set_cookie(r, token, days)
+    set_admin_cookie(r, token)
     return r
 
 
 @router.post('/logout')
 async def logout(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
     await form(request)
-    end_session(db, request)
+    end_session(db, request, ADMIN_COOKIE)
     db.commit()
     r = RedirectResponse('/admin/login', status_code=303)
-    clear_cookie(r)
+    clear_admin_cookie(r)
     return r
 
 
@@ -253,6 +343,9 @@ async def security_save(request: Request, db: DB = Depends(get_db), me: User = D
     me.totp_last = step
     if act == 'enable' and not me.totp_enabled:
         me.totp_enabled = True
+        request.state.admin_session.mfa = True          # this session has now shown a code
+        # every other session of this admin was opened without a code: end them
+        db.query(Session).filter(Session.user_id == me.id, Session.id != request.state.admin_session.id).delete()
         audit(db, request, 'admin_2fa_on', me.email)
         msg = '两步验证已开启，以后登录后台需要输入验证码'
     elif act == 'disable' and me.totp_enabled:
@@ -273,11 +366,8 @@ async def security_save(request: Request, db: DB = Depends(get_db), me: User = D
 def dashboard(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
     t = now()
     day0 = datetime.now(CST).replace(hour=0, minute=0, second=0, microsecond=0)
-    paid_today = db.execute(select(func.count(), func.coalesce(func.sum(Order.total_cny), 0))
-                            .where(Order.paid_at >= day0, Order.status.in_(('preorder', 'delivered')))).one()
     month0 = day0.replace(day=1)
-    paid_month = db.execute(select(func.count(), func.coalesce(func.sum(Order.total_cny), 0))
-                            .where(Order.paid_at >= month0, Order.status.in_(('preorder', 'delivered')))).one()
+    paid_today, paid_month = _cash(db, day0), _cash(db, month0)
     preorders = db.execute(select(Order).where(Order.status == 'preorder').order_by(Order.deadline_at)).scalars().all()
     expiring = db.execute(select(Device).where(Device.status == 'active', Device.ends_at < t + timedelta(days=7))
                           .order_by(Device.ends_at).limit(20)).scalars().all()
@@ -297,10 +387,33 @@ def dashboard(request: Request, db: DB = Depends(get_db), me: User = Depends(adm
         'hosting': db.execute(select(func.count()).select_from(HostingRequest).where(HostingRequest.status == 'new')).scalar_one(),
         'tickets': request.state.open_tickets,
         'failed_mail': db.execute(select(func.count()).select_from(OutMail).where(OutMail.status == 'failed')).scalar_one(),
+        'failed_tg': db.execute(select(func.count()).select_from(TgMessage).where(TgMessage.status == 'failed')).scalar_one(),
+        'api': request.state.api_pending,
+        'debtors': db.execute(select(func.count()).select_from(User).where(User.balance < 0)).scalar_one(),
     }
-    return render(request, 'dashboard.html', nav='home', paid_today=paid_today, paid_month=paid_month, preorders=preorders,
+    off = fleet.offline_minutes(db)
+    agents = db.execute(select(Machine).where(Machine.agent_token.is_not(None))).scalars().all()
+    counts['online'] = sum(1 for m in agents if fleet.online(m, off))
+    counts['offline'] = len(agents) - counts['online']
+    from .. import revenue
+    mrr, _ = revenue.mrr(db)
+    return render(request, 'dashboard.html', nav='home', mrr=mrr, paid_today=paid_today, paid_month=paid_month, preorders=preorders,
                   expiring=expiring, ai_todo=ai_todo, stock=sorted(by_spec.values(), key=lambda x: x['spec']), counts=counts,
-                  epay_ready=store.epay_ready(db), rate=store.rate(db))
+                  epay_ready=store.epay_ready(db), epusdt_ready=store.epusdt_ready(db), rate=store.rate(db),
+                  backup=health.backup_state(db), dev=settings.dev_mode)
+
+
+def _cash(db: DB, since):
+    """Money received since a time: Alipay in CNY and USDT in USD, from orders and top-ups; plus sales (every paid order,
+    whatever paid it, balance included)."""
+    paid = Order.status.in_(('preorder', 'delivered'))
+    orders = db.execute(select(func.count(), func.coalesce(func.sum(Order.total), 0)).where(Order.paid_at >= since, paid)).one()
+    def by(model, cny_col, usd_col, method, extra):
+        return db.execute(select(func.coalesce(func.sum(cny_col), 0), func.coalesce(func.sum(usd_col), 0))
+                          .where(model.paid_at >= since, model.pay_method == method, extra)).one()
+    a1, u1 = by(Order, Order.total_cny, Order.total, 'alipay', paid), by(Order, Order.total_cny, Order.total, 'usdt', paid)
+    a2, u2 = by(TopUp, TopUp.amount_cny, TopUp.amount, 'alipay', TopUp.status == 'paid'), by(TopUp, TopUp.amount_cny, TopUp.amount, 'usdt', TopUp.status == 'paid')
+    return {'orders': orders[0], 'sales': orders[1], 'alipay_cny': a1[0] + a2[0], 'usdt': u1[1] + u2[1]}
 
 
 # ---------- users ----------
@@ -330,8 +443,23 @@ def users(request: Request, q: str = '', status: str = '', page: int = 1, db: DB
 
 def _user_page(request, db, u, **extra):
     sessions = db.execute(select(Session).where(Session.user_id == u.id, Session.expires_at > now()).order_by(Session.created_at.desc())).scalars().all()
-    return render(request, 'user.html', nav='users', u=u, sessions=sessions, langs=mailer.LANGS,
-                  devices=[d for d in u.devices if d.status != 'released'], orders=u.orders[:100], **extra)
+    txns = db.execute(select(BalanceTxn).where(BalanceTxn.user_id == u.id).order_by(BalanceTxn.id.desc()).limit(100)).scalars().all()
+    keys = db.execute(select(ApiKey).where(ApiKey.user_id == u.id).order_by(ApiKey.id.desc())).scalars().all()
+    apps = db.execute(select(ApiApplication).where(ApiApplication.user_id == u.id).order_by(ApiApplication.id.desc()).limit(5)).scalars().all()
+    give = db.execute(select(Machine).where(fleet.deliverable(db)).order_by(Machine.model, Machine.chip, Machine.label)).scalars().all()
+    return render(request, 'user.html', nav='users', u=u, sessions=sessions, langs=mailer.LANGS, wallet=billing.state(db, u), txns=txns, give=give,
+                  keys=keys, apps=apps, devices=[d for d in u.devices if d.status != 'released'], orders=u.orders[:100], **extra)
+
+
+def _cents(text, allow_negative=False):
+    """'19.90' -> 1990. None for anything else."""
+    try:
+        v = Decimal((text or '').replace(',', '').replace('$', '').strip())
+    except InvalidOperation:
+        return None
+    if v != v.quantize(Decimal('0.01')) or (v < 0 and not allow_negative) or abs(v) > 1000000:
+        return None
+    return int(v * 100)
 
 
 @router.get('/users/{uid}', response_class=HTMLResponse)
@@ -350,6 +478,14 @@ async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: 
         return back('/admin/users', err='用户不存在')
     url = '/admin/users/%d' % uid
     act = f.get('action')
+    bad = deny(me, 'money' if act in ('adjust', 'credit', 'discount', 'give_machine')
+               else 'owner' if act in ('make_admin', 'make_user', 'set_role') else 'support')
+    if bad:
+        return back(url, err=bad)
+    if act in ('adjust', 'credit', 'make_admin', 'make_user', 'discount', 'give_machine', 'set_role'):
+        bad = step_up(request, f, me)
+        if bad:
+            return back(url + ('#wallet' if act in ('adjust', 'credit') else ''), err=bad)
     if act == 'profile':
         u.contact = f.get('contact') or None
         u.note = f.get('note') or None
@@ -367,7 +503,9 @@ async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: 
         if u.id == me.id:
             return back(url, err='不能修改自己的权限')
         u.role = 'admin' if act == 'make_admin' else 'user'
+        db.query(Session).filter(Session.user_id == u.id).delete()     # new rights take effect at the next sign-in
         audit(db, request, 'user_role', u.email, u.role)
+        alarm(db, request, '<b>%s</b>\n账户：%s' % ('设为管理员' if act == 'make_admin' else '取消管理员', notify.e(u.email)))
     elif act == 'reset_password':
         pw = secrets.token_urlsafe(9)
         u.password_hash = hash_password(pw)
@@ -379,6 +517,97 @@ async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: 
     elif act == 'logout_all':
         db.query(Session).filter(Session.user_id == u.id).delete()
         audit(db, request, 'user_logout_all', u.email)
+    elif act == 'adjust':
+        amount = _cents(f.get('amount'), allow_negative=True)
+        note = (f.get('note') or '').strip()
+        if not amount:
+            return back(url + '#wallet', err='请填写调整金额，例如 50 或 -12.5（美元，最多两位小数）')
+        if not note:
+            return back(url + '#wallet', err='请填写调整原因，客户会在余额明细里看到')
+        lu = billing.lock(db, u.id)
+        billing.post(db, lu, 'adjust', amount, actor=me, note=note)
+        audit(db, request, 'balance_adjust', u.email, '%s %s' % (_usd(amount), note[:100]))
+        alarm(db, request, '<b>调整余额 %s</b>\n客户：%s\n调整后余额：%s\n原因：%s' % (
+            _usd(amount), notify.e(u.email), _usd(lu.balance), notify.e(note[:200])))
+        db.commit()
+        return back(url + '#wallet', ok='余额已调整为 %s' % _usd(lu.balance))
+    elif act == 'credit':
+        limit = _cents(f.get('credit_limit'))
+        if limit is None or limit > billing.CREDIT_MAX:
+            return back(url + '#wallet', err='欠费额度请填写 0 到 100000 之间的美元金额')
+        lu = billing.lock(db, u.id)
+        old = lu.credit_limit
+        lu.credit_limit = limit
+        audit(db, request, 'credit_limit', u.email, '%s → %s' % (_usd(old), _usd(limit)))
+        alarm(db, request, '<b>修改欠费额度</b>\n客户：%s\n%s → %s' % (notify.e(u.email), _usd(old), _usd(limit)))
+        db.commit()
+        return back(url + '#wallet', ok='欠费额度已设为 %s' % _usd(limit))
+    elif act == 'set_role':
+        if u.role != 'admin' or f.get('admin_role') not in ROLES:
+            return back(url, err='请选择角色')
+        if u.id == me.id and f.get('admin_role') != 'owner':
+            return back(url, err='不能降低自己的角色（防止后台没有超级管理员）')
+        old = ROLES[role_of(u)]
+        u.admin_role = f['admin_role']
+        audit(db, request, 'admin_role', u.email, '%s → %s' % (old, ROLES[u.admin_role]))
+        alarm(db, request, '<b>修改后台角色</b>\n账户：%s\n%s → %s' % (notify.e(u.email), old, ROLES[u.admin_role]))
+    elif act == 'discount':
+        try:
+            rent_pct, ai_pct = int(f.get('rent_pct') or 0), int(f.get('ai_pct') or 0)
+            until = (datetime.strptime(f['until'].strip(), '%Y-%m-%d').replace(tzinfo=CST) + timedelta(days=1)) if (f.get('until') or '').strip() else None
+        except ValueError:
+            return back(url + '#discount', err='折扣填 0–100 的整数；有效期格式为 年-月-日，例如 2027-06-30')
+        if not (0 <= rent_pct <= 100 and 0 <= ai_pct <= 100):
+            return back(url + '#discount', err='折扣填 0–100 的整数')
+        if until and until <= now():
+            return back(url + '#discount', err='有效期要晚于今天')
+        old = '设备 %d%% · AI %d%%' % (u.rent_discount_pct or 0, u.ai_discount_pct or 0)
+        u.rent_discount_pct, u.ai_discount_pct = rent_pct or None, ai_pct or None
+        u.discount_until = until if (rent_pct or ai_pct) else None
+        u.discount_note = (f.get('note') or '').strip()[:200] or None
+        new = '设备 %d%% · AI %d%%%s' % (rent_pct, ai_pct, '，至 %s' % _dt(until - timedelta(seconds=1), '%Y-%m-%d') if until else '')
+        audit(db, request, 'user_discount', u.email, '%s → %s' % (old, new))
+        alarm(db, request, '<b>修改客户专属折扣</b>\n客户：%s\n%s → %s' % (notify.e(u.email), old, new))
+        db.commit()
+        return back(url + '#discount', ok='专属折扣已保存：%s' % new)
+    elif act == 'give_machine':
+        m = db.execute(select(Machine).where(Machine.id == int(f.get('machine_id') or 0)).with_for_update()).scalar_one_or_none()
+        problem = fleet.not_deliverable(db, m) if m else '机器不存在'
+        if problem:
+            return back(url, err='这台机器现在不能分配：%s' % problem)
+        charge = f.get('charge')
+        months = int(f.get('months') or 1) if (f.get('months') or '').isdigit() else 1
+        remark = (f.get('remark') or '').strip()[:200]
+        if charge not in ('balance', 'paid', 'free') or months not in (1, 3, 6, 12):
+            return back(url, err='请选择租期和收费方式')
+        if charge in ('paid', 'free') and not remark:
+            return back(url, err='线下收款请填转账凭证；不收费请写原因')
+        try:
+            o = fulfill.give_machine(db, u, m, months, charge, remark, me)
+        except fulfill.GiveError as e:
+            db.rollback()
+            return back(url, err=str(e))
+        audit(db, request, 'give_machine', o.no, '%s → %s，%d 个月，%s %s' % (m.label, u.email, months,
+                                                                     {'balance': '余额扣款', 'paid': '线下已收款', 'free': '不收费'}[charge], remark))
+        alarm(db, request, '<b>后台直接分配机器</b>\n客户：%s\n机器：%s\n%d 个月 · %s %s\n%s' % (
+            notify.e(u.email), notify.e(m.label), months, {'balance': '余额扣款', 'paid': '线下已收款', 'free': '不收费'}[charge],
+            _usd(o.total), notify.e(remark)))
+        db.commit()
+        mailer.kick()
+        return back('/admin/orders/' + o.no, ok='已分配并开通，客户会收到开通邮件')
+    elif act in ('api_suspend', 'api_restore'):
+        if act == 'api_suspend' and u.api_access != 'approved':
+            return back(url + '#api', err='这个用户的 API 权限当前不是开通状态')
+        if act == 'api_restore' and u.api_access != 'suspended':
+            return back(url + '#api', err='这个用户的 API 权限没有被停用')
+        u.api_access = 'suspended' if act == 'api_suspend' else 'approved'
+        audit(db, request, act, u.email)
+    elif act == 'revoke_key':
+        k = db.execute(select(ApiKey).where(ApiKey.id == int(f.get('key_id') or 0), ApiKey.user_id == u.id)).scalar_one_or_none()
+        if not k or k.revoked_at:
+            return back(url + '#api', err='密钥不存在或已吊销')
+        k.revoked_at = now()
+        audit(db, request, 'api_key_revoke', u.email, '%s %s…' % (k.name, k.prefix))
     else:
         return back(url, err='未知操作')
     db.commit()
@@ -406,12 +635,16 @@ def order_detail(no: str, request: Request, db: DB = Depends(get_db), me: User =
     if not o:
         return back('/admin/orders', err='订单不存在')
     free = []
+    others = []
     if o.status == 'preorder':
-        free = db.execute(select(Machine).where(Machine.status == 'available', Machine.model == o.model, Machine.chip == o.chip,
-                                                Machine.cpu == o.cpu, Machine.gpu == o.gpu, Machine.memory_gb == o.memory_gb,
-                                                Machine.storage_gb == o.storage_gb)).scalars().all()
+        ready = db.execute(select(Machine).where(fleet.deliverable(db)).order_by(Machine.model, Machine.chip, Machine.label)).scalars().all()
+        free = [m for m in ready if m.spec_key == o.spec_key]
+        others = [m for m in ready if m.spec_key != o.spec_key]
     log = db.execute(select(AuditLog).where(AuditLog.target == o.no).order_by(AuditLog.id.desc())).scalars().all()
-    return render(request, 'order.html', nav='orders', o=o, free=free, log=log)
+    from ..models import Invoice
+    receipt = db.execute(select(Invoice).where(Invoice.order_id == o.id)).scalar_one_or_none()
+    return render(request, 'order.html', nav='orders', o=o, free=free, others=others, log=log, refundable=billing.refundable(o),
+                  receipt=receipt)
 
 
 @router.post('/orders/{no}')
@@ -422,35 +655,87 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
         return back('/admin/orders', err='订单不存在')
     url = '/admin/orders/' + no
     act = f.get('action')
+    bad = deny(me, 'money' if act in ('mark_paid', 'refund') else 'assign' if act == 'assign' else 'support')
+    if bad:
+        return back(url, err=bad)
+    if act in ('mark_paid', 'refund'):
+        bad = step_up(request, f, me)
+        if bad:
+            return back(url, err=bad)
     if act == 'assign':
         m = db.execute(select(Machine).where(Machine.id == int(f.get('machine_id') or 0)).with_for_update()).scalar_one_or_none()
-        if not m or m.spec_key != o.spec_key:
-            return back(url, err='请选择配置相同的空闲机器')
+        if not m:
+            return back(url, err='请选择一台空闲机器')
+        if m.spec_key != o.spec_key and f.get('other_spec') != '1':
+            return back(url, err='这台机器的配置和订单不同。如果要用它交付（例如免费升级），请勾选「确认用配置不同的机器交付」')
+        problem = fleet.not_deliverable(db, m)
+        if problem:
+            return back(url, err='这台机器现在不能交付：%s' % problem)
         try:
             fulfill.manual_assign(db, o, m, me.id)
         except ValueError:
-            return back(url, err='这台机器或这个订单当前不能分配')
+            return back(url, err='这个订单当前不能分配机器（只有等待开通的预定订单可以）')
+        audit(db, request, 'manual_assign', o.no, '%s%s' % (m.label, '（配置不同：%s）' % m.spec_key if m.spec_key != o.spec_key else ''))
     elif act == 'mark_paid':
         if o.status not in ('unpaid', 'cancelled'):
             return back(url, err='只有待付款或已取消的订单可以手动确认收款')
+        if not (f.get('remark') or '').strip():
+            return back(url, err='请填写核对依据，例如支付宝或链上的交易号')
         o.status = 'unpaid'
         fulfill.on_paid(db, o, 'MANUAL-%d' % me.id, {'manual': me.email, 'remark': f.get('remark', '')[:200]})
         audit(db, request, 'mark_paid', o.no, f.get('remark'))
+        alarm(db, request, '<b>手动确认收款 %s</b>\n订单：<code>%s</code>\n客户：%s\n依据：%s' % (
+            _usd(o.total), notify.e(o.no), notify.e(o.user.email), notify.e((f.get('remark') or '')[:200])))
     elif act == 'cancel':
         if o.status != 'unpaid':
             return back(url, err='只有待付款的订单可以取消')
         o.status = 'cancelled'
         audit(db, request, 'cancel', o.no)
     elif act == 'refund':
-        if o.status not in ('preorder', 'delivered'):
-            return back(url, err='只有已付款的订单可以标记退款')
-        o.status = 'refunded'
-        if o.kind == 'new' and o.device:
-            d = o.device
-            if d.machine and d.status in ('active', 'pending', 'expired'):
-                d.machine.status = 'recycle'
-            d.status = 'released'
-        audit(db, request, 'refund', o.no, f.get('remark'))
+        left = billing.refundable(o)
+        if o.status not in ('preorder', 'delivered') or left <= 0:
+            return back(url, err='这个订单没有可以退的金额')
+        amount = _cents(f.get('refund_amount')) if (f.get('refund_amount') or '').strip() else left
+        if not amount or amount <= 0 or amount > left:
+            return back(url, err='退款金额要大于 0，并且不能超过还没退的 %s' % _usd(left))
+        to = 'balance' if o.pay_method == 'balance' else f.get('refund_to')
+        if to not in ('balance', 'original'):
+            return back(url, err='请选择退到哪里：客户的账户余额，或者原路退回（支付宝 / USDT）')
+        ref = (f.get('refund_ref') or '').strip()[:120]
+        if to == 'original' and not ref:
+            return back(url, err='原路退回：请先在支付宝或钱包里完成退款，再把退款交易号填在这里')
+        full = amount == left
+        end = f.get('end_rental') == '1'
+        if to == 'balance':
+            billing.refund_order(db, o, actor=me, note=f.get('remark') or ('订单 %s 退款' % o.no), amount=amount)
+            ref = ref or '退回账户余额'
+            audit(db, request, 'refund_balance', o.no, _usd(amount))
+        o.refund_amount = (o.refund_amount or 0) + amount
+        o.refund_ref = ('%s；%s' % (o.refund_ref, ref) if o.refund_ref else ref)[:120]
+        if o.refund_amount >= o.total:
+            o.status = 'refunded'
+        d = o.device
+        ended = ''
+        if d and (end or o.status == 'refunded'):
+            if o.kind == 'new':
+                if d.status in ('active', 'pending', 'expired'):
+                    fulfill.release_machine(d.machine, db=db, reason='refunded', actor_id=me.id)
+                d.status = 'released'
+                ended = '，租用已结束，机器已回收'
+            elif o.kind == 'renew' and d.ends_at:
+                d.ends_at = fulfill.add_months(d.ends_at, -o.months)     # the refunded months come off the rental again
+                d.reminded_days = None
+                ended = '，续费的 %d 个月已扣回' % o.months
+        audit(db, request, 'refund', o.no, '%s %s %s%s' % (_usd(amount), ref, f.get('remark') or '', ended))
+        alarm(db, request, '<b>订单%s退款 %s</b>\n订单：<code>%s</code>（%s）\n客户：%s\n退到：%s\n凭证：%s%s' % (
+            '全额' if o.status == 'refunded' else '部分', _usd(amount), notify.e(o.no), '续费' if o.kind == 'renew' else '新租',
+            notify.e(o.user.email), '账户余额' if to == 'balance' else '原路退回', notify.e(ref), notify.e(ended)))
+        mailer.send_refunded(db, o, amount, to)
+        from .. import webhooks
+        webhooks.emit(db, o.user_id, 'order.refunded', dict(webhooks.order_data(o), refund={'amount': amount, 'to': to}))
+        db.commit()
+        mailer.kick()
+        return back(url, ok='已退款 %s%s' % (_usd(amount), ended))
     elif act == 'note':
         o.note = f.get('note') or None
         audit(db, request, 'order_note', o.no)
@@ -491,7 +776,14 @@ def device_detail(did: int, request: Request, db: DB = Depends(get_db), me: User
                                             Machine.cpu == d.cpu, Machine.gpu == d.gpu, Machine.memory_gb == d.memory_gb,
                                             Machine.storage_gb == d.storage_gb)).scalars().all()
     renewals = db.execute(select(Order).where(Order.device_id == d.id).order_by(Order.id.desc())).scalars().all()
-    return render(request, 'device.html', nav='devices', d=d, swap=swap, renewals=renewals)
+    reveal = request.query_params.get('reveal') == '1' and bool(d.machine)
+    if reveal:
+        audit(db, request, 'reveal_secrets', 'machine:%d' % d.machine.id, '设备 #%d' % d.id)
+        db.commit()
+    from ..models import Compensation
+    comps = db.execute(select(Compensation).where(Compensation.device_id == d.id).order_by(Compensation.id.desc()).limit(50)).scalars().all()
+    swap = sorted(swap, key=lambda m: (not m.spare, m.id))          # spares first: they are there for this
+    return render(request, 'device.html', nav='devices', d=d, swap=swap, renewals=renewals, reveal=reveal, comps=comps)
 
 
 @router.post('/devices/{did}')
@@ -502,6 +794,15 @@ async def device_action(did: int, request: Request, db: DB = Depends(get_db), me
         return back('/admin/devices', err='记录不存在')
     url = '/admin/devices/%d' % did
     act = f.get('action')
+    bad = deny(me, 'money' if act in ('ends_at', 'auto_renew') else 'fleet')     # a later end date is free rental time
+    if bad:
+        return back(url, err=bad)
+    if act == 'auto_renew':
+        d.auto_renew = f.get('on') == '1'
+        d.auto_renew_tried = None
+        audit(db, request, 'auto_renew_on' if d.auto_renew else 'auto_renew_off', 'device:%d' % d.id, '后台')
+        db.commit()
+        return back(url, ok='自动续费已%s' % ('开启' if d.auto_renew else '关闭'))
     if act in ('ai_on', 'ai_off'):
         prov = f.get('provider')
         items = [dict(a) for a in d.ai or []]
@@ -517,23 +818,24 @@ async def device_action(did: int, request: Request, db: DB = Depends(get_db), me
         except ValueError:
             return back(url, err='日期格式不正确')
         d.ends_at = local
+        d.reminded_days = None
         if d.status == 'expired' and local > now() and d.machine_id:
             d.status = 'active'
+            fleet.unlock(db, d.machine, 'extended', me.id)
         audit(db, request, 'device_ends_at', 'device:%d' % d.id, local.isoformat())
     elif act == 'swap':
         m = db.execute(select(Machine).where(Machine.id == int(f.get('machine_id') or 0)).with_for_update()).scalar_one_or_none()
         if not m or m.status != 'available' or d.status != 'active':
             return back(url, err='请选择一台空闲机器')
         old = d.machine
-        if old:
-            old.status = 'maintenance'
+        fulfill.release_machine(old, 'maintenance', db=db, reason='swapped', actor_id=me.id)
         m.status = 'rented'
         d.machine_id = m.id
         d.machine = m
         audit(db, request, 'device_swap', 'device:%d' % d.id, '%s -> %s' % (old.label if old else '-', m.label))
     elif act == 'release':
-        if d.machine and d.status != 'released':
-            d.machine.status = 'recycle'
+        if d.status != 'released':
+            fulfill.release_machine(d.machine, db=db, reason='released', actor_id=me.id)
         d.status = 'released'
         audit(db, request, 'device_release', 'device:%d' % d.id)
     else:
@@ -558,7 +860,8 @@ def machines(request: Request, status: str = '', q: str = '', db: DB = Depends(g
         stmt = stmt.where(or_(Machine.label.ilike(like), Machine.ip.ilike(like), Machine.chip.ilike(like)))
     rows = db.execute(stmt.order_by(Machine.model, Machine.chip, Machine.id).limit(1000)).scalars().all()
     renter = dict(db.execute(select(Device.machine_id, User.email).join(User).where(Device.status.in_(('active', 'expired')))).all())
-    return render(request, 'machines.html', nav='machines', rows=rows, status=status, q=q, renter=renter)
+    return render(request, 'machines.html', nav='machines', rows=rows, status=status, q=q, renter=renter, off=fleet.offline_minutes(db),
+                  online=fleet.online)
 
 
 @router.get('/machines/new', response_class=HTMLResponse)
@@ -568,13 +871,25 @@ def machine_form(request: Request, mid: int | None = None, db: DB = Depends(get_
     if mid and not m:
         return back('/admin/machines', err='机器不存在')
     dev = db.execute(select(Device).where(Device.machine_id == m.id, Device.status.in_(('active', 'expired')))).scalar_one_or_none() if m else None
-    return render(request, 'machine.html', nav='machines', m=m, dev=dev, specs=specs_for_select(),
-                  copy=db.get(Machine, int(request.query_params.get('copy'))) if request.query_params.get('copy', '').isdigit() else None)
+    reveal = request.query_params.get('reveal') == '1' and bool(m)
+    if reveal:
+        audit(db, request, 'reveal_secrets', 'machine:%d' % m.id, m.label)
+        db.commit()
+    ctx = {}
+    if m:
+        from .fleet_views import machine_context
+        ctx = machine_context(db, m, request.query_params.get('range', '24h'))
+    return render(request, 'machine.html', nav='machines', m=m, dev=dev, specs=specs_for_select(), reveal=reveal,
+                  copy=db.get(Machine, int(request.query_params.get('copy'))) if request.query_params.get('copy', '').isdigit() else None,
+                  **ctx)
 
 
 @router.post('/machines/new')
 @router.post('/machines/{mid:int}')
 async def machine_save(request: Request, mid: int | None = None, db: DB = Depends(get_db), me: User = Depends(admin)):
+    bad = deny(me, 'fleet')
+    if bad:
+        return back(request.url.path, err=bad)
     f = await form(request)
     m = db.get(Machine, mid) if mid else Machine()
     if mid and not m:
@@ -591,20 +906,50 @@ async def machine_save(request: Request, mid: int | None = None, db: DB = Depend
         return back(request.url.path, err='请选择配置')
     if not f.get('label'):
         return back(request.url.path, err='请填写机器编号')
+    same = db.execute(select(Machine.id).where(Machine.label == f['label'], Machine.id != (m.id or 0))).first()
+    if same:
+        return back(request.url.path, err='已经有一台编号为「%s」的机器了，编号不能重复' % f['label'])
     if m.status == 'rented' and m.spec_key != f['spec']:
         return back(request.url.path, err='出租中的机器不能修改配置')
     m.model, m.chip = parts[0], parts[1]
     m.cpu, m.gpu, m.memory_gb, m.storage_gb = (int(x) for x in parts[2:])
+    st = f.get('status')
+    wiped = False
+    if mid and m.dirty and st == 'available' and m.status != 'rented':
+        # Back on sale after a customer: it must have been wiped, and every password the last customer saw must change.
+        if not f.get('wiped'):
+            return back(request.url.path, err='这台机器上一位客户用过：请先重装系统、清除数据，并勾选「已重装系统并更换了全部密码」')
+        for k, name in (('ssh_password', 'SSH 密码'), ('uu_password', 'UU 远程连接密码'), ('sunlogin_code', '向日葵验证码')):
+            old = unseal(getattr(m, k))
+            if old and (not f.get(k) or f.get(k) == old):
+                return back(request.url.path, err='请填写新的%s：不能留空，也不能和上一位客户用的一样' % name)
+        if not f.get('ssh_password') and not unseal(m.ssh_password):
+            return back(request.url.path, err='请填写新的 SSH 密码')
+        wiped = True
     for k in MACHINE_FIELDS:
         setattr(m, k, f.get(k) or None)
+    serial = (f.get('serial') or '').strip().upper() or None
+    if serial and not re.fullmatch(r'[A-Z0-9]{6,32}', serial):
+        return back(request.url.path, err='序列号只能包含字母和数字（6–32 位）')
+    if serial and db.execute(select(Machine.id).where(Machine.serial == serial, Machine.id != (mid or 0))).first():
+        return back(request.url.path, err='另一台机器已经使用这个序列号')
+    m.serial = serial
+    from .fleet_views import parse_money
+    try:
+        m.cost_cny = parse_money(f.get('cost'))
+        m.purchased_at = datetime.strptime(f['purchased_at'], '%Y-%m-%d').replace(tzinfo=CST) if f.get('purchased_at') else m.purchased_at
+    except ValueError:
+        return back(request.url.path, err='采购成本请填写金额（元），日期格式为 年-月-日')
     for k in MACHINE_SECRETS:
         if f.get(k):                       # an empty field keeps the stored secret
             setattr(m, k, seal(f[k]))
         if f.get('clear_' + k):
             setattr(m, k, None)
-    st = f.get('status')
-    if st in ('available', 'maintenance', 'recycle') and m.status != 'rented':
+    if st in ('available', 'maintenance', 'recycle', 'setup') and m.status != 'rented':
         m.status = st
+    if wiped:
+        m.dirty = False
+        audit(db, request, 'machine_wiped', 'machine:%d' % m.id, m.label)
     if not mid:
         db.add(m)
     db.flush()
@@ -613,6 +958,8 @@ async def machine_save(request: Request, mid: int | None = None, db: DB = Depend
     db.commit()
     mailer.kick()
     msg = '已保存' + ('，并自动开通了 %d 个预定订单' % served if served else '')
+    if m.status == 'available' and m.agent_token and m.access == 'locked':
+        msg += '。注意：这台机器的远程仍是锁定状态，解锁或重新初始化之前不会交付给客户'
     if f.get('again'):
         return back('/admin/machines/new?copy=%d' % m.id, ok=msg)
     return back('/admin/machines/%d' % m.id, ok=msg)
@@ -647,6 +994,9 @@ def _local_dt(s):
 @router.post('/discounts/new')
 @router.post('/discounts/{did:int}')
 async def discount_save(request: Request, did: int | None = None, db: DB = Depends(get_db), me: User = Depends(admin)):
+    bad = deny(me, 'money')
+    if bad:
+        return back(request.url.path, err=bad)
     f = await form(request)
     d = db.get(DiscountCode, did) if did else DiscountCode()
     url = request.url.path
@@ -774,19 +1124,239 @@ async def ticket_update(no: str, request: Request, db: DB = Depends(get_db), me:
     return back('/admin/tickets/' + t.no, ok=msg)
 
 
+# ---------- API applications ----------
+
+@router.get('/api', response_class=HTMLResponse)
+def api_applications(request: Request, status: str = 'pending', db: DB = Depends(get_db), me: User = Depends(admin)):
+    stmt = select(ApiApplication)
+    if status in ('pending', 'approved', 'rejected'):
+        stmt = stmt.where(ApiApplication.status == status)
+    rows = db.execute(stmt.order_by(ApiApplication.id.desc()).limit(200)).scalars().all()
+    users = db.execute(select(User).where(User.api_access.in_(('approved', 'suspended'))).order_by(User.id.desc())).scalars().all()
+    key_count = dict(db.execute(select(ApiKey.user_id, func.count()).where(ApiKey.revoked_at.is_(None)).group_by(ApiKey.user_id)).all())
+    return render(request, 'api.html', nav='api', rows=rows, status=status, users=users, key_count=key_count)
+
+
+@router.post('/api/{aid}')
+async def api_decide(aid: int, request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    bad = deny(me, 'money')
+    if bad:
+        return back(request.url.path, err=bad)
+    f = await form(request)
+    a = db.execute(select(ApiApplication).where(ApiApplication.id == aid).with_for_update()).scalar_one_or_none()
+    if not a:
+        return back('/admin/api', err='申请不存在')
+    if a.status != 'pending':
+        return back('/admin/api', err='这条申请已经处理过了')
+    act = f.get('action')
+    if act not in ('approve', 'reject'):
+        return back('/admin/api', err='未知操作')
+    note = (f.get('note') or '').strip()[:1000] or None
+    if act == 'reject' and not note:
+        return back('/admin/api', err='拒绝时请写明原因，客户会在邮件里看到')
+    u = billing.lock(db, a.user_id)
+    a.status = 'approved' if act == 'approve' else 'rejected'
+    a.review_note, a.reviewer_id, a.reviewed_at = note, me.id, now()
+    if u.api_access != 'suspended':
+        u.api_access = a.status
+    a.user = u
+    mailer.send_api_decision(db, a, act == 'approve')
+    audit(db, request, 'api_' + act, u.email, note)
+    db.commit()
+    mailer.kick()
+    return back('/admin/api', ok='已%s，并已发邮件通知客户' % ('批准' if act == 'approve' else '拒绝'))
+
+
+# ---------- balance: debts, top-ups, ledger ----------
+
+@router.get('/billing', response_class=HTMLResponse)
+def billing_page(request: Request, view: str = 'debt', page: int = 1, db: DB = Depends(get_db), me: User = Depends(admin)):
+    grace = billing.grace_days(db)
+    debtors = db.execute(select(User).where(User.balance < 0).order_by(User.debt_since)).scalars().all()
+    credit_users = db.execute(select(User).where(User.credit_limit > 0).order_by(User.credit_limit.desc())).scalars().all()
+    totals = {'debt': -sum(u.balance for u in debtors), 'overdue': sum(1 for u in debtors if billing.overdue(db, u)),
+              'held': db.execute(select(func.coalesce(func.sum(User.balance), 0)).where(User.balance > 0)).scalar_one(),
+              'credit': sum(u.credit_limit for u in credit_users)}
+    if view == 'topups':
+        stmt = select(TopUp)
+        total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
+        rows = db.execute(stmt.order_by(TopUp.id.desc()).offset((max(page, 1) - 1) * PAGE).limit(PAGE)).scalars().all()
+    elif view == 'ledger':
+        stmt = select(BalanceTxn)
+        total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
+        rows = db.execute(stmt.order_by(BalanceTxn.id.desc()).offset((max(page, 1) - 1) * PAGE).limit(PAGE)).scalars().all()
+    else:
+        view, rows, total = 'debt', debtors, len(debtors)
+    return render(request, 'billing.html', nav='billing', view=view, rows=rows, total=total, page=page, pages=max(1, -(-total // PAGE)),
+                  totals=totals, credit_users=credit_users, grace=grace, due=lambda u: billing.due_at(db, u),
+                  is_overdue=lambda u: billing.overdue(db, u))
+
+
+@router.post('/topups/{no}')
+async def topup_action(no: str, request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    bad = deny(me, 'money')
+    if bad:
+        return back(request.url.path, err=bad)
+    f = await form(request)
+    t = db.execute(select(TopUp).where(TopUp.no == no).with_for_update()).scalar_one_or_none()
+    if not t:
+        return back('/admin/billing?view=topups', err='充值单不存在')
+    if f.get('action') != 'mark_paid' or t.status == 'paid':
+        return back('/admin/billing?view=topups', err='这笔充值不能手动确认')
+    bad = step_up(request, f, me)
+    if bad:
+        return back('/admin/billing?view=topups', err=bad)
+    remark = (f.get('remark') or '').strip()[:200]
+    if not remark:
+        return back('/admin/billing?view=topups', err='请填写核对依据，例如支付宝或链上的交易号')
+    billing.credit_topup(db, t, 'MANUAL-%d' % me.id, {'manual': me.email, 'remark': remark})
+    audit(db, request, 'topup_mark_paid', t.no, remark)
+    alarm(db, request, '<b>手动确认充值 %s</b>\n充值单：<code>%s</code>\n客户：%s\n依据：%s' % (
+        _usd(t.amount), notify.e(t.no), notify.e(t.user.email), notify.e(remark)))
+    db.commit()
+    mailer.kick()
+    return back('/admin/billing?view=topups', ok='已确认到账，余额已增加 %s' % _usd(t.amount))
+
+
+# ---------- Telegram notifications ----------
+
+def _tg_events(f):
+    return [k for k in notify.EVENTS if f.get('ev_' + k)]
+
+
+def _chat_id(text):
+    text = (text or '').strip()
+    if text.startswith('@') and 5 <= len(text) <= 33 and text[1:].replace('_', '').isalnum():
+        return text                                   # a public channel by username
+    return text if text.lstrip('-').isdigit() and 3 <= len(text) <= 20 else None
+
+
+@router.get('/notify', response_class=HTMLResponse)
+def notify_page(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    return _notify_page(request, db)
+
+
+def _notify_page(request, db, **extra):
+    token = store.get(db, 'tg_token')
+    recipients = db.execute(select(TgRecipient).order_by(TgRecipient.id)).scalars().all()
+    log = db.execute(select(TgMessage).order_by(TgMessage.id.desc()).limit(40)).scalars().all()
+    return render(request, 'notify.html', nav='notify', has_token=bool(token), token_tail=token[-4:] if token else '', recipients=recipients,
+                  log=log, **extra)
+
+
+@router.post('/notify')
+async def notify_action(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    bad = deny(me, 'owner')
+    if bad:
+        return back(request.url.path, err=bad)
+    f = await form(request)
+    act = f.get('action')
+    url = '/admin/notify'
+    token = store.get(db, 'tg_token')
+    if act == 'token':
+        new = (f.get('tg_token') or '').strip()
+        bad = step_up(request, f, me)
+        if bad:
+            return back(url, err=bad)
+        if f.get('clear'):
+            row = db.get(Setting, 'tg_token')
+            if row:
+                db.delete(row)
+            audit(db, request, 'tg_settings', None, '清除机器人')
+            mailer.notify_admin_security(db, '清除了 Telegram 机器人，所有 Telegram 通知已停止', me.email, client_ip(request))
+            db.commit()
+            return back(url, ok='已清除机器人 Token，Telegram 通知已停止')
+        if not new:
+            return back(url, err='请粘贴 BotFather 给你的机器人 Token')
+        if ':' not in new or len(new) > 100:
+            return back(url, err='Token 的格式不对，应该类似 123456789:AAE…')
+        try:
+            bot = notify.call(new, 'getMe')
+        except notify.TgError as ex:
+            return back(url, err='无法用这个 Token 连接机器人：%s' % ex)
+        store.put(db, 'tg_token', new)
+        audit(db, request, 'tg_settings', None, '机器人 @%s' % bot.get('username'))
+        alarm(db, request, '<b>更换了 Telegram 机器人</b>\n新机器人：@%s' % notify.e(str(bot.get('username'))))
+        db.commit()
+        return back(url, ok='已连接机器人 @%s' % bot.get('username'))
+    if act == 'discover':
+        if not token:
+            return back(url, err='请先设置机器人 Token')
+        try:
+            chats = notify.discover(token)
+        except notify.TgError as ex:
+            return back(url, err='查找失败：%s' % ex)
+        return _notify_page(request, db, chats=chats, discovered=True)
+    if act in ('add', 'edit'):
+        chat = _chat_id(f.get('chat_id'))
+        label = (f.get('label') or '').strip()[:80]
+        events = _tg_events(f)
+        if not chat:
+            return back(url, err='Chat ID 应该是一串数字（群和频道以 -100 开头），或者公开频道的 @用户名')
+        if not label:
+            return back(url, err='请给这个接收人起个名字，例如「运营群」')
+        if not events:
+            return back(url, err='请至少勾选一种通知')
+        if act == 'add':
+            r = TgRecipient(chat_id=chat, label=label, events=events, enabled=True)
+            db.add(r)
+        else:
+            r = db.get(TgRecipient, int(f.get('rid') or 0))
+            if not r:
+                return back(url, err='接收人不存在')
+            r.chat_id, r.label, r.events, r.enabled = chat, label, events, bool(f.get('enabled'))
+        audit(db, request, 'tg_recipient', label, '%s %s' % (chat, ','.join(events)))
+        db.commit()
+        return back(url, ok='已保存接收人「%s」' % label)
+    if act in ('delete', 'test'):
+        r = db.get(TgRecipient, int(f.get('rid') or 0))
+        if not r:
+            return back(url, err='接收人不存在')
+        if act == 'delete':
+            db.delete(r)
+            audit(db, request, 'tg_recipient', r.label, '删除')
+            db.commit()
+            return back(url, ok='已删除')
+        if not token:
+            return back(url, err='请先设置机器人 Token')
+        try:
+            notify.send_now(token, r.chat_id, '✅ <b>macyun 测试消息</b>\n这个%s会收到：%s' % (
+                notify.e(r.label), '、'.join(notify.EVENTS[k].split('（')[0] for k in r.events if k in notify.EVENTS)))
+        except notify.TgError as ex:
+            return back(url, err='发送失败：%s。如果是群，请先把机器人拉进群；如果是个人，请先给机器人发一条消息。' % ex)
+        return back(url, ok='测试消息已发送到「%s」' % r.label)
+    if act == 'retry':
+        m = db.get(TgMessage, int(f.get('mid') or 0))
+        if m and m.status == 'failed':
+            m.status, m.attempts, m.sent_at = 'queued', 0, None
+            db.commit()
+            mailer.kick()
+        return back(url, ok='已重新排队')
+    return back(url, err='未知操作')
+
+
 # ---------- settings, mail, audit ----------
 
 @router.get('/settings', response_class=HTMLResponse)
 def settings_page(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
-    vals = {k: store.get(db, k) for k in store.DEFAULTS if k != 'epay_key'}
+    vals = {k: store.get(db, k) for k in store.DEFAULTS if k not in store.SECRET}
     return render(request, 'settings.html', nav='settings', v=vals, has_key=bool(store.get(db, 'epay_key')),
-                  notify=settings.site_url + '/api/pay/notify', dev=settings.dev_mode, smtp=bool(settings.smtp_host),
-                  admin_email=settings.admin_email)
+                  has_usdt_key=bool(store.get(db, 'epusdt_key')), notify=settings.site_url + '/api/pay/notify',
+                  usdt_notify=settings.site_url + '/api/pay/usdt/notify', dev=settings.dev_mode, smtp=bool(settings.smtp_host),
+                  admin_email=settings.admin_email, epay_ready=store.epay_ready(db), epusdt_ready=store.epusdt_ready(db))
 
 
 @router.post('/settings')
 async def settings_save(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    bad = deny(me, 'owner')
+    if bad:
+        return back(request.url.path, err=bad)
     f = await form(request)
+    bad = step_up(request, f, me)
+    if bad:
+        return back('/admin/settings', err=bad)
+    before = {k: store.get(db, k) for k in ('rate', 'epay_gateway', 'epay_pid', 'epay_key', 'epay_verify', 'epusdt_base', 'epusdt_pid',
+                                           'epusdt_key', 'pay_alipay', 'pay_usdt', 'credit_grace_days')}
     try:
         r = Decimal(f.get('rate') or '').quantize(Decimal('0.0001'))
         if not Decimal('1') <= r <= Decimal('20'):
@@ -803,10 +1373,36 @@ async def settings_save(request: Request, db: DB = Depends(get_db), me: User = D
     store.put(db, 'epay_gateway', gw)
     store.put(db, 'epay_pid', f.get('epay_pid'))
     store.put(db, 'epay_key', f.get('epay_key'))
+    base = (f.get('epusdt_base') or '').rstrip('/')
+    if base and not base.startswith('https://') and not settings.dev_mode:
+        return back('/admin/settings', err='epusdt 地址需要以 https:// 开头')
+    token, network = (f.get('epusdt_token') or '').lower(), (f.get('epusdt_network') or '').lower()
+    if bool(token) != bool(network) or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789-_' for c in token + network):
+        return back('/admin/settings', err='币种和网络要么都填（例如 usdt 和 tron），要么都留空让客户在收银台自己选')
+    try:
+        grace = int(f.get('credit_grace_days') or '7')
+        assert 0 <= grace <= 365
+    except (ValueError, AssertionError):
+        return back('/admin/settings', err='欠费补款期限请填写 0 到 365 之间的天数')
+    store.put(db, 'epusdt_base', base)
+    store.put(db, 'epusdt_pid', f.get('epusdt_pid'))
+    store.put(db, 'epusdt_key', f.get('epusdt_key'))
+    store.put(db, 'epusdt_token', token)
+    store.put(db, 'epusdt_network', network)
+    store.put(db, 'epay_verify', '1' if f.get('epay_verify') else '0')
     store.put(db, 'pay_alipay', '1' if f.get('pay_alipay') else '0')
-    store.put(db, 'pay_wxpay', '1' if f.get('pay_wxpay') else '0')
+    store.put(db, 'pay_usdt', '1' if f.get('pay_usdt') else '0')
+    store.put(db, 'credit_grace_days', str(grace))
+    store.put(db, 'api_open', '1' if f.get('api_open') else '0')
     store.put(db, 'site_name', f.get('site_name') or 'macyun')
-    audit(db, request, 'settings', None, 'rate=%s gateway=%s pid=%s' % (r, gw, f.get('epay_pid')))
+    audit(db, request, 'settings', None, 'rate=%s gateway=%s pid=%s usdt=%s pid=%s grace=%d' % (r, gw, f.get('epay_pid'), base,
+                                                                                         f.get('epusdt_pid'), grace))
+    changed = [k for k, v in before.items() if store.get(db, k) != v]
+    if changed:
+        names = {'rate': '汇率', 'epay_gateway': '易支付地址', 'epay_pid': '易支付商户号', 'epay_key': '易支付密钥', 'epay_verify': '支付宝查单确认',
+                 'epusdt_base': 'epusdt 地址', 'epusdt_pid': 'epusdt 商户号', 'epusdt_key': 'epusdt 密钥', 'pay_alipay': '支付宝开关',
+                 'pay_usdt': 'USDT 开关', 'credit_grace_days': '欠费补款期限'}
+        alarm(db, request, '<b>修改了收款设置</b>\n改动：%s' % '、'.join(names[k] for k in changed))
     db.commit()
     return back('/admin/settings', ok='设置已保存')
 
@@ -829,6 +1425,31 @@ async def mail_retry(mid: int, request: Request, db: DB = Depends(get_db), me: U
 
 
 @router.get('/audit', response_class=HTMLResponse)
-def audit_log(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
-    rows = db.execute(select(AuditLog).order_by(AuditLog.id.desc()).limit(300)).scalars().all()
-    return render(request, 'audit.html', nav='audit', rows=rows)
+def audit_log(request: Request, q: str = '', action: str = '', page: int = 1, export: str = '', db: DB = Depends(get_db),
+              me: User = Depends(admin)):
+    stmt = select(AuditLog).outerjoin(User, AuditLog.actor_id == User.id)
+    if action in ACTIONS:
+        stmt = stmt.where(AuditLog.action == action)
+    if q.strip():
+        like = '%' + q.strip()[:100] + '%'
+        stmt = stmt.where(or_(AuditLog.target.ilike(like), AuditLog.detail.ilike(like), User.email.ilike(like)))
+    if export == 'csv':
+        import csv
+        import io
+        rows = db.execute(stmt.order_by(AuditLog.id.desc()).limit(50000)).scalars().all()
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(['time', 'actor', 'action', 'target', 'detail'])
+        for l in rows:
+            # a leading = + - @ would be run as a formula by spreadsheet apps
+            cells = [_dt(l.created_at, '%Y-%m-%d %H:%M:%S'), l.actor.email if l.actor else 'system', l.action, l.target or '', l.detail or '']
+            w.writerow(["'" + c if c[:1] in ('=', '+', '-', '@') else c for c in cells])
+        audit(db, request, 'audit_export', None, 'q=%s action=%s rows=%d' % (q[:60], action, len(rows)))
+        db.commit()
+        from fastapi.responses import Response
+        return Response('\ufeff' + buf.getvalue(), media_type='text/csv; charset=utf-8',
+                        headers={'Content-Disposition': 'attachment; filename="macyun-audit.csv"'})
+    total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
+    rows = db.execute(stmt.order_by(AuditLog.id.desc()).offset((max(page, 1) - 1) * PAGE).limit(PAGE)).scalars().all()
+    return render(request, 'audit.html', nav='audit', rows=rows, q=q, action=action, page=page, total=total,
+                  pages=max(1, -(-total // PAGE)))

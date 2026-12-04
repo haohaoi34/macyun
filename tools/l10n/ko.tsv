@@ -106,7 +106,7 @@
 95 구성하기 ›
 96 세 단계면 Mac mini를 사용할 수 있습니다.
 97 구성을 고르고 온라인으로 결제
-98 프로세서, 메모리, 저장 장치, 임대 기간을 고른 뒤 알리페이 또는 위챗페이로 결제합니다.
+98 프로세서, 메모리, 저장 장치, 임대 기간을 고른 뒤 알리페이나 USDT로 결제하거나 계정 잔액에서 차감합니다.
 101 접속 정보 수령
 103 지금 Mac mini를 구성해 보세요.
 104 월 {p1}부터, 최소 한 달부터 임대할 수 있습니다.
@@ -384,7 +384,7 @@
 @faq.4.q 결제 후 언제부터 사용할 수 있나요?
 @faq.4.a 재고가 있는 구성은 결제가 확인되면 자동으로 개통되며, 접속 정보가 바로 ‘내 기기’에 표시되고 이메일로도 알려 드립니다. 재고가 없는 구성은 예약 주문으로 72시간 안에 개통됩니다.
 @faq.5.q 어떤 결제 수단을 쓸 수 있나요?
-@faq.5.a 알리페이와 위챗페이를 지원합니다. 결제 페이지에 표시된 주문 금액을 확인한 뒤 QR 코드를 스캔하거나 앱으로 이동해 결제하면 됩니다.
+@faq.5.a 알리페이와 암호화폐(USDT)를 지원하며, 먼저 충전해 두면 계정 잔액으로도 결제할 수 있습니다. 결제 수단을 고르면 해당 결제 페이지로 이동하니 안내에 따라 결제하면 됩니다.
 @faq.6.q AI 구독은 어떻게 개통되나요?
 @faq.6.a 주문할 때 요금제를 고르면 저희가 임대하신 Mac에서 직접 개통해 드리며, 진행 상황은 ‘내 기기’에서 확인할 수 있습니다. 구독은 각 공식 서비스가 제공하며, 이용 시 해당 서비스의 이용약관을 따라야 합니다. 계정 정지 보상을 추가한 구독은 구독 기간에 계정이 정지되면 48시간 안에 같은 요금제의 새 계정을 무료로 다시 드립니다. 보상은 이 기기에서 코딩 용도로 정상적으로 사용하는 경우에만 적용되며, 다른 기기에서의 로그인, 증류, 탈옥 등 정책 위반이나 코딩이 아닌 작업은 보상 대상이 아닙니다.
 @faq.7.q 임대 기간이 끝나면 데이터는 어떻게 되나요?
@@ -556,8 +556,8 @@
 @apply.sent_short 접수 완료
 @faq.10.q 할인 코드는 어떻게 사용하나요?
 @faq.10.a 구성 페이지의 주문 요약에 할인 코드를 입력하고 ‘적용’을 누르면 할인된 금액이 표시됩니다. 할인 코드는 기기 임대료에만 적용되고 AI 구독과 계정 정지 보상에는 적용되지 않으며, 주문 한 건에 하나만 사용할 수 있습니다.
-@faq.11.q 왜 위안화로 결제하나요?
-@faq.11.a 가격은 미국 달러로 표시하지만 결제는 알리페이나 위챗페이를 통해 위안화로 이루어집니다. 그래서 주문 페이지에 표시된 환율로 환산하며, 주문한 뒤에는 금액이 바뀌지 않습니다.
+@faq.11.q 어떤 통화로 결제하나요?
+@faq.11.a 가격은 미국 달러로 표시합니다. 알리페이로 결제하면 주문 페이지에 표시된 환율로 위안화로 환산해 결제하고, USDT로 결제하면 미국 달러 금액에 해당하는 USDT로 결제합니다. 계정 잔액도 미국 달러로 차감됩니다. 주문한 뒤에는 금액이 바뀌지 않습니다.
 @acct.login_title 로그인.
 @acct.login_sub 기기와 주문을 관리하세요.
 @acct.sign_in 로그인
@@ -601,3 +601,302 @@
 @acct.sample_a1 원인을 확인했습니다. 오늘 오전 데이터센터 상위 회선에 일시적인 혼잡이 있었고, 지금은 정상으로 돌아왔습니다. 번거로우시겠지만 다시 한번 확인해 주세요. 여전히 느리면 이 티켓에 바로 답장해 주세요.
 @acct.sample_q2 ChatGPT Pro에 로그인하면 계정 인증이 필요하다고 나옵니다. 처리해 주실 수 있나요?
 @acct.sample_a2 고객님 기기에서 인증을 다시 완료했고, 이제 정상적으로 사용할 수 있습니다. 이 티켓은 일단 종료하겠습니다. 문제가 있으면 언제든 답장해 주세요.
+
+# balance, crypto payments, API (2026-12)
+362 API 문서
+363 개발자
+364 macyun API.
+365 구성과 재고 조회, 계정 잔액으로 Mac 주문·개통과 연장, 접속 정보 확인까지 직접 만든 프로그램으로 처리할 수 있습니다. CI 파이프라인, 대량 개통, 운영 자동화에 알맞습니다.
+366 시작하기.
+367 1단계
+368 API 사용 신청
+369 로그인한 뒤 ‘내 기기’의 API 탭에서 사용 목적을 적어 신청하세요. 검토 후 결과를 이메일로 알려 드립니다.
+370 2단계
+371 API 키 발급
+372 승인되면 같은 탭에서 API 키를 발급합니다. 읽기 전용 키는 조회용, 거래용 키는 주문과 연장용입니다.
+373 3단계
+374 잔액 준비
+375 ‘잔액’ 탭에서 충전하세요. 장기 거래 고객은 후불 한도를 요청해 먼저 개통하고 나중에 결제할 수 있습니다.
+376 4단계
+377 API 호출
+378 요청할 때마다 API 키를 함께 보냅니다. 주문이 완료되면 재고가 있는 기기는 바로 개통됩니다.
+379 인증.
+380 API 키는 발급할 때 한 번만 표시됩니다. 저희는 키의 지문만 저장하므로 고객지원 담당자도 키를 볼 수 없습니다.
+381 읽기 전용 키는 계정, 구성, 주문, 기기를 조회할 수 있지만 기기 비밀번호는 볼 수 없습니다. 거래용 키는 여기에 더해 주문, 연장, 접속 정보 확인까지 할 수 있습니다.
+382 키마다 IP 허용 목록을 설정해 고객님의 서버에서만 쓰도록 제한할 수 있습니다.
+383 키가 유출되면 즉시 API 탭에서 폐기하고 새 키를 발급하세요.
+384 API는 API 키로만 인증하며 웹 로그인 상태는 사용하지 않습니다. 서버에서만 호출하고, 키를 웹 페이지나 모바일 앱에 넣지 마세요.
+385 공통 규칙.
+386 항목
+387 설명
+388 기본 URL
+389 형식
+390 시간
+391 페이지 나누기
+392 요청 한도
+393 결제와 후불.
+394 주문과 연장 대금은 계정 잔액에서 차감되며, 차감과 개통이 한 번에 이루어집니다.
+395 후불 한도가 있는 계정은 한도 안에서 잔액이 마이너스가 되어도 주문할 수 있습니다. 미납 금액은 계정 페이지에 표시된 기한까지 충전해 정산해야 합니다.
+396 재고가 없으면 기본적으로 주문도 차감도 하지 않습니다.\s
+397 안전한 재시도.
+398 엔드포인트.
+399 메서드와 경로
+400 사용 목적
+401 키
+402 잔액, 후불 한도, 미납 상태
+403 읽기 전용
+404 주문할 수 있는 구성과 월 요금, 재고 수량, 장기 할인, AI 구독
+405 주문하지 않고 구성 가격 계산
+406 주문 후 개통(잔액에서 차감)
+407 거래용
+408 주문 목록
+409 주문 한 건과 해당 기기
+410 기기 목록(예약 주문·만료 포함)
+411 기기 한 대
+412 연장(현재 만료일부터 이어서)
+413 잔액 내역: 충전, 차감, 환불, 조정
+414 주문과 개통.
+415 Mac mini 한 대 주문하기
+416 재고가 있으면 바로 개통되고, 응답에 접속 정보가 함께 담깁니다.
+417 Python으로 호출하기
+418 요청 필드
+419 필드
+420 할인 코드(선택). 웹사이트와 마찬가지로 기기 임대료에만 적용됩니다.
+421 저희에게 남길 메모(선택, 최대 1,000자).
+422 오류.
+423 오류 코드
+424 의미
+426 API 키를 보내지 않았거나, 존재하지 않거나 폐기된 키입니다.
+427 잔액과 사용 가능 한도가 부족합니다. 차감되지 않았습니다.
+428 미납 기한이 지났습니다. 정산하기 전까지 주문과 연장을 할 수 없습니다.
+429 읽기 전용 키로는 주문하거나 연장할 수 없습니다.
+430 IP가 허용 목록에 없거나, 계정의 API 사용이 승인되지 않았거나 정지되었습니다.
+431 주문이나 기기가 없거나 고객님 계정의 것이 아닙니다.
+432 재고가 없거나, 같은 멱등 키를 다른 요청에 썼거나, 이 기기는 연장할 수 없습니다.
+433 요청이 너무 많습니다. Retry-After 헤더에 적힌 시간만큼 기다린 뒤 다시 시도하세요.
+434 계정 잔액
+435 후불 한도
+436 사용 가능
+437 충전.
+438 충전한 뒤에는 주문이나 연장할 때 ‘계정 잔액’만 고르면 바로 차감되어 매번 결제할 필요가 없습니다. 잔액은 미국 달러로 관리됩니다.
+439 충전 금액
+440 다른 금액(미국 달러)
+441 결제 수단
+442 잔액 내역
+443 아직 잔액 변동이 없습니다.
+444 내역
+445 잔액
+446 API로 기기 개통하기.
+447 Mac을 대량으로 또는 자동으로 개통해야 하는 팀에 알맞습니다. 프로그램으로 구성과 재고를 조회하고, 계정 잔액으로 주문·개통하고 연장하며, 접속 정보를 확인할 수 있습니다. API 사용은 별도로 신청해야 하며, 승인되면 API 키를 발급할 수 있습니다.
+448 API 문서 보기 ›
+449 API 사용 신청.
+450 회사 또는 팀(선택)
+451 웹사이트(선택)
+452 월 예상 개통 대수
+453 연락처(선택)
+454 신청이 접수되었습니다.
+455 최대한 빨리 검토해 결과를 이메일로 알려 드립니다. 그동안 API 문서를 먼저 살펴보세요.
+456 지금은 새 API 사용 신청을 받지 않습니다.
+457 대량 개통이 필요하면 티켓으로 알려 주세요.
+458 API 사용이 정지되었습니다.
+459 지금은 고객님의 API 키를 모두 쓸 수 없습니다. 궁금한 점은 티켓으로 문의해 주세요.
+460 요청 헤더에 API 키를 넣으면 호출할 수 있습니다. 읽기 전용 키는 조회만 가능하고, 거래용 키는 주문, 연장, 기기 접속 정보 확인까지 할 수 있으니 믿을 수 있는 프로그램에만 맡기세요.
+461 API 문서 ›
+462 새 API 키가 발급되었습니다.
+463 전체 키는 지금 한 번만 표시됩니다. 지금 복사해서 안전한 곳에 보관하세요.
+464 아직 API 키가 없습니다.
+465 이름
+466 권한
+467 IP 허용 목록(선택)
+468 한 줄에 IP 주소나 대역을 하나씩 입력합니다. 예: 203.0.113.10 또는 203.0.113.0/24. 비워 두면 제한하지 않습니다.
+469 거래용 키는 잔액을 쓸 수 있으므로, 발급할 때 로그인 비밀번호를 한 번 더 확인합니다.
+470 예: CI에서 매일 Mac mini 3대를 개통해 iOS 앱을 빌드하고, 끝나면 연장하거나 만료되면 반납
+471 예: CI 빌드 서버
+@order.pay_usdt 암호화폐
+@order.pay_usdt_sub USDT로 결제, 네트워크 선택 가능
+@order.pay_balance 계정 잔액
+@order.pay_balance_sub 사용 가능 {n}
+@order.pay_usdt_line {usd}에 해당하는 USDT로 결제
+@order.pay_balance_line 계정 잔액에서 {usd} 차감
+@pay.usdt_line 미국 달러 금액만큼 USDT로 결제
+@pay.balance_line 계정 잔액에서 차감
+@acct.tab_balance 잔액
+@acct.tab_api API
+@acct.w_note_plain 주문하거나 연장할 때 ‘계정 잔액’을 고르면 여기에서 차감됩니다.
+@acct.w_note_credit 잔액이 부족하면 후불 한도로 먼저 개통할 수 있습니다. 미납 금액은 {days}일 안에 충전해 정산해야 합니다.
+@acct.w_debt 현재 미납 금액은 {amount}입니다. {date}까지 충전해 주세요.
+@acct.w_overdue 미납 금액 {amount}의 정산 기한({date})이 지났습니다. 정산하기 전까지 새 기기 개통과 연장을 할 수 없으며, 사용 중인 기기는 그대로 쓸 수 있습니다.
+@acct.w_topup 결제하러 가기
+@acct.w_topup_go {amount} 결제하기
+@acct.w_note_alipay 알리페이는 1달러 = {rate}위안으로 환산해 결제합니다.
+@acct.w_note_usdt 미국 달러 금액만큼 USDT로 결제하며, 결제 페이지에서 네트워크를 고를 수 있습니다.
+@acct.w_custom 다른 금액
+@acct.w_paid 충전이 완료되어 잔액이 업데이트되었습니다.
+@acct.w_waiting 결제를 확인하고 있습니다. 입금되면 잔액이 자동으로 업데이트되니 이 페이지를 닫아도 됩니다.
+@acct.w_dev 결제 시뮬레이션(개발 모드)
+@acct.k_topup 충전
+@acct.k_charge 차감
+@acct.k_refund 환불
+@acct.k_adjust 조정
+@acct.t_order 주문 {no}
+@acct.more 이전 내역 더 보기
+@acct.sample_adjust 네트워크 장애 보상
+@acct.sample_key CI 빌드 서버
+@acct.api_apply 신청하기
+@acct.api_rejected 지난 신청은 승인되지 않았습니다. 내용을 보완해 다시 신청할 수 있습니다.
+@acct.api_review_note 검토 의견: {note}
+@acct.vol_0 1~5대
+@acct.vol_1 6~20대
+@acct.vol_2 21~100대
+@acct.vol_3 100대 이상
+@acct.scope_read 읽기 전용
+@acct.scope_read_sub 계정, 구성, 주문, 기기 조회(기기 비밀번호는 볼 수 없음)
+@acct.scope_trade 거래용
+@acct.scope_trade_sub 주문, 연장, 접속 정보 확인까지 가능
+@acct.key_meta {created} 발급 · {used}
+@acct.key_used 최근 사용 {time}, {ip}
+@acct.key_unused 아직 사용하지 않음
+@acct.key_ips IP 허용 목록: {ips}
+@acct.key_any_ip IP 제한 없음
+@acct.key_create API 키 발급
+@acct.key_revoke 폐기
+@acct.key_revoke_confirm 폐기하면 이 키를 쓰는 프로그램은 즉시 호출할 수 없게 됩니다. 폐기할까요?
+@acct.key_done 저장했습니다
+@acct.keys_left {n}개 더 발급 가능
+@acct.err_bad_amount 10에서 10,000 사이의 정수로 금액(미국 달러)을 입력하세요.
+@acct.err_insufficient_funds 잔액과 사용 가능 한도로는 이 주문을 결제할 수 없습니다. 충전하거나 다른 결제 수단을 고르세요.
+@acct.err_account_overdue 미납 기한이 지났습니다. 충전해 정산하면 다시 개통하거나 연장할 수 있습니다.
+@acct.err_use_case_short 사용 목적을 조금 더 구체적으로 적어 주세요(20자 이상).
+@acct.err_already_applied 이미 신청하셨습니다. 검토 결과를 기다려 주세요.
+@acct.err_api_closed 지금은 새 API 사용 신청을 받지 않습니다.
+@acct.err_api_suspended API 사용이 정지되었습니다. 고객지원에 문의해 주세요.
+@acct.err_api_not_approved API 사용이 아직 승인되지 않았습니다.
+@acct.err_too_many_keys 유효한 API 키가 최대 개수에 이르렀습니다. 쓰지 않는 키를 먼저 폐기하세요.
+@acct.err_key_name API 키 이름을 입력하세요.
+@acct.err_bad_ip IP 허용 목록에 알 수 없는 주소가 있습니다. 형식을 확인하세요.
+@meta.developers.title API 문서: 프로그램으로 클라우드 Mac 주문·연장 – macyun
+@meta.developers.desc macyun API로 Mac mini와 Mac Studio의 구성과 재고를 조회하고, 계정 잔액으로 주문·개통·연장하며, 접속 정보를 프로그램에서 확인하세요. 인증, 결제 규칙, 예제, 오류 코드 수록.
+@dev_auth 모든 요청의 <mono>Authorization</mono> 헤더에 <mono>Bearer API키</mono> 형식으로 키를 넣으세요.
+@dev_base 모든 엔드포인트는 <mono>{api_base}</mono> 아래에 있으며 HTTPS로만 호출할 수 있습니다.
+@dev_json 요청과 응답은 UTF-8 JSON입니다. 본문을 보낼 때는 <mono>Content-Type: application/json</mono>을 함께 보내세요.
+@dev_money 금액은 미국 달러이며, 센트 단위 정수로 표시합니다. <mono>9990</mono>은 US$99.90입니다.
+@dev_time 시간은 시간대가 포함된 ISO 8601 형식입니다. 예: <mono>2026-12-03T08:14:05+00:00</mono>
+@dev_page 목록은 최신순입니다. <mono>limit</mono>로 페이지당 개수(1~100, 기본 20)를 정하고, 응답의 <mono>has_more</mono>가 true이면 마지막 항목의 ID를 <mono>starting_after</mono>에 넣어 다음 페이지를 받으세요.
+@dev_rate API 키마다 분당 120회, 계정마다 분당 주문·연장 30회까지 요청할 수 있습니다. 넘으면 <mono>429</mono>가 돌아오니 <mono>Retry-After</mono> 헤더의 시간만큼 기다린 뒤 다시 시도하세요.
+@dev_funds 잔액과 사용 가능한 후불 한도를 합쳐도 부족하면 <mono>402 insufficient_funds</mono>가 돌아오며, 차감하지 않고 주문도 만들지 않습니다.
+@dev_overdue 미납 기한이 지나면 충전해 정산할 때까지 주문과 연장은 <mono>402 account_overdue</mono>를 돌려줍니다. 이미 개통된 기기에는 영향이 없습니다.
+@dev_preorder 입고를 기다릴 수 있다면 <mono>"allow_preorder": true</mono>를 보내세요. 먼저 차감한 뒤 예약 주문으로 바뀌고 72시간 안에 개통되며, 개통되면 상태가 <mono>delivered</mono>로 바뀝니다.
+@dev_idem 주문과 연장 요청에는 <mono>Idempotency-Key</mono> 헤더(영문, 숫자 또는 <mono>- _ . :</mono> 1~64자)가 꼭 있어야 합니다. 새 주문마다 UUID 같은 새 값을 쓰고, 네트워크 시간 초과 뒤 다시 보낼 때는 같은 값을 쓰세요. 처음 결과를 그대로 돌려주며 두 번 차감하지 않습니다. 같은 값으로 내용이 다른 요청을 보내면 <mono>409 idempotency_conflict</mono>, 헤더가 없으면 <mono>400 missing_idempotency_key</mono>를 돌려줍니다.
+@dev_order_body 구성은 <mono>GET /catalog</mono>에서 확인할 수 있는 <mono>sku</mono>로 지정합니다. <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono>, <mono>storage_gb</mono>를 따로 보내도 됩니다.
+@dev_f_sku <mono>GET /catalog</mono>에서 받은 구성 ID. sku 대신 model, chip, cpu_cores, gpu_cores, memory_gb, storage_gb를 보내도 됩니다.
+@dev_f_months 임대 기간: <mono>1</mono>, <mono>3</mono>, <mono>6</mono>, <mono>12</mono>개월. 길수록 월 요금이 저렴해집니다.
+@dev_f_ai AI 구독(선택). 항목마다 <mono>provider</mono>(<mono>gpt</mono>, <mono>claude</mono>, <mono>gemini</mono>), <mono>tier</mono>(요금제, 1부터), <mono>ban_protection</mono>(계정 정지 보상 여부)를 넣습니다.
+@dev_f_pre 재고가 없을 때 예약 주문을 받을지 정합니다. 기본값은 <mono>false</mono>로, 주문하지도 차감하지도 않고 <mono>409 out_of_stock</mono>을 돌려줍니다.
+@dev_errors 오류가 나면 해당 HTTP 상태 코드와 JSON을 돌려줍니다. <mono>error</mono>는 프로그램이 판단하는 데 쓰는 오류 코드이고, <mono>message</mono>는 영어 설명입니다.
+@faq.12.q 프로그램으로 기기를 자동 개통할 수 있나요?
+@faq.12.a 네. ‘내 기기’의 API 탭에서 API 사용을 신청하고, 승인 후 API 키를 발급하면 프로그램으로 구성과 재고를 조회하고, 계정 잔액으로 주문·개통하고 연장하며, 접속 정보를 확인할 수 있습니다. 자세한 사용법은 API 문서를 참고하세요.
+
+# API docs for AI, stricter API (2026-12)
+@dev_ai_title AI에게 맡겨 연동하세요.
+@dev_ai_lead 코딩을 몰라도 괜찮습니다. 아래의 전체 가이드를 AI 어시스턴트(ChatGPT, Claude, Gemini 등)에게 주고 원하는 일을 말하면, 바로 실행할 수 있는 연동 프로그램을 작성해 줍니다. 가이드에는 모든 엔드포인트와 오류 코드, 꼭 지켜야 할 규칙이 정리되어 있고, 바로 쓸 수 있는 Python 프로그램도 들어 있습니다.
+@dev_ai_guide AI용 가이드(llms.txt)
+@dev_ai_spec API 명세(OpenAPI)
+@dev_ai_prompt_label AI에게 그대로 붙여 넣을 수 있는 문장입니다. 괄호 안을 원하는 일로 바꿔 주세요.
+@dev_ai_prompt 먼저 이 macyun API 가이드를 끝까지 읽어 주세요: {api_base}/llms.txt<br>그다음 이런 일을 하는 Python 프로그램을 작성해 주세요: (예: 실행할 때 고객 번호를 받아 Mac mini M4 한 대를 1개월 주문하고, IP 주소와 SSH 비밀번호를 출력). API 키는 환경 변수 MACYUN_KEY에서 읽을 것. 가이드의 "Rules your code must follow"를 모두 지킬 것. 먼저 "dry_run": true로 시험해 결과를 보여 준 뒤에 실제로 주문할 것.
+@dev_ai_note 가이드는 영어로 되어 있어 AI가 가장 정확하게 읽습니다. AI와는 한국어로 이야기하셔도 됩니다. 먼저 <mono>"dry_run": true</mono>로 시험하게 하세요. 가격, 재고, 잔액은 모두 확인하지만 차감도 기기 배정도 하지 않습니다.
+@dev_err_400 매개변수가 없거나, 잘못되었거나, 알 수 없는 값입니다(필드 이름을 잘못 써도 오류가 나며, 조용히 무시되지 않습니다). 응답의 <mono>fields</mono>가 어떤 필드인지 알려 줍니다.
+@dev_f_ref 직접 붙이는 번호(선택). 고객 번호나 작업 번호 등. 나중에 <mono>GET /orders?reference=…</mono>로 이 주문을 찾을 수 있습니다.
+@dev_f_dry <mono>true</mono>로 보내면 주문하지 않고 확인만 합니다. 가격, 재고, 잔액, 미납 상태를 모두 확인하지만 차감도 기기 배정도 하지 않습니다.
+
+# API docs for AI, stricter API (2026-12)
+@dev_err_discount 이 주문에는 할인 코드를 쓸 수 없습니다. 없는 코드이거나, 기간이 지났거나, 사용 한도를 넘었거나, 사용 조건에 맞지 않습니다. 코드를 빼고 주문하거나 다른 코드를 쓰세요.
+@dev_err_405 이 경로는 해당 HTTP 메서드를 지원하지 않습니다. 위의 엔드포인트 목록을 확인하세요.
+@dev_err_unpaid 웹사이트에 결제하지 않은 주문이 너무 많습니다. 사이트에서 결제하거나 취소한 뒤 API로 주문하세요.
+@dev_err_500 저희 쪽에 문제가 생겼습니다. 몇 초 뒤 같은 <mono>Idempotency-Key</mono>로 같은 요청을 다시 보내세요. 두 번 차감되지 않습니다.
+
+# customer discounts (2026-12)
+@order.member_row 고객 전용 할인
+@order.member_ai_row AI 구독 전용 할인
+
+# auto-renew (2026-12)
+@acct.autorenew_on 자동 연장 켜기
+@acct.autorenew_off 자동 연장 끄기
+@acct.autorenew_note 자동 연장이 켜져 있습니다: 종료 2일 전에 잔액에서 1개월을 연장합니다. 잔액이 부족하면 이메일로 알려 드립니다.
+
+# self-service, receipts, billing details, webhooks, bot check (2026-12-04)
+472 계속 조회할 필요가 없습니다. 기기 개통, 연장, 종료 임박, 장애 보상 같은 이벤트가 생기면 서명된 JSON을 고객님 서버로 보내 드립니다. 형식과 서명 확인 방법은 API 문서를 참고하세요.
+473 엔드포인트 추가
+474 Webhook URL
+475 보낼 이벤트
+476 영수증 정보
+477 앞으로 발행되는 영수증에 표시되며, 이미 발행된 영수증은 바뀌지 않습니다. 영수증은 ‘주문’에서 열어 인쇄하거나 PDF로 저장할 수 있습니다.
+478 이름(선택)
+479 회사명(선택)
+480 사업자등록번호(선택)
+481 주소(선택)
+482 영수증 정보 저장
+@acct.self_title 유지 관리
+@acct.self_reboot 재시작
+@acct.self_reset 초기화
+@acct.self_reset_close 초기화 취소
+@acct.self_idle Mac이 멈추거나 접속되지 않으면 여기서 직접 재시작할 수 있습니다.
+@acct.self_reboot_running 재시작 중입니다. 약 2분 뒤 다시 접속할 수 있습니다.
+@acct.self_reset_running 초기화 중입니다. 약 10분 걸립니다. 완료되면 접속 비밀번호가 바뀌고 이메일로 알려 드립니다.
+@acct.self_done_reboot {time}에 재시작했습니다.
+@acct.self_done_reset {time}에 초기화했습니다. 접속 비밀번호가 새로 바뀌었습니다.
+@acct.self_failed {time}에 요청하신 작업이 완료되지 않았습니다. 담당자에게 알림이 갔으며 곧 처리하겠습니다.
+@acct.self_offline 이 Mac에 지금 연결할 수 없으며 담당자에게 알림이 갔습니다. 복구되면 중단된 시간만큼 이용 기간이 자동으로 늘어납니다.
+@acct.self_unavailable 이 Mac은 아직 직접 재시작·초기화를 지원하지 않습니다. 필요하시면 티켓을 남겨 주세요.
+@acct.self_old 관리 프로그램을 업데이트하는 중입니다. 몇 분 뒤 다시 시도해 주세요.
+@acct.reset_warn 초기화하면 이 Mac의 사용자 계정과 그 안의 모든 파일, 앱 설정이 삭제되고 새 계정으로 바뀝니다. 로그인 비밀번호와 원격 접속 비밀번호도 바뀝니다. 되돌릴 수 없으니 필요한 파일은 먼저 백업해 주세요. macOS와 기본 설치된 앱은 그대로 남습니다.
+@acct.reset_erase 모두 삭제하고 초기화
+@acct.reboot_confirm 지금 이 Mac을 재시작할까요? 실행 중인 프로그램은 종료됩니다.
+@acct.comp_line {time}: 약 {minutes}분 동안 접속이 끊겨 이용 기간을 {hours}시간 연장했습니다.
+@acct.comp_manual {time}: 이용 기간을 {hours}시간 연장했습니다.
+@acct.receipt 영수증
+@acct.bill_saved 저장했습니다. 앞으로 발행되는 영수증에 반영됩니다.
+@acct.err_captcha_failed 보안 확인을 통과하지 못했습니다. 다시 시도해 주세요.
+@acct.err_machine_offline 지금 이 Mac에 연결할 수 없어 작업할 수 없습니다. 담당자에게 알림이 갔습니다.
+@acct.err_job_running 이전 재시작이나 초기화가 아직 끝나지 않았습니다. 잠시 기다려 주세요.
+@acct.err_locked 이용 기간이 끝났습니다. 먼저 연장해 주세요.
+@acct.err_inactive 이 기기는 현재 이용 중이 아닙니다.
+@acct.err_no_agent 이 Mac은 직접 작업을 지원하지 않습니다. 티켓을 남겨 주세요.
+@acct.err_agent_old 관리 프로그램을 업데이트하는 중입니다. 몇 분 뒤 다시 시도해 주세요.
+@acct.err_webhook_https_only Webhook URL은 https://로 시작해야 합니다.
+@acct.err_webhook_bad_url 이 URL은 Webhook으로 사용할 수 없습니다.
+@acct.err_webhook_private_address Webhook URL은 공인 주소여야 하며, 사설 또는 로컬 주소는 사용할 수 없습니다.
+@acct.err_webhook_unresolvable 이 호스트 이름을 찾을 수 없습니다. URL을 확인해 주세요.
+@acct.err_webhook_limit 엔드포인트는 최대 5개까지입니다. 먼저 하나를 삭제해 주세요.
+@acct.wh_all 모든 이벤트
+@acct.wh_all_sub 나중에 추가되는 이벤트도 포함
+@acct.wh_add 추가
+@acct.wh_test 테스트 전송
+@acct.wh_delete 삭제
+@acct.wh_enable 다시 켜기
+@acct.wh_last_ok 마지막 전송: {time}
+@acct.wh_never 아직 전송된 적이 없습니다
+@acct.wh_fail 최근 오류: {error}
+@acct.wh_off 꺼짐: {why}
+@acct.wh_left {n}개 더 추가할 수 있습니다
+@acct.wh_test_sent 테스트 이벤트를 보냈습니다. 몇 초 안에 도착합니다.
+@acct.wh_delete_confirm 이 엔드포인트를 삭제할까요? 이후 이벤트는 더 이상 보내지 않습니다.
+@acct.wh_secret_title 서명 시크릿
+@acct.wh_secret_note 전체 값은 지금 한 번만 표시되니 바로 복사해 두세요. 모든 요청의 Macyun-Signature 헤더를 확인할 때 사용합니다.
+@acct.ev_order_paid 주문 결제 완료
+@acct.ev_device_ready 기기 개통 완료
+@acct.ev_device_renewed 연장 완료
+@acct.ev_device_expiring 종료 임박(7·3·1일 전)
+@acct.ev_device_expired 기간 종료
+@acct.ev_device_released 기기 회수
+@acct.ev_device_compensated 장애 보상
+@acct.ev_device_reset 초기화 완료
+@acct.ev_order_refunded 주문 환불
+483 Mac 재시작
+484 초기화: 사용자 계정과 그 안의 모든 파일을 삭제하고 새 계정·새 비밀번호로 교체
+485 Webhook 엔드포인트 목록
+486 Webhook 엔드포인트 추가. 응답에 서명 시크릿이 들어 있습니다(이번 한 번만 표시)
+487 Webhook 엔드포인트 삭제
+488 엔드포인트로 테스트 이벤트 전송
+489 엔드포인트로 보낸 최근 50건의 전송 기록
+490 지금은 재시작·초기화할 수 없습니다. 기기가 이용 중이 아니거나, 기간이 끝났거나, Mac에 연결할 수 없거나 지원되지 않거나, 이전 작업이 끝나지 않았습니다.
+491 초기화 요청에 {"confirm": "erase"}가 없거나, Webhook URL을 사용할 수 없습니다(공인 https 주소, 최대 5개).

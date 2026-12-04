@@ -149,7 +149,10 @@ def _order_mail(order, kind):
     if order.deadline_at:
         kw['deadline'] = datetime_(lang, order.deadline_at)
     body = _compose(lang, kind + '_body', **kw)
-    paid = t['paid_line'].format(amount='%s (%s)' % (cny(lang, order.total_cny), usd(lang, order.total)))
+    if order.pay_method == 'balance':
+        paid = t['paid_balance'].format(amount=usd(lang, order.total))
+    else:
+        paid = t['paid_line'].format(amount='%s (%s)' % (cny(lang, order.total_cny), usd(lang, order.total)))
     body = body.replace('\n\n—\n', '\n\n%s\n\n—\n' % paid, 1)
     queue(db, user.email, t[kind + '_subject'].format(**kw), body, kind)
 
@@ -180,10 +183,16 @@ def notify_admin_paid(order):
     ai = '、'.join('%s %s%s' % (a['brand'], a['name'], '（含包赔）' if a['guard'] else '') for a in order.ai) or '无'
     state = '已自动开通' if order.status == 'delivered' else '无现货，已转预定，需在 %s 前开通' % datetime_('zh-CN', order.deadline_at)
     _admin(db, '新订单 %s · %s' % (order.no, '已自动开通' if order.status == 'delivered' else '预定，待开通'),
-           '订单 %s 已付款 %s（%s）。\n配置：%s，%d 个月\nAI 订阅：%s\n客户：%s，联系方式：%s\n状态：%s' % (
-               order.no, cny('zh-CN', order.total_cny), usd('zh-CN', order.total), _cn_spec(order), order.months, ai,
-               order.user.email, order.contact or '—', state) +
+           '订单 %s 已付款 %s。\n配置：%s，%d 个月\nAI 订阅：%s\n客户：%s，联系方式：%s\n状态：%s' % (
+               order.no, ('%s，从账户余额扣款%s' % (usd('zh-CN', order.total), '（API 下单）' if order.api_key_id else '')) if order.pay_method == 'balance'
+               else '%s（%s）' % (cny('zh-CN', order.total_cny), usd('zh-CN', order.total)),
+               _cn_spec(order), order.months, ai, order.user.email, order.contact or '—', state) +
            ('\n\n请在机器上开通 AI 订阅，然后在后台订单页标记为已开通。' if order.ai else ''))
+
+
+def notify_admin_fleet(db, subject, body):
+    """Machine alerts from the fleet agent (offline, Activation Lock, failed lock/unlock)."""
+    _admin(db, subject, body)
 
 
 def notify_admin_deadline(order):
@@ -199,10 +208,153 @@ def notify_admin_login(db, user, ip, agent):
                user.email, datetime_('zh-CN', now()), ip, (agent or '')[:160]))
 
 
+# ---------- security notices and reminders for customers ----------
+
+def _customer_mail(db, user, lang, subject_key, body_key, kind, **kw):
+    lang = lang_of(lang)
+    kw.setdefault('login', link(lang, 'login/'))
+    queue(db, user if isinstance(user, str) else user.email, T[lang][subject_key].format(**kw), _compose(lang, body_key, **kw), kind)
+
+
+def send_account_exists(db, email, lang):
+    """Someone asked for a sign-up code for an address that already has an account. The answer on the website is the
+    same as for a new address, so nobody can find out which addresses are registered."""
+    _customer_mail(db, email, lang, 'exists_subject', 'exists_body', 'exists')
+
+
+def send_signin(db, user, ip, agent):
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'signin_subject', 'signin_body', 'signin', time=datetime_(lang, now()), ip=ip or '?',
+                   agent=(agent or '?')[:160])
+
+
+def send_password_changed(db, user, ip, reset=False):
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'pwchange_subject', 'pwreset_body' if reset else 'pwchange_body', 'pwchange',
+                   time=datetime_(lang, now()), ip=ip or '?')
+
+
+def send_key_created(db, user, key, ip):
+    lang = lang_of(user.lang)
+    t = T[lang]
+    _customer_mail(db, user, lang, 'key_subject', 'key_body', 'key', time=datetime_(lang, now()), ip=ip or '?', name=key.name,
+                   scope=t['scope_trade'] if key.scope == 'trade' else t['scope_read'],
+                   ips=(key.allowed_ips or '').replace(',', ', ') or t['ips_any'], link=link(lang, 'account/?tab=api'))
+
+
+def send_topup_paid(db, topup, user):
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'topup_subject', 'topup_body', 'topup', amount=usd(lang, topup.amount), no=topup.no,
+                   balance=usd(lang, user.balance) if user.balance >= 0 else '−' + usd(lang, -user.balance),
+                   link=link(lang, 'account/?tab=balance'))
+
+
+def send_refunded(db, order, amount, to):
+    """A refund an admin made: to the account balance or back through the payment gateway."""
+    user = order.user
+    lang = lang_of(user.lang)
+    ended = T[lang]['refund_ended'] if order.device and order.device.status == 'released' and order.kind == 'new' else ''
+    if to == 'balance':
+        _customer_mail(db, user, lang, 'refund_subject', 'refund_body_balance', 'refund', no=order.no, amount=usd(lang, amount),
+                       balance=usd(lang, user.balance) if user.balance >= 0 else '−' + usd(lang, -user.balance), ended=ended,
+                       link=link(lang, 'account/?tab=balance'))
+    else:
+        _customer_mail(db, user, lang, 'refund_subject', 'refund_body_original', 'refund', no=order.no, amount=usd(lang, amount),
+                       ended=ended, link=link(lang, 'orders/?no=' + order.no))
+
+
+def send_preorder_late(db, order):
+    """A pre-order that missed its promised activation time."""
+    user = order.user
+    lang = lang_of(order.lang or user.lang)
+    _customer_mail(db, user, lang, 'late_subject', 'late_body', 'late', no=order.no,
+                   spec=spec(lang, order.model, order.chip, order.memory_gb, order.storage_gb), link=link(lang, 'orders/?no=' + order.no))
+
+
+def send_autorenew(db, device, order=None, failed_reason=None, amount=0):
+    """Automatic renewal from the balance: done (order) or not possible (failed_reason: funds | overdue | other)."""
+    user = device.user
+    lang = lang_of(user.lang)
+    kw = dict(spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), until=date(lang, device.ends_at),
+              amount=usd(lang, order.total if order else amount), link=link(lang, 'account/'))
+    if order:
+        _customer_mail(db, user, lang, 'autorenew_subject', 'autorenew_body', 'autorenew', **kw)
+    else:
+        _customer_mail(db, user, lang, 'autorenew_fail_subject', 'autorenew_fail_body', 'autorenew',
+                       reason=T[lang]['reason_' + (failed_reason if failed_reason in ('funds', 'overdue') else 'other')], **kw)
+
+
+def send_compensated(db, device, comp):
+    """Rental time added after an outage (or by an admin)."""
+    user = device.user
+    lang = lang_of(user.lang)
+    kw = dict(spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), hours=comp.hours,
+              until=datetime_(lang, device.ends_at), link=link(lang, 'account/'), note='')
+    if comp.kind == 'outage' and comp.outage_from and comp.outage_to:
+        _customer_mail(db, user, lang, 'comp_subject', 'comp_body', 'compensated', start=datetime_(lang, comp.outage_from),
+                       end=datetime_(lang, comp.outage_to), minutes=comp.minutes, **kw)
+    else:
+        _customer_mail(db, user, lang, 'comp_subject', 'comp_manual_body', 'compensated', **kw)
+
+
+def send_reset_done(db, device):
+    """The customer's Mac was reset to a fresh account: new passwords are on the account page."""
+    user = device.user
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'reset_subject', 'reset_body', 'reset',
+                   spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), link=link(lang, 'account/'))
+
+
+def send_expiry(db, device, expired):
+    """A reminder before a rental ends (expired=False) or the notice on the day it ends."""
+    from datetime import timedelta
+    user = device.user
+    lang = lang_of(user.lang)
+    key = 'expired' if expired else 'expiring'
+    _customer_mail(db, user, lang, key + '_subject', key + '_body', key,
+                   spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), until=date(lang, device.ends_at),
+                   keep=date(lang, device.ends_at + timedelta(days=settings.retention_days)), link=link(lang, 'account/'))
+
+
+def notify_admin_security(db, what, actor, ip):
+    _admin(db, '安全提醒：%s' % what[:60], '%s\n操作人：%s\nIP：%s\n时间：%s\n\n如果不是你们自己操作的，请立即检查后台账户。' % (
+        what, actor, ip, datetime_('zh-CN', now())))
+
+
 def notify_admin_hosting(db, req):
     _admin(db, '新的托管申请 #%d' % req.id,
            '设备：%s × %d\n配置：%s\n邮箱：%s\n联系方式：%s\n备注：%s' % (req.device_type, req.quantity, req.spec or '—', req.email,
                                                          req.contact or '—', req.note or '—'))
+
+
+def send_api_decision(db, app, approved):
+    """Tell the customer how the API application was decided, in the language it was written in."""
+    lang = lang_of(app.lang)
+    t = T[lang]
+    note = t['note_line'].format(note=app.review_note.strip()) if app.review_note else ''
+    kw = {'link': link(lang, 'account/?tab=api' if approved else 'support/'), 'docs': link(lang, 'developers/'), 'note': note}
+    key = 'api_approved' if approved else 'api_rejected'
+    queue(db, app.user.email, t[key + '_subject'], _compose(lang, key + '_body', **kw), key)
+
+
+def send_overdue(db, user, due):
+    lang = lang_of(user.lang)
+    t = T[lang]
+    kw = {'amount': usd(lang, -user.balance), 'due': date(lang, due), 'link': link(lang, 'account/?tab=balance')}
+    queue(db, user.email, t['overdue_subject'], _compose(lang, 'overdue_body', **kw), 'overdue')
+
+
+def notify_admin_api_application(db, app):
+    _admin(db, '新的 API 申请 · %s' % app.user.email,
+           '客户：%s\n公司或团队：%s\n网站：%s\n预计每月开通：%s 台\n联系方式：%s\n\n用途：\n%s\n\n审核：%s/admin/api' % (
+               app.user.email, app.company or '—', app.website or '—', app.volume or '—', app.contact or '—', app.use_case[:3000], settings.site_url))
+
+
+def notify_admin_topup(topup, user):
+    db = object_session(topup)
+    _admin(db, '充值到账 %s · %s' % (usd('zh-CN', topup.amount), user.email),
+           '充值单 %s 已付款 %s（%s）。\n客户：%s\n充值后余额：%s' % (topup.no, cny('zh-CN', topup.amount_cny), usd('zh-CN', topup.amount),
+                                                       user.email, usd('zh-CN', user.balance)))
 
 
 CATEGORY_CN = {'connect': '无法连接', 'network': '网络与速度', 'hardware': '硬件或系统故障', 'ai': 'AI 订阅', 'billing': '账单与续费', 'other': '其他'}

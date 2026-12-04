@@ -12,15 +12,12 @@ L10 Debes tener al menos 18 años y estar autorizado para utilizar los servicios
 L12 Eres responsable de custodiar tu cuenta y tu contraseña. Las acciones realizadas desde tu cuenta se consideran realizadas por ti. Si detectas que otra persona está usando tu cuenta, comunícanoslo de inmediato.
 L13 3. Pedidos, precios y pago
 L14 El precio es el importe que aparece en la página de pedido y se paga por adelantado, en un solo pago, por el plazo elegido. La cuota mensual incluye la electricidad y la red; no se cobran aparte.
-L15 Cobramos a través de proveedores de pago externos; actualmente aceptamos Alipay y WeChat Pay. El pedido surte efecto cuando el pago se completa.
+L15 Cobramos a través de proveedores de pago externos y actualmente aceptamos Alipay y criptomoneda (USDT). También puedes pagar con el saldo de tu cuenta. El pedido es efectivo en cuanto se completa el pago.
 L16 Los pedidos que no se paguen en los 30 minutos siguientes a su creación se cancelan automáticamente.
-L17 4. Puesta en marcha y entrega
 L20 Cambia la contraseña inicial la primera vez que inicies sesión.
-L21 5. Renovación, vencimiento y datos
 L22 Puedes renovar en «Mis equipos» en cualquier momento antes de que termine el plazo.
 L23 Si el plazo termina sin renovación, se corta el acceso al equipo y tus datos se conservan durante [días de conservación] días; si renuevas en ese periodo, recuperas el acceso. Transcurrido ese periodo, borramos el disco completo y retiramos el equipo, y los datos no se pueden recuperar.
 L24 La copia de seguridad de los datos del equipo es responsabilidad tuya. No respondemos de la pérdida de datos de los que no exista copia.
-L25 6. Uso permitido
 L26 Dispones de permisos de administrador sobre el equipo alquilado o alojado y puedes instalar software y configurar el sistema. No puedes utilizar el equipo para:
 L27 actividades contrarias a las leyes y normas aplicables;
 L28 ataques de red, escaneo de puertos, envío de spam o distribución de software malicioso;
@@ -29,34 +26,25 @@ L30 subarrendar o revender el equipo a terceros sin nuestro consentimiento por e
 L31 modificar el hardware, cambiar el firmware o realizar cualquier otra operación que pueda dañar el equipo.
 L32 Debes cumplir las condiciones de licencia del sistema operativo y del software que se ejecuten en el equipo.
 L33 Si incumples este apartado, podemos suspender o dar por terminado el servicio tras avisarte. En los casos graves no se devuelven los importes ya pagados.
-L34 7. Red y disponibilidad
 L35 Cada equipo utiliza una línea de banda ancha residencial dedicada y una dirección IP dedicada. La velocidad real depende de la red del operador; el ancho de banda de referencia es el indicado en la página de pedido o el confirmado por soporte: [velocidad de bajada / subida].
 L36 Hacemos todo lo posible para que los equipos estén en línea las 24 horas. Avisamos con antelación del mantenimiento programado. Ante un corte de luz, una caída de la red o una avería de hardware, restablecemos el servicio lo antes posible; si el hardware no tiene reparación, lo sustituimos por un equipo de configuración equivalente.
 L155 Si un equipo no puede usarse de forma continuada durante más de [umbral de interrupción] por causas imputables a nosotros, ampliamos el plazo en el doble del tiempo que estuvo sin servicio; si lo prefieres, en lugar de eso te devolvemos el importe de ese periodo, calculado por días.
-L38 8. Colocation
 L39 El equipo alojado sigue siendo de tu propiedad en todo momento. Antes de enviarlo, haz una copia de seguridad de tus datos y asegura el envío. Los daños o pérdidas durante el transporte se resuelven entre el transportista y el remitente, conforme a las condiciones de transporte.
 L40 Al recibir el equipo revisamos su aspecto exterior y comprobamos que enciende; si vemos algo anómalo, primero te avisamos. El periodo de colocation empieza a contar cuando el equipo queda instalado y se envían los datos de acceso.
 L156 El servicio de colocation se factura por meses e incluye la línea, la IP dedicada y la electricidad. Al finalizar, enviamos el equipo a la dirección que indiques; los gastos de envío corren a tu cargo.
 L42 Si el pago del servicio de colocation se retrasa más de [días de gracia] días, podemos desconectar el equipo y suspender el servicio hasta que se salde la deuda.
-L43 9. Activación de suscripciones de IA
 L44 Las suscripciones de ChatGPT, Claude y Gemini que añadas las prestan OpenAI, Anthropic y Google, respectivamente. Nosotros solo gestionamos su activación y renovación en tu nombre; no somos el proveedor de esos servicios.
 L45 Al usar esos servicios debes cumplir las condiciones y políticas de uso del proveedor correspondiente. Las funciones, los límites de uso, la disponibilidad por regiones y la suspensión o cancelación de las cuentas los decide el proveedor.
 L157 Si un proveedor cambia sus precios, funciones o políticas y la suscripción no puede continuar, te avisaremos y te devolveremos la parte no utilizada de la suscripción y de la garantía contra bloqueos, calculada por días.
-L47 10. Privacidad y límites de acceso
 L48 No vemos ni grabamos tu pantalla, no registramos lo que escribes y no accedemos a los archivos del equipo.
 L49 Si una tarea de mantenimiento exige iniciar sesión en tu sistema, te pedimos permiso antes.
 L50 La Política de privacidad explica cómo recogemos y usamos la información de tu cuenta y de tus pedidos.
-L51 11. Reembolsos
 L52 Las condiciones, los importes y el procedimiento de reembolso se recogen en la Política de reembolsos.
-L53 12. Limitación de responsabilidad
 L54 En la medida en que la ley lo permita, no respondemos de los daños indirectos, la pérdida de datos ni el lucro cesante derivados del uso de los servicios o de la imposibilidad de usarlos.
 L55 Nuestra responsabilidad total frente a ti se limita a los importes que hayas pagado por el pedido en cuestión.
-L56 13. Cambios y finalización
 L57 Podemos actualizar estas condiciones. Si el cambio es importante, te avisaremos con antelación en el sitio web o por correo electrónico. Si sigues usando los servicios una vez que el cambio entra en vigor, se entiende que aceptas las condiciones actualizadas.
 L58 Puedes dejar de usar los servicios y pedir que eliminemos tu cuenta en cualquier momento. También podemos dejar de prestarte los servicios si incumples gravemente estas condiciones.
-L59 14. Ley aplicable y resolución de conflictos
 L60 Estas condiciones se rigen por [ley aplicable]. Las partes intentarán resolver de forma amistosa cualquier conflicto derivado de estas condiciones; si no lo consiguen, lo someterán a [tribunal competente u órgano de arbitraje].
-L61 15. Contacto
 L62 Si tienes alguna pregunta sobre estas condiciones, escríbenos a [correo de soporte].
 L63 Política de privacidad.
 L64 Esta política explica qué información recogemos, cómo la usamos y qué cosas no hacemos nunca.
@@ -67,7 +55,7 @@ L68 datos de contacto: el ID de WeChat o la cuenta de Telegram que indiques al h
 L69 datos del pedido: la configuración elegida, el plazo, el importe, el método de pago y el estado del pago;
 L70 datos de colocation: el modelo y el número de equipos, y la dirección y el teléfono necesarios para devolverte el equipo;
 L71 datos técnicos: la hora, la dirección IP y el tipo de navegador con los que inicias sesión en este sitio web, y el estado de conexión de tu equipo.
-L72 Los pagos los procesan proveedores de pago externos. Solo recibimos el resultado del pago y el número de transacción; no obtenemos ni guardamos los datos de tu cuenta de Alipay, de WeChat ni de tu tarjeta bancaria.
+L72 Los pagos los procesan proveedores de pago externos. Solo recibimos el resultado del pago y el número de transacción (en el caso de USDT, el hash de la transacción en la cadena de bloques); no obtenemos ni guardamos los datos de tu cuenta de Alipay ni de tu tarjeta bancaria.
 L73 2. Qué no recogemos
 L74 El equipo que alquilas o alojas está totalmente bajo tu control. No vemos ni grabamos la pantalla, no registramos lo que escribes, no leemos los archivos del equipo ni vigilamos los programas que ejecutas.
 L75 Nuestro personal solo inicia sesión en tu sistema cuando has pedido una tarea de mantenimiento y has dado tu consentimiento expreso, y se limita a hacer lo que has pedido.
@@ -124,7 +112,7 @@ L126 6. Suscripciones de IA
 L127 Si cancelas antes de que se active una suscripción de IA, te devolvemos el importe íntegro.
 L128 Una vez activada la suscripción, el importe del periodo en curso ya se ha pagado al proveedor y no se devuelve; los meses posteriores pagados por adelantado y aún no activados se devuelven íntegros.
 L129 7. Forma y plazo del reembolso
-L130 El reembolso se realiza por el mismo método de pago utilizado. Lo iniciamos en un plazo de [plazo de tramitación] desde que lo aprobamos; la fecha en que lo recibas depende del proveedor de pago.
+L130 Los reembolsos se devuelven por el mismo medio de pago: los pedidos con Alipay, a Alipay; los pagados con el saldo de la cuenta, al saldo; y los pagados en USDT, en USDT por el importe en dólares pagado, a la dirección que nos indiques. Tramitamos el reembolso en un plazo de [plazo de tramitación] desde su aprobación; la fecha de abono depende del proveedor de pago.
 L131 8. Cómo solicitarlo
 L132 Inicia sesión, localiza el pedido en «Mis equipos» y abre una incidencia, o escríbenos a [correo de soporte] indicando el número de pedido y el motivo del reembolso.
 L133 7. Cookies
@@ -138,11 +126,33 @@ L142 usarla para destilar modelos o para eludir las medidas de seguridad del pro
 L143 cualquier otro uso que incumpla las políticas de uso del proveedor;
 L144 cualquier trabajo que no sea de programación, es decir, cualquier uso ajeno a escribir y depurar código.
 L146 Facilita un correo electrónico y unos datos de contacto válidos. Los códigos de verificación, los avisos de puesta en marcha y las facturas se envían al correo registrado en tu cuenta.
-L147 Los precios de este sitio web se indican en dólares estadounidenses. Al pagar, el importe se convierte a yuanes chinos (CNY) al tipo de cambio que muestre la página del pedido en ese momento; una vez creado el pedido, el importe a pagar ya no varía con el tipo de cambio.
+L147 Los precios de esta web se muestran en dólares estadounidenses. Si pagas con Alipay, el importe se convierte a yuanes chinos (CNY) al tipo de cambio que muestre la página del pedido en ese momento; si pagas con USDT, pagas en USDT el equivalente del importe en dólares. Una vez creado el pedido, el importe no cambia con el tipo de cambio.
 L148 Los códigos de descuento solo pueden aplicarse al alquiler de la máquina, no a las suscripciones de IA ni a la garantía contra bloqueos. Solo se puede usar un código de descuento por pedido. El periodo de validez, los modelos admitidos, el plazo mínimo de alquiler y el número de usos de cada código son los que se indiquen al emitirlo.
 L149 Tras el pago, si la configuración elegida está en stock, el sistema te asigna un equipo automáticamente y lo pone en marcha de inmediato. Si no lo está, el pedido pasa a ser una reserva y completamos la puesta en marcha en un plazo de 72 horas desde el pago.
 L150 Una vez completada, la dirección IP, el usuario y la contraseña SSH y los datos de conexión de UU Remote (UU远程) y Sunlogin (向日葵) aparecen en «Mis equipos», y también te avisamos por correo electrónico. La entrega se produce cuando esos datos aparecen en «Mis equipos»; el plazo de alquiler empieza a contar ese día y el tiempo de espera de una reserva no se computa.
 L151 Activamos las suscripciones directamente en el equipo que alquilas, y puedes seguir su estado en «Mis equipos».
 L152 enviar códigos de verificación, avisos de puesta en marcha, recordatorios de vencimiento y facturas;
 L153 Si una reserva no se ha puesto en marcha en las 72 horas siguientes al pago, puedes seguir esperando o solicitar el reembolso íntegro.
-L154 El reembolso se calcula sobre el importe que hayas pagado realmente en CNY; en los pedidos con código de descuento, sobre el importe pagado una vez aplicado el descuento.
+L154 El reembolso se calcula sobre lo que hayas pagado realmente: en yuanes para los pedidos con Alipay y en dólares para los pagados en USDT o con el saldo de la cuenta. En los pedidos con código de descuento, se toma el importe pagado tras el descuento.
+
+# balance, crypto payments, API (2026-12)
+L159 4. Saldo de la cuenta y línea de crédito
+L160 Puedes recargar saldo en tu cuenta. El saldo se lleva en dólares estadounidenses y se puede usar para pedidos y renovaciones; no genera intereses ni se puede transferir a otra cuenta.
+L161 Según la relación comercial, podemos conceder a algunas cuentas una línea de crédito. Dentro de ella, el saldo puede quedar en negativo para poner en marcha máquinas primero y pagar después. Decidimos nosotros si la concedemos y por qué importe, y podemos modificarla o retirarla.
+L162 Cuando el saldo sea negativo, deberás recargar para dejarlo a cero antes de la fecha que aparezca en tu cuenta. Mientras no lo hagas, la cuenta no podrá poner en marcha nuevos equipos ni renovar los que tenga; los equipos ya activos se pueden usar hasta el final de su plazo, tras lo cual se aplica el apartado «Renovación, vencimiento y datos».
+L163 Si cierras la cuenta, el saldo sin usar se trata según la Política de reembolsos, y cualquier deuda pendiente se sigue debiendo.
+L170 El acceso a la API se solicita aparte y se activa cuando lo aprobamos. Podemos rechazar la solicitud y suspender o retirar el acceso si detectamos abusos, un riesgo de seguridad o un incumplimiento de estas condiciones.
+L171 Las peticiones hechas con tus claves de API, incluidos pedidos y renovaciones, se consideran hechas por ti, y su importe se descuenta del saldo de tu cuenta. Guarda bien tus claves y revoca de inmediato cualquiera que pueda haberse filtrado.
+L172 Usa la API de forma razonable, respeta los límites de uso de la documentación y no la utilices para perturbar el servicio ni a otros clientes.
+L164 5. Puesta en marcha y entrega
+L165 6. Renovación, vencimiento y datos
+L166 7. Uso permitido
+L167 8. Red y disponibilidad
+L168 9. Colocation
+L169 10. Activación de suscripciones de IA
+L173 12. Privacidad y límites de acceso
+L174 13. Reembolsos
+L175 14. Limitación de responsabilidad
+L176 15. Cambios y finalización
+L177 16. Ley aplicable y resolución de conflictos
+L178 17. Contacto

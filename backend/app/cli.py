@@ -1,15 +1,19 @@
 """Command line:
   python -m app.cli create-admin you@example.com
   python -m app.cli reset-2fa you@example.com      (an admin who lost the phone signs in with the password, then sets it up again)
+  python -m app.cli reset-password you@example.com (an admin's password: email codes cannot reset admin accounts)
   python -m app.cli admins                         (lists admins and whether two-step sign-in is on)
+  python -m app.cli alert "text"                   (a Telegram security message; deploy/backup.sh uses it)
+  python -m app.cli backup-ok NAME BYTES yes|no    (deploy/backup.sh records a finished backup)
   python -m app.cli init-db                        (quick local trials only; production uses alembic)"""
 import getpass
+import json
 import sys
 
 from sqlalchemy import select
 
 from .db import Base, SessionLocal, engine
-from .models import Session, User
+from .models import AuditLog, Session, User
 from .security import hash_password, password_ok
 
 
@@ -42,6 +46,38 @@ def reset_2fa(email):
     print('已重置 %s 的两步验证，并退出了它的所有登录。下次登录后台时需要重新设置。' % u.email)
 
 
+def reset_password(email):
+    db = SessionLocal()
+    u = db.execute(select(User).where(User.email == email.strip().lower())).scalar_one_or_none()
+    if not u:
+        sys.exit('没有这个账户。')
+    pw = getpass.getpass('新密码（至少 12 位，包含字母和数字）：')
+    if not password_ok(pw) or len(pw) < 12:
+        sys.exit('密码太弱：至少 12 位，并且同时包含字母和数字。')
+    if pw != getpass.getpass('再输入一次：'):
+        sys.exit('两次输入的密码不一致。')
+    u.password_hash = hash_password(pw)
+    db.query(Session).filter(Session.user_id == u.id).delete()
+    db.add(AuditLog(actor_id=u.id, action='user_reset_password', target=u.email, detail='on the server (app.cli)'))
+    db.commit()
+    print('已重设 %s 的密码，并退出了它的所有登录。' % u.email)
+
+
+def alert(text):
+    from . import notify
+    db = SessionLocal()
+    notify.security(db, notify.e(text[:1000]))
+    db.commit()
+
+
+def backup_ok(name, size, offsite):
+    from . import store
+    from .models import now
+    db = SessionLocal()
+    store.put(db, 'last_backup', json.dumps({'at': now().isoformat(), 'name': name[:120], 'bytes': int(size), 'offsite': offsite == 'yes'}))
+    db.commit()
+
+
 def admins():
     db = SessionLocal()
     rows = db.execute(select(User).where(User.role == 'admin').order_by(User.id)).scalars().all()
@@ -63,6 +99,12 @@ if __name__ == '__main__':
         create_admin(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == 'reset-2fa':
         reset_2fa(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == 'reset-password':
+        reset_password(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == 'alert':
+        alert(sys.argv[2])
+    elif len(sys.argv) == 5 and sys.argv[1] == 'backup-ok':
+        backup_ok(*sys.argv[2:])
     elif len(sys.argv) == 2 and sys.argv[1] == 'admins':
         admins()
     elif len(sys.argv) == 2 and sys.argv[1] == 'init-db':

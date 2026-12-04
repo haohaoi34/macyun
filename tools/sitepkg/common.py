@@ -9,6 +9,9 @@ a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}
 nav a{color:#1d1d1f;opacity:.82;display:inline-flex;align-items:center;min-height:44px}
 nav a:hover{opacity:1;text-decoration:none}
 footer a{color:#424245}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+footer div>a{display:flex;align-self:flex-start;align-items:center;min-height:28px}
+main p a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 a.btn,a.btn2,button.btn,button.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:980px;font-size:17px;box-sizing:border-box}
 a.btn,button.btn{background:#0071e3;color:#fff;border:0}a.btn:hover,button.btn:hover{text-decoration:none;background:#0077ed}
 a.btn2,button.btn2{border:1px solid #0071e3;color:#0066cc;background:transparent}a.btn2:hover,button.btn2:hover{text-decoration:none;background:#0071e3;color:#fff}
@@ -22,6 +25,7 @@ button:disabled{cursor:not-allowed}
 input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:4px solid rgba(0,113,227,.6);outline-offset:1px}
 @media(min-width:900px){.stick{position:sticky;top:24px}}
+@media(max-width:734px){.dt table{min-width:0!important}.dt thead{display:none}.dt tr{display:block;border-top:1px solid #d2d2d7;padding:14px 0}.dt td{display:block;border-top:0!important;padding:0 0 4px!important;white-space:normal!important}.dt td:first-child{font-weight:600}.dt td.dt-tag{display:inline-block;margin-top:6px;padding:2px 8px!important;border-radius:6px;background:#e8e8ed;font-size:12px}}
 .gn{position:relative;z-index:20;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
 .gn-in{display:flex;align-items:center;justify-content:space-between;gap:0 24px;min-height:44px;font-size:12px;letter-spacing:-.01em}
 .gn a.gn-logo{font-size:19px;font-weight:600;letter-spacing:-.01em;opacity:1}
@@ -150,7 +154,7 @@ def nav():
 <div class="gn-acct">
 <a href="Account.dc.html">@@DEVICES@@</a>
 <a href="Login.dc.html">@@LOGIN@@</a>
-<a class="gn-lang" href="Language.dc.html" aria-label="@@LANGLABEL@@">@@GLOBE@@<!--k:lang_name--></a>
+<a class="gn-lang" href="Language.dc.html">@@GLOBE@@<!--k:lang_name--> <span class="vh">@@LANGLABEL@@</span></a>
 </div>
 </div>
 </div>
@@ -193,21 +197,21 @@ def footer(note='', crumbs=None):
                       'border-top: 1px solid #d2d2d7; border-bottom: 1px solid #d2d2d7; margin-bottom: 22px">%s</ol>\n') % (t['crumbs_label'], ''.join(items))
     elif note:
         crumb_html = '<div style="border-top: 1px solid #d2d2d7; margin-bottom: 22px"></div>\n'
-    col = 'display: flex; flex-direction: column; gap: 9px'
-    head = 'font-weight: 600; color: #1d1d1f'
+    col = 'display: flex; flex-direction: column; gap: 0'      # each link is at least 28px tall: easy to tap
+    head = 'font-weight: 600; color: #1d1d1f; margin-bottom: 4px'
     return '''<footer style="background: #f5f5f7; font-size: 12px; line-height: 1.5; color: #6e6e73">
 <div style="@@W@@; padding-top: 22px; padding-bottom: 26px">
 @@NOTE@@@@CRUMBS@@<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 26px 24px">
 <div style="@@COL@@"><p style="@@HEAD@@">@@RENT@@</p><a href="MacMini.dc.html">Mac mini</a><a href="MacStudio.dc.html">Mac Studio</a><a href="Order.dc.html">@@CONF@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@HOST@@</p><a href="Hosting.dc.html">@@HOSTING@@</a><a href="HostingApply.dc.html">@@APPLY@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@ACCOUNT@@</p><a href="Account.dc.html">@@DEVICES@@</a><a href="Login.dc.html">@@LOGIN@@</a><a href="Register.dc.html">@@REGISTER@@</a></div>
-<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a></div>
+<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a><a href="Developers.dc.html">API 文档</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@LEGAL@@</p><a href="Terms.dc.html">@@TERMS@@</a><a href="Privacy.dc.html">@@PRIVACY@@</a><a href="Refund.dc.html">@@REFUND@@</a></div>
 </div>
 <p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">@@DISCLAIMER@@</p>
 <div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">
 <p>© 2026 macyun · @@ENTITY@@</p>
-<a href="Language.dc.html" aria-label="@@LANGLABEL@@" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px">@@GLOBE@@<!--k:lang_name--></a>
+<a href="Language.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px">@@GLOBE@@<!--k:lang_name--> <span class="vh">@@LANGLABEL@@</span></a>
 </div>
 </div>
 </footer>'''.replace('@@W@@', W).replace('@@NOTE@@', note_html).replace('@@CRUMBS@@', crumb_html).replace('@@COL@@', col).replace('@@HEAD@@', head) \

@@ -15,6 +15,7 @@ SIZE = re.compile(r'\d{3,4}×\d{3,4}')
 TEXT = re.compile(r'>([^<>]+)<')
 ATTR = re.compile(r'(placeholder|aria-label)="([^"]+)"')
 MISSING = {}
+API_BASE = json.load(open(os.path.join(os.path.dirname(DIR), 'site.config.json'), encoding='utf-8'))['domain'].rstrip('/') + '/api/v1'
 _cache = {}
 
 
@@ -159,6 +160,7 @@ def _token(lang, name):
     if name == 'lang_name':
         return NATIVE[lang]
     t = key(lang, name)
+    t = t.replace('{api_base}', API_BASE)
     t = t.replace('<hi>', '<span style="color: #f5f5f7">').replace('</hi>', '</span>')
     t = t.replace('<mono>', '<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">').replace('</mono>', '</span>')
     return re.sub(r'<a (\w+)>', r'<a href="\1.dc.html">', t)

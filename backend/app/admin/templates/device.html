@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pill %}
+{% from "macros.html" import pill, paid %}
 {% block title %}设备 #{{ d.id }}{% endblock %}
 {% block main %}
 <div class="top">
@@ -16,6 +16,9 @@
       <dt>首个订单</dt><dd>{% if d.order %}<a class="mono" href="/admin/orders/{{ d.order.no }}">{{ d.order.no }}</a>{% endif %}</dd>
       <dt>开始</dt><dd>{{ d.starts_at|dt }}</dd>
       <dt>到期</dt><dd>{{ d.ends_at|dt }}</dd>
+      <dt>自动续费</dt><dd>{% if d.auto_renew %}<span class="good">已开启</span>{% else %}未开启{% endif %}
+        {% if d.status in ('active', 'expired') %}<form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="auto_renew"><input type="hidden" name="on" value="{{ '0' if d.auto_renew else '1' }}"><button class="btn ghost small" type="submit">{{ '关闭' if d.auto_renew else '开启' }}</button></form>{% endif %}
+        <div class="sub">到期前 2 天从客户余额续 1 个月，余额不够会邮件提醒客户</div></dd>
       <dt>机器</dt><dd>{% if d.machine %}<a href="/admin/machines/{{ d.machine.id }}">{{ d.machine.label }}</a> · {{ pill(MACHINE_STATUS, d.machine.status) }}{% else %}未分配{% endif %}</dd>
     </dl>
     {% if d.status in ('active', 'expired') %}
@@ -55,9 +58,10 @@
   <h2>客户看到的连接信息</h2>
   <dl class="kv">
     <dt>IP 地址</dt><dd class="mono">{{ d.machine.ip or '—' }}</dd>
-    <dt>SSH</dt><dd class="mono">{{ d.machine.ssh_user or '—' }} / {{ d.machine.ssh_password|unseal or '—' }}</dd>
-    <dt>UU 远程</dt><dd class="mono">{{ d.machine.uu_code or '—' }} / {{ d.machine.uu_password|unseal or '—' }}</dd>
-    <dt>向日葵</dt><dd class="mono">{{ d.machine.sunlogin_id or '—' }} / {{ d.machine.sunlogin_code|unseal or '—' }}</dd>
+    {% set hide = '•••••• <a href="?reveal=1">查看</a>'|safe %}
+    <dt>SSH</dt><dd class="mono">{{ d.machine.ssh_user or '—' }} / {% if reveal %}{{ d.machine.ssh_password|unseal or '—' }}{% else %}{{ hide }}{% endif %}</dd>
+    <dt>UU 远程</dt><dd class="mono">{{ d.machine.uu_code or '—' }} / {% if reveal %}{{ d.machine.uu_password|unseal or '—' }}{% else %}{{ hide }}{% endif %}</dd>
+    <dt>向日葵</dt><dd class="mono">{{ d.machine.sunlogin_id or '—' }} / {% if reveal %}{{ d.machine.sunlogin_code|unseal or '—' }}{% else %}{{ hide }}{% endif %}</dd>
   </dl>
   <p class="sub">要修改连接信息，请到 <a href="/admin/machines/{{ d.machine.id }}">机器详情</a>，保存后客户页面立即更新。</p>
 </div>
@@ -69,7 +73,7 @@
   <form method="post" class="bar">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="swap">
     {% if swap %}
-    <select name="machine_id" aria-label="换到这台机器">{% for m in swap %}<option value="{{ m.id }}">{{ m.label }} · {{ m.ip or '无 IP' }}</option>{% endfor %}</select>
+    <select name="machine_id" aria-label="换到这台机器">{% for m in swap %}<option value="{{ m.id }}">{{ '【备用机】' if m.spare }}{{ m.label }} · {{ m.ip or '无 IP' }}</option>{% endfor %}</select>
     <button class="btn ghost" type="submit" data-confirm-click="换机后旧机器会变为维护中，客户的数据不会自动迁移。继续？">换到这台机器</button>
     {% else %}<span class="sub">没有相同配置的空闲机器可以更换。</span>{% endif %}
   </form>
@@ -83,10 +87,40 @@
   {% endif %}
 </div>
 
+<div class="card">
+  <h2>故障补偿</h2>
+  <p class="sub" style="margin-top: -6px">机器离线超过设定时间、恢复后会自动补偿（规则在「运营设置」）。客户自己重启或重置造成的离线不补偿。</p>
+  {% if comps %}
+  <table>
+    <tr><th>时间</th><th>类型</th><th>离线</th><th>补偿</th><th>到期时间</th><th></th></tr>
+    {% for c in comps %}
+    <tr{% if c.revoked_at %} style="opacity: .5"{% endif %}>
+      <td>{{ c.created_at|dt }}</td>
+      <td>{{ '自动（离线）' if c.kind == 'outage' else '手动' }}{% if c.note %}<div class="sub">{{ c.note }}</div>{% endif %}</td>
+      <td>{% if c.outage_from %}{{ c.outage_from|dt('%m-%d %H:%M') }} – {{ c.outage_to|dt('%m-%d %H:%M') }}<div class="sub">{{ c.minutes }} 分钟</div>{% else %}—{% endif %}</td>
+      <td>+{{ c.hours }} 小时</td>
+      <td>{{ c.ends_before|dt }} → {{ c.ends_after|dt }}</td>
+      <td style="text-align: right">{% if c.revoked_at %}<span class="sub">{{ c.revoked_at|dt }} 已撤销</span>{% else %}
+        <form class="inline" method="post" action="/admin/devices/{{ d.id }}/compensation" data-confirm="撤销后到期时间往回调 {{ c.hours }} 小时（不会早于现在），不会通知客户。确定？"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="revoke"><input type="hidden" name="cid" value="{{ c.id }}"><button class="btn ghost small" type="submit">撤销</button></form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">还没有补偿记录。</div>{% endif %}
+  {% if d.status in ('active', 'expired') %}
+  <form method="post" action="/admin/devices/{{ d.id }}/compensation" class="bar" style="margin-top: 14px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="give">
+    <label for="comp_hours" style="margin: 0">手动补偿</label>
+    <input id="comp_hours" name="hours" type="number" min="1" max="2160" required style="width: 110px" placeholder="小时">
+    <input name="note" type="text" maxlength="200" placeholder="原因（只在后台显示）" style="max-width: 320px">
+    <button class="btn ghost small" type="submit">补偿并通知客户</button>
+  </form>
+  {% endif %}
+</div>
+
 {% if renewals %}
 <div class="card">
   <h2>相关订单</h2>
-  <table>{% for o in renewals %}<tr><td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td><td>{{ '续费' if o.kind == 'renew' else '新租' }}</td><td>{{ o.months }} 个月</td><td>{{ o.total_cny|cny }}</td><td>{{ pill(ORDER_STATUS, o.status) }}</td><td>{{ o.created_at|dt }}</td></tr>{% endfor %}</table>
+  <table>{% for o in renewals %}<tr><td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td><td>{{ '续费' if o.kind == 'renew' else '新租' }}</td><td>{{ o.months }} 个月</td><td>{{ paid(o) }}</td><td>{{ pill(ORDER_STATUS, o.status) }}</td><td>{{ o.created_at|dt }}</td></tr>{% endfor %}</table>
 </div>
 {% endif %}
 {% endblock %}

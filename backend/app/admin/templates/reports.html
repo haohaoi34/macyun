@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}报表导出{% endblock %}
+{% block main %}
+<div class="top"><h1>报表导出</h1></div>
+<p class="sub" style="max-width: 820px; margin-top: -8px">CSV 文件，Excel、Numbers、WPS 都能直接打开（UTF-8，中文不会乱码）。金额单位是美元，时间是北京时间。日期按下单 / 付款 / 发生时间筛选；客户、设备、机器导出全部记录。每次导出都会记入操作日志。</p>
+<div class="card">
+  <form method="get" class="bar" id="range">
+    <label for="since" style="margin: 0">从</label><input id="since" type="date" value="{{ since }}" style="width: auto">
+    <label for="until" style="margin: 0">到</label><input id="until" type="date" value="{{ until }}" style="width: auto">
+    <span class="sub">（含当天）</span>
+  </form>
+  <table>
+    {% for k, (name, desc) in reports.items() %}
+    <tr><td style="width: 160px"><b>{{ name }}</b></td><td class="sub">{{ desc }}</td>
+      <td style="text-align: right"><a class="btn ghost small" data-report="{{ k }}" href="/admin/reports/{{ k }}.csv?since={{ since }}&until={{ until }}">下载</a></td></tr>
+    {% endfor %}
+  </table>
+</div>
+<script src="/admin/static/reports.js"></script>
+{% endblock %}

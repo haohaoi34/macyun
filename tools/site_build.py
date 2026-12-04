@@ -323,17 +323,44 @@ def icon_links(cur):
         asset('favicon.ico', cur), asset('icon.svg', cur), asset('apple-touch-icon.png', cur))
 
 
-def csp(inline_scripts):
+TURNSTILE = 'https://challenges.cloudflare.com'
+CAPTCHA_PAGES = ('Login', 'Register', 'HostingApply')      # forms with the Cloudflare Turnstile bot check (when it is on)
+
+
+def csp(inline_scripts, captcha=False):
     """Content-Security-Policy for a static page: scripts only from this site plus the page's own inline script,
-    pinned by hash, so injected markup cannot run code. frame-ancestors comes from the server (deploy/Caddyfile)."""
+    pinned by hash, so injected markup cannot run code. Pages with the bot check may also load Cloudflare Turnstile.
+    frame-ancestors comes from the server (deploy/Caddyfile)."""
     hashes = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() for x in inline_scripts)
-    return ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'%s; style-src \'self\' \'unsafe-inline\'; '
-            'img-src \'self\' data:; connect-src \'self\'; font-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\'">' % ((' ' + hashes) if hashes else ''))
+    cf = (' ' + TURNSTILE) if captcha else ''
+    frame = ("; frame-src %s" % TURNSTILE) if captcha else ''
+    return ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'%s%s; style-src \'self\' \'unsafe-inline\'; '
+            'img-src \'self\' data:; connect-src \'self\'; font-src \'self\'%s; object-src \'none\'; base-uri \'self\'; form-action \'self\'">' % (
+                (' ' + hashes) if hashes else '', cf, frame))
+
+
+PRICE_PAGES = ('Main', 'MacMini', 'MacStudio', 'Hosting')
+
+
+def baked_prices(lang):
+    """The amounts a static page was built with and how this language writes money (site.js rewrites changed ones)."""
+    d = prices.script_data()
+    items = {}
+    for m in d['mac']:
+        for c in m['chips']:
+            items['c:%s|%s' % (m['model'], c['chip'])] = c['base']
+        items['m:' + m['model']] = prices.model_from(m['model'])
+    for k in ('Mac mini', 'Mac Studio', 'desktop'):
+        items['h:' + k] = prices.hosting(k)
+    f = {'money': l10n.key(lang, 'money').replace(' ', l10n.NBSP), 'sep': l10n.key(lang, 'sep'), 'dec': l10n.key(lang, 'dec'), 'items': items}
+    return '<script type="application/json" id="baked-prices">%s</script>' % json.dumps(f, ensure_ascii=False).replace('<', '\\u003c')
 
 
 def document(lang, name, cur, body, tpl, script, props, dynamic):
     have = ' '.join(DIRS[c] for c in LANGS if exists(c, name))
     tail = ['<script src="%s"></script>' % asset('site.js', cur)]
+    if name in PRICE_PAGES and not REL:
+        tail.insert(0, baked_prices(lang))
     inline = []
     if dynamic:
         tail.append('<script type="application/json" id="tpl">%s</script>' % json.dumps(tpl, ensure_ascii=False).replace('<', '\\u003c'))
@@ -343,9 +370,21 @@ def document(lang, name, cur, body, tpl, script, props, dynamic):
         tail.append('<script>%s</script>' % code)
     hd = head(lang, name, cur, body)
     if not REL:
-        hd = hd.replace('<meta name="viewport"', csp(inline) + '\n<meta name="viewport"', 1)
+        hd = hd.replace('<meta name="viewport"', csp(inline, name in CAPTCHA_PAGES) + '\n<meta name="viewport"', 1)
     return '<!doctype html>\n<html lang="%s" dir="ltr" data-lang="%s" data-langs="%s">\n<head>\n%s\n</head>\n<body>\n<div id="app">\n%s\n</div>\n%s\n</body>\n</html>\n' % (
         i18n.HREFLANG[lang], DIRS[lang], have, hd, body, '\n'.join(tail))
+
+
+def landmark(tpl):
+    """Pages made of sections get one <main> around everything between the site navigation and the footer, so screen
+    readers and "skip to content" can find the page's own content."""
+    if '<main' in tpl:
+        return tpl
+    a, b = tpl.find('</nav>'), tpl.rfind('<footer')
+    if a < 0 or b < a:
+        return tpl
+    a += len('</nav>')
+    return tpl[:a] + '\n<main id="main">' + tpl[a:b] + '</main>\n' + tpl[b:]
 
 
 def write(path, text):
@@ -413,6 +452,13 @@ def extras():
         write('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % '\n'.join(urls))
         write('/robots.txt', 'User-agent: *\nDisallow: /api/\nDisallow: /admin\n\nSitemap: %s/sitemap.xml\n' % DOMAIN)
         write('/_redirects', '/  /%s/  301\n' % DIRS[XDEF])
+        # RFC 9116: where to report a security problem. Expires must be within a year; every deploy rebuilds it.
+        mail = (CFG.get('business', {}).get('support_email') or '').strip()
+        sec = ['Contact: mailto:%s' % mail] if mail else []
+        sec += ['Contact: %s%s' % (DOMAIN, path_of(XDEF, 'Support')),
+                'Expires: %sT00:00:00Z' % (datetime.date.today() + datetime.timedelta(days=360)).isoformat(),
+                'Preferred-Languages: en, zh', 'Canonical: %s/.well-known/security.txt' % DOMAIN]
+        write('/.well-known/security.txt', '\n'.join(sec) + '\n')
     write('/assets/site.js', site_js())
     write('/assets/site.css', site_css())
     icons = os.path.join(HERE, 'web', 'icons')
@@ -463,7 +509,7 @@ def main():
             if not REL:      # the deployed site talks to the back end; the preview keeps the sample data
                 props = dict(props, live=True)
             tpl, script = map_links(tpl, lang, cur), map_links(script, lang, cur)
-            tpl = photos(tpl, cur)
+            tpl = landmark(photos(tpl, cur))
             dynamic = '{{' in tpl or '<sc-' in tpl
             jid = lang + '|' + name
             jobs.append({'id': jid, 'tpl': tpl, 'script': script if dynamic else '', 'props': props})

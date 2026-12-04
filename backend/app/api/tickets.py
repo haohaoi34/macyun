@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
-from .. import mailer, ratelimit
+from .. import mailer, notify, ratelimit
 from ..db import get_db
 from ..models import Device, Ticket, TicketMessage, User, now
 from ..security import require_user
@@ -87,6 +87,7 @@ def open_ticket(data: TicketIn, user: User = Depends(require_user), db: DB = Dep
     db.add(t)
     db.flush()
     mailer.notify_admin_ticket(t, body, new=True)
+    notify.ticket(t, body, True)
     db.commit()
     mailer.kick()
     db.refresh(t)
@@ -106,6 +107,7 @@ def reply(no: str, data: ReplyIn, user: User = Depends(require_user), db: DB = D
     t.status = 'open'           # a reply to a closed ticket opens it again
     t.updated_at = now()
     mailer.notify_admin_ticket(t, body, new=False)
+    notify.ticket(t, body, False)
     db.commit()
     mailer.kick()
     db.refresh(t)

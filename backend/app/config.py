@@ -16,13 +16,16 @@ class Settings:
         self.secret_key = _env('SECRET_KEY', 'dev-secret-change-me' if self.dev_mode else None)
         if not self.secret_key:
             raise RuntimeError('SECRET_KEY is not set')
-        # Fernet key that encrypts machine passwords and remote-tool codes in the database.
+        # Fernet key that encrypts machine passwords and remote-tool codes in the database. To change it, put the new key
+        # first and keep the old one after a comma (FERNET_KEY=new,old): new secrets use the new key, old ones still open.
         # In development it is derived from SECRET_KEY when not set.
         self.fernet_key = _env('FERNET_KEY')
         if not self.fernet_key and not self.dev_mode:
             raise RuntimeError('FERNET_KEY is not set')
         self.site_url = _env('SITE_URL', 'http://localhost:8000').rstrip('/')
         self.prices_path = _env('PRICES_PATH', os.path.join(HERE, '..', '..', 'tools', 'prices.json'))
+        # Installers the Mac agent downloads (UU 远程, 向日葵 ...). Caddy serves this folder at /agent-files/.
+        self.agent_packages_dir = _env('AGENT_PACKAGES_DIR', os.path.join(HERE, '..', '..', 'deploy', 'agent-packages'))
         self.smtp_host = _env('SMTP_HOST')
         self.smtp_port = int(_env('SMTP_PORT', '465'))
         self.smtp_user = _env('SMTP_USER')
@@ -38,8 +41,21 @@ class Settings:
         # Back office protection: two-step sign-in for every admin (on by default) and an optional IP allowlist.
         self.admin_require_2fa = _env('ADMIN_REQUIRE_2FA', '0' if self.dev_mode else '1') == '1'
         self.admin_allow_ips = [x.strip() for x in (_env('ADMIN_ALLOW_IPS', '') or '').split(',') if x.strip()]
+        if self.dev_mode:
+            from urllib.parse import urlsplit
+            host = urlsplit(self.site_url).hostname or ''
+            if self.site_url.startswith('https://') and host not in ('localhost', '127.0.0.1') and not host.endswith(('.test', '.localhost')):
+                # DEV_MODE turns on the payment simulator: never on a real address
+                raise RuntimeError('DEV_MODE=1 is refused for %s: development mode is only for local machines' % self.site_url)
         if not self.dev_mode:
             problems = []
+            from cryptography.fernet import Fernet
+            for k in (self.fernet_key or '').split(','):
+                try:
+                    Fernet(k.strip().encode())
+                except Exception:
+                    problems.append('FERNET_KEY is not a valid key (one or more comma-separated Fernet keys, newest first)')
+                    break
             if len(self.secret_key) < 32 or self.secret_key == 'dev-secret-change-me':
                 problems.append('SECRET_KEY must be a random string of at least 32 characters')
             if not self.cookie_secure:

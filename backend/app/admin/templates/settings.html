@@ -1,27 +1,54 @@
 {% extends "base.html" %}
+{% from "macros.html" import otp %}
 {% block title %}汇率与支付{% endblock %}
 {% block main %}
 <div class="top"><h1>汇率与支付</h1></div>
 <form method="post" class="card" style="max-width: 760px" autocomplete="off">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <h2>汇率</h2>
-  <div class="field"><label for="rate">1 美元兑人民币</label><input id="rate" name="rate" type="text" inputmode="decimal" required value="{{ v.rate }}" style="max-width: 200px">
-    <div class="hint">网站价格以美元显示，付款时按这个汇率换算成人民币收取。修改后只影响新订单，已下单的订单按下单时的汇率付款。</div></div>
+  <h2>收款方式</h2>
+  <div class="field">
+    <label class="check"><input type="checkbox" name="pay_alipay" {{ 'checked' if v.pay_alipay == '1' }}> 支付宝（易支付）{% if epay_ready %} <span class="pill green">已配置</span>{% else %} <span class="pill gray">未配置</span>{% endif %}</label>
+    <label class="check"><input type="checkbox" name="pay_usdt" {{ 'checked' if v.pay_usdt == '1' }}> 加密货币 USDT（epusdt）{% if epusdt_ready %} <span class="pill green">已配置</span>{% else %} <span class="pill gray">未配置</span>{% endif %}</label>
+    <div class="hint">只有勾选并且下面填好配置的方式才会出现在网站上。账户余额付款始终可用，不在这里设置。</div></div>
 
-  <h2 style="margin-top: 26px">易支付</h2>
+  <h2 style="margin-top: 26px">汇率</h2>
+  <div class="field"><label for="rate">1 美元兑人民币</label><input id="rate" name="rate" type="text" inputmode="decimal" required value="{{ v.rate }}" style="max-width: 200px">
+    <div class="hint">网站价格以美元显示。支付宝付款时按这个汇率换算成人民币收取；USDT 付款直接按美元金额收取，不用这个汇率。修改后只影响新订单。</div></div>
+
+  <h2 style="margin-top: 26px">支付宝（易支付）</h2>
   <div class="field"><label for="epay_gateway">接口地址</label><input id="epay_gateway" name="epay_gateway" type="text" class="mono" value="{{ v.epay_gateway }}" placeholder="https://pay.example.com/">
     <div class="hint">易支付平台的网址，系统会自动拼接 submit.php。</div></div>
   <div class="row">
     <div class="field"><label for="epay_pid">商户 ID（pid）</label><input id="epay_pid" name="epay_pid" type="text" class="mono" value="{{ v.epay_pid }}"></div>
     <div class="field"><label for="epay_key">商户密钥（KEY）</label><input id="epay_key" name="epay_key" type="password" class="mono" placeholder="{{ '已保存，留空不修改' if has_key else '' }}"></div>
   </div>
+  <div class="field"><label class="check"><input type="checkbox" name="epay_verify" {{ 'checked' if v.epay_verify == '1' }}> 入账前再向易支付查一次单（推荐）</label>
+    <div class="hint">收到支付宝回调后，除了验证签名和金额，还会调用易支付的 api.php?act=order 确认这笔订单确实已付款。你的易支付平台如果不支持这个接口，所有支付宝付款都会卡住不入账，这时才关闭。</div></div>
   <div class="field"><label>异步通知地址</label><div class="mono" style="user-select: all">{{ notify }}</div>
     <div class="hint">下单时会自动带上这个地址，一般不需要在易支付后台另外填写。</div></div>
-  <div class="field"><label>可用的支付方式</label>
-    <label class="check"><input type="checkbox" name="pay_alipay" {{ 'checked' if v.pay_alipay == '1' }}> 支付宝</label>
-    <label class="check"><input type="checkbox" name="pay_wxpay" {{ 'checked' if v.pay_wxpay == '1' }}> 微信支付</label></div>
+
+  <h2 style="margin-top: 26px">加密货币（epusdt）</h2>
+  <div class="field"><label for="epusdt_base">epusdt 地址</label><input id="epusdt_base" name="epusdt_base" type="text" class="mono" value="{{ v.epusdt_base }}" placeholder="https://pay.macyun.top">
+    <div class="hint">你自己部署的 epusdt 的网址（GMWalletApp/epusdt）。下单时网站从服务器向这个地址创建收款单，客户跳转到 epusdt 的收银台付款。</div></div>
+  <div class="row">
+    <div class="field"><label for="epusdt_pid">商户 PID</label><input id="epusdt_pid" name="epusdt_pid" type="text" class="mono" value="{{ v.epusdt_pid }}"></div>
+    <div class="field"><label for="epusdt_key">商户密钥（secret_key）</label><input id="epusdt_key" name="epusdt_key" type="password" class="mono" placeholder="{{ '已保存，留空不修改' if has_usdt_key else '' }}"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="epusdt_token">指定币种（可选）</label><input id="epusdt_token" name="epusdt_token" type="text" class="mono" value="{{ v.epusdt_token }}" placeholder="usdt"></div>
+    <div class="field"><label for="epusdt_network">指定网络（可选）</label><input id="epusdt_network" name="epusdt_network" type="text" class="mono" value="{{ v.epusdt_network }}" placeholder="tron"></div>
+  </div>
+  <div class="field"><div class="hint" style="margin-top: -8px">两项都留空：客户在 epusdt 收银台自己选择网络（推荐）。两项都填：直接用这一种，例如 usdt + tron。可用的组合见 epusdt 的 /payments/gmpay/v1/config。</div></div>
+  <div class="field"><label>回调地址</label><div class="mono" style="user-select: all">{{ usdt_notify }}</div>
+    <div class="hint">创建收款单时自动带上。收到回调后，网站会验证签名、核对金额，并再向 epusdt 查询一次订单状态，三项都对才入账。</div></div>
+
+  <h2 style="margin-top: 26px">余额与 API</h2>
+  <div class="field"><label for="credit_grace_days">欠费补款期限（天）</label><input id="credit_grace_days" name="credit_grace_days" type="number" min="0" max="365" value="{{ v.credit_grace_days }}" style="max-width: 160px">
+    <div class="hint">客户用欠费额度先开机后，余额变成负数；超过这个天数还没补齐，就不能再开通新机器或续费，正在用的机器不受影响。</div></div>
+  <div class="field"><label class="check"><input type="checkbox" name="api_open" {{ 'checked' if v.api_open == '1' }}> 接受新的 API 申请</label>
+    <div class="hint">关闭后，客户在账户页看不到申请入口；已经通过的客户不受影响。</div></div>
   <div class="field"><label for="site_name">支付页显示的网站名称</label><input id="site_name" name="site_name" type="text" value="{{ v.site_name }}" style="max-width: 300px"></div>
-  <button class="btn" type="submit">保存</button>
+  <div class="actions">{{ otp(me, verified) }}<button class="btn" type="submit">保存</button></div>
 </form>
 
 <div class="card" style="max-width: 760px">

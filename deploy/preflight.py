@@ -80,6 +80,18 @@ if env:
         fail('ADMIN_REQUIRE_2FA 必须是 1，后台必须开启两步验证。')
     if not env.get('ADMIN_ALLOW_IPS'):
         warn('ADMIN_ALLOW_IPS 为空：任何 IP 都能打开后台登录页（仍需密码和两步验证）。有固定办公 IP 的话建议填上。')
+    rcpt = env.get('BACKUP_AGE_RECIPIENT', '')
+    if not rcpt.startswith('age1') or len(rcpt) < 50:
+        fail('BACKUP_AGE_RECIPIENT 没填或格式不对：数据库备份必须加密。在你自己的电脑上执行 age-keygen -o macyun-backup.key，'
+             '把输出的「Public key: age1…」填进来，私钥文件不要放到服务器上。')
+    s3 = [k for k in ('BACKUP_S3_BUCKET', 'BACKUP_S3_ACCESS_KEY', 'BACKUP_S3_SECRET_KEY') if not env.get(k)]
+    if not env.get('BACKUP_R2_ACCOUNT_ID') and not env.get('BACKUP_S3_ENDPOINT'):
+        s3.insert(0, 'BACKUP_R2_ACCOUNT_ID')
+    if s3 and env.get('BACKUP_LOCAL_ONLY') != '1':
+        fail('异地备份没有设置（缺 %s）：备份只存在这台服务器上，硬盘坏了或被入侵时会和数据一起丢。'
+             '按 .env 里的说明填好 Cloudflare R2；实在暂时没有，才设 BACKUP_LOCAL_ONLY=1 先上线。' % '、'.join(s3))
+    elif s3:
+        warn('BACKUP_LOCAL_ONLY=1：备份只存在这台服务器上。请尽快设置异地备份。')
     if env.get('SMTP_TLS', 'ssl') == 'none':
         warn('SMTP_TLS=none：邮件以明文发送到发信服务器，建议改成 ssl 或 starttls。')
     if not errors:
@@ -149,8 +161,11 @@ if sys.platform.startswith('linux'):
     sshd = '/etc/ssh/sshd_config.d/60-minibay.conf'
     if os.path.isdir('/etc/ssh') and not os.path.exists(sshd):
         warn('SSH 还允许密码登录。运行 deploy/server-setup.sh 会在确认你已有密钥后关闭密码登录。')
-    if not os.path.exists('/etc/cron.d/minibay-backup'):
-        warn('还没有每日数据库备份定时任务。运行 deploy/server-setup.sh 会自动加上。')
+    if not os.path.exists('/etc/cron.d/macyun-backup'):
+        fail('还没有每小时备份的定时任务。运行 deploy/server-setup.sh 会自动加上。')
+    for tool in ('age', 'rclone'):
+        if not shutil.which(tool):
+            fail('服务器上没有 %s（备份要用）。运行 deploy/server-setup.sh 会自动安装。' % tool)
 
 # ---------------------------------------------------------------- result
 for m in ok:

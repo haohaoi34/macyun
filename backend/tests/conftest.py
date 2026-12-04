@@ -28,10 +28,39 @@ def schema():
 def clean():
     yield
     with engine.begin() as c:
+        c.execute(text('ALTER TABLE audit_log DISABLE TRIGGER USER'))      # append-only in production
         c.execute(text('TRUNCATE users, sessions, email_codes, settings, machines, discount_codes, orders, devices, '
-                       'hosting_requests, audit_log, out_mail, tickets, ticket_messages RESTART IDENTITY CASCADE'))
+                       'hosting_requests, audit_log, out_mail, tickets, ticket_messages, topups, balance_txns, api_keys, api_applications, tg_recipients, tg_messages, '
+                       'machine_jobs, machine_metrics, compensations, invoices, webhooks, webhook_deliveries RESTART IDENTITY CASCADE'))
+        c.execute(text('ALTER TABLE audit_log ENABLE TRIGGER USER'))
     from app import ratelimit
     ratelimit._hits.clear()
+
+
+@pytest.fixture(autouse=True)
+def epay_gateway(monkeypatch):
+    """A stand-in for the EPay merchant API (api.php?act=order): by default it reports every order as paid in full.
+    Tests that need another answer set epay_gateway['answer'] to a dict, or to None for "unreachable"."""
+    from app import epay
+    from app.db import SessionLocal
+    from app.models import Order, TopUp
+    state = {}
+
+    def fake_query(gateway, pid, key, no):
+        if 'answer' in state:
+            return state['answer']
+        s = SessionLocal()
+        try:
+            cls = TopUp if no.startswith('TU') else Order
+            x = s.query(cls).filter(cls.no == no).one_or_none()
+            if x is None:
+                return None
+            fen = x.amount_cny if cls is TopUp else x.total_cny
+            return {'code': 1, 'status': 1, 'out_trade_no': no, 'money': '%d.%02d' % divmod(fen, 100)}
+        finally:
+            s.close()
+    monkeypatch.setattr(epay, 'query', fake_query)
+    yield state
 
 
 @pytest.fixture

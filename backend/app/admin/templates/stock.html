@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}库存预测{% endblock %}
+{% block main %}
+<div class="top"><h1>库存预测</h1></div>
+<p class="sub" style="max-width: 880px; margin-top: -8px">按近 30 天的新租销量、正在等待的预定、30 天内到期的租用（扣掉开了自动续费的，再按近 90 天的续费率 {{ '%.0f%%'|format(fc.renewal_rate * 100) if fc.renewal_rate is not none else '（暂无数据，按 70%）' }} 估算会退回多少台）计算。
+  「可卖天数」少于 {{ alert_days }} 天时每天在 Telegram 提醒一次（在「运营设置」修改）。</p>
+
+<div class="card">
+  <h2>各配置</h2>
+  {% if fc.rows %}
+  <div class="scroll"><table>
+    <tr><th>配置</th><th>现货</th><th>备用机</th><th>出租中</th><th>准备中</th><th>30 天卖出</th><th>每天</th><th>可卖天数</th><th>等待中的预定</th><th>30 天内退回</th><th>建议补货</th></tr>
+    {% for r in fc.rows %}
+    <tr>
+      <td>{{ r.spec|speclabel }}{% if not r.sold %} <span class="pill gray">已下架</span>{% endif %}</td>
+      <td>{{ r.stock }}</td><td>{{ r.spares }}</td><td>{{ r.rented }}</td><td>{{ r.coming }}</td><td>{{ r.sold30 }}</td><td>{{ r.daily }}</td>
+      <td>{% if r.days_left is none %}<span class="sub">—</span>{% elif r.days_left < alert_days|int %}<span class="bad">{{ r.days_left }}</span>{% else %}{{ r.days_left }}{% endif %}</td>
+      <td>{% if r.waiting %}<span class="warn">{{ r.waiting }}</span>{% else %}0{% endif %}</td>
+      <td>{{ r.returns }}</td>
+      <td>{% if r.buy %}<b class="bad">{{ r.buy }} 台</b>{% else %}<span class="good">够用</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="sub" style="margin-top: 10px">准备中：初始化中、维护中，或空闲但离线 / 锁定的机器。备用机不算现货。</p>
+  {% else %}<div class="empty">还没有机器和订单。</div>{% endif %}
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>备用机（{{ spares|length }}）</h2>
+    <p class="sub" style="margin-top: -6px">不卖给新订单，只用来给出故障的客户换机：在设备页「换到这台机器」，备用机排在最前面。</p>
+    {% if spares %}<table>
+      {% for m in spares %}<tr><td><a href="/admin/machines/{{ m.id }}">{{ m.label }}</a><div class="sub">{{ m|spec }}</div></td><td>{{ MACHINE_STATUS.get(m.status, (m.status,))[0] }}</td>
+        <td style="text-align: right"><form class="inline" method="post" action="/admin/machines/{{ m.id }}/spare"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="spare" value="0"><button class="btn ghost small" type="submit">恢复为现货</button></form></td></tr>{% endfor %}
+    </table>{% else %}<div class="empty">还没有备用机。建议每个常用配置留一台。</div>{% endif %}
+  </div>
+  <div class="card">
+    <h2>空闲机器（{{ free|length }}）</h2>
+    {% if free %}<table>
+      {% for m in free %}<tr><td><a href="/admin/machines/{{ m.id }}">{{ m.label }}</a><div class="sub">{{ m|spec }}</div></td>
+        <td style="text-align: right"><form class="inline" method="post" action="/admin/machines/{{ m.id }}/spare"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="spare" value="1"><button class="btn ghost small" type="submit">设为备用机</button></form></td></tr>{% endfor %}
+    </table>{% else %}<div class="empty">没有空闲机器。</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

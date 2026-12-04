@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill, otp %}
+{% block title %}机群监控{% endblock %}
+{% macro tool(name, state) %}{% if state == 'running' %}<span class="good">{{ name }}</span>{% elif state == 'installed' %}<span class="warn" title="已安装，未运行">{{ name }}</span>{% elif state == 'on' %}<span class="good">{{ name }}</span>{% elif state %}<span class="sub" title="{{ state }}"><s>{{ name }}</s></span>{% endif %}{% endmacro %}
+{% block main %}
+<div class="top">
+  <h1>机群监控</h1>
+  <div class="actions"><a class="btn ghost" href="/admin/fleet/settings">安装命令与代理设置</a><a class="btn ghost" href="{{ request.url.path }}?{{ request.url.query }}">刷新</a></div>
+</div>
+
+{% if not has_key %}<div class="flash err">还没有生成登记密钥，Mac 无法接入。请到 <a href="/admin/fleet/settings">代理设置</a> 生成安装命令。</div>{% endif %}
+{% if rented_offline %}<div class="flash err" role="alert">出租中的机器离线 {{ rented_offline|length }} 台：{% for r in rented_offline %}<a href="/admin/machines/{{ r.m.id }}">{{ r.m.label }}</a>（{{ r.m.agent_seen_at|ago }}）{{ '、' if not loop.last }}{% endfor %}。客户可能无法使用，请尽快检查电源和网络。</div>{% endif %}
+{% if locked_alerts %}<div class="flash err">开启了激活锁的机器：{% for r in locked_alerts %}<a href="/admin/machines/{{ r.m.id }}">{{ r.m.label }}</a>{{ '、' if not loop.last }}{% endfor %}。退租前务必让客户关闭「查找」，否则抹掉后无法激活。</div>{% endif %}
+{% if failed_24h %}<div class="flash err">过去 24 小时有 {{ failed_24h }} 个机器任务失败，请在下方「提醒」列或机器页面查看原因。</div>{% endif %}
+
+<h2>收益</h2>
+<div class="grid">
+  <div class="stat"><span class="sub">累计收款</span><b>{{ totals.all.total|usd }}</b><span class="sub">{{ totals.all.orders }} 笔 · 机器租金 {{ totals.all.rent|usd }} · AI {{ totals.all.ai|usd }}</span></div>
+  <div class="stat"><span class="sub">本月收款</span><b>{{ totals.month.total|usd }}</b>
+    <span class="sub">上月 {{ totals.last_month.total|usd }}{% if totals.last_month.total %} ·
+      {% set ch = (totals.month.total - totals.last_month.total) * 100.0 / totals.last_month.total %}<span class="{{ 'up' if ch >= 0 else 'down' }}">{{ '%+.0f'|format(ch) }}%</span>{% endif %}</span></div>
+  <div class="stat"><span class="sub">月度经常性收入</span><b>{{ mrr.total|usd }}</b><span class="sub">{{ mrr.devices }} 台在租{% if mrr.devices %} · 平均每台 {{ (mrr.total // mrr.devices)|usd }}/月{% endif %}</span></div>
+  <div class="stat"><span class="sub">今年收款</span><b>{{ totals.year.total|usd }}</b><span class="sub">今日 {{ totals.today.total|usd }}</span></div>
+  <div class="stat"><span class="sub">回本进度</span>
+    {% if cost %}<b>{{ '%.0f'|format(cost_rent * 100.0 / cost_usd) if cost_usd else '—' }}%</b><span class="sub">机器租金 {{ cost_rent|usd }} / 采购成本 {{ cost|cny }}（按当前汇率折合 {{ cost_usd|usd }}）</span>
+    {% else %}<b>—</b><span class="sub">在机器页面填写采购成本后计算</span>{% endif %}</div>
+</div>
+<div class="card">
+  <h2>近 12 个月收款</h2>
+  <div class="legend"><span><i style="background: #0071e3"></i>机器租金</span><span><i style="background: #9cc7f5"></i>AI 订阅</span><span>鼠标停在柱子上查看金额</span></div>
+  {{ chart }}
+</div>
+
+<h2>机器</h2>
+<div class="grid">
+  <div class="stat"><span class="sub">机器总数</span><b>{{ counts.all }}</b><span class="sub">出租率 {{ '%.0f'|format(counts.rented * 100.0 / counts.all) if counts.all else 0 }}%</span></div>
+  <div class="stat"><span class="sub">代理在线</span><b><span class="good">{{ counts.online }}</span>{% if counts.offline %} <span class="bad" style="font-size: 18px">/ {{ counts.offline }} 离线</span>{% endif %}</b><span class="sub">{{ counts.noagent }} 台未装代理 · 超过 {{ off }} 分钟没联系算离线</span></div>
+  <div class="stat"><span class="sub">出租中</span><b>{{ counts.rented }}</b><a href="/admin/devices">租用记录</a></div>
+  <div class="stat"><span class="sub">空闲</span><b>{{ counts.available }}</b><span class="sub">{{ counts.deliverable }} 台可立即交付</span></div>
+  <div class="stat"><span class="sub">初始化中 / 待清理 / 维护中</span><b>{{ counts.setup }} / {{ counts.recycle }} / {{ counts.maintenance }}</b><span class="sub">待清理的机器需要抹掉并重装代理</span></div>
+</div>
+
+<div class="tabs">
+  {% for k, label in [('all', '全部'), ('online', '在线'), ('offline', '离线'), ('alert', '需要处理'), ('rented', '出租中'), ('available', '空闲'), ('setup', '初始化中'), ('recycle', '待清理'), ('maintenance', '维护中'), ('noagent', '未装代理')] %}
+  <a href="/admin/fleet?f={{ k }}{% if q %}&q={{ q|urlencode }}{% endif %}&sort={{ sort }}" class="{{ 'on' if f == k }}">{{ label }} {{ counts[k] }}</a>
+  {% endfor %}
+</div>
+<form class="bar" method="get" action="/admin/fleet" role="search">
+  <input type="hidden" name="f" value="{{ f }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="编号、序列号、IP、芯片或客户邮箱" aria-label="搜索机器">
+  <select name="sort" aria-label="排序">
+    {% for k, label in [('label', '按编号'), ('revenue', '累计收益最高'), ('month', '本月收益最高'), ('payback', '回本最多'), ('cpu', 'CPU 最忙'), ('seen', '最久没联系'), ('ends', '最先到期')] %}
+    <option value="{{ k }}" {{ 'selected' if sort == k }}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">筛选</button>
+</form>
+
+<form id="batch" method="post" action="/admin/fleet/batch" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="back" value="{{ request.url.path }}?{{ request.url.query }}">
+  <div class="bar" style="margin-bottom: 10px">
+    <label for="action" style="margin: 0">对勾选的机器</label>
+    <select id="action" name="action">
+      <option value="">选择操作</option>
+      {% for k in batch %}<option value="{{ k }}">{{ JOB_KINDS[k] }}</option>{% endfor %}
+    </select>
+    {{ otp(me, verified) }}
+    <button class="btn" type="submit">执行</button>
+    <span class="sub">任务会在代理下一次联系时执行。没装代理的机器会自动跳过。「刷新状态」「诊断」以外的操作要输入验证码。</span>
+  </div>
+  {% if rows %}
+  <div class="scroll"><table class="dense">
+    <tr>
+      <th><input type="checkbox" id="select-all" aria-label="全选"></th><th>机器</th><th>状态 / 代理</th><th>CPU · 内存 · 磁盘</th>
+      <th>GPU · 网络 · 运行</th><th>远程</th><th>客户 / 到期</th><th>收益</th><th>提醒</th>
+    </tr>
+    {% for r in rows %}{% set m = r.m %}{% set mt = m.metrics or {} %}{% set tl = m.tools or {} %}
+    <tr>
+      <td><input type="checkbox" name="id" value="{{ m.id }}" aria-label="选择 {{ m.label }}"></td>
+      <td class="nw"><a href="/admin/machines/{{ m.id }}">{{ m.label }}</a><div class="sub">{{ m.model }} {{ m.chip }}</div><div class="sub">{{ m.memory_gb|size }} · {{ m.storage_gb|size }}</div></td>
+      <td class="nw">{{ pill(MACHINE_STATUS, m.status) }}{% if m.status == 'available' and not r.deliverable %}<div class="warn" style="font-size: 12px">暂不可交付</div>{% endif %}
+        <div style="margin-top: 4px">{% if r.online is none %}<span class="sub">未装代理</span>{% elif r.online %}<span class="dot on"></span>在线 <span class="sub">v{{ m.agent_version }}</span>{% else %}<span class="dot off"></span><span class="bad">离线</span> <span class="sub">{{ m.agent_seen_at|ago }}</span>{% endif %}</div>
+        {% if r.pending %}<div class="sub">{{ r.pending }} 个任务等待中</div>{% endif %}</td>
+      <td class="nw" style="line-height: 1.9">{% if r.online %}
+        <span class="sub" style="display: inline-block; width: 30px">CPU</span>{{ mt.get('cpu')|meter }}<br>
+        <span class="sub" style="display: inline-block; width: 30px">内存</span>{{ mt.get('mem')|meter }}<br>{% endif %}
+        {% if mt.get('disk') is not none %}<span class="sub" style="display: inline-block; width: 30px">磁盘</span>{{ mt.get('disk')|meter(85, 95) }}{% if mt.disk_total and mt.disk_total > (mt.disk_used or 0) %} <span class="sub">剩 {{ (mt.disk_total - (mt.disk_used or 0))|nbytes }}</span>{% endif %}{% elif not r.online %}<span class="sub">—</span>{% endif %}</td>
+      <td class="nw" style="font-size: 12px">{% if r.online %}GPU {{ mt.get('gpu')|pctf }}<div class="mono">↓ {{ mt.get('rx_bps')|rate }}<br>↑ {{ mt.get('tx_bps')|rate }}</div><div class="sub">运行 {{ mt.get('uptime')|uptime }}</div>{% else %}<span class="sub">—</span>{% endif %}</td>
+      <td class="nw">{% if not m.agent_token %}<span class="sub">手动管理</span>{% else %}
+        {% if r.online %}{{ tool('UU', tl.uu) }} {{ tool('向日葵', tl.sunlogin) }} {{ tool('SSH', tl.ssh) }}{% endif %}
+        <div>{% if m.access == 'open' %}<span class="pill green" style="min-height: 20px">开放</span>{% elif m.access == 'locked' %}<span class="pill red" style="min-height: 20px">已锁定</span>{% else %}<span class="sub">未配置</span>{% endif %}</div>{% endif %}</td>
+      <td>{% if r.dev %}<a href="/admin/users/{{ r.dev.user_id }}">{{ r.dev.user.email }}</a><div class="sub"><a href="/admin/devices/{{ r.dev.id }}">{{ r.dev.ends_at|dt('%Y-%m-%d') }}</a>{% if r.dev.status == 'expired' %} <span class="bad">已到期</span>{% endif %}</div>{% if r.mrr %}<div class="sub">{{ r.mrr|usd }}/月</div>{% endif %}{% else %}<span class="sub">—</span>{% endif %}</td>
+      <td class="nw"><b>{{ r.total|usd }}</b><div class="sub">本月 {{ r.month|usd }}</div>
+        <div class="sub">{{ r.orders }} 笔{% if r.payback is not none %} · 回本 <span class="{{ 'good' if r.payback >= 100 }}">{{ '%.0f'|format(r.payback) }}%</span>{% endif %}</div></td>
+      <td>{% if r.alerts %}<ul class="alerts">{% for lv, text in r.alerts %}<li class="{{ lv }}">{{ text }}</li>{% endfor %}</ul>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有符合条件的机器。{% if counts.all == 0 %}到 <a href="/admin/fleet/settings">代理设置</a> 复制安装命令，在 Mac 上运行后会自动出现在这里。{% endif %}</div>{% endif %}
+</form>
+
+<div class="card">
+  <h2>按机型</h2>
+  {% if spec_rows %}
+  <div class="scroll"><table>
+    <tr><th>机型</th><th>机器数</th><th>出租中</th><th>已付款订单</th><th>累计收款</th><th>其中机器租金</th><th>采购成本</th><th>回本</th></tr>
+    {% for s in spec_rows %}
+    <tr><td>{{ s.model }} {{ s.chip }}</td><td>{{ s.n }}</td><td>{{ s.rented }}</td><td>{{ s.orders or 0 }}</td><td>{{ (s.total or 0)|usd }}</td><td>{{ (s.rent or 0)|usd }}</td>
+      <td>{{ s.cost|cny if s.cost else '—' }}</td><td>{% if s.cost_usd %}{{ '%.0f'|format((s.rent or 0) * 100.0 / s.cost_usd) }}%{% else %}—{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有数据。</div>{% endif %}
+  <p class="sub" style="margin-bottom: 0">收款按实际收取的人民币计算，退款的订单不计。一笔订单里机器租金和 AI 订阅按美元价格的比例拆分；收益记在这笔付款对应的那台机器上。回本 = 机器租金 ÷ 采购成本，只统计填写了成本的机器。</p>
+</div>
+{% endblock %}

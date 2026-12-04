@@ -330,7 +330,7 @@ def fill(html, lang):
 def unknown(html, lang):
     """Bracketed labels left in a finished page that fill() does not know (a typo in a language file)."""
     found = set()
-    text = re.sub(r'<script.*?</script>|<style.*?</style>|<[^>]+>', ' ', html, flags=re.S)
+    text = re.sub(r'<script.*?</script>|<style.*?</style>|<pre.*?</pre>|<[^>]+>', ' ', html, flags=re.S)   # code samples are not labels
     for label in re.findall(r'\[[^\[\]\n]{2,80}\]', text):
         if label not in LABEL_KEY.get(lang, {}) and not re.match(r'^\[\d+\]$', label):
             found.add(label)

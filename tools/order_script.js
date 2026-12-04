@@ -1,6 +1,6 @@
 class Component extends DCLogic {
   state = { prod: null, chip: null, variant: 0, mem: 0, ssd: 0, term: 0, pay: 'alipay', ai: {}, guard: {},
-            stock: null, rate: null, methods: null, me: null, promo: null, promoErr: '', promoBusy: false, busy: false, err: '' };
+            stock: null, rate: null, methods: null, me: null, wallet: null, promo: null, promoErr: '', promoBusy: false, busy: false, err: '' };
   // On the live site: stock, exchange rate, payment methods and the signed-in user come from the back end.
   // A configuration saved before a sign-in redirect is restored here.
   didMount() {
@@ -18,6 +18,7 @@ class Component extends DCLogic {
     Promise.all([api('GET', '/api/stock'), api('GET', '/api/config'), api('GET', '/api/me')]).then(([st, cf, me]) => {
       this.setState({ stock: st.ok ? st.data.in_stock : null, rate: cf.ok ? cf.data.rate : null, methods: cf.ok ? cf.data.methods : null,
                       me: me.ok ? me.data : false });
+      if (me.ok) api('GET', '/api/wallet').then((w) => { if (w.ok) this.setState({ wallet: w.data }); });
     });
   }
   body() { return this.cur || {}; }
@@ -66,10 +67,13 @@ class Component extends DCLogic {
     const live = !!this.props.live;
     this.err = (code) => L['err_' + code] || L.err_generic;
     this.promoText = (code) => L['promo_' + code] || L.promo_invalid;
+    // Alipay and crypto (USDT) through the gateways; the account balance once signed in (it can include a credit line).
+    const wallet = live ? s.wallet : { available: 76410 };
     const payData = [
       { key: 'alipay', title: L.pay_alipay, sub: L.pay_alipay_sub },
-      { key: 'wxpay', title: L.pay_wechat, sub: L.pay_wechat_sub }
-    ].filter((p) => !live || !s.methods || s.methods.indexOf(p.key) >= 0);
+      { key: 'usdt', title: L.pay_usdt, sub: L.pay_usdt_sub }
+    ].filter((p) => !live || !s.methods || s.methods.indexOf(p.key) >= 0)
+      .concat(wallet ? [{ key: 'balance', title: L.pay_balance, sub: fmt(L.pay_balance_sub, { n: usd(wallet.available) }) }] : []);
     const at = (list, i) => (i >= 0 && i < list.length ? i : 0);
     const ok = (m, v) => !m.only || m.only.indexOf(v) >= 0;
     const firstMem = (c, v) => Math.max(0, c.mem.findIndex((m) => ok(m, v)));
@@ -114,8 +118,15 @@ class Component extends DCLogic {
     // Discount code: it only ever reduces the machine rent, never AI subscriptions or ban protection.
     const promo = s.promo;
     const promoFits = !!promo && (!promo.model || promo.model === prod.name) && term.months >= (promo.min_months || 1);
-    const discount = !promoFits ? 0 : promo.kind === 'percent' ? Math.floor((rent * promo.value + 50) / 100) : Math.min(promo.value, rent);
-    const total = rent - discount + aiMonthly * term.months;
+    const codeCut = !promoFits ? 0 : promo.kind === 'percent' ? Math.floor((rent * promo.value + 50) / 100) : Math.min(promo.value, rent);
+    // The customer's own discount (set by us): it does not add to a code; whichever takes more off the rent applies.
+    const mine = (s.me && s.me.discount) || null;
+    const pctOf = (c, p) => Math.floor((c * p + 50) / 100);
+    const userCut = mine && mine.rent_pct ? Math.min(pctOf(rent, mine.rent_pct), rent) : 0;
+    const byCode = codeCut > 0 && codeCut >= userCut;
+    const discount = byCode ? codeCut : userCut;
+    const aiDiscount = mine && mine.ai_pct ? pctOf(aiMonthly * term.months, mine.ai_pct) : 0;
+    const total = rent - discount + aiMonthly * term.months - aiDiscount;
     const promoNote = promo && !promoFits ? this.promoText(promo.model && promo.model !== prod.name ? 'wrong_model' : 'min_months') : s.promoErr;
 
     // Stock: a configuration in stock is delivered the moment the payment arrives; anything else is a pre-order.
@@ -146,6 +157,7 @@ class Component extends DCLogic {
       if (!agree || !agree.checked) { this.setState({ err: L.err_agree }); return; }
       if (s.me === false) { toLogin(); return; }
       if (!s.me) return;
+      if (payData[payIdx].key === 'balance' && wallet && wallet.available < total) { this.setState({ err: L.err_insufficient_funds }); return; }
       this.setState({ busy: true, err: '' });
       MacyunRT.api('POST', '/api/orders', { ...this.cur, code: promoFits ? promo.code : '', pay_method: payData[payIdx].key,
                                               contact: val('im'), note: val('memo'), lang: L.lang }).then((r) => {
@@ -269,10 +281,15 @@ class Component extends DCLogic {
         save: usd(full - rent),
         hasDiscount: discount > 0,
         discount: usd(discount),
-        promoLabel: fmt(L.promo_row, { code: promo ? promo.code : '' }),
+        promoLabel: byCode ? fmt(L.promo_row, { code: promo ? promo.code : '' }) : L.member_row,
+        hasAiDiscount: aiDiscount > 0,
+        aiDiscount: usd(aiDiscount),
+        aiDiscountLabel: L.member_ai_row,
         total: usd(total),
         pay: payData[payIdx].title,
-        payLine: fen != null ? fmt(L.pay_cny, { method: payData[payIdx].title, cny: cnyText(fen), rate }) : fmt(L.pay_via, { method: payData[payIdx].title }),
+        payLine: payData[payIdx].key === 'usdt' ? fmt(L.pay_usdt_line, { usd: usd(total) })
+          : payData[payIdx].key === 'balance' ? fmt(L.pay_balance_line, { usd: usd(total) })
+          : fen != null ? fmt(L.pay_cny, { method: payData[payIdx].title, cny: cnyText(fen), rate }) : fmt(L.pay_via, { method: payData[payIdx].title }),
         delivery: stockText
       }
     };

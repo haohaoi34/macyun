@@ -7,7 +7,9 @@ from datetime import timedelta
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
-from cryptography.fernet import Fernet, InvalidToken
+import logging
+
+from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session as DB
 
@@ -15,8 +17,13 @@ from .config import settings
 from .db import get_db
 from .models import Session, User, now
 
-# Over HTTPS the cookie gets the __Host- prefix: browsers then refuse it unless it is Secure, host-only and path=/.
+# Over HTTPS the cookies get the __Host- prefix: browsers then refuse them unless they are Secure, host-only and path=/.
+# The website and the back office use separate cookies and separate kinds of session: signing in on the website
+# (password only) never opens the back office, which needs its own sign-in with the authenticator code.
 COOKIE = '__Host-mb_session' if settings.cookie_secure else 'mb_session'
+ADMIN_COOKIE = '__Host-mb_admin' if settings.cookie_secure else 'mb_admin'
+ADMIN_IDLE = timedelta(minutes=30)          # back-office sessions end after 30 minutes without a request
+ADMIN_MAX = timedelta(hours=12)             # and after 12 hours in any case
 _ph = PasswordHasher()
 _DUMMY = None
 
@@ -48,22 +55,19 @@ def password_ok(pw):
     return isinstance(pw, str) and 8 <= len(pw) <= 128 and any(c.isalpha() for c in pw) and any(c.isdigit() for c in pw)
 
 
-def _key():
-    if settings.fernet_key:
-        return settings.fernet_key.encode()
-    return base64.urlsafe_b64encode(hashlib.sha256(settings.secret_key.encode()).digest())
-
-
 _fernet = None
+log = logging.getLogger('macyun.security')
 
 
 def _f():
+    """FERNET_KEY may hold several keys, newest first: everything is encrypted with the first and opens with any.
+    A key that is not valid stops the program (config.py checks it at start) instead of silently using another one."""
     global _fernet
     if _fernet is None:
-        try:
-            _fernet = Fernet(_key())
-        except Exception:
-            _fernet = Fernet(base64.urlsafe_b64encode(hashlib.sha256(settings.secret_key.encode()).digest()))
+        if settings.fernet_key:
+            _fernet = MultiFernet([Fernet(k.strip().encode()) for k in settings.fernet_key.split(',') if k.strip()])
+        else:                                   # development only: config.py refuses a missing key in production
+            _fernet = MultiFernet([Fernet(base64.urlsafe_b64encode(hashlib.sha256(settings.secret_key.encode()).digest()))])
     return _fernet
 
 
@@ -80,6 +84,7 @@ def unseal(token):
     try:
         return _f().decrypt(token.encode()).decode()
     except InvalidToken:
+        log.error('a stored secret cannot be decrypted with FERNET_KEY (wrong key, or the old key was removed too early)')
         return ''
 
 
@@ -88,12 +93,23 @@ def _digest(token):
 
 
 def new_session(db: DB, user: User, request: Request, remember: bool):
+    """A website session (customer sign-in)."""
     token = secrets.token_urlsafe(32)
     days = 30 if remember else 1
-    db.add(Session(id=_digest(token), user_id=user.id, expires_at=now() + timedelta(days=days),
+    db.add(Session(id=_digest(token), user_id=user.id, expires_at=now() + timedelta(days=days), kind='user',
                    ip=client_ip(request), user_agent=(request.headers.get('user-agent') or '')[:255]))
     user.last_login_at = now()
     return token, days
+
+
+def new_admin_session(db: DB, user: User, request: Request, mfa: bool):
+    """A back-office session. mfa: the authenticator code was checked at sign-in."""
+    token = secrets.token_urlsafe(32)
+    t = now()
+    db.add(Session(id=_digest(token), user_id=user.id, expires_at=t + ADMIN_MAX, kind='admin', mfa=mfa, last_seen_at=t,
+                   ip=client_ip(request), user_agent=(request.headers.get('user-agent') or '')[:255]))
+    user.last_login_at = t
+    return token
 
 
 def set_cookie(response, token, days):
@@ -104,21 +120,50 @@ def clear_cookie(response):
     response.delete_cookie(COOKIE, path='/', secure=settings.cookie_secure, httponly=True, samesite='lax')
 
 
+def set_admin_cookie(response, token):
+    """No max-age: the cookie goes when the browser closes. SameSite=Strict: no other site can start a request with it."""
+    response.set_cookie(ADMIN_COOKIE, token, httponly=True, secure=settings.cookie_secure, samesite='strict', path='/')
+
+
+def clear_admin_cookie(response):
+    response.delete_cookie(ADMIN_COOKIE, path='/', secure=settings.cookie_secure, httponly=True, samesite='strict')
+
+
 def client_ip(request: Request):
     fwd = request.headers.get('x-forwarded-for')
     return (fwd.split(',')[0].strip() if fwd else (request.client.host if request.client else ''))[:64]
 
 
 def current_user(request: Request, db: DB = Depends(get_db)):
-    """The signed-in user, or None."""
+    """The signed-in website user, or None. Back-office sessions are not accepted here."""
     token = request.cookies.get(COOKIE)
     if not token:
         return None
     s = db.get(Session, _digest(token))
-    if not s or s.expires_at < now() or s.user.status != 'active':
+    if not s or s.kind != 'user' or s.expires_at < now() or s.user.status != 'active':
         return None
     request.state.session_id = s.id
     return s.user
+
+
+def current_admin_session(request: Request, db: DB):
+    """The back-office session of this request, or None. Website sessions are never accepted here."""
+    token = request.cookies.get(ADMIN_COOKIE)
+    if not token:
+        return None
+    s = db.get(Session, _digest(token))
+    t = now()
+    if not s or s.kind != 'admin' or s.expires_at < t or s.user.status != 'active' or s.user.role != 'admin':
+        return None
+    if not s.last_seen_at or t - s.last_seen_at > ADMIN_IDLE:
+        db.delete(s)
+        db.commit()
+        return None
+    if (t - s.last_seen_at).total_seconds() > 30:
+        s.last_seen_at = t
+        db.commit()
+    request.state.session_id = s.id
+    return s
 
 
 def require_user(user: User | None = Depends(current_user)):
@@ -133,8 +178,8 @@ def require_admin(user: User | None = Depends(current_user)):
     return user
 
 
-def end_session(db: DB, request: Request):
-    token = request.cookies.get(COOKIE)
+def end_session(db: DB, request: Request, cookie=None):
+    token = request.cookies.get(cookie or COOKIE)
     if token:
         s = db.get(Session, _digest(token))
         if s:

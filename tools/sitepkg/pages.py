@@ -1,5 +1,5 @@
 # The one list of pages: canvas artboard, URL path on the live site, whether search engines may index it, SEO key.
-from . import marketing, flow, legal
+from . import marketing, flow, legal, developers
 
 # name, canvas title, template function, URL path, indexable, key of title/description in the language files, row on the canvas
 PAGES = [
@@ -8,6 +8,7 @@ PAGES = [
     ('MacStudio', 'Mac Studio', marketing.mac_studio, 'mac-studio/', True, 'studio', 0),
     ('Hosting', '设备托管', marketing.hosting, 'hosting/', True, 'hosting', 0),
     ('Support', '技术支持', marketing.support, 'support/', True, 'support', 0),
+    ('Developers', 'API 文档', developers.developers, 'developers/', True, 'developers', 0),
     ('Order', '自选配置 · Mac mini', lambda: flow.order('Mac mini', '自选配置', 3600), 'configure/mac-mini/', True, 'cfg_mini', 1),
     ('OrderStudio', '自选配置 · Mac Studio', lambda: flow.order('Mac Studio', '自选配置 Mac Studio', 3700), 'configure/mac-studio/', True, 'cfg_studio', 1),
     ('HostingApply', '申请托管', flow.hosting_apply, 'hosting/apply/', False, 'apply', 1),

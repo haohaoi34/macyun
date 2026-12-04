@@ -75,6 +75,19 @@ textarea { min-height: 80px; resize: vertical; }
 .warn { color: var(--orange); font-weight: 600; } .bad { color: var(--red); font-weight: 600; } .good { color: var(--green); font-weight: 600; }
 .empty { color: var(--sub); padding: 18px 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+input.otp { width: 96px; min-height: 30px; text-align: center; letter-spacing: 2px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: #c7c7cc; }
+.dot.on { background: var(--green); } .dot.off { background: var(--red); }
+.meter { display: inline-block; width: 54px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: 2px; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 3px; }
+.stat .up { color: var(--green); font-weight: 600; } .stat .down { color: var(--red); font-weight: 600; }
+.alerts { list-style: none; margin: 0; padding: 0; } .alerts li { margin: 0 0 2px; font-size: 13px; }
+table.dense td { padding: 8px 8px; font-size: 13px; } table.dense th { padding: 8px 8px; }
+tr.sel td { background: #f4f9ff; }
+pre.out { white-space: pre-wrap; word-break: break-all; background: var(--bg); border-radius: 10px; padding: 12px; font-size: 12px; max-height: 420px; overflow: auto; margin: 8px 0 0; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--sub); margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.cmd { display: block; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; background: #1d1d1f; color: #f5f5f7; border-radius: 12px; padding: 14px 16px; user-select: all; overflow-wrap: anywhere; }
 @media (max-width: 860px) { .shell { grid-template-columns: 1fr; background: none; } aside { position: static; height: auto; background: #fff; border-bottom: 1px solid var(--line); } main { padding: 20px 16px 48px; } .two { grid-template-columns: 1fr; } .kv { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -87,13 +100,23 @@ textarea { min-height: 80px; resize: vertical; }
     <a href="/admin/" class="{{ 'on' if nav == 'home' }}">概览</a>
     <a href="/admin/orders" class="{{ 'on' if nav == 'orders' }}">订单</a>
     <a href="/admin/devices" class="{{ 'on' if nav == 'devices' }}">租用中的设备</a>
+    <a href="/admin/fleet" class="{{ 'on' if nav == 'fleet' }}">机群监控</a>
     <a href="/admin/machines" class="{{ 'on' if nav == 'machines' }}">机器库存</a>
+    <a href="/admin/stock" class="{{ 'on' if nav == 'stock' }}">库存预测</a>
     <a href="/admin/users" class="{{ 'on' if nav == 'users' }}">用户管理</a>
+    <a href="/admin/billing" class="{{ 'on' if nav == 'billing' }}">余额与欠费</a>
+    <a href="/admin/api" class="{{ 'on' if nav == 'api' }}">API 申请{% if request.state.api_pending %} <span class="pill orange" style="min-height: 20px; padding: 0 8px">{{ request.state.api_pending }}</span>{% endif %}</a>
     <a href="/admin/discounts" class="{{ 'on' if nav == 'discounts' }}">折扣码</a>
+    <a href="/admin/prices" class="{{ 'on' if nav == 'prices' }}">价格</a>
+    <a href="/admin/reports" class="{{ 'on' if nav == 'reports' }}">报表导出</a>
     <a href="/admin/tickets" class="{{ 'on' if nav == 'tickets' }}">工单{% if request.state.open_tickets %} <span class="pill orange" style="min-height: 20px; padding: 0 8px">{{ request.state.open_tickets }}</span>{% endif %}</a>
     <a href="/admin/hosting" class="{{ 'on' if nav == 'hosting' }}">托管申请</a>
+    <a href="/admin/webhooks" class="{{ 'on' if nav == 'webhooks' }}">Webhook</a>
     <div class="sep"></div>
     <a href="/admin/settings" class="{{ 'on' if nav == 'settings' }}">汇率与支付</a>
+    <a href="/admin/notify" class="{{ 'on' if nav == 'notify' }}">Telegram 通知</a>
+    <a href="/admin/fleet/settings" class="{{ 'on' if nav == 'fleet_settings' }}">代理设置</a>
+    <a href="/admin/ops" class="{{ 'on' if nav == 'ops' }}">运营设置</a>
     <a href="/admin/mail" class="{{ 'on' if nav == 'mail' }}">邮件记录</a>
     <a href="/admin/audit" class="{{ 'on' if nav == 'audit' }}">操作日志</a>
     <a href="/admin/security" class="{{ 'on' if nav == 'security' }}">账户安全{% if not me.totp_enabled %} <span class="pill red" style="min-height: 20px; padding: 0 8px">未开启</span>{% endif %}</a>

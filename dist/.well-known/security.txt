@@ -1,0 +1,4 @@
+Contact: https://macyun.top/en/support/
+Expires: 2027-11-28T00:00:00Z
+Preferred-Languages: en, zh
+Canonical: https://macyun.top/.well-known/security.txt

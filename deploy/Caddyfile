@@ -1,12 +1,20 @@
-# HTTPS (certificates are obtained automatically), the static site from /srv/dist, /api and /admin to the back end.
+# HTTPS (certificates are obtained automatically), the static site from /srv/dist, /api and /admin to the back end,
+# and the Mac agent's installers from /srv/agent-files.
 # SITE_HOST is the address search engines should see (the "domain" in tools/site.config.json, e.g. www.example.com);
 # SITE_ALT_HOST is the other spelling (e.g. example.com) and is redirected to it.
 {
 	servers {
+		# Behind Cloudflare's proxy (orange cloud) every request arrives from a Cloudflare address: the visitor's own
+		# address is then taken from CF-Connecting-IP, but only when the request really comes from Cloudflare (ranges
+		# from https://www.cloudflare.com/ips/). Without Cloudflare nothing changes. Rate limits, API key allowlists and
+		# ADMIN_ALLOW_IPS all see the real visitor either way.
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
 		timeouts {
 			read_header 10s
 			read_body 30s
-			write 60s
+			# Long enough for a Mac to download an installer (UU 远程, 向日葵) from /agent-files/.
+			write 10m
 			idle 2m
 		}
 	}
@@ -19,8 +27,19 @@
 {$SITE_HOST} {
 	encode zstd gzip
 
+	# One JSON line per request, kept 30 days (Authorization and Cookie headers are blanked by Caddy).
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 30
+			roll_keep_for 720h
+		}
+		format json
+	}
+
 	header {
-		Strict-Transport-Security "max-age=31536000"
+		# includeSubDomains: every name under the domain must serve HTTPS. Remove it if you run a plain-HTTP subdomain.
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
@@ -28,23 +47,66 @@
 		-Server
 	}
 
+	# X-Forwarded-For is always replaced with the visitor's address (the one that connected, or Cloudflare's
+	# CF-Connecting-IP when the request came through Cloudflare), so nobody can pose as another IP: API keys can be
+	# limited to certain addresses, and rate limits count per address.
+
+	# The Mac agents send diagnostics (up to ~180 KB once URL-encoded); everything else under /api stays at 64 KB.
+	handle /api/agent/* {
+		request_body {
+			max_size 256KB
+		}
+		reverse_proxy app:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
 	handle /api/* {
 		request_body {
 			max_size 64KB
 		}
-		reverse_proxy app:8000
+		reverse_proxy app:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	# Installers for the Mac agent (deploy/agent-packages). Public software only: nothing secret goes in there.
+	handle /agent-files/* {
+		root * /srv
+		header Cache-Control "no-cache"
+		file_server
 	}
 
 	handle /admin* {
 		request_body {
 			max_size 256KB
 		}
-		reverse_proxy app:8000
+		reverse_proxy app:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	handle {
 		root * /srv/dist
-		redir / /en/ 301
+
+		# The bare address opens the site in the language the browser asks for first (English when it is not one of
+		# ours). 302 with Vary, so caches and search engines never keep one visitor's language for everybody.
+		map {header.Accept-Language} {home_lang} {
+			~(?i)^zh-(tw|hk|mo|hant) zh-tw
+			~(?i)^zh zh-cn
+			~(?i)^ja ja
+			~(?i)^ko ko
+			~(?i)^es es
+			~(?i)^fr fr
+			~(?i)^de de
+			~(?i)^pt pt
+			~(?i)^ru ru
+			default en
+		}
+		@home path /
+		header @home Vary Accept-Language
+		header @home Cache-Control "private, no-store"
+		redir @home /{home_lang}/ 302
 
 		# Pages carry their own script policy (a <meta> CSP with script hashes); framing is refused here.
 		header X-Frame-Options DENY
@@ -58,7 +120,7 @@
 			not query v=*
 		}
 		header @assets Cache-Control "public, max-age=86400"
-		@pages not path /assets/* /favicon.ico
+		@pages not path / /assets/* /favicon.ico
 		header @pages Cache-Control "public, max-age=300"
 
 		file_server

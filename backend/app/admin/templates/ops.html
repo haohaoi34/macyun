@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "macros.html" import otp %}
+{% block title %}运营设置{% endblock %}
+{% block main %}
+<div class="top"><h1>运营设置</h1></div>
+<form method="post" class="card" style="max-width: 820px" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="save">
+
+  <h2>人机验证（Cloudflare Turnstile）</h2>
+  <p class="sub" style="margin-top: -6px">开启后，网站上「发送邮箱验证码」「登录」「托管申请」都要先通过 Cloudflare 的人机验证，挡住批量注册、撞库和表单轰炸。大多数访客不用点任何东西。
+    在 Cloudflare 控制台 → Turnstile → Add widget，域名填你的网站域名，模式选 Managed，把得到的两个密钥填在这里。</p>
+  <div class="field"><label class="check"><input type="checkbox" name="turnstile_on" {{ 'checked' if v.turnstile_on == '1' }}> 开启人机验证</label></div>
+  <div class="row">
+    <div class="field"><label for="turnstile_site_key">站点密钥（Site Key）</label><input id="turnstile_site_key" name="turnstile_site_key" type="text" class="mono" value="{{ v.turnstile_site_key }}" placeholder="0x4AAAAAAA…"></div>
+    <div class="field"><label for="turnstile_secret">密钥（Secret Key）</label><input id="turnstile_secret" name="turnstile_secret" type="password" class="mono" placeholder="{{ '已保存，留空不修改' if has_ts_secret else '' }}"></div>
+  </div>
+  <div class="hint">Cloudflare 暂时连不上时会放行（频率限制照常有效），并发 Telegram 安全提醒，不会把所有客户都挡在外面。</div>
+
+  <h2 style="margin-top: 26px">故障自动补偿</h2>
+  <p class="sub" style="margin-top: -6px">装了代理、正在出租的 Mac 离线超过设定时间，恢复联系后自动给客户延长到期时间，并发邮件告诉客户（API 客户同时收到 Webhook）。客户自己点重启 / 重置造成的离线不算。在设备页可以查看和撤销。</p>
+  <div class="field"><label class="check"><input type="checkbox" name="sla_on" {{ 'checked' if v.sla_on == '1' }}> 开启自动补偿</label></div>
+  <div class="row">
+    <div class="field"><label for="sla_min_minutes">离线超过多少分钟才补偿</label><input id="sla_min_minutes" name="sla_min_minutes" type="number" min="5" max="1440" value="{{ v.sla_min_minutes }}"></div>
+    <div class="field"><label for="sla_factor">补偿倍数</label><input id="sla_factor" name="sla_factor" type="text" inputmode="decimal" value="{{ v.sla_factor }}">
+      <div class="hint">离线时长 × 倍数，向上取整到小时。默认 2：离线 45 分钟补 2 小时。</div></div>
+    <div class="field"><label for="sla_cap_hours">每个租用 30 天内最多补偿（小时）</label><input id="sla_cap_hours" name="sla_cap_hours" type="number" min="1" max="2160" value="{{ v.sla_cap_hours }}"></div>
+  </div>
+
+  <h2 style="margin-top: 26px">收据上的公司信息</h2>
+  <p class="sub" style="margin-top: -6px">每笔付款（订单、充值）都会自动生成连续编号的收据（MY-年份-编号），客户在「我的设备 → 订单」里打开、打印或保存为 PDF，10 种语言。收据开出时会把下面的信息一起存下来，之后修改不影响已开出的收据。</p>
+  <div class="row">
+    <div class="field"><label for="invoice_company">公司名称</label><input id="invoice_company" name="invoice_company" type="text" maxlength="160" value="{{ v.invoice_company }}" placeholder="留空显示 macyun"></div>
+    <div class="field"><label for="invoice_tax_id">税号 / 登记号</label><input id="invoice_tax_id" name="invoice_tax_id" type="text" maxlength="64" value="{{ v.invoice_tax_id }}"></div>
+    <div class="field"><label for="invoice_email">联系邮箱</label><input id="invoice_email" name="invoice_email" type="text" maxlength="254" value="{{ v.invoice_email }}"></div>
+  </div>
+  <div class="field"><label for="invoice_address">地址</label><textarea id="invoice_address" name="invoice_address" rows="2" maxlength="500">{{ v.invoice_address }}</textarea></div>
+  <div class="field"><label for="invoice_note">收据底部附注（选填）</label><textarea id="invoice_note" name="invoice_note" rows="2" maxlength="500">{{ v.invoice_note }}</textarea>
+    <div class="hint">所有语言显示同一段文字，建议写英文。中文和繁体中文版本会自动注明「不是增值税发票 / 統一發票」。</div></div>
+
+  <h2 style="margin-top: 26px">库存预警</h2>
+  <div class="field"><label for="stock_alert_days">现货不够卖几天时提醒</label><input id="stock_alert_days" name="stock_alert_days" type="number" min="1" max="90" value="{{ v.stock_alert_days }}" style="max-width: 160px">
+    <div class="hint">按近 30 天的销量估算，每个配置每天最多提醒一次（Telegram「异常提醒」）。详细数字在「库存预测」。</div></div>
+
+  <h2 style="margin-top: 26px">外部监控</h2>
+  <p class="sub" style="margin-top: -6px">服务器整个挂掉时，它自己发不出任何提醒，所以要靠外面的服务来发现：</p>
+  <ol class="sub" style="margin: 0 0 12px 18px; line-height: 1.7">
+    <li><b>在线监控</b>：在 UptimeRobot、Better Stack 或 Cloudflare Health Checks 添加一个 HTTP 监控，地址填 <span class="mono">你的网站/api/health</span>，每 1–5 分钟检查一次。数据库或后台任务出问题时它返回 503。</li>
+    <li><b>心跳（死信开关）</b>：在 Healthchecks.io、Better Stack Heartbeat 或 Uptime Kuma 建一个心跳，周期 5 分钟、宽限 10 分钟，把它给你的地址填在下面。服务器每 5 分钟报一次平安，停了对方就会通知你。</li>
+  </ol>
+  <div class="field"><label for="heartbeat_url">心跳地址</label><input id="heartbeat_url" name="heartbeat_url" type="password" class="mono" placeholder="{{ '已保存，留空不修改' if has_heartbeat else 'https://hc-ping.com/…' }}">
+    {% if has_heartbeat %}<label class="check" style="margin-top: 6px"><input type="checkbox" name="heartbeat_url_clear"> 删除已保存的心跳地址</label>{% endif %}
+    <div class="hint">地址本身就是凭证（知道它的人能伪造心跳），所以加密保存、不再显示。</div></div>
+
+  <h2 style="margin-top: 26px">日志外送</h2>
+  <p class="sub" style="margin-top: -6px">把程序的警告、错误、安全事件和每一条操作日志实时发到服务器以外的日志服务。即使有人拿下服务器，已经发出去的记录也删不掉。
+    支持任何「HTTPS POST JSON 数组 + Bearer 令牌」的接收端：Better Stack Logs（https://in.logs.betterstack.com）、Axiom（https://api.axiom.co/v1/datasets/数据集/ingest）、自建 Vector / Fluent Bit 的 HTTP 输入。</p>
+  <div class="field"><label class="check"><input type="checkbox" name="log_ship_on" {{ 'checked' if v.log_ship_on == '1' }}> 开启日志外送</label></div>
+  <div class="row">
+    <div class="field"><label for="log_ship_url">接收地址</label><input id="log_ship_url" name="log_ship_url" type="text" class="mono" value="{{ v.log_ship_url }}" placeholder="https://in.logs.betterstack.com"></div>
+    <div class="field"><label for="log_ship_token">令牌（Bearer token）</label><input id="log_ship_token" name="log_ship_token" type="password" class="mono" placeholder="{{ '已保存，留空不修改' if has_ship_token else '' }}"></div>
+  </div>
+  <div class="hint">第一次开启时会把以往全部操作日志补发过去。等待发送 {{ mon.queued }} 条{% if mon.audit_id %}，操作日志已发到第 {{ mon.audit_id }} 条{% endif %}。网站访问日志（Caddy）保留在服务器上 30 天，需要的话用 Vector 另外收集。</div>
+
+  <div class="actions" style="margin-top: 22px">{{ otp(me, verified) }}<button class="btn" type="submit">保存</button></div>
+</form>
+
+<div class="card" style="max-width: 820px">
+  <h2>测试</h2>
+  <form method="post" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="test_heartbeat">{{ otp(me, verified) }}<button class="btn ghost small" type="submit">立即发送一次心跳</button></form>
+  <form method="post" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="test_logs">{{ otp(me, verified) }}<button class="btn ghost small" type="submit">发送一条测试日志</button></form>
+</div>
+{% endblock %}

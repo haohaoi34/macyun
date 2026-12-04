@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pill, ai_list %}
+{% from "macros.html" import pill, ai_list, otp %}
 {% block title %}订单 {{ o.no }}{% endblock %}
 {% block main %}
 <div class="top">
@@ -10,14 +10,19 @@
 {% if o.status == 'preorder' %}
 <div class="card" style="border: 2px solid #ffb35c">
   <h2>预定订单 · 最晚 {{ o.deadline_at|dt }} 前开通 <span class="warn">（{{ o.deadline_at|left }}）</span></h2>
-  {% if free %}
+  <p class="sub" style="margin-top: -6px">有相同配置的机器上架（手动添加或装代理自动登记）时，系统会自动分配给最早付款的预定订单。也可以在这里手动指定一台。</p>
+  {% if free or others %}
   <form method="post" class="bar" style="margin: 0">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="assign">
-    <select name="machine_id" aria-label="选择机器">{% for m in free %}<option value="{{ m.id }}">{{ m.label }} · {{ m.ip or '无 IP' }}</option>{% endfor %}</select>
+    <select name="machine_id" aria-label="选择机器">
+      {% if free %}<optgroup label="配置相同">{% for m in free %}<option value="{{ m.id }}">{{ m.label }} · {{ m.ip or '无 IP' }}</option>{% endfor %}</optgroup>{% endif %}
+      {% if others %}<optgroup label="配置不同（例如免费升级）">{% for m in others %}<option value="{{ m.id }}">{{ m.label }} · {{ m.spec_key|speclabel }}</option>{% endfor %}</optgroup>{% endif %}
+    </select>
+    <label class="check" style="margin: 0"><input type="checkbox" name="other_spec" value="1"> 确认用配置不同的机器交付（按原价，不另收费）</label>
     <button class="btn" type="submit">分配这台机器并开通</button>
   </form>
   {% else %}
-  <p>现在没有相同配置的空闲机器。<a href="/admin/machines/new?spec={{ o.spec_key|urlencode }}">添加一台这个配置的机器</a>，保存后系统会自动分配给最早付款的预定订单。</p>
+  <p>现在没有空闲机器。<a href="/admin/machines/new?spec={{ o.spec_key|urlencode }}">添加一台这个配置的机器</a>，保存后系统会自动分配。</p>
   {% endif %}
 </div>
 {% endif %}
@@ -41,12 +46,15 @@
     <dl class="kv">
       <dt>机器月租</dt><dd>{{ o.machine_monthly|usd }} / 月</dd>
       <dt>机器租金</dt><dd>{{ o.rent|usd }}<span class="sub">（已含长租优惠）</span></dd>
-      <dt>折扣码</dt><dd>{% if o.discount_code %}{{ o.discount_code }} · −{{ o.discount|usd }}{% else %}—{% endif %}</dd>
-      <dt>AI 订阅</dt><dd>{{ o.ai_monthly|usd }} / 月 × {{ o.months }}</dd>
-      <dt>应付</dt><dd><b>{{ o.total|usd }}</b></dd>
-      <dt>实收人民币</dt><dd><b>{{ o.total_cny|cny }}</b> <span class="sub">（汇率 {{ o.rate }}）</span></dd>
-      <dt>支付方式</dt><dd>{{ '支付宝' if o.pay_method == 'alipay' else '微信支付' }}</dd>
+      <dt>租金优惠</dt><dd>{% if o.discount %}{% if o.discount_source == 'user' %}客户专属折扣{% else %}折扣码 {{ o.discount_code }}{% endif %} · −{{ o.discount|usd }}{% else %}—{% endif %}</dd>
+      <dt>AI 订阅</dt><dd>{{ o.ai_monthly|usd }} / 月 × {{ o.months }}{% if o.ai_discount %} <span class="sub">· 专属折扣 −{{ o.ai_discount|usd }}</span>{% endif %}</dd>
+      <dt>应付</dt><dd><b>{{ o.total|usd }}</b>{% if o.refund_amount %} <span class="bad">· 已退 {{ o.refund_amount|usd }}</span>{% endif %}</dd>
+      {% if o.refund_ref %}<dt>退款凭证</dt><dd class="mono">{{ o.refund_ref }}</dd>{% endif %}
+      {% if o.pay_method in ('alipay', 'wxpay') %}<dt>实收人民币</dt><dd><b>{{ o.total_cny|cny }}</b> <span class="sub">（汇率 {{ o.rate }}）</span></dd>{% endif %}
+      <dt>支付方式</dt><dd>{{ PAY_METHOD.get(o.pay_method, o.pay_method) }}{% if o.pay_method == 'usdt' %} <span class="sub">（按美元金额支付等值 USDT）</span>{% endif %}</dd>
+      <dt>下单方式</dt><dd>{% if o.api_key_id %}API{% if o.idempotency_key %} <span class="sub mono">幂等键 {{ o.idempotency_key }}</span>{% endif %}{% else %}网站{% endif %}</dd>
       <dt>交易号</dt><dd class="mono">{{ o.trade_no or '—' }}</dd>
+      <dt>收据</dt><dd>{% if receipt %}<a class="mono" href="/admin/invoices/{{ receipt.no }}" target="_blank" rel="noopener">{{ receipt.no }}</a> <span class="sub">· <a href="/admin/invoices/{{ receipt.no }}?lang={{ o.lang }}" target="_blank" rel="noopener">客户语言</a></span>{% else %}—{% endif %}</dd>
       <dt>下单</dt><dd>{{ o.created_at|dt }}</dd>
       <dt>付款</dt><dd>{{ o.paid_at|dt }}</dd>
       <dt>开通</dt><dd>{{ o.delivered_at|dt }}</dd>
@@ -60,17 +68,32 @@
     {% if o.status in ('unpaid', 'cancelled') %}
     <form class="inline" method="post" data-confirm="只在确认已经收到这笔钱（例如线下转账）时使用。确认后会立即自动开通。继续？">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="mark_paid">
-      <input type="hidden" name="remark" value="后台手动确认收款">
-      <button class="btn ghost" type="submit">手动确认收款</button></form>
+      <input type="text" name="remark" placeholder="核对依据：支付宝或链上交易号" required style="min-height: 34px; width: 220px">
+      {{ otp(me, verified) }}<button class="btn ghost" type="submit">手动确认收款</button></form>
     {% endif %}
     {% if o.status == 'unpaid' %}
     <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel">
       <button class="btn ghost" type="submit">取消订单</button></form>
     {% endif %}
-    {% if o.status in ('preorder', 'delivered') %}
-    <form class="inline" method="post" data-confirm="标记退款前，请先在支付平台完成退款。新租订单标记退款后，对应机器会收回并进入待清理。继续？">
+    {% if o.status in ('preorder', 'delivered') and refundable > 0 %}
+    <form method="post" style="width: 100%; margin-top: 8px" data-confirm="确定退款？退到余额会立即入账；原路退回请先在支付宝或钱包里完成退款。">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="refund">
-      <button class="btn danger" type="submit">标记为已退款</button></form>
+      <h3 style="margin: 0 0 8px; font-size: 15px">退款 <span class="sub" style="font-weight: 400">· 还可退 {{ refundable|usd }}</span></h3>
+      <div class="row">
+        <div class="field"><label for="refund_amount">退款金额（美元）</label><input id="refund_amount" type="text" name="refund_amount" inputmode="decimal" placeholder="留空 = 全部 {{ '%.2f' % (refundable / 100) }}"></div>
+        <div class="field"><label for="refund_to">退到</label>
+          {% if o.pay_method == 'balance' %}<input type="hidden" name="refund_to" value="balance"><div style="padding-top: 8px">客户的账户余额（这笔是用余额付的）</div>
+          {% else %}<select id="refund_to" name="refund_to"><option value="balance">客户的账户余额（立即到账）</option><option value="original">原路退回（{{ PAY_METHOD.get(o.pay_method, o.pay_method) }}）</option></select>{% endif %}</div>
+        {% if o.pay_method != 'balance' %}<div class="field"><label for="refund_ref">退款交易号（原路退回时必填）</label><input id="refund_ref" type="text" name="refund_ref" placeholder="支付宝或链上的退款交易号"></div>{% endif %}
+      </div>
+      <div class="row">
+        <div class="field"><label for="remark">原因（记录在日志里）</label><input id="remark" type="text" name="remark" placeholder="例如：故障补偿 3 天"></div>
+        <div class="field"><label>同时</label>
+          <label class="check"><input type="checkbox" name="end_rental" value="1">{% if o.kind == 'renew' %}扣回这次续费的 {{ o.months }} 个月{% else %}结束租用并回收机器{% endif %}</label>
+          <div class="hint">全额退款时会自动{% if o.kind == 'renew' %}扣回月数{% else %}结束租用{% endif %}。部分退款（例如补偿）不勾选，机器照常使用。</div></div>
+      </div>
+      {{ otp(me, verified) }}<button class="btn danger" type="submit">退款</button>
+    </form>
     {% endif %}
   </div>
 </div>

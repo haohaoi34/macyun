@@ -106,7 +106,7 @@
 95 Configurar ›
 96 Tu Mac mini en tres pasos.
 97 Configura y paga en línea
-98 Elige el chip, la memoria, el almacenamiento y el plazo, y paga con Alipay o WeChat Pay.
+98 Elige el chip, la memoria, el almacenamiento y el plazo, y paga con Alipay o USDT, o con el saldo de tu cuenta.
 101 Recibe los datos de acceso
 103 Configura hoy tu Mac mini.
 104 Desde {p1} al mes. Permanencia mínima de un mes.
@@ -384,7 +384,7 @@
 @faq.4.q ¿Cuánto tardo en poder usarlo después de pagar?
 @faq.4.a Si la configuración está en stock, tu Mac se pone en marcha automáticamente en cuanto recibimos el pago: los datos de conexión aparecen al momento en «Mis equipos» y te avisamos por correo. Las configuraciones sin stock son reservas y las ponemos en marcha en un máximo de 72 horas.
 @faq.5.q ¿Qué métodos de pago se aceptan?
-@faq.5.a Alipay y WeChat Pay. La página de pago muestra el importe del pedido; tras confirmarlo, escanea el código QR o continúa en la app.
+@faq.5.a Alipay y criptomoneda (USDT). También puedes recargar saldo antes y pagar con el saldo de tu cuenta. Al elegir el método, irás a su página de pago; solo tienes que seguir los pasos.
 @faq.6.q ¿Cómo se activan las suscripciones de IA?
 @faq.6.a Eliges el plan al hacer el pedido y lo activamos nosotros directamente en el Mac que alquilas; puedes ver en qué punto está en «Mis equipos». La suscripción la presta el servicio oficial correspondiente y está sujeta a sus condiciones de uso. Si añadiste la garantía contra bloqueos y bloquean la cuenta durante la suscripción, te damos gratis una nueva del mismo plan en un plazo de 48 horas. La garantía solo cubre el uso normal para programar en este equipo: iniciar sesión en otros dispositivos, la destilación, el jailbreak y otros usos prohibidos, así como el trabajo que no sea de programación, quedan fuera.
 @faq.7.q ¿Qué pasa con mis datos cuando termina el alquiler?
@@ -556,8 +556,8 @@
 @apply.sent_short Enviada
 @faq.10.q ¿Cómo uso un código de descuento?
 @faq.10.a Escríbelo en el resumen del pedido, en la página de configuración, y pulsa «Aplicar» para ver el total con el descuento. Los códigos solo se aplican al alquiler de la máquina, no a las suscripciones de IA ni a la garantía contra bloqueos, y puedes usar uno por pedido.
-@faq.11.q ¿Por qué se paga en yuanes?
-@faq.11.a Los precios se muestran en dólares estadounidenses, pero el pago se hace con Alipay o WeChat Pay, que cobran en yuanes chinos. Por eso convertimos el importe al tipo de cambio que aparece en la página del pedido. Una vez hecho el pedido, el importe ya no cambia.
+@faq.11.q ¿En qué moneda se paga?
+@faq.11.a Los precios se muestran en dólares estadounidenses. Con Alipay pagas en yuanes al tipo de cambio de la página del pedido; con USDT pagas en USDT el equivalente en dólares; y el saldo de la cuenta se cobra en dólares. Una vez hecho el pedido, el importe no cambia.
 @acct.login_title Inicia sesión.
 @acct.login_sub Gestiona tus equipos y tus pedidos.
 @acct.sign_in Iniciar sesión
@@ -601,3 +601,302 @@
 @acct.sample_a1 Ya sabemos qué pasaba: esta mañana hubo congestión en una línea de subida del centro de datos y ya está resuelta. ¿Puedes volver a probar? Si sigue lento, responde a esta incidencia.
 @acct.sample_q2 ChatGPT Pro me pide verificar la cuenta al iniciar sesión. ¿Podéis encargaros?
 @acct.sample_a2 Hemos repetido la verificación en tu máquina y ya funciona con normalidad. Cerramos la incidencia por ahora; si surge algo, responde cuando quieras.
+
+# balance, crypto payments, API (2026-12)
+362 Documentación de la API
+363 Desarrolladores
+364 La API de macyun.
+365 Consulta configuraciones y stock, pide Macs y renuévalos con el saldo de tu cuenta, y obtén los datos de conexión, todo desde tu propio código. Pensada para pipelines de CI, altas en bloque y operaciones automatizadas.
+366 Primeros pasos.
+367 Paso 1
+368 Solicita acceso a la API
+369 Inicia sesión y haz la solicitud en la pestaña API de Mis equipos, explicando para qué la usarás. La revisaremos y te avisaremos por correo.
+370 Paso 2
+371 Crea una clave
+372 Cuando te aprobemos, crea claves en esa misma pestaña. Las de solo lectura sirven para consultar; las de pedidos, para pedir y renovar.
+373 Paso 3
+374 Recarga saldo
+375 Recarga en la pestaña Saldo. Si eres cliente habitual, pídenos una línea de crédito para poner en marcha máquinas primero y pagar después.
+376 Paso 4
+377 Haz llamadas
+378 Tu código envía la clave en cada petición. Cuando el pedido se completa, las máquinas en stock se ponen en marcha al momento.
+379 Autenticación.
+380 La clave solo se muestra una vez, al crearla. Solo guardamos su huella, así que ni nuestro equipo de soporte puede verla.
+381 Las claves de solo lectura consultan la cuenta, las configuraciones, los pedidos y los equipos, pero nunca ven las contraseñas de las máquinas. Las de pedidos, además, pueden pedir, renovar y leer los datos de conexión.
+382 Puedes asignar a cada clave una lista de IP permitidas, para que solo la usen tus servidores.
+383 Si una clave se filtra, revócala enseguida en la pestaña API y crea otra.
+384 La API solo acepta claves, nunca la sesión del navegador. Llámala desde tus servidores y no pongas nunca una clave en una web ni en una app móvil.
+385 Convenciones.
+386 Tema
+387 Detalle
+388 URL base
+389 Formato
+390 Fecha y hora
+391 Paginación
+392 Límites de uso
+393 Cobros y crédito.
+394 Los pedidos y las renovaciones se pagan con el saldo de la cuenta; el cobro y la puesta en marcha ocurren en un solo paso.
+395 Las cuentas con línea de crédito pueden quedar en negativo, hasta el límite de crédito. La deuda debe saldarse antes de la fecha que aparece en tu cuenta.
+396 Si no hay stock, por defecto no se hace el pedido ni se cobra nada.\s
+397 Reintentos seguros.
+398 Endpoints.
+399 Método y ruta
+400 Uso previsto
+401 Clave
+402 Saldo, línea de crédito y estado de la deuda
+403 Solo lectura
+404 Configuraciones que puedes pedir, con precio mensual, stock, descuentos por plazo y suscripciones de IA
+405 Calcula el precio de una configuración sin pedirla
+406 Pide y pone en marcha una máquina, con cargo al saldo
+407 Pedidos
+408 Lista de pedidos
+409 Un pedido y su equipo
+410 Lista de equipos, incluidos los reservados y los vencidos
+411 Un equipo
+412 Renueva a partir de la fecha de vencimiento actual
+413 Movimientos del saldo: recargas, cobros, reembolsos y ajustes
+414 Pedidos.
+415 Pide un Mac mini
+416 Si hay stock, se pone en marcha al momento y la respuesta ya trae los datos de conexión:
+417 Desde Python
+418 Campos de la petición
+419 Campo
+420 Código de descuento, opcional. Igual que en la web, solo rebaja el alquiler de la máquina.
+421 Una nota para nosotros, opcional, de hasta 1000 caracteres.
+422 Errores.
+423 Código de error
+424 Significado
+426 No se ha enviado ninguna clave, o la clave no existe o se ha revocado.
+427 El saldo y el crédito disponible no bastan. No se ha cobrado nada.
+428 La deuda está vencida. No puedes pedir ni renovar hasta saldarla.
+429 Las claves de solo lectura no pueden pedir ni renovar.
+430 Tu IP no está en la lista permitida, o el acceso a la API de la cuenta no está aprobado o se ha suspendido.
+431 El pedido o el equipo no existe o no es de tu cuenta.
+432 No hay stock; la misma clave de idempotencia se ha usado en otra petición distinta; o el equipo no se puede renovar.
+433 Demasiadas peticiones. Espera lo que indique la cabecera Retry-After y vuelve a intentarlo.
+434 Saldo de la cuenta
+435 Línea de crédito
+436 Disponible
+437 Recarga saldo.
+438 Con la recarga hecha, al pedir o renovar eliges «Saldo de la cuenta» y se cobra al instante, sin pagar cada vez. El saldo se lleva en dólares estadounidenses.
+439 Importe
+440 Otro importe (USD)
+441 Método de pago
+442 Movimientos del saldo
+443 Todavía no hay movimientos.
+444 Concepto
+445 Saldo
+446 Pon en marcha máquinas con la API.
+447 Para equipos que necesitan dar de alta Macs en bloque o de forma automática: tu código puede consultar configuraciones y stock, pedir y renovar con el saldo de la cuenta y leer los datos de conexión. El acceso a la API se solicita aparte; cuando lo aprobemos, podrás crear claves.
+448 Lee la documentación de la API ›
+449 Solicita acceso a la API.
+450 Empresa o equipo (opcional)
+451 Web (opcional)
+452 Máquinas al mes (aprox.)
+453 Contacto (opcional)
+454 Solicitud recibida.
+455 La revisaremos lo antes posible y te enviaremos el resultado por correo. Mientras tanto, echa un vistazo a la documentación de la API.
+456 Ahora mismo no aceptamos nuevas solicitudes de API.
+457 Si necesitas máquinas en bloque, abre una incidencia y cuéntanoslo.
+458 El acceso a la API está suspendido.
+459 Ahora mismo ninguna de tus claves funciona. Si tienes dudas, abre una incidencia.
+460 Tu código solo tiene que enviar la clave en la cabecera de la petición. Las claves de solo lectura solo consultan; las de pedidos pueden pedir, renovar y leer los datos de conexión de las máquinas, así que dáselas solo a código de confianza.
+461 Documentación de la API ›
+462 Tu nueva clave está lista.
+463 Es la única vez que verás la clave completa. Cópiala ahora y guárdala en un lugar seguro.
+464 Todavía no hay claves.
+465 Nombre
+466 Permisos
+467 IP permitidas (opcional)
+468 Una dirección IP o rango por línea, por ejemplo 203.0.113.10 o 203.0.113.0/24. Déjalo vacío para no limitar.
+469 Una clave de pedidos puede gastar tu saldo, así que para crearla te pedimos de nuevo la contraseña.
+470 Por ejemplo: nuestro CI pone en marcha 3 Mac mini al día para compilar apps de iOS y luego los renueva o los deja vencer
+471 Por ejemplo: servidor de CI
+@order.pay_usdt Criptomoneda
+@order.pay_usdt_sub Paga en USDT en la red que elijas
+@order.pay_balance Saldo de la cuenta
+@order.pay_balance_sub Disponible: {n}
+@order.pay_usdt_line Pagas {usd} en USDT
+@order.pay_balance_line Se cobran {usd} del saldo de tu cuenta
+@pay.usdt_line En USDT, por el importe en dólares
+@pay.balance_line Con el saldo de la cuenta
+@acct.tab_balance Saldo
+@acct.tab_api API
+@acct.w_note_plain Al pedir o renovar, elige «Saldo de la cuenta» y se cobrará de aquí.
+@acct.w_note_credit Si te falta saldo, puedes poner en marcha máquinas con tu línea de crédito. La deuda debe saldarse en {days} días.
+@acct.w_debt Debes {amount}. Recarga antes del {date}.
+@acct.w_overdue Los {amount} que debes vencían el {date}. Hasta que los saldes no podrás poner en marcha ni renovar máquinas; las que usas ahora siguen funcionando.
+@acct.w_topup Ir al pago
+@acct.w_topup_go Pagar {amount}
+@acct.w_note_alipay Alipay cobra en yuanes a 1 US$ = {rate} ¥.
+@acct.w_note_usdt Pagas en USDT el importe en dólares. La red la eliges en la página de pago.
+@acct.w_custom Otro importe
+@acct.w_paid La recarga ha llegado y tu saldo está actualizado.
+@acct.w_waiting Estamos confirmando el pago. El saldo se actualizará solo cuando llegue, así que puedes salir de esta página.
+@acct.w_dev Simular pago (modo de desarrollo)
+@acct.k_topup Recarga
+@acct.k_charge Cobro
+@acct.k_refund Reembolso
+@acct.k_adjust Ajuste
+@acct.t_order Pedido {no}
+@acct.more Ver movimientos anteriores
+@acct.sample_adjust Compensación por una caída de red
+@acct.sample_key Servidor de CI
+@acct.api_apply Enviar solicitud
+@acct.api_rejected Tu última solicitud no se aprobó. Puedes volver a enviarla con más detalles.
+@acct.api_review_note Nota de nuestro equipo: {note}
+@acct.vol_0 1–5 máquinas
+@acct.vol_1 6–20 máquinas
+@acct.vol_2 21–100 máquinas
+@acct.vol_3 Más de 100
+@acct.scope_read Solo lectura
+@acct.scope_read_sub Consulta la cuenta, configuraciones, pedidos y equipos, sin contraseñas de máquinas
+@acct.scope_trade Pedidos
+@acct.scope_trade_sub Además pide, renueva y lee los datos de conexión
+@acct.key_meta Creada el {created} · {used}
+@acct.key_used último uso: {time}, desde {ip}
+@acct.key_unused sin usar todavía
+@acct.key_ips IP permitidas: {ips}
+@acct.key_any_ip Cualquier IP
+@acct.key_create Crear clave
+@acct.key_revoke Revocar
+@acct.key_revoke_confirm Los programas que usan esta clave dejarán de funcionar al instante. ¿La revocas?
+@acct.key_done Ya la he guardado
+@acct.keys_left Puedes crear {n} más
+@acct.err_bad_amount Introduce un importe entero entre 10 y 10.000 dólares.
+@acct.err_insufficient_funds El saldo y el crédito disponible no cubren este pedido. Recarga o elige otro método de pago.
+@acct.err_account_overdue Tu deuda está vencida. Recarga para volver a poner en marcha o renovar máquinas.
+@acct.err_use_case_short Cuéntanos con algo más de detalle cómo la usarás (al menos 20 caracteres).
+@acct.err_already_applied Ya has enviado una solicitud. Te avisaremos del resultado por correo.
+@acct.err_api_closed Ahora mismo no aceptamos nuevas solicitudes de API.
+@acct.err_api_suspended El acceso a la API de tu cuenta está suspendido. Ponte en contacto con soporte.
+@acct.err_api_not_approved El acceso a la API aún no está aprobado.
+@acct.err_too_many_keys Has llegado al máximo de claves. Revoca alguna que ya no uses.
+@acct.err_key_name Ponle un nombre a la clave.
+@acct.err_bad_ip Hay una dirección que no entendemos en la lista de IP. Revisa el formato.
+@meta.developers.title API: pide y renueva Macs en la nube desde tu código – macyun
+@meta.developers.desc Con la API de macyun, tu código consulta configuraciones y stock de Mac mini y Mac Studio, pide y renueva con tu saldo y obtiene los datos de conexión.
+@dev_auth Envía la clave en la cabecera <mono>Authorization</mono> de cada petición, con el formato <mono>Bearer tu-clave</mono>:
+@dev_base Todos los endpoints están bajo <mono>{api_base}</mono>, solo por HTTPS.
+@dev_json Las peticiones y respuestas son JSON en UTF-8. Si envías un cuerpo, añade <mono>Content-Type: application/json</mono>.
+@dev_money Los importes están en dólares estadounidenses, en céntimos enteros: <mono>9990</mono> son US$99,90.
+@dev_time Las fechas van en formato ISO 8601 con zona horaria, por ejemplo <mono>2026-12-03T08:14:05+00:00</mono>.
+@dev_page Las listas van de lo más reciente a lo más antiguo. <mono>limit</mono> fija el tamaño de página (1–100, 20 por defecto). Si <mono>has_more</mono> es true, pasa el ID del último elemento como <mono>starting_after</mono> para obtener la página siguiente.
+@dev_rate Cada clave admite hasta 120 peticiones por minuto, y cada cuenta hasta 30 pedidos y renovaciones por minuto. Si te pasas, recibes <mono>429</mono>; espera lo que indique la cabecera <mono>Retry-After</mono> y vuelve a intentarlo.
+@dev_funds Si el saldo más el crédito disponible no basta, recibes <mono>402 insufficient_funds</mono>: no se cobra nada ni se crea el pedido.
+@dev_overdue Cuando una deuda vence, los pedidos y las renovaciones devuelven <mono>402 account_overdue</mono> hasta que recargues. Las máquinas ya activas no se ven afectadas.
+@dev_preorder Si puedes esperar a que llegue stock, envía <mono>"allow_preorder": true</mono>: el pedido se cobra y pasa a reserva, se pone en marcha en 72 horas como máximo y su estado cambia entonces a <mono>delivered</mono>.
+@dev_idem Los pedidos y las renovaciones deben llevar la cabecera <mono>Idempotency-Key</mono> (1–64 letras, cifras o <mono>- _ . :</mono>). Usa un valor nuevo para cada pedido nuevo, como un UUID, y el mismo valor si lo repites tras un tiempo de espera agotado: recibes el primer resultado y nunca se cobra dos veces. El mismo valor con otra petición devuelve <mono>409 idempotency_conflict</mono>; sin la cabecera, recibes <mono>400 missing_idempotency_key</mono>.
+@dev_order_body Indica la configuración con <mono>sku</mono>, que encontrarás en <mono>GET /catalog</mono>, o envía por separado <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono> y <mono>storage_gb</mono>.
+@dev_f_sku Identificador de la configuración, de <mono>GET /catalog</mono>. En lugar de sku, puedes enviar model, chip, cpu_cores, gpu_cores, memory_gb y storage_gb.
+@dev_f_months Plazo: <mono>1</mono>, <mono>3</mono>, <mono>6</mono> o <mono>12</mono> meses. Cuanto más largo, más barato sale cada mes.
+@dev_f_ai Suscripciones de IA, opcional. Cada elemento lleva <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> o <mono>gemini</mono>), <mono>tier</mono> (plan, desde 1) y <mono>ban_protection</mono> (garantía contra bloqueos).
+@dev_f_pre Si aceptas una reserva cuando no hay stock. Por defecto es <mono>false</mono>: no se pide ni se cobra nada y recibes <mono>409 out_of_stock</mono>.
+@dev_errors Los errores llegan con el código HTTP correspondiente y un JSON: <mono>error</mono> es un código para que lo compruebe tu programa y <mono>message</mono> lo explica en inglés.
+@faq.12.q ¿Puedo poner en marcha máquinas automáticamente desde mi código?
+@faq.12.a Sí. Solicita acceso en la pestaña API de Mis equipos. Cuando te lo aprobemos y crees una clave, tu código podrá consultar configuraciones y stock, pedir y renovar con el saldo de tu cuenta y leer los datos de conexión. Tienes todos los detalles en la documentación de la API.
+
+# API docs for AI, stricter API (2026-12)
+@dev_ai_title Déjaselo a tu IA.
+@dev_ai_lead No hace falta saber programar. Dale a tu asistente de IA (ChatGPT, Claude, Gemini u otro) la guía completa de abajo, dile lo que quieres y podrá escribir una integración que funcione. La guía cubre todos los endpoints, todos los códigos de error y las reglas que debe seguir tu código, e incluye un programa en Python listo para usar.
+@dev_ai_guide Guía para IA (llms.txt)
+@dev_ai_spec Especificación de la API (OpenAPI)
+@dev_ai_prompt_label Un mensaje que puedes pegar en tu asistente de IA. Cambia lo que va entre paréntesis por lo que necesitas:
+@dev_ai_prompt Primero lee completa esta guía de la API de macyun: {api_base}/llms.txt<br>Después escribe un programa en Python que (por ejemplo: reciba un número de cliente al ejecutarlo, pida un Mac mini M4 por 1 mes e imprima la dirección IP y la contraseña SSH). Lee la clave de API de la variable de entorno MACYUN_KEY. Cumple todas las reglas de "Rules your code must follow". Prueba primero con "dry_run": true y enséñame el resultado antes de hacer el pedido de verdad.
+@dev_ai_note La guía está en inglés, que es como los asistentes de IA la leen con más precisión; tú puedes hablar con el tuyo en español. Pídele que pruebe primero con <mono>"dry_run": true</mono>: se comprueban el precio, el stock y el saldo, pero no se cobra nada ni se reserva ninguna máquina.
+@dev_err_400 Falta un parámetro, no es válido o no existe (un nombre de campo mal escrito es un error, nunca se ignora en silencio). <mono>fields</mono> en la respuesta indica cuál.
+@dev_f_ref Tu propio identificador, opcional: por ejemplo, tu número de cliente o de tarea. Luego encuentras el pedido con <mono>GET /orders?reference=…</mono>.
+@dev_f_dry Con <mono>true</mono> solo se comprueba, sin pedir: precio, stock, saldo y estado de la cuenta se revisan igual, pero no se cobra nada ni se reserva ninguna máquina.
+
+# API docs for AI, stricter API (2026-12)
+@dev_err_discount El código de descuento no sirve para este pedido: no existe, ha caducado, se ha agotado o no se cumplen sus condiciones. Haz el pedido sin él o usa otro.
+@dev_err_405 Esta ruta no admite ese método HTTP. Revisa la lista de endpoints de arriba.
+@dev_err_unpaid La cuenta tiene demasiados pedidos sin pagar en la web. Págalos o cancélalos allí y luego pide por la API.
+@dev_err_500 Algo ha fallado por nuestra parte. Repite la misma petición con la misma <mono>Idempotency-Key</mono> pasados unos segundos; no se cobra dos veces.
+
+# customer discounts (2026-12)
+@order.member_row Tu descuento de cliente
+@order.member_ai_row Tu descuento en suscripciones de IA
+
+# auto-renew (2026-12)
+@acct.autorenew_on Activar renovación automática
+@acct.autorenew_off Desactivar renovación automática
+@acct.autorenew_note La renovación automática está activada: 2 días antes del final renovamos 1 mes con tu saldo. Si no te alcanza, te avisamos por correo.
+
+# self-service, receipts, billing details, webhooks, bot check (2026-12-04)
+472 Olvídate de consultar una y otra vez: cuando un equipo se entrega, se renueva, está a punto de vencer o recibe una compensación por una caída, enviamos el evento en JSON a tu servidor, firmado. La documentación de la API explica el formato y cómo verificar la firma.
+473 Añadir un endpoint
+474 URL del webhook
+475 Eventos que se envían
+476 Datos de facturación
+477 Aparecen en los recibos que se emitan a partir de ahora; los ya emitidos no cambian. Abre un recibo en Pedidos para imprimirlo o guardarlo como PDF.
+478 Nombre (opcional)
+479 Empresa (opcional)
+480 NIF (opcional)
+481 Dirección (opcional)
+482 Guardar datos de facturación
+@acct.self_title Mantenimiento
+@acct.self_reboot Reiniciar
+@acct.self_reset Restablecer
+@acct.self_reset_close Cancelar
+@acct.self_idle Si el Mac se bloquea o no puedes conectarte, reinícialo tú mismo desde aquí.
+@acct.self_reboot_running Reiniciando. Podrás volver a conectarte en unos 2 minutos.
+@acct.self_reset_running Restableciendo. Tarda unos 10 minutos. Las contraseñas de conexión cambiarán y te avisaremos por correo cuando termine.
+@acct.self_done_reboot Reiniciado: {time}.
+@acct.self_done_reset Restablecido: {time}. Las contraseñas de conexión son nuevas.
+@acct.self_failed Lo que iniciaste a las {time} no terminó. Ya nos ha llegado el aviso y lo resolveremos.
+@acct.self_offline Ahora mismo no se puede acceder a este Mac y ya nos ha llegado el aviso. Cuando vuelva, el tiempo sin servicio se sumará a tu alquiler automáticamente.
+@acct.self_unavailable Este Mac todavía no permite reiniciar ni restablecer desde aquí. Si lo necesitas, abre un ticket.
+@acct.self_old El agente de gestión se está actualizando. Vuelve a intentarlo en unos minutos.
+@acct.reset_warn Al restablecer se elimina tu cuenta de usuario de este Mac con todos sus archivos y ajustes de apps, y se sustituye por una cuenta nueva. También cambian las contraseñas de inicio de sesión y de acceso remoto. No se puede deshacer: haz antes una copia de lo que necesites. macOS y las apps preinstaladas se mantienen.
+@acct.reset_erase Restablecer y borrar todo
+@acct.reboot_confirm ¿Reiniciar este Mac ahora? Se cerrará todo lo que esté en ejecución.
+@acct.comp_line {time}: sin conexión unos {minutes} minutos; hemos añadido {hours} horas a tu alquiler.
+@acct.comp_manual {time}: hemos añadido {hours} horas a tu alquiler.
+@acct.receipt Recibo
+@acct.bill_saved Guardado. Los nuevos recibos mostrarán estos datos.
+@acct.err_captcha_failed No se ha superado la verificación de seguridad. Vuelve a intentarlo.
+@acct.err_machine_offline Ahora mismo no se puede acceder a este Mac, así que no puede ejecutar la orden. Ya nos ha llegado el aviso.
+@acct.err_job_running El último reinicio o restablecimiento aún no ha terminado. Espera un momento.
+@acct.err_locked Este alquiler ha terminado. Renuévalo primero.
+@acct.err_inactive Este equipo no está activo.
+@acct.err_no_agent Este Mac no admite el autoservicio. Abre un ticket.
+@acct.err_agent_old El agente de gestión se está actualizando. Vuelve a intentarlo en unos minutos.
+@acct.err_webhook_https_only La URL del webhook debe empezar por https://.
+@acct.err_webhook_bad_url Esta URL no se puede usar como webhook.
+@acct.err_webhook_private_address La URL del webhook debe apuntar a una dirección pública, no a una privada o local.
+@acct.err_webhook_unresolvable Este nombre de host no se resuelve. Revisa la URL.
+@acct.err_webhook_limit Puedes tener hasta 5 endpoints. Elimina uno primero.
+@acct.wh_all Todos los eventos
+@acct.wh_all_sub Incluidos los que añadamos más adelante
+@acct.wh_add Añadir
+@acct.wh_test Enviar prueba
+@acct.wh_delete Eliminar
+@acct.wh_enable Volver a activar
+@acct.wh_last_ok Última entrega: {time}
+@acct.wh_never Aún no se ha entregado nada
+@acct.wh_fail Último error: {error}
+@acct.wh_off Desactivado: {why}
+@acct.wh_left Puedes añadir {n} más
+@acct.wh_test_sent Evento de prueba enviado. Llegará en unos segundos.
+@acct.wh_delete_confirm ¿Eliminar este endpoint? Ya no recibirá más eventos.
+@acct.wh_secret_title Secreto de firma
+@acct.wh_secret_note Es la única vez que se muestra completo: cópialo ahora. Úsalo para comprobar la cabecera Macyun-Signature de cada solicitud.
+@acct.ev_order_paid Pedido pagado
+@acct.ev_device_ready Equipo listo
+@acct.ev_device_renewed Alquiler renovado
+@acct.ev_device_expiring Vence pronto (7, 3 y 1 días antes)
+@acct.ev_device_expired Alquiler vencido
+@acct.ev_device_released Equipo retirado
+@acct.ev_device_compensated Compensación por caída
+@acct.ev_device_reset Restablecimiento completado
+@acct.ev_order_refunded Pedido reembolsado
+483 Reiniciar el Mac
+484 Restablecer: borra la cuenta de usuario con todos sus archivos y crea una nueva con contraseñas nuevas
+485 Tus endpoints de webhook
+486 Añade un endpoint de webhook; la respuesta incluye el secreto de firma (solo se muestra esta vez)
+487 Elimina un endpoint de webhook
+488 Envía un evento de prueba al endpoint
+489 Las últimas 50 entregas al endpoint
+490 Ahora no se puede reiniciar ni restablecer: el equipo no está activo, el alquiler ha terminado, el Mac no responde o no lo admite, o el anterior aún no ha terminado.
+491 Un restablecimiento sin {"confirm": "erase"}, o una URL de webhook que no se puede usar (debe ser una dirección https pública; 5 como máximo).

@@ -106,7 +106,7 @@
 95 Configurer ›
 96 Votre Mac mini en trois étapes.
 97 Configurez et payez en ligne
-98 Choisissez la puce, la mémoire, le stockage et la durée, puis réglez avec Alipay ou WeChat Pay.
+98 Choisissez la puce, la mémoire, le stockage et la durée, puis réglez avec Alipay ou en USDT, ou avec le solde de votre compte.
 101 Recevez vos identifiants
 103 Configurez votre Mac mini dès maintenant.
 104 À partir de {p1} par mois. Durée minimale : un mois.
@@ -384,7 +384,7 @@
 @faq.4.q Combien de temps après le paiement puis-je l’utiliser ?
 @faq.4.a Si la configuration est en stock, votre Mac est mis en service automatiquement dès réception du paiement : ses informations de connexion apparaissent aussitôt dans « Mes appareils » et nous vous prévenons par e-mail. Les configurations hors stock sont des précommandes, mises en service sous 72 heures.
 @faq.5.q Quels modes de paiement acceptez-vous ?
-@faq.5.a Alipay et WeChat Pay. La page de paiement affiche le montant de la commande ; après confirmation, scannez le QR code ou poursuivez dans l’app.
+@faq.5.a Alipay et la cryptomonnaie (USDT). Vous pouvez aussi recharger votre solde à l’avance et payer avec le solde du compte. Une fois le mode choisi, vous arrivez sur sa page de paiement : il suffit de suivre les étapes.
 @faq.6.q Comment les abonnements IA sont-ils activés ?
 @faq.6.a Vous choisissez la formule à la commande, et nous activons l’abonnement directement sur le Mac que vous louez ; vous suivez son avancement dans « Mes appareils ». L’abonnement est fourni par le service officiel concerné et soumis à ses conditions d’utilisation. Si vous avez pris la garantie contre la suspension et que le compte est suspendu pendant l’abonnement, nous le remplaçons gratuitement sous 48 heures par un compte de même formule. La garantie couvre uniquement l’utilisation normale pour programmer sur cette machine : la connexion depuis d’autres appareils, la distillation, le jailbreak et les autres usages interdits, ainsi que tout travail autre que la programmation, en sont exclus.
 @faq.7.q Que deviennent mes données à la fin de la location ?
@@ -556,8 +556,8 @@
 @apply.sent_short Envoyée
 @faq.10.q Comment utiliser un code promo ?
 @faq.10.a Saisissez-le dans le récapitulatif de la page de configuration, puis cliquez sur « Appliquer » pour voir le total remisé. Les codes promo s’appliquent uniquement à la location de la machine, pas aux abonnements IA ni à la garantie contre la suspension, et un seul code est accepté par commande.
-@faq.11.q Pourquoi payer en yuans ?
-@faq.11.a Nos prix sont affichés en dollars américains, mais le paiement passe par Alipay ou WeChat Pay, qui débitent en yuans chinois. Nous convertissons donc le montant au taux affiché sur la page de commande. Une fois la commande passée, le montant ne change plus.
+@faq.11.q Dans quelle devise paie-t-on ?
+@faq.11.a Nos prix sont affichés en dollars américains. Avec Alipay, vous payez en yuans au taux affiché sur la page de commande ; en USDT, vous réglez la contre-valeur en dollars ; le solde du compte est débité en dollars. Une fois la commande passée, le montant ne change plus.
 @acct.login_title Connexion.
 @acct.login_sub Gérez vos appareils et vos commandes.
 @acct.sign_in Se connecter
@@ -601,3 +601,302 @@
 @acct.sample_a1 Nous avons trouvé : une liaison en amont du datacenter était saturée ce matin, tout est rentré dans l’ordre. Pouvez-vous refaire un test ? Si c’est encore lent, répondez simplement à ce ticket.
 @acct.sample_q2 ChatGPT Pro me demande de vérifier mon compte à la connexion. Pouvez-vous vous en occuper ?
 @acct.sample_a2 Nous avons refait la vérification sur votre machine, tout fonctionne de nouveau. Nous fermons ce ticket pour l’instant ; répondez quand vous voulez en cas de besoin.
+
+# balance, crypto payments, API (2026-12)
+362 Documentation de l’API
+363 Développeurs
+364 L’API macyun.
+365 Consultez les configurations et le stock, commandez et renouvelez des Mac avec le solde de votre compte, et récupérez les informations de connexion, directement depuis votre code. Idéal pour les pipelines de CI, les mises en service en série et l’automatisation.
+366 Pour commencer.
+367 Étape 1
+368 Demander l’accès à l’API
+369 Connectez-vous et faites la demande dans l’onglet API de Mes appareils, en précisant l’usage prévu. Nous l’examinons et vous répondons par e-mail.
+370 Étape 2
+371 Créer une clé
+372 Une fois la demande acceptée, créez vos clés dans le même onglet. Les clés en lecture seule servent à consulter, les clés de commande à commander et renouveler.
+373 Étape 3
+374 Alimenter le solde
+375 Rechargez dans l’onglet Solde. Si vous êtes un client régulier, demandez-nous un découvert autorisé pour lancer les machines d’abord et payer ensuite.
+376 Étape 4
+377 Appeler l’API
+378 Votre code envoie la clé à chaque requête. Dès que la commande passe, une machine en stock est mise en service immédiatement.
+379 Authentification.
+380 Une clé ne s’affiche qu’une fois, à sa création. Nous n’en conservons qu’une empreinte : même notre support ne peut pas la voir.
+381 Les clés en lecture seule consultent le compte, les configurations, les commandes et les appareils, sans jamais voir les mots de passe des machines. Les clés de commande peuvent en plus commander, renouveler et lire les informations de connexion.
+382 Chaque clé peut être limitée à une liste d’adresses IP autorisées, pour que seuls vos serveurs l’utilisent.
+383 Si une clé fuite, révoquez-la tout de suite dans l’onglet API et créez-en une nouvelle.
+384 L’API n’accepte que des clés, jamais la session du navigateur. Appelez-la depuis vos serveurs et ne placez jamais une clé dans une page web ou une app mobile.
+385 Conventions.
+386 Sujet
+387 Détails
+388 URL de base
+389 Format
+390 Date et heure
+391 Pagination
+392 Limites de débit
+393 Paiement et découvert.
+394 Les commandes et renouvellements sont payés avec le solde du compte ; le débit et la mise en service se font en une seule étape.
+395 Un compte avec découvert autorisé peut passer sous zéro, jusqu’à moins le montant du découvert. Le montant dû doit être réglé avant la date indiquée dans votre compte.
+396 Sans stock, par défaut rien n’est commandé ni débité.\s
+397 Relances sans risque.
+398 Points d’accès.
+399 Méthode et chemin
+400 Usage prévu
+401 Clé
+402 Solde, découvert autorisé et état des impayés
+403 Lecture seule
+404 Configurations disponibles à la commande, avec prix mensuel, stock, remises de durée et abonnements IA
+405 Calcule le prix d’une configuration sans commander
+406 Commande et met en service une machine, débitée sur le solde
+407 Commande
+408 Liste des commandes
+409 Une commande et son appareil
+410 Liste des appareils, précommandes et appareils expirés compris
+411 Un appareil
+412 Renouvelle à partir de la date d’échéance actuelle
+413 Historique du solde : recharges, débits, remboursements et ajustements
+414 Commander.
+415 Commander un Mac mini
+416 S’il est en stock, il est mis en service aussitôt et la réponse contient déjà les informations de connexion :
+417 Depuis Python
+418 Champs de la requête
+419 Champ
+420 Code de réduction, facultatif. Comme sur le site, il ne s’applique qu’à la location de la machine.
+421 Une note pour nous, facultative, jusqu’à 1 000 caractères.
+422 Erreurs.
+423 Code d’erreur
+424 Signification
+426 Aucune clé envoyée, ou la clé n’existe pas ou a été révoquée.
+427 Le solde et le crédit disponible ne suffisent pas. Rien n’a été débité.
+428 L’impayé a dépassé son échéance. Commandes et renouvellements sont bloqués jusqu’au règlement.
+429 Une clé en lecture seule ne peut ni commander ni renouveler.
+430 Votre IP n’est pas dans la liste autorisée, ou l’accès API du compte n’est pas validé ou est suspendu.
+431 La commande ou l’appareil n’existe pas ou n’appartient pas à votre compte.
+432 Pas de stock ; la même clé d’idempotence a servi pour une autre requête ; ou l’appareil ne peut pas être renouvelé.
+433 Trop de requêtes. Attendez le délai indiqué par l’en-tête Retry-After, puis réessayez.
+434 Solde du compte
+435 Découvert autorisé
+436 Disponible
+437 Recharger.
+438 Une fois la recharge reçue, choisissez « Solde du compte » au moment de commander ou de renouveler : le montant est débité aussitôt, sans paiement à faire à chaque fois. Le solde est tenu en dollars américains.
+439 Montant
+440 Autre montant (USD)
+441 Mode de paiement
+442 Historique du solde
+443 Aucun mouvement pour l’instant.
+444 Libellé
+445 Solde
+446 Mettre des machines en service avec l’API.
+447 Pour les équipes qui lancent des Mac en série ou automatiquement : votre code peut consulter configurations et stock, commander et renouveler avec le solde du compte, et lire les informations de connexion. L’accès à l’API se demande à part ; une fois la demande acceptée, vous pouvez créer des clés.
+448 Lire la documentation de l’API ›
+449 Demander l’accès à l’API.
+450 Société ou équipe (facultatif)
+451 Site web (facultatif)
+452 Machines par mois (estimation)
+453 Contact (facultatif)
+454 Demande reçue.
+455 Nous l’examinons au plus vite et vous envoyons la réponse par e-mail. En attendant, découvrez la documentation de l’API.
+456 Nous n’acceptons pas de nouvelles demandes d’accès API pour le moment.
+457 Si vous avez besoin de machines en série, ouvrez un ticket pour nous le dire.
+458 L’accès à l’API est suspendu.
+459 Aucune de vos clés ne fonctionne pour le moment. Pour toute question, ouvrez un ticket.
+460 Votre code envoie une clé dans l’en-tête de la requête pour appeler l’API. Les clés en lecture seule ne font que consulter ; les clés de commande peuvent commander, renouveler et lire les informations de connexion des machines : ne les confiez qu’à du code de confiance.
+461 Documentation de l’API ›
+462 Votre nouvelle clé est prête.
+463 C’est la seule fois que la clé complète s’affiche. Copiez-la maintenant et conservez-la en lieu sûr.
+464 Aucune clé pour l’instant.
+465 Nom
+466 Droits
+467 IP autorisées (facultatif)
+468 Une adresse IP ou une plage par ligne, par exemple 203.0.113.10 ou 203.0.113.0/24. Laissez vide pour ne pas limiter.
+469 Une clé de commande peut dépenser votre solde : confirmez votre mot de passe pour la créer.
+470 Par exemple : notre CI lance 3 Mac mini par jour pour compiler des apps iOS, puis les renouvelle ou les laisse expirer
+471 Par exemple : serveur de CI
+@order.pay_usdt Cryptomonnaie
+@order.pay_usdt_sub Payez en USDT sur le réseau de votre choix
+@order.pay_balance Solde du compte
+@order.pay_balance_sub {n} disponibles
+@order.pay_usdt_line Réglez {usd} en USDT
+@order.pay_balance_line {usd} débités du solde de votre compte
+@pay.usdt_line En USDT, pour le montant en dollars
+@pay.balance_line Débité du solde du compte
+@acct.tab_balance Solde
+@acct.tab_api API
+@acct.w_note_plain Choisissez « Solde du compte » au moment de commander ou de renouveler : le montant est débité d’ici.
+@acct.w_note_credit Si votre solde ne suffit pas, vous pouvez lancer des machines grâce à votre découvert autorisé. Le montant dû doit être réglé sous {days} jours.
+@acct.w_debt Vous devez {amount}. Merci de recharger avant le {date}.
+@acct.w_overdue Les {amount} que vous devez étaient à régler le {date}. Tant qu’ils ne sont pas réglés, vous ne pouvez ni lancer ni renouveler de machines ; celles que vous utilisez continuent de fonctionner.
+@acct.w_topup Passer au paiement
+@acct.w_topup_go Payer {amount}
+@acct.w_note_alipay Alipay débite en yuans au taux de 1 $ US = {rate} ¥.
+@acct.w_note_usdt Vous réglez en USDT le montant en dollars. Le réseau se choisit sur la page de paiement.
+@acct.w_custom Autre montant
+@acct.w_paid Votre recharge est arrivée et votre solde est à jour.
+@acct.w_waiting Paiement en cours de confirmation. Le solde se mettra à jour tout seul à réception, vous pouvez quitter cette page.
+@acct.w_dev Simuler le paiement (développement)
+@acct.k_topup Recharge
+@acct.k_charge Débit
+@acct.k_refund Remboursement
+@acct.k_adjust Ajustement
+@acct.t_order Commande {no}
+@acct.more Afficher les mouvements précédents
+@acct.sample_adjust Geste commercial après une panne réseau
+@acct.sample_key Serveur de CI
+@acct.api_apply Envoyer la demande
+@acct.api_rejected Votre dernière demande n’a pas été acceptée. Vous pouvez la renouveler en donnant plus de détails.
+@acct.api_review_note Le mot de notre équipe : {note}
+@acct.vol_0 1 à 5 machines
+@acct.vol_1 6 à 20 machines
+@acct.vol_2 21 à 100 machines
+@acct.vol_3 Plus de 100
+@acct.scope_read Lecture seule
+@acct.scope_read_sub Consulte le compte, les configurations, les commandes et les appareils, sans les mots de passe
+@acct.scope_trade Commande
+@acct.scope_trade_sub Peut aussi commander, renouveler et lire les informations de connexion
+@acct.key_meta Créée le {created} · {used}
+@acct.key_used dernière utilisation le {time} depuis {ip}
+@acct.key_unused jamais utilisée
+@acct.key_ips IP autorisées : {ips}
+@acct.key_any_ip Toutes les IP
+@acct.key_create Créer la clé
+@acct.key_revoke Révoquer
+@acct.key_revoke_confirm Les programmes qui utilisent cette clé cesseront de fonctionner immédiatement. La révoquer ?
+@acct.key_done Je l’ai enregistrée
+@acct.keys_left Encore {n} possibles
+@acct.err_bad_amount Saisissez un montant entier entre 10 et 10 000 dollars.
+@acct.err_insufficient_funds Votre solde et votre crédit disponible ne couvrent pas cette commande. Rechargez ou choisissez un autre mode de paiement.
+@acct.err_account_overdue Votre impayé a dépassé son échéance. Rechargez pour pouvoir à nouveau lancer ou renouveler des machines.
+@acct.err_use_case_short Précisez un peu plus l’usage prévu (20 caractères au moins).
+@acct.err_already_applied Vous avez déjà envoyé une demande. Nous vous répondrons par e-mail.
+@acct.err_api_closed Nous n’acceptons pas de nouvelles demandes d’accès API pour le moment.
+@acct.err_api_suspended L’accès API de votre compte est suspendu. Contactez l’assistance.
+@acct.err_api_not_approved L’accès à l’API n’est pas encore validé.
+@acct.err_too_many_keys Vous avez atteint le nombre maximal de clés. Révoquez-en une que vous n’utilisez plus.
+@acct.err_key_name Donnez un nom à la clé.
+@acct.err_bad_ip La liste d’IP contient une adresse illisible. Vérifiez le format.
+@meta.developers.title API : commandez et renouvelez vos Mac depuis votre code – macyun
+@meta.developers.desc Avec l’API macyun, votre code consulte configurations et stock de Mac mini et Mac Studio, commande et renouvelle avec votre solde et lit les accès.
+@dev_auth Envoyez la clé dans l’en-tête <mono>Authorization</mono> de chaque requête, sous la forme <mono>Bearer votre-clé</mono> :
+@dev_base Tous les points d’accès se trouvent sous <mono>{api_base}</mono>, en HTTPS uniquement.
+@dev_json Requêtes et réponses sont en JSON, encodé en UTF-8. Avec un corps de requête, ajoutez <mono>Content-Type: application/json</mono>.
+@dev_money Les montants sont en dollars américains, en centimes entiers : <mono>9990</mono> correspond à 99,90 $ US.
+@dev_time Les dates sont au format ISO 8601 avec fuseau horaire, par exemple <mono>2026-12-03T08:14:05+00:00</mono>.
+@dev_page Les listes sont triées de la plus récente à la plus ancienne. <mono>limit</mono> fixe la taille de page (1 à 100, 20 par défaut). Quand <mono>has_more</mono> vaut true, passez l’identifiant du dernier élément dans <mono>starting_after</mono> pour obtenir la page suivante.
+@dev_rate Chaque clé peut envoyer jusqu’à 120 requêtes par minute, et chaque compte jusqu’à 30 commandes et renouvellements par minute. Au-delà, vous recevez <mono>429</mono> ; attendez le délai indiqué par l’en-tête <mono>Retry-After</mono>, puis réessayez.
+@dev_funds Si le solde et le crédit disponible ne suffisent pas, vous recevez <mono>402 insufficient_funds</mono> : rien n’est débité et aucune commande n’est créée.
+@dev_overdue Une fois l’échéance d’un impayé dépassée, commandes et renouvellements renvoient <mono>402 account_overdue</mono> jusqu’à votre recharge. Les machines déjà en service ne sont pas concernées.
+@dev_preorder Si vous pouvez attendre le réapprovisionnement, envoyez <mono>"allow_preorder": true</mono> : la commande est débitée et passe en précommande, mise en service sous 72 heures, puis son statut devient <mono>delivered</mono>.
+@dev_idem Les commandes et renouvellements doivent porter un en-tête <mono>Idempotency-Key</mono> (1 à 64 lettres, chiffres ou <mono>- _ . :</mono>). Utilisez une nouvelle valeur pour chaque nouvelle commande, un UUID par exemple, et la même valeur pour un nouvel essai après une expiration réseau : vous obtenez le premier résultat et n’êtes jamais débité deux fois. La même valeur avec une autre requête renvoie <mono>409 idempotency_conflict</mono> ; sans l’en-tête, vous recevez <mono>400 missing_idempotency_key</mono>.
+@dev_order_body Indiquez la configuration avec <mono>sku</mono>, disponible dans <mono>GET /catalog</mono>, ou envoyez séparément <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono> et <mono>storage_gb</mono>.
+@dev_f_sku Identifiant de configuration, issu de <mono>GET /catalog</mono>. À la place de sku, vous pouvez envoyer model, chip, cpu_cores, gpu_cores, memory_gb et storage_gb.
+@dev_f_months Durée : <mono>1</mono>, <mono>3</mono>, <mono>6</mono> ou <mono>12</mono> mois. Plus elle est longue, moins chaque mois coûte cher.
+@dev_f_ai Abonnements IA, facultatif. Chaque élément comporte <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> ou <mono>gemini</mono>), <mono>tier</mono> (formule, à partir de 1) et <mono>ban_protection</mono> (garantie contre la suspension).
+@dev_f_pre Accepter ou non une précommande s’il n’y a pas de stock. Par défaut <mono>false</mono> : rien n’est commandé ni débité, et vous recevez <mono>409 out_of_stock</mono>.
+@dev_errors Les erreurs arrivent avec le code HTTP correspondant et un corps JSON : <mono>error</mono> est un code que votre programme peut tester, <mono>message</mono> l’explique en anglais.
+@faq.12.q Mon code peut-il mettre des machines en service automatiquement ?
+@faq.12.a Oui. Demandez l’accès dans l’onglet API de Mes appareils. Une fois la demande acceptée et une clé créée, votre code peut consulter configurations et stock, commander et renouveler avec le solde du compte et lire les informations de connexion. Tous les détails sont dans la documentation de l’API.
+
+# API docs for AI, stricter API (2026-12)
+@dev_ai_title Confiez-la à votre IA.
+@dev_ai_lead Pas besoin de savoir programmer. Donnez le guide complet ci-dessous à votre assistant IA (ChatGPT, Claude, Gemini ou un autre), dites-lui ce que vous voulez, et il pourra écrire une intégration qui fonctionne. Le guide décrit chaque point d’accès, chaque code d’erreur et les règles que votre code doit suivre, et contient un programme Python prêt à l’emploi.
+@dev_ai_guide Guide pour l’IA (llms.txt)
+@dev_ai_spec Spécification de l’API (OpenAPI)
+@dev_ai_prompt_label Un message à coller dans votre assistant IA. Remplacez le passage entre parenthèses par ce dont vous avez besoin :
+@dev_ai_prompt Lis d’abord en entier ce guide de l’API macyun : {api_base}/llms.txt<br>Puis écris un programme Python qui (par exemple : reçoit un numéro de client au lancement, commande un Mac mini M4 pour 1 mois et affiche l’adresse IP et le mot de passe SSH). Lis la clé API dans la variable d’environnement MACYUN_KEY. Respecte toutes les règles de « Rules your code must follow ». Teste d’abord avec "dry_run": true et montre-moi le résultat avant de commander pour de vrai.
+@dev_ai_note Le guide est en anglais, la langue que les assistants IA lisent le plus fidèlement ; vous pouvez échanger avec le vôtre en français. Demandez-lui de tester d’abord avec <mono>"dry_run": true</mono> : le prix, le stock et le solde sont vérifiés, mais rien n’est débité et aucune machine n’est réservée.
+@dev_err_400 Un paramètre est manquant, invalide ou inconnu (un nom de champ mal orthographié est une erreur, jamais ignorée en silence). <mono>fields</mono> dans la réponse indique lequel.
+@dev_f_ref Votre propre identifiant, facultatif : votre numéro de client ou de tâche, par exemple. Retrouvez ensuite la commande avec <mono>GET /orders?reference=…</mono>.
+@dev_f_dry Avec <mono>true</mono>, tout est vérifié sans commander : prix, stock, solde et situation du compte, mais rien n’est débité et aucune machine n’est réservée.
+
+# API docs for AI, stricter API (2026-12)
+@dev_err_discount Le code promo ne s’applique pas à cette commande : il n’existe pas, a expiré, est épuisé ou ses conditions ne sont pas remplies. Commandez sans lui ou utilisez-en un autre.
+@dev_err_405 Ce chemin n’accepte pas cette méthode HTTP. Consultez la liste des points d’accès ci-dessus.
+@dev_err_unpaid Le compte a trop de commandes impayées sur le site. Réglez-les ou annulez-les sur le site, puis commandez via l’API.
+@dev_err_500 Un problème est survenu de notre côté. Renvoyez la même requête avec la même <mono>Idempotency-Key</mono> après quelques secondes ; vous ne serez pas débité deux fois.
+
+# customer discounts (2026-12)
+@order.member_row Votre remise client
+@order.member_ai_row Votre remise sur les abonnements IA
+
+# auto-renew (2026-12)
+@acct.autorenew_on Activer le renouvellement automatique
+@acct.autorenew_off Désactiver le renouvellement automatique
+@acct.autorenew_note Le renouvellement automatique est activé : 2 jours avant la fin, nous renouvelons 1 mois avec votre solde. S’il ne suffit pas, nous vous prévenons par e-mail.
+
+# self-service, receipts, billing details, webhooks, bot check (2026-12-04)
+472 Plus besoin d’interroger l’API en boucle : quand une machine est livrée, renouvelée, arrive à échéance ou fait l’objet d’une compensation après une panne, nous envoyons l’événement en JSON signé à votre serveur. La documentation de l’API décrit le format et la vérification de la signature.
+473 Ajouter un endpoint
+474 URL du webhook
+475 Événements envoyés
+476 Coordonnées de facturation
+477 Elles figureront sur les reçus émis à partir de maintenant ; les reçus déjà émis ne changent pas. Ouvrez un reçu dans Commandes pour l’imprimer ou l’enregistrer en PDF.
+478 Nom (facultatif)
+479 Société (facultatif)
+480 N° de TVA (facultatif)
+481 Adresse (facultatif)
+482 Enregistrer
+@acct.self_title Maintenance
+@acct.self_reboot Redémarrer
+@acct.self_reset Réinitialiser
+@acct.self_reset_close Annuler
+@acct.self_idle Si le Mac se fige ou si vous ne parvenez plus à vous connecter, redémarrez-le vous-même ici.
+@acct.self_reboot_running Redémarrage en cours. Vous pourrez vous reconnecter dans 2 minutes environ.
+@acct.self_reset_running Réinitialisation en cours, environ 10 minutes. Les mots de passe de connexion vont changer ; nous vous préviendrons par e-mail une fois terminé.
+@acct.self_done_reboot Redémarré le {time}.
+@acct.self_done_reset Réinitialisé le {time}. Les mots de passe de connexion sont nouveaux.
+@acct.self_failed L’opération lancée le {time} n’a pas abouti. Nous avons été prévenus et nous nous en occupons.
+@acct.self_offline Ce Mac est injoignable pour le moment et nous avons été prévenus. Dès son retour, la durée d’interruption sera ajoutée automatiquement à votre location.
+@acct.self_unavailable Le redémarrage et la réinitialisation en libre-service ne sont pas encore disponibles sur ce Mac. Ouvrez un ticket si besoin.
+@acct.self_old L’agent de gestion est en cours de mise à jour. Réessayez dans quelques minutes.
+@acct.reset_warn La réinitialisation supprime votre compte utilisateur sur ce Mac, avec tous ses fichiers et réglages d’apps, et le remplace par un compte entièrement neuf. Les mots de passe de connexion et d’accès à distance changent aussi. C’est irréversible : sauvegardez d’abord ce dont vous avez besoin. macOS et les apps préinstallées sont conservés.
+@acct.reset_erase Tout effacer et réinitialiser
+@acct.reboot_confirm Redémarrer ce Mac maintenant ? Tout ce qui est en cours sera fermé.
+@acct.comp_line {time} : hors ligne environ {minutes} minutes ; {hours} heures ajoutées à votre location.
+@acct.comp_manual {time} : {hours} heures ajoutées à votre location.
+@acct.receipt Reçu
+@acct.bill_saved Enregistré. Les prochains reçus afficheront ces coordonnées.
+@acct.err_captcha_failed La vérification de sécurité a échoué. Veuillez réessayer.
+@acct.err_machine_offline Ce Mac est injoignable pour le moment et ne peut pas exécuter la commande. Nous avons été prévenus.
+@acct.err_job_running Le dernier redémarrage ou la dernière réinitialisation n’est pas encore terminé. Patientez un instant.
+@acct.err_locked Cette location est terminée. Renouvelez-la d’abord.
+@acct.err_inactive Cet appareil n’est pas actif.
+@acct.err_no_agent Ce Mac ne propose pas le libre-service. Ouvrez un ticket.
+@acct.err_agent_old L’agent de gestion est en cours de mise à jour. Réessayez dans quelques minutes.
+@acct.err_webhook_https_only L’URL du webhook doit commencer par https://.
+@acct.err_webhook_bad_url Cette URL ne peut pas servir de webhook.
+@acct.err_webhook_private_address L’URL du webhook doit pointer vers une adresse publique, pas une adresse privée ou locale.
+@acct.err_webhook_unresolvable Ce nom d’hôte ne se résout pas. Vérifiez l’URL.
+@acct.err_webhook_limit Vous pouvez avoir jusqu’à 5 endpoints. Supprimez-en un d’abord.
+@acct.wh_all Tous les événements
+@acct.wh_all_sub Y compris ceux ajoutés plus tard
+@acct.wh_add Ajouter
+@acct.wh_test Envoyer un test
+@acct.wh_delete Supprimer
+@acct.wh_enable Réactiver
+@acct.wh_last_ok Dernière livraison : {time}
+@acct.wh_never Rien de livré pour l’instant
+@acct.wh_fail Dernière erreur : {error}
+@acct.wh_off Désactivé : {why}
+@acct.wh_left Encore {n} possible(s)
+@acct.wh_test_sent Événement de test envoyé. Il arrive d’ici quelques secondes.
+@acct.wh_delete_confirm Supprimer cet endpoint ? Il ne recevra plus d’événements.
+@acct.wh_secret_title Secret de signature
+@acct.wh_secret_note C’est la seule fois où il s’affiche en entier : copiez-le maintenant. Il sert à vérifier l’en-tête Macyun-Signature de chaque requête.
+@acct.ev_order_paid Commande payée
+@acct.ev_device_ready Machine prête
+@acct.ev_device_renewed Location renouvelée
+@acct.ev_device_expiring Échéance proche (7, 3 et 1 jour avant)
+@acct.ev_device_expired Location terminée
+@acct.ev_device_released Machine reprise
+@acct.ev_device_compensated Compensation de panne
+@acct.ev_device_reset Réinitialisation terminée
+@acct.ev_order_refunded Commande remboursée
+483 Redémarrer le Mac
+484 Réinitialiser : supprime le compte utilisateur et tous ses fichiers, puis crée un nouveau compte avec de nouveaux mots de passe
+485 Vos endpoints de webhook
+486 Ajoute un endpoint de webhook ; la réponse contient le secret de signature (affiché une seule fois)
+487 Supprime un endpoint de webhook
+488 Envoie un événement de test à l’endpoint
+489 Les 50 dernières livraisons vers l’endpoint
+490 Redémarrage ou réinitialisation impossible pour l’instant : l’appareil n’est pas actif, la location est terminée, le Mac est injoignable ou non compatible, ou l’opération précédente n’est pas finie.
+491 Une réinitialisation sans {"confirm": "erase"}, ou une URL de webhook inutilisable (adresse https publique obligatoire ; 5 au maximum).

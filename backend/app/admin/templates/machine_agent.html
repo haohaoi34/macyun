@@ -1,0 +1,154 @@
+{# Monitoring, remote jobs and revenue of one machine; included by machine.html. #}
+{% from "macros.html" import pill, otp %}
+{% set mt = m.metrics or {} %}{% set tl = m.tools or {} %}
+{% macro job_button(kind, label, style='ghost', confirm='') %}
+<form class="inline" method="post" action="/admin/machines/{{ m.id }}/job"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="kind" value="{{ kind }}">
+  {% if kind not in ('refresh', 'probe') %}{{ otp(me, verified) }}{% endif %}
+  <button class="btn {{ style }} small" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
+{% macro toolstate(state) %}{% if state == 'running' %}<span class="good">运行中</span>{% elif state == 'installed' %}<span class="warn">已安装，未运行</span>{% elif state == 'on' %}<span class="good">已开启</span>{% elif state == 'off' %}<span class="warn">未开启</span>{% elif state == 'missing' %}<span class="bad">未安装</span>{% else %}<span class="sub">—</span>{% endif %}{% endmacro %}
+
+<div class="card" id="agent">
+  <div class="top" style="margin-bottom: 12px">
+    <h2 style="margin: 0">运行状态</h2>
+    {% if m.agent_token %}<div>{% if online %}<span class="pill green">在线 · {{ m.agent_seen_at|ago }}</span>{% else %}<span class="pill red">离线 · {{ m.agent_seen_at|ago }}联系</span>{% endif %}</div>{% endif %}
+  </div>
+  {% if m.agent_token %}
+  {% if m.alerts and (m.alerts.offline or m.alerts.alock or m.alerts.disk) %}
+  <div class="flash err">{% if m.alerts.offline %}离线开始于 {{ m.alerts.offline[:16].replace('T', ' ') }}（UTC）。{% endif %}{% if m.alerts.alock %}激活锁已开启，退租前必须让客户关闭「查找」。{% endif %}{% if m.alerts.disk %}磁盘快满了。{% endif %}</div>
+  {% endif %}
+  <div class="two">
+    <dl class="kv">
+      <dt>代理版本</dt><dd>{{ m.agent_version or '—' }}{% if m.agent_version and m.agent_version != version %} <span class="warn">（最新 {{ version }}）</span>{% endif %}</dd>
+      <dt>序列号 / 型号</dt><dd class="mono">{{ m.serial or '—' }} · {{ m.hw_model or '—' }}</dd>
+      <dt>系统</dt><dd>macOS {{ m.os_version or '—' }} · 主机名 {{ m.hostname or '—' }}</dd>
+      <dt>网络</dt><dd class="mono">局域网 {{ m.lan_ip or '—' }} · 出口 {{ m.agent_ip or '—' }}</dd>
+      <dt>屏幕登录</dt><dd>{{ m.console_user or '没有人登录（停在登录界面）' }}{% if m.ssh_user and m.console_user and m.console_user != m.ssh_user %} <span class="warn">（不是客户账户 {{ m.ssh_user }}）</span>{% endif %}</dd>
+      <dt>运行时长</dt><dd>{{ mt.uptime|uptime }} · 负载 {{ mt.load or '—' }}</dd>
+      <dt>客户远程</dt><dd>{% if m.access == 'open' %}<span class="good">开放</span>{% elif m.access == 'locked' %}<span class="bad">已锁定</span>{% else %}<span class="sub">还没配置</span>{% endif %}
+        {% if tl.resume %}<div class="warn" style="font-size: 13px">{{ tl.resume }}</div>{% endif %}</dd>
+      <dt>UU 远程</dt><dd>{{ toolstate(tl.uu) }}{% if tl.uu_cli %} <span class="sub mono" style="font-size: 12px">{{ tl.uu_cli }}</span>{% endif %}</dd>
+      <dt>向日葵</dt><dd>{{ toolstate(tl.sunlogin) }}</dd>
+      <dt>SSH</dt><dd>{{ toolstate(tl.ssh) }}</dd>
+      <dt>激活锁</dt><dd>{% if m.activation_lock %}<span class="bad">已开启</span>{% elif m.activation_lock is none %}<span class="sub">未知</span>{% else %}<span class="good">关闭</span>{% endif %}</dd>
+      <dt>上次初始化</dt><dd>{{ m.provisioned_at|dt }}</dd>
+    </dl>
+    <div>
+      <h3>操作</h3>
+      <div class="actions" style="margin-bottom: 10px">
+        {{ job_button('refresh', '刷新状态') }}
+        {{ job_button('reboot', '重启', confirm='重启这台 Mac？客户正在进行的工作会中断。' if dev and dev.status == 'active' else '') }}
+        {{ job_button('rotate', '更换连接密码', confirm='生成新的 UU 连接密码和客户账户密码？客户需要用新密码连接（页面会自动更新）。') }}
+        {{ job_button('remote', '重新配置远程') }}
+      </div>
+      <div class="actions" style="margin-bottom: 10px">
+        {{ job_button('lock', '锁定远程', confirm='关闭客户的远程访问？' + (' 这台机器正租给 ' + dev.user.email + '，到期时间还没到。' if dev and dev.status == 'active' else '')) }}
+        {{ job_button('unlock', '解锁远程') }}
+        {{ job_button('probe', '诊断') }}
+        {{ job_button('update', '更新代理') }}
+      </div>
+      <div class="actions" style="margin-bottom: 10px">
+        {{ job_button('setup', '重新初始化', 'danger', '重新安装软件、重建客户账户并更换所有连接信息？出租中的机器请勿使用。') }}
+        {{ job_button('reset', '重置客户环境', 'danger', '删除客户账户和里面的全部文件，重建一个全新的账户并更换所有密码？' + (' 这台机器正租给 ' + dev.user.email + '，客户的数据会全部丢失（完成后会邮件通知客户）。' if dev and dev.status == 'active' else '')) }}
+        {{ job_button('shutdown', '关机', 'danger', '真的关机？关机后无法远程开机，只能到现场按电源键。') }}
+      </div>
+      <p class="sub" style="font-size: 12px">任务在代理下一次联系时执行（{{ '约半分钟内' }}）。「诊断」会收集软件路径、UU 命令行输出等信息，第一次测试时很有用。</p>
+      <form method="post" action="/admin/machines/{{ m.id }}/agent" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="clear_alerts">
+        <button class="btn ghost small" type="submit">清除告警</button></form>
+      <form method="post" action="/admin/machines/{{ m.id }}/agent" class="inline" data-confirm="解除后这台 Mac 上的代理将被拒绝，需要重新运行安装命令。继续？">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="unbind">
+        {{ otp(me, verified) }}
+        <button class="btn danger small" type="submit">解除代理绑定</button></form>
+    </div>
+  </div>
+  {% else %}
+  <p class="sub" style="margin-top: 0">这台机器没有安装代理，连接信息需要手动维护，也看不到资源监控。</p>
+  {% if install_cmd %}
+  <p class="sub">在这台 Mac 上用管理员账户打开「终端」，运行：</p>
+  <code class="cmd">{{ install_cmd }}</code>
+  <p class="sub">如果上面「序列号」填的是这台 Mac 的序列号，装好后会直接接入这条记录。</p>
+  {% else %}<p class="sub">先到 <a href="/admin/fleet/settings">代理设置</a> 生成安装命令。</p>{% endif %}
+  {% endif %}
+</div>
+
+{% if m.agent_token %}
+<div class="card">
+  <div class="top" style="margin-bottom: 8px">
+    <h2 style="margin: 0">资源监控</h2>
+    <div class="tabs" style="margin: 0">{% for k, label in [('6h', '6 小时'), ('24h', '24 小时'), ('7d', '7 天')] %}<a href="/admin/machines/{{ m.id }}?range={{ k }}#monitor" class="{{ 'on' if range == k }}">{{ label }}</a>{% endfor %}</div>
+  </div>
+  <div class="grid" id="monitor" style="margin-bottom: 12px">
+    <div class="stat"><span class="sub">CPU</span><b>{{ mt.cpu|pctf }}</b><span class="sub">{{ m.cpu }} 核</span></div>
+    <div class="stat"><span class="sub">内存</span><b>{{ mt.mem|pctf }}</b><span class="sub">{{ mt.mem_used|nbytes }} / {{ mt.mem_total|nbytes }}</span></div>
+    <div class="stat"><span class="sub">GPU</span><b>{{ mt.gpu|pctf }}</b><span class="sub">{{ m.gpu }} 核</span></div>
+    <div class="stat"><span class="sub">磁盘</span><b>{{ mt.disk|pctf }}</b><span class="sub">剩余 {{ ((mt.disk_total or 0) - (mt.disk_used or 0))|nbytes }}</span></div>
+    <div class="stat"><span class="sub">网络</span><b style="font-size: 18px">↓ {{ mt.rx_bps|rate }}</b><span class="sub">↑ {{ mt.tx_bps|rate }}</span></div>
+  </div>
+  <h3>CPU、内存、GPU</h3>
+  <div class="legend"><span><i style="background: #0071e3"></i>CPU</span><span><i style="background: #b25000"></i>内存</span><span><i style="background: #1f8a3b"></i>GPU</span></div>
+  {{ usage_chart }}
+  <h3 style="margin-top: 16px">网络</h3>
+  <div class="legend"><span><i style="background: #0071e3"></i>下行</span><span><i style="background: #b25000"></i>上行</span></div>
+  {{ net_chart }}
+  <h3 style="margin-top: 16px">磁盘</h3>
+  {{ disk_chart }}
+  <p class="sub" style="margin-bottom: 0; font-size: 12px">每分钟记录一次，保留 8 天。这段时间共 {{ samples }} 个点；断线的时段曲线会断开。</p>
+</div>
+
+<div class="card">
+  <h2>任务记录</h2>
+  {% if jobs %}
+  <div class="scroll"><table class="dense">
+    <tr><th>时间</th><th>操作</th><th>原因</th><th>状态</th><th>结果</th><th>操作人</th><th></th></tr>
+    {% for j in jobs %}
+    <tr>
+      <td class="nw">{{ j.created_at|dt('%m-%d %H:%M') }}{% if j.done_at %}<div class="sub">完成 {{ j.done_at|dt('%H:%M:%S') }}</div>{% endif %}</td>
+      <td class="nw">{{ JOB_KINDS.get(j.kind, j.kind) }}</td>
+      <td class="nw sub">{{ REASONS.get(j.reason, j.reason or '') }}</td>
+      <td>{{ pill(JOB_STATUS, j.status) }}</td>
+      <td>{{ j.message or '' }}
+        {% if j.result and j.result.changed %}<div class="sub" style="font-size: 12px">已更新：{{ j.result.changed|join('、') }}</div>{% endif %}
+        {% if j.result and (j.result.probe or j.result.uu_raw or j.result.detail or j.result.sunlogin_raw) %}
+        <details><summary class="sub">查看输出</summary>
+          {% if j.result.detail %}<pre class="out">{{ j.result.detail }}</pre>{% endif %}
+          {% if j.result.uu_raw %}<pre class="out">UU 命令行：{{ j.result.uu_raw }}</pre>{% endif %}
+          {% if j.result.sunlogin_raw %}<pre class="out">向日葵：{{ j.result.sunlogin_raw }}</pre>{% endif %}
+          {% if j.result.probe %}<pre class="out">{{ j.result.probe }}</pre>{% endif %}
+        </details>{% endif %}
+      </td>
+      <td class="sub nw">{{ j.actor.email if j.actor else '系统' }}</td>
+      <td>{% if j.status in ('queued', 'sent') %}
+        <form method="post" action="/admin/machines/{{ m.id }}/agent" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="action" value="cancel"><input type="hidden" name="job" value="{{ j.id }}">
+          <button class="btn ghost small" type="submit">取消</button></form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有任务。</div>{% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>收益</h2>
+  <div class="grid" style="margin-bottom: 12px">
+    <div class="stat"><span class="sub">累计收款</span><b>{{ rev.total|usd }}</b><span class="sub">{{ rev.orders }} 笔已付款订单</span></div>
+    <div class="stat"><span class="sub">其中机器租金</span><b>{{ rev.rent|usd }}</b><span class="sub">AI 订阅 {{ (rev.total - rev.rent)|usd }}</span></div>
+    <div class="stat"><span class="sub">本月</span><b>{{ rev.month|usd }}</b></div>
+    <div class="stat"><span class="sub">平均每月租金</span><b>{{ rev.per_month|int|usd if rev.per_month else '—' }}</b><span class="sub">已上架 {{ '%.1f'|format(rev.months) }} 个月</span></div>
+    <div class="stat"><span class="sub">回本</span><b>{% if rev.payback is not none %}<span class="{{ 'good' if rev.payback >= 100 }}">{{ '%.0f'|format(rev.payback) }}%</span>{% else %}—{% endif %}</b>
+      <span class="sub">{% if m.cost_cny %}成本 {{ m.cost_cny|cny }}{% else %}在下方填写采购成本{% endif %}</span></div>
+  </div>
+  {% if m_orders %}
+  <div class="scroll"><table class="dense">
+    <tr><th>订单</th><th>类型</th><th>客户</th><th>租期</th><th>收款</th><th>付款时间</th><th>状态</th></tr>
+    {% for o in m_orders %}
+    <tr><td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td><td>{{ '续费' if o.kind == 'renew' else '新租' }}</td>
+      <td><a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a></td><td>{{ o.months }} 个月</td><td>{{ (o.total - (o.refund_amount or 0))|usd }}{% if o.refund_amount %}<div class="sub">已退 {{ o.refund_amount|usd }}</div>{% endif %}</td>
+      <td>{{ o.paid_at|dt }}</td><td>{{ pill(ORDER_STATUS, o.status) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">这台机器还没有收款记录。</div>{% endif %}
+</div>

@@ -60,7 +60,13 @@ def test_wrong_code_and_taken_email(client, db):
     assert client.post('/api/auth/register', json={'email': 'x@example.com', 'code': code, 'password': 'goodpass123'}).status_code == 200
     from app import ratelimit
     ratelimit._hits.clear()
-    assert client.post('/api/auth/code', json={'email': 'x@example.com', 'purpose': 'register'}).json()['error'] == 'email_taken'
+    # an address that already has an account gets the same answer as a new one (nobody can probe who is registered),
+    # and its owner gets an email saying someone tried to sign up with it; no sign-up code is sent
+    r = client.post('/api/auth/code', json={'email': 'x@example.com', 'purpose': 'register', 'lang': 'de'})
+    assert r.status_code == 200 and r.json() == {'ok': True}
+    m = db.execute(select(OutMail).where(OutMail.to == 'x@example.com').order_by(OutMail.id.desc())).scalars().first()
+    assert m.kind == 'exists' and 'Registrierungscode' in m.body
+    assert client.post('/api/auth/register', json={'email': 'x@example.com', 'code': '123456', 'password': 'goodpass123'}).json()['error'] == 'code_expired'
 
 
 def test_password_reset(client, db):
@@ -109,7 +115,7 @@ def test_out_of_stock_becomes_preorder_then_auto_delivered(client, db):
     signup(client, db, lang='ru')
     q = client.post('/api/quote', json=dict(M4, months=1)).json()
     assert q['in_stock'] is False and q['preorder_hours'] == 72
-    no = client.post('/api/orders', json=dict(M4, months=1, pay_method='wxpay', lang='ru')).json()['no']
+    no = client.post('/api/orders', json=dict(M4, months=1, pay_method='usdt', lang='ru')).json()['no']
     o = client.post('/api/dev/pay/' + no).json()
     assert o['status'] == 'preorder'
     db.expire_all()
@@ -398,4 +404,5 @@ def test_worker_sends_mail_and_runs_maintenance(client, db, caplog):
     assert tasks.send_mail() >= 1
     db.expire_all()
     assert db.execute(select(OutMail)).scalars().first().status == 'sent'
-    assert tasks.maintenance() == {'cancelled': 0, 'served': 0, 'expired': 0, 'warned': 0}
+    assert tasks.maintenance() == {'cancelled': 0, 'served': 0, 'renewed': 0, 'expired': 0, 'reminded': 0, 'warned': 0, 'topups_cancelled': 0, 'overdue': 0,
+                                   'timeouts': 0, 'alerts': 0}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "macros.html" import otp %}
+{% block title %}代理设置{% endblock %}
+{% block main %}
+<div class="top"><h1>代理设置</h1><a class="btn ghost" href="/admin/fleet">← 机群监控</a></div>
+
+<div class="card" style="max-width: 900px">
+  <h2>在 Mac 上安装</h2>
+  {% if not https %}<div class="flash err">网站地址是 {{ site }}，不是 https。仅用于本地测试；正式使用时代理的密钥会以明文传输。</div>{% endif %}
+  {% if cmd %}
+  <p class="sub" style="margin-top: -6px">在刚抹掉、走完开机向导的 Mac 上，用你们自己的管理员账户登录，打开「终端」粘贴下面这一行，输入这个账户的开机密码：</p>
+  <code class="cmd">{{ cmd }}</code>
+  <ol class="sub" style="padding-left: 20px; margin: 14px 0 0">
+    <li>代理登记后，后台会出现这台机器（状态「初始化中」），自动安装下面的软件、创建客户账户「{{ v.agent_tenant_user }}」并设置开机自动登录，然后重启。</li>
+    <li>重启后屏幕会自动进入客户账户。第一次需要在这台 Mac 上给 UU 远程（和向日葵）打开「录屏与系统录音」和「辅助功能」权限，系统会要求输入管理员账户的名称和密码。</li>
+    <li>代理检测到 UU 远程可用后，会设置连接密码并回报，机器自动变成「空闲」，有预定订单会立刻分配。</li>
+  </ol>
+  <p class="sub" style="margin: 10px 0 0">这条命令 <b>{{ key_until|dt }}</b> 之前有效，过期后自动作废（已经接入的机器不受影响）。命令会留在 Mac 的终端历史里，所以只在装机时生成，用完即可让它过期。</p>
+  <form method="post" style="margin-top: 12px" data-confirm="更换后，旧的安装命令立刻失效（已经接入的机器不受影响）。继续？">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="rotate_key">
+    <select name="key_hours" style="width: auto">{% for h in key_hours %}<option value="{{ h }}" {{ 'selected' if h == 24 }}>{{ h }} 小时有效</option>{% endfor %}</select>
+    {{ otp(me, verified) }}
+    <button class="btn ghost small" type="submit">生成新的安装命令</button>
+    <button class="btn ghost small" type="submit" name="action" value="expire_key" formnovalidate>立即作废</button>
+  </form>
+  {% else %}
+  <p>{% if key_until %}上一条安装命令已过期。{% endif %}装机时生成一条安装命令，它只在你选的时间内有效。</p>
+  <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="new_key">
+    <select name="key_hours" style="width: auto">{% for h in key_hours %}<option value="{{ h }}" {{ 'selected' if h == 24 }}>{{ h }} 小时有效</option>{% endfor %}</select>
+    {{ otp(me, verified) }}
+    <button class="btn" type="submit">生成安装命令</button></form>
+  {% endif %}
+  <p class="sub" style="margin-bottom: 0">代理版本 {{ version }} · 服务器上的代理更新后，开启了自动更新的机器会在一分钟内换成新版本。</p>
+</div>
+
+<form method="post" class="card" style="max-width: 900px" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>客户账户</h2>
+  <div class="row">
+    <div class="field"><label for="agent_tenant_user">macOS 账户名</label><input id="agent_tenant_user" name="agent_tenant_user" type="text" class="mono" value="{{ v.agent_tenant_user }}" required>
+      <div class="hint">客户用这个账户登录桌面和 SSH，密码由代理随机生成并显示在客户的「我的设备」里。修改只影响之后初始化的机器。</div></div>
+    <div class="field"><label>权限</label>
+      <label class="check"><input type="checkbox" name="agent_tenant_admin" {{ 'checked' if v.agent_tenant_admin == '1' }}> 给客户账户管理员权限</label>
+      <div class="hint">默认不给。管理员可以 sudo、装 Docker 等系统级软件，但也能关掉代理、装别的远程软件：到期锁定就拦不住他，只能靠断网或断电。给了的话，退租后必须抹掉整台 Mac 再重装代理（系统会检查，没抹掉的不会自动上架）。</div></div>
+  </div>
+
+  <h2 style="margin-top: 8px">预装软件</h2>
+  <p class="sub" style="margin-top: -6px">填放在服务器 <span class="mono">deploy/agent-packages/</span> 文件夹里的文件名（.dmg / .pkg / .zip），或者「https:// 下载链接 + 空格 + SHA-256 校验值」。安装包会以最高权限装到每一台 Mac 上，所以每个文件都要校验：服务器上的文件自动算，外部链接要你在 Mac 上用 <span class="mono">shasum -a 256 文件名</span> 算好填上。</p>
+  <div class="field"><label for="agent_pkg_uu">UU 远程安装包</label><input id="agent_pkg_uu" name="agent_pkg_uu" type="text" class="mono" value="{{ v.agent_pkg_uu }}" placeholder="UURemote.dmg 或 https://..."></div>
+  <div class="field"><label for="agent_pkg_sunlogin">向日葵安装包</label><input id="agent_pkg_sunlogin" name="agent_pkg_sunlogin" type="text" class="mono" value="{{ v.agent_pkg_sunlogin }}" placeholder="SunloginClient.dmg 或 https://..."></div>
+  <div class="field"><label for="agent_pkg_extra">其他软件（每行一个）</label><textarea id="agent_pkg_extra" name="agent_pkg_extra" class="mono" placeholder="例如 Google Chrome.dmg">{{ v.agent_pkg_extra }}</textarea></div>
+  {% if pkgs %}
+  <table style="margin-bottom: 16px">
+    <tr><th>软件</th><th>来源</th><th>状态</th></tr>
+    {% for p in pkgs %}<tr><td>{{ p.label }}</td><td class="mono" style="font-size: 12px">{{ p.source }}</td>
+      <td>{% if p.problem %}<span class="bad">{{ p.problem }}</span>{% elif p.sha and p.sha != '-' %}<span class="good">已找到</span> <span class="sub mono" style="font-size: 11px">{{ p.sha[:16] }}…</span>{% else %}<span class="sub">—</span>{% endif %}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+  <details style="margin-bottom: 16px"><summary class="sub">服务器文件夹里的安装包（{{ files|length }} 个）</summary>
+    <p class="sub mono" style="font-size: 12px">{{ pkg_dir }}</p>
+    {% if files %}<ul>{% for name, size in files %}<li class="mono" style="font-size: 13px">{{ name }} <span class="sub">{{ size|nbytes }}</span></li>{% endfor %}</ul>{% else %}<p class="sub">空。把安装包上传到这个文件夹后刷新本页。</p>{% endif %}
+  </details>
+
+  <h2>远程软件的位置</h2>
+  <p class="sub" style="margin-top: -6px">一般留空，代理会自己找。第一次测试时如果「诊断」显示找不到，再在这里填写。</p>
+  <div class="row">
+    <div class="field"><label for="agent_uu_app">UU 远程 App</label><input id="agent_uu_app" name="agent_uu_app" type="text" class="mono" value="{{ v.agent_uu_app }}" placeholder="/Applications/网易UU远程.app"></div>
+    <div class="field"><label for="agent_uu_cli">uuyc-cli 命令</label><input id="agent_uu_cli" name="agent_uu_cli" type="text" class="mono" value="{{ v.agent_uu_cli }}" placeholder="自动查找"></div>
+    <div class="field"><label for="agent_sunlogin_app">向日葵 App</label><input id="agent_sunlogin_app" name="agent_sunlogin_app" type="text" class="mono" value="{{ v.agent_sunlogin_app }}" placeholder="/Applications/SunloginClient.app"></div>
+  </div>
+
+  <h2>自动化</h2>
+  <div class="field">
+    <label class="check"><input type="checkbox" name="agent_auto_list" {{ 'checked' if v.agent_auto_list == '1' }}> 初始化完成后自动上架（改为「空闲」）</label>
+    <div class="hint">只在识别出的配置和价目表完全一致、并且没有激活锁时上架；否则改为「维护中」等你核对。</div>
+  </div>
+  <div class="field">
+    <label class="check"><input type="checkbox" name="agent_auto_update" {{ 'checked' if v.agent_auto_update == '1' }}> 代理自动更新到服务器上的版本</label>
+  </div>
+  <div class="row">
+    <div class="field"><label for="agent_interval">心跳间隔（秒）</label><input id="agent_interval" name="agent_interval" type="number" min="10" max="300" value="{{ v.agent_interval }}"></div>
+    <div class="field"><label for="agent_offline_minutes">多久没联系算离线（分钟）</label><input id="agent_offline_minutes" name="agent_offline_minutes" type="number" min="1" max="1440" value="{{ v.agent_offline_minutes }}">
+      <div class="hint">离线的空闲机器不会交付；出租中的机器离线会发邮件提醒。</div></div>
+  </div>
+  {{ otp(me, verified) }}
+  <button class="btn" type="submit">保存</button>
+</form>
+
+<div class="card" style="max-width: 900px">
+  <h2>到期和续费时会发生什么</h2>
+  <dl class="kv">
+    <dt>交付</dt><dd>客户在「我的设备」里看到代理回报的 SSH 账户、UU 远程设备代码和连接密码。</dd>
+    <dt>到期</dt><dd>代理关闭 UU 远程的「允许远程协助」并换一个随机连接密码、停掉向日葵、禁止客户账户 SSH 登录。机器和数据保留 {{ retention }} 天，之后自动回收。</dd>
+    <dt>续费</dt><dd>代理重新开放远程，生成新的 UU 连接密码，客户页面自动更新。</dd>
+    <dt>回收</dt><dd>机器变成「待清理」。到现场「抹掉所有内容和设置」，再运行安装命令，机器按序列号认回原来的记录，收益统计保留。</dd>
+  </dl>
+</div>
+{% endblock %}

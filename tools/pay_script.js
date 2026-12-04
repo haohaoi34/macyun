@@ -106,11 +106,15 @@ class Component extends DCLogic {
         ai: o.ai.map(aiName).join(L.list_sep),
         term: fmt(L.term_line, { label: termLabel[o.months] || '', months: pl(L.months, o.months) }),
         hasDiscount: o.discount > 0,
-        promoLabel: fmt(L.promo_row, { code: o.discount_code || '' }),
+        promoLabel: o.discount_source === 'user' ? L.member_row : fmt(L.promo_row, { code: o.discount_code || '' }),
         discount: usd(o.discount),
-        pay: o.pay_method === 'wxpay' ? L.pay_wechat : L.pay_alipay,
+        hasAiDiscount: (o.ai_discount || 0) > 0,
+        aiDiscount: usd(o.ai_discount || 0),
+        aiDiscountLabel: L.member_ai_row,
+        pay: { alipay: L.pay_alipay, usdt: L.pay_usdt, balance: L.pay_balance, wxpay: L.pay_wechat }[o.pay_method] || L.pay_alipay,
         total: usd(o.total),
-        cny: fmt(paid ? L.cny_paid : L.cny_due, { cny: cny(o.total_cny), rate: o.rate })
+        cny: o.pay_method === 'usdt' ? L.usdt_line : o.pay_method === 'balance' ? L.balance_line
+          : fmt(paid ? L.cny_paid : L.cny_due, { cny: cny(o.total_cny), rate: o.rate })
       }
     };
   }

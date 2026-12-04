@@ -106,7 +106,7 @@
 95 Konfigurieren ›
 96 In drei Schritten zu deinem Mac mini.
 97 Konfigurieren und online bezahlen
-98 Wähle Chip, Arbeitsspeicher, Speicherplatz und Laufzeit und bezahle mit Alipay oder WeChat Pay.
+98 Wähle Chip, Arbeitsspeicher, Speicherplatz und Laufzeit und bezahle mit Alipay, mit USDT oder von deinem Guthaben.
 101 Zugangsdaten erhalten
 103 Konfiguriere jetzt deinen Mac mini.
 104 Ab {p1} pro Monat. Mindestlaufzeit ein Monat.
@@ -384,7 +384,7 @@
 @faq.4.q Wie schnell kann ich nach der Zahlung loslegen?
 @faq.4.a Ist die Konfiguration vorrätig, wird dein Mac nach Zahlungseingang automatisch eingerichtet: Die Verbindungsdaten erscheinen sofort unter „Meine Geräte“, und du bekommst eine E-Mail. Nicht vorrätige Konfigurationen sind Vorbestellungen und werden innerhalb von 72 Stunden eingerichtet.
 @faq.5.q Welche Zahlungsarten gibt es?
-@faq.5.a Alipay und WeChat Pay. Auf der Zahlungsseite siehst du den Bestellbetrag; nach der Bestätigung scannst du den QR-Code oder wechselst in die App.
+@faq.5.a Alipay und Kryptowährung (USDT). Du kannst auch vorher Guthaben aufladen und davon bezahlen. Nach der Wahl der Zahlungsart landest du auf der passenden Zahlungsseite – folg einfach den Schritten dort.
 @faq.6.q Wie werden KI-Abos eingerichtet?
 @faq.6.a Du wählst die Stufe bei der Bestellung, und wir richten das Abo direkt auf deinem gemieteten Mac ein. Den Stand siehst du unter „Meine Geräte“. Das Abo wird vom jeweiligen offiziellen Dienst bereitgestellt; es gelten dessen Nutzungsbedingungen. Hast du die Garantie bei Kontosperre gebucht und wird das Konto während des Abos gesperrt, bekommst du innerhalb von 48 Stunden kostenlos ein neues Konto derselben Stufe. Die Garantie gilt nur für die normale Nutzung zum Programmieren auf diesem Gerät: Anmeldungen auf anderen Geräten, Destillation, Jailbreaks und andere Regelverstöße sowie alle Tätigkeiten außer Programmierarbeit sind ausgeschlossen.
 @faq.7.q Was passiert nach Ablauf mit meinen Daten?
@@ -556,8 +556,8 @@
 @apply.sent_short Gesendet
 @faq.10.q Wie löse ich einen Rabattcode ein?
 @faq.10.a Gib ihn auf der Konfigurationsseite in der Bestellübersicht ein und klick auf „Einlösen“ – dann siehst du den reduzierten Betrag. Rabattcodes gelten nur für die Gerätemiete, nicht für KI-Abos oder die Garantie bei Kontosperre, und pro Bestellung ist ein Code möglich.
-@faq.11.q Warum zahle ich in Yuan?
-@faq.11.a Die Preise stehen in US-Dollar, bezahlt wird aber über Alipay oder WeChat Pay, und die buchen in chinesischen Yuan ab. Deshalb rechnen wir zum Kurs auf der Bestellseite um. Nach der Bestellung ändert sich der Betrag nicht mehr.
+@faq.11.q In welcher Währung zahle ich?
+@faq.11.a Die Preise stehen in US-Dollar. Mit Alipay zahlst du in Yuan zum Kurs auf der Bestellseite, mit USDT zahlst du den Dollarbetrag in USDT, und dein Guthaben wird in Dollar belastet. Nach der Bestellung ändert sich der Betrag nicht mehr.
 @acct.login_title Anmelden.
 @acct.login_sub Verwalte deine Geräte und Bestellungen.
 @acct.sign_in Anmelden
@@ -601,3 +601,302 @@
 @acct.sample_a1 Ursache gefunden: Eine vorgelagerte Leitung im Rechenzentrum war heute Morgen überlastet, inzwischen läuft wieder alles normal. Magst du noch einmal testen? Wenn es immer noch langsam ist, antworte einfach auf dieses Ticket.
 @acct.sample_q2 ChatGPT Pro verlangt beim Anmelden, dass ich mein Konto bestätige. Könnt ihr euch darum kümmern?
 @acct.sample_a2 Wir haben die Bestätigung auf deinem Gerät erneut durchgeführt, jetzt funktioniert alles wieder. Wir schließen das Ticket vorerst – melde dich jederzeit, falls etwas ist.
+
+# balance, crypto payments, API (2026-12)
+362 API-Dokumentation
+363 Entwickler
+364 Die macyun API.
+365 Konfigurationen und Bestand abfragen, Macs mit deinem Guthaben bestellen und verlängern und die Verbindungsdaten abrufen – alles aus deinem eigenen Code. Gemacht für CI-Pipelines, Bereitstellung in großer Zahl und automatisierten Betrieb.
+366 Erste Schritte.
+367 Schritt 1
+368 API-Zugang beantragen
+369 Melde dich an und stell den Antrag im Tab „API“ unter Meine Geräte – mit ein paar Worten dazu, wofür du die API nutzen willst. Wir prüfen ihn und melden uns per E-Mail.
+370 Schritt 2
+371 Schlüssel anlegen
+372 Nach der Freigabe legst du im selben Tab Schlüssel an. Lese-Schlüssel fragen nur ab, Bestell-Schlüssel bestellen und verlängern auch.
+373 Schritt 3
+374 Guthaben aufladen
+375 Lade im Tab „Guthaben“ auf. Für langfristige Kunden richten wir auf Anfrage einen Kreditrahmen ein: Maschinen zuerst starten, später bezahlen.
+376 Schritt 4
+377 API aufrufen
+378 Dein Code schickt den Schlüssel mit jeder Anfrage. Sobald eine Bestellung durch ist, wird eine Maschine aus dem Bestand sofort eingerichtet.
+379 Authentifizierung.
+380 Ein Schlüssel wird nur einmal angezeigt, direkt beim Anlegen. Wir speichern nur einen Fingerabdruck davon – nicht einmal unser Support kann deinen Schlüssel sehen.
+381 Lese-Schlüssel können Konto, Konfigurationen, Bestellungen und Geräte abfragen, sehen aber nie Maschinen-Passwörter. Bestell-Schlüssel können zusätzlich bestellen, verlängern und die Verbindungsdaten lesen.
+382 Jeder Schlüssel lässt sich auf eine IP-Freigabeliste beschränken, damit nur deine Server ihn nutzen können.
+383 Ist ein Schlüssel nach außen gelangt, widerruf ihn sofort im Tab „API“ und leg einen neuen an.
+384 Die API akzeptiert nur Schlüssel, nie eine Browser-Anmeldung. Ruf sie von deinen Servern auf und pack einen Schlüssel nie in eine Webseite oder App.
+385 Konventionen.
+386 Thema
+387 Details
+388 Basis-URL
+389 Format
+390 Zeitpunkt
+391 Seitenweise Abfrage
+392 Ratenlimits
+393 Abrechnung und Kreditrahmen.
+394 Bestellungen und Verlängerungen werden vom Guthaben bezahlt; Abbuchung und Einrichtung passieren in einem Schritt.
+395 Konten mit Kreditrahmen können ins Minus gehen, bis zur Höhe des Rahmens. Der offene Betrag muss bis zu dem Datum ausgeglichen werden, das dein Konto anzeigt.
+396 Ist nichts vorrätig, wird standardmäßig weder bestellt noch abgebucht.\s
+397 Sicher wiederholen.
+398 Endpunkte.
+399 Methode und Pfad
+400 Verwendungszweck
+401 Schlüssel
+402 Guthaben, Kreditrahmen und offene Beträge
+403 Lesen
+404 Bestellbare Konfigurationen mit Monatspreis, Bestand, Laufzeitrabatten und KI-Abos
+405 Preis einer Konfiguration berechnen, ohne zu bestellen
+406 Maschine bestellen und einrichten, vom Guthaben bezahlt
+407 Bestellen
+408 Bestellungen auflisten
+409 Eine Bestellung mit ihrem Gerät
+410 Geräte auflisten, auch vorbestellte und abgelaufene
+411 Ein Gerät
+412 Verlängern, ab dem aktuellen Ablaufdatum
+413 Guthabenverlauf: Aufladungen, Abbuchungen, Erstattungen und Korrekturen
+414 Bestellen.
+415 Einen Mac mini bestellen
+416 Ist er vorrätig, wird er sofort eingerichtet und die Antwort enthält schon die Verbindungsdaten:
+417 Mit Python
+418 Felder der Anfrage
+419 Feld
+420 Rabattcode, optional. Wie auf der Website gilt er nur für die Maschinenmiete.
+421 Eine Notiz an uns, optional, bis 1.000 Zeichen.
+422 Fehler.
+423 Fehlercode
+424 Bedeutung
+426 Kein Schlüssel mitgeschickt, oder der Schlüssel existiert nicht bzw. wurde widerrufen.
+427 Guthaben und verfügbarer Kreditrahmen reichen nicht. Es wurde nichts abgebucht.
+428 Der offene Betrag ist überfällig. Bis er beglichen ist, sind Bestellungen und Verlängerungen gesperrt.
+429 Mit einem Lese-Schlüssel kann man weder bestellen noch verlängern.
+430 Deine IP steht nicht auf der Freigabeliste, oder der API-Zugang des Kontos ist nicht freigegeben oder gesperrt.
+431 Die Bestellung oder das Gerät existiert nicht oder gehört nicht zu deinem Konto.
+432 Nichts vorrätig; derselbe Idempotenzschlüssel wurde für eine andere Anfrage benutzt; oder das Gerät lässt sich nicht verlängern.
+433 Zu viele Anfragen. Warte so lange, wie der Header Retry-After angibt, und versuch es dann noch einmal.
+434 Guthaben
+435 Kreditrahmen
+436 Verfügbar
+437 Guthaben aufladen.
+438 Ist die Aufladung da, wählst du beim Bestellen oder Verlängern einfach „Guthaben“ – der Betrag wird sofort abgebucht, ohne jedes Mal zu bezahlen. Dein Guthaben wird in US-Dollar geführt.
+439 Betrag
+440 Anderer Betrag (USD)
+441 Zahlungsart
+442 Guthabenverlauf
+443 Noch keine Buchungen.
+444 Buchung
+445 Saldo
+446 Maschinen per API einrichten.
+447 Für Teams, die Macs in großer Zahl oder automatisch starten: Dein Code kann Konfigurationen und Bestand abfragen, mit dem Guthaben bestellen und verlängern und die Verbindungsdaten lesen. Den API-Zugang beantragst du separat; nach der Freigabe kannst du Schlüssel anlegen.
+448 API-Dokumentation lesen ›
+449 API-Zugang beantragen.
+450 Firma oder Team (optional)
+451 Website (optional)
+452 Maschinen pro Monat (geschätzt)
+453 Kontakt (optional)
+454 Antrag eingegangen.
+455 Wir prüfen ihn so schnell wie möglich und schicken dir das Ergebnis per E-Mail. Bis dahin kannst du schon in die API-Dokumentation schauen.
+456 Im Moment nehmen wir keine neuen API-Anträge an.
+457 Wenn du Maschinen in größerer Zahl brauchst, schreib uns ein Ticket.
+458 Der API-Zugang ist gesperrt.
+459 Keiner deiner Schlüssel funktioniert gerade. Bei Fragen schreib uns ein Ticket.
+460 Dein Code schickt einen Schlüssel im Header der Anfrage mit. Lese-Schlüssel können nur abfragen; Bestell-Schlüssel können bestellen, verlängern und die Verbindungsdaten der Maschinen lesen – gib sie also nur Code, dem du vertraust.
+461 API-Dokumentation ›
+462 Dein neuer Schlüssel ist fertig.
+463 Nur jetzt wird der vollständige Schlüssel angezeigt. Kopier ihn und bewahr ihn sicher auf.
+464 Noch keine Schlüssel.
+465 Name
+466 Berechtigung
+467 IP-Freigabeliste (optional)
+468 Eine IP-Adresse oder ein Bereich pro Zeile, z. B. 203.0.113.10 oder 203.0.113.0/24. Leer lassen, um nicht einzuschränken.
+469 Ein Bestell-Schlüssel kann dein Guthaben ausgeben – bestätige deshalb zum Anlegen dein Passwort.
+470 Zum Beispiel: Unsere CI startet täglich 3 Mac minis für iOS-Builds und verlängert sie danach oder lässt sie auslaufen
+471 Zum Beispiel: CI-Build-Server
+@order.pay_usdt Kryptowährung
+@order.pay_usdt_sub In USDT bezahlen, Netzwerk frei wählbar
+@order.pay_balance Guthaben
+@order.pay_balance_sub {n} verfügbar
+@order.pay_usdt_line {usd} in USDT bezahlen
+@order.pay_balance_line {usd} vom Guthaben abbuchen
+@pay.usdt_line In USDT zum Dollarbetrag
+@pay.balance_line Vom Guthaben abgebucht
+@acct.tab_balance Guthaben
+@acct.tab_api API
+@acct.w_note_plain Wähl beim Bestellen oder Verlängern „Guthaben“, dann wird von hier abgebucht.
+@acct.w_note_credit Reicht dein Guthaben nicht, kannst du Maschinen über deinen Kreditrahmen starten. Offene Beträge musst du innerhalb von {days} Tagen ausgleichen.
+@acct.w_debt Offen sind {amount}. Bitte lade bis {date} auf.
+@acct.w_overdue Die offenen {amount} waren am {date} fällig. Bis sie beglichen sind, kannst du keine Maschinen starten oder verlängern; laufende Maschinen bleiben in Betrieb.
+@acct.w_topup Weiter zur Zahlung
+@acct.w_topup_go {amount} bezahlen
+@acct.w_note_alipay Alipay bucht in Yuan ab, zum Kurs 1 US$ = {rate} ¥.
+@acct.w_note_usdt Du zahlst den Dollarbetrag in USDT. Das Netzwerk wählst du auf der Zahlungsseite.
+@acct.w_custom Anderer Betrag
+@acct.w_paid Deine Aufladung ist da, dein Guthaben ist aktuell.
+@acct.w_waiting Wir bestätigen gerade deine Zahlung. Sobald sie da ist, aktualisiert sich dein Guthaben von selbst – du kannst die Seite schon verlassen.
+@acct.w_dev Zahlung simulieren (Entwicklungsmodus)
+@acct.k_topup Aufladung
+@acct.k_charge Abbuchung
+@acct.k_refund Erstattung
+@acct.k_adjust Korrektur
+@acct.t_order Bestellung {no}
+@acct.more Ältere Buchungen anzeigen
+@acct.sample_adjust Gutschrift für eine Netzwerkstörung
+@acct.sample_key CI-Build-Server
+@acct.api_apply Antrag senden
+@acct.api_rejected Dein letzter Antrag wurde nicht freigegeben. Du kannst ihn mit mehr Details erneut stellen.
+@acct.api_review_note Hinweis von uns: {note}
+@acct.vol_0 1–5 Maschinen
+@acct.vol_1 6–20 Maschinen
+@acct.vol_2 21–100 Maschinen
+@acct.vol_3 Über 100
+@acct.scope_read Lesen
+@acct.scope_read_sub Konto, Konfigurationen, Bestellungen und Geräte abfragen, ohne Passwörter
+@acct.scope_trade Bestellen
+@acct.scope_trade_sub Zusätzlich bestellen, verlängern und Verbindungsdaten lesen
+@acct.key_meta Angelegt am {created} · {used}
+@acct.key_used zuletzt genutzt am {time} von {ip}
+@acct.key_unused noch nicht genutzt
+@acct.key_ips IP-Freigabeliste: {ips}
+@acct.key_any_ip Jede IP-Adresse
+@acct.key_create Schlüssel anlegen
+@acct.key_revoke Widerrufen
+@acct.key_revoke_confirm Programme mit diesem Schlüssel funktionieren danach sofort nicht mehr. Widerrufen?
+@acct.key_done Ich habe ihn gespeichert
+@acct.keys_left Noch {n} möglich
+@acct.err_bad_amount Gib einen ganzen Dollarbetrag zwischen 10 und 10.000 ein.
+@acct.err_insufficient_funds Guthaben und verfügbarer Kreditrahmen reichen für diese Bestellung nicht. Lade auf oder wähl eine andere Zahlungsart.
+@acct.err_account_overdue Dein offener Betrag ist überfällig. Lade auf, um wieder Maschinen zu starten oder zu verlängern.
+@acct.err_use_case_short Beschreib bitte etwas genauer, wofür du die API nutzen willst (mindestens 20 Zeichen).
+@acct.err_already_applied Du hast schon einen Antrag gestellt. Wir melden uns per E-Mail.
+@acct.err_api_closed Im Moment nehmen wir keine neuen API-Anträge an.
+@acct.err_api_suspended Der API-Zugang deines Kontos ist gesperrt. Bitte wende dich an den Support.
+@acct.err_api_not_approved Der API-Zugang ist noch nicht freigegeben.
+@acct.err_too_many_keys Du hast die Höchstzahl an Schlüsseln erreicht. Widerrufe einen, den du nicht mehr brauchst.
+@acct.err_key_name Gib dem Schlüssel einen Namen.
+@acct.err_bad_ip Die IP-Freigabeliste enthält eine Adresse, die wir nicht lesen können. Prüf das Format.
+@meta.developers.title API: Cloud-Macs per Code bestellen und verlängern – macyun
+@meta.developers.desc Mit der macyun API fragt dein Code Konfigurationen und Bestand von Mac mini und Mac Studio ab, bestellt und verlängert vom Guthaben und liest Zugangsdaten.
+@dev_auth Schick den Schlüssel bei jeder Anfrage im Header <mono>Authorization</mono> mit, im Format <mono>Bearer dein-Schlüssel</mono>:
+@dev_base Alle Endpunkte liegen unter <mono>{api_base}</mono>, nur über HTTPS.
+@dev_json Anfragen und Antworten sind JSON in UTF-8. Mit einem Request-Body schickst du <mono>Content-Type: application/json</mono> mit.
+@dev_money Beträge sind in US-Dollar, als ganze Cent: <mono>9990</mono> sind 99,90 US$.
+@dev_time Zeitangaben sind im Format ISO 8601 mit Zeitzone, z. B. <mono>2026-12-03T08:14:05+00:00</mono>.
+@dev_page Listen sind nach Datum absteigend sortiert. <mono>limit</mono> legt die Seitengröße fest (1–100, Standard 20). Ist <mono>has_more</mono> true, gib die ID des letzten Eintrags als <mono>starting_after</mono> mit, um die nächste Seite zu bekommen.
+@dev_rate Pro Schlüssel sind bis zu 120 Anfragen pro Minute erlaubt, pro Konto bis zu 30 Bestellungen und Verlängerungen pro Minute. Darüber gibt es <mono>429</mono>; warte so lange, wie der Header <mono>Retry-After</mono> angibt, und versuch es dann erneut.
+@dev_funds Reichen Guthaben und verfügbarer Kreditrahmen nicht, bekommst du <mono>402 insufficient_funds</mono>: Es wird nichts abgebucht und keine Bestellung angelegt.
+@dev_overdue Ist ein offener Betrag überfällig, liefern Bestellungen und Verlängerungen <mono>402 account_overdue</mono>, bis du aufgeladen hast. Laufende Maschinen sind nicht betroffen.
+@dev_preorder Wenn du auf Nachschub warten kannst, schick <mono>"allow_preorder": true</mono>: Die Bestellung wird abgebucht, als Vorbestellung innerhalb von 72 Stunden eingerichtet, und ihr Status wechselt dann zu <mono>delivered</mono>.
+@dev_idem Bestellungen und Verlängerungen brauchen den Header <mono>Idempotency-Key</mono> (1–64 Buchstaben, Ziffern oder <mono>- _ . :</mono>). Nimm für jede neue Bestellung einen neuen Wert, etwa eine UUID, und denselben Wert, wenn du nach einem Netzwerk-Timeout wiederholst: Du bekommst das erste Ergebnis zurück und zahlst nie doppelt. Derselbe Wert mit einer anderen Anfrage ergibt <mono>409 idempotency_conflict</mono>; ohne Header bekommst du <mono>400 missing_idempotency_key</mono>.
+@dev_order_body Die Konfiguration gibst du mit <mono>sku</mono> an, die du in <mono>GET /catalog</mono> findest – oder du schickst <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono> und <mono>storage_gb</mono> einzeln.
+@dev_f_sku ID der Konfiguration aus <mono>GET /catalog</mono>. Statt sku kannst du model, chip, cpu_cores, gpu_cores, memory_gb und storage_gb schicken.
+@dev_f_months Laufzeit: <mono>1</mono>, <mono>3</mono>, <mono>6</mono> oder <mono>12</mono> Monate. Je länger, desto günstiger pro Monat.
+@dev_f_ai KI-Abos, optional. Jeder Eintrag hat <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> oder <mono>gemini</mono>), <mono>tier</mono> (Stufe, ab 1) und <mono>ban_protection</mono> (Garantie bei Kontosperre).
+@dev_f_pre Ob eine Vorbestellung in Ordnung ist, wenn nichts vorrätig ist. Standard ist <mono>false</mono>: Es wird nichts bestellt oder abgebucht, und du bekommst <mono>409 out_of_stock</mono>.
+@dev_errors Fehler kommen mit dem passenden HTTP-Status und einem JSON-Body: <mono>error</mono> ist ein Code, den dein Programm auswerten kann, <mono>message</mono> erklärt ihn auf Englisch.
+@faq.12.q Kann mein Code Maschinen automatisch einrichten?
+@faq.12.a Ja. Beantrag den API-Zugang im Tab „API“ unter Meine Geräte. Nach der Freigabe legst du einen Schlüssel an, und dein Code kann Konfigurationen und Bestand abfragen, vom Guthaben bestellen und verlängern und die Verbindungsdaten lesen. Alles Weitere steht in der API-Dokumentation.
+
+# API docs for AI, stricter API (2026-12)
+@dev_ai_title Überlass es deiner KI.
+@dev_ai_lead Programmierkenntnisse brauchst du nicht. Gib deinem KI-Assistenten (ChatGPT, Claude, Gemini oder einem anderen) die vollständige Anleitung unten, sag ihm, was du brauchst, und er schreibt dir eine funktionierende Anbindung. Die Anleitung beschreibt jeden Endpunkt, jeden Fehlercode und die Regeln, an die sich dein Code halten muss, und enthält ein fertiges Python-Programm.
+@dev_ai_guide Anleitung für KI (llms.txt)
+@dev_ai_spec API-Spezifikation (OpenAPI)
+@dev_ai_prompt_label Eine Nachricht, die du deinem KI-Assistenten schicken kannst. Ersetze den Teil in Klammern durch das, was du brauchst:
+@dev_ai_prompt Lies zuerst diese macyun-API-Anleitung vollständig: {api_base}/llms.txt<br>Schreib dann ein Python-Programm, das (zum Beispiel: beim Start eine Kundennummer entgegennimmt, einen Mac mini M4 für 1 Monat bestellt und IP-Adresse und SSH-Passwort ausgibt). Lies den API-Schlüssel aus der Umgebungsvariable MACYUN_KEY. Halte dich an jede Regel unter „Rules your code must follow“. Teste zuerst mit "dry_run": true und zeig mir das Ergebnis, bevor du wirklich bestellst.
+@dev_ai_note Die Anleitung ist auf Englisch, so lesen KI-Assistenten sie am zuverlässigsten; mit deinem Assistenten kannst du trotzdem Deutsch sprechen. Lass ihn zuerst mit <mono>"dry_run": true</mono> testen: Preis, Bestand und Guthaben werden geprüft, aber nichts wird abgebucht und keine Maschine belegt.
+@dev_err_400 Ein Parameter fehlt, ist ungültig oder unbekannt (ein falsch geschriebener Feldname ist ein Fehler und wird nie stillschweigend ignoriert). <mono>fields</mono> in der Antwort nennt das Feld.
+@dev_f_ref Deine eigene Kennung, optional, etwa deine Kunden- oder Auftragsnummer. Damit findest du die Bestellung später über <mono>GET /orders?reference=…</mono> wieder.
+@dev_f_dry Mit <mono>true</mono> wird nur geprüft, nicht bestellt: Preis, Bestand, Guthaben und Kontostatus werden geprüft, aber nichts wird abgebucht und keine Maschine belegt.
+
+# API docs for AI, stricter API (2026-12)
+@dev_err_discount Der Rabattcode gilt nicht für diese Bestellung: Er existiert nicht, ist abgelaufen oder aufgebraucht, oder seine Bedingungen sind nicht erfüllt. Bestell ohne ihn oder nimm einen anderen.
+@dev_err_405 Dieser Pfad unterstützt diese HTTP-Methode nicht. Sieh in der Liste der Endpunkte oben nach.
+@dev_err_unpaid Das Konto hat zu viele unbezahlte Bestellungen auf der Website. Bezahl oder storniere sie dort und bestell dann über die API.
+@dev_err_500 Bei uns ist etwas schiefgegangen. Wiederhole dieselbe Anfrage nach ein paar Sekunden mit demselben <mono>Idempotency-Key</mono>; es wird nicht doppelt abgebucht.
+
+# customer discounts (2026-12)
+@order.member_row Dein Kundenrabatt
+@order.member_ai_row Dein Rabatt auf KI-Abos
+
+# auto-renew (2026-12)
+@acct.autorenew_on Automatische Verlängerung einschalten
+@acct.autorenew_off Automatische Verlängerung ausschalten
+@acct.autorenew_note Automatische Verlängerung ist an: 2 Tage vor Ablauf verlängern wir um 1 Monat aus deinem Guthaben. Reicht es nicht, schreiben wir dir.
+
+# self-service, receipts, billing details, webhooks, bot check (2026-12-04)
+472 Kein ständiges Abfragen mehr: Wenn eine Maschine bereitsteht, verlängert wird, bald abläuft oder für einen Ausfall eine Gutschrift bekommt, schicken wir das Ereignis als signiertes JSON an deinen Server. Format und Signaturprüfung stehen in der API-Dokumentation.
+473 Endpunkt hinzufügen
+474 Webhook-URL
+475 Ereignisse
+476 Rechnungsangaben
+477 Sie erscheinen auf allen Quittungen, die ab jetzt ausgestellt werden; bereits ausgestellte bleiben unverändert. Unter „Bestellungen“ kannst du eine Quittung öffnen, drucken oder als PDF speichern.
+478 Name (optional)
+479 Firma (optional)
+480 USt-IdNr. (optional)
+481 Adresse (optional)
+482 Rechnungsangaben speichern
+@acct.self_title Wartung
+@acct.self_reboot Neu starten
+@acct.self_reset Zurücksetzen
+@acct.self_reset_close Abbrechen
+@acct.self_idle Hängt der Mac oder kommst du nicht mehr drauf, kannst du ihn hier selbst neu starten.
+@acct.self_reboot_running Wird neu gestartet. In etwa 2 Minuten kannst du dich wieder verbinden.
+@acct.self_reset_running Wird zurückgesetzt, das dauert etwa 10 Minuten. Die Verbindungspasswörter ändern sich; wir schicken dir eine E-Mail, sobald es fertig ist.
+@acct.self_done_reboot Neu gestartet: {time}.
+@acct.self_done_reset Zurückgesetzt: {time}. Die Verbindungspasswörter sind neu.
+@acct.self_failed Was du am {time} gestartet hast, ist nicht fertig geworden. Wir sind informiert und kümmern uns darum.
+@acct.self_offline Dieser Mac ist gerade nicht erreichbar, wir sind bereits informiert. Sobald er wieder da ist, wird die Ausfallzeit automatisch deiner Miete gutgeschrieben.
+@acct.self_unavailable Neustart und Zurücksetzen in Eigenregie gehen bei diesem Mac noch nicht. Eröffne bei Bedarf ein Ticket.
+@acct.self_old Das Verwaltungsprogramm wird gerade aktualisiert. Versuch es in ein paar Minuten noch einmal.
+@acct.reset_warn Beim Zurücksetzen wird dein Benutzerkonto auf diesem Mac samt allen Dateien und App-Einstellungen gelöscht und durch ein ganz neues ersetzt. Auch Anmelde- und Fernzugriffspasswörter ändern sich. Das lässt sich nicht rückgängig machen – sichere vorher alles, was du brauchst. macOS und die vorinstallierten Apps bleiben erhalten.
+@acct.reset_erase Alles löschen und zurücksetzen
+@acct.reboot_confirm Diesen Mac jetzt neu starten? Alles, was gerade läuft, wird beendet.
+@acct.comp_line {time}: etwa {minutes} Minuten offline – deiner Miete wurden {hours} Stunden gutgeschrieben.
+@acct.comp_manual {time}: deiner Miete wurden {hours} Stunden gutgeschrieben.
+@acct.receipt Quittung
+@acct.bill_saved Gespeichert. Neue Quittungen zeigen diese Angaben.
+@acct.err_captcha_failed Die Sicherheitsprüfung hat nicht geklappt. Bitte versuch es noch einmal.
+@acct.err_machine_offline Dieser Mac ist gerade nicht erreichbar und kann den Befehl nicht ausführen. Wir sind bereits informiert.
+@acct.err_job_running Der letzte Neustart oder das letzte Zurücksetzen läuft noch. Bitte warte einen Moment.
+@acct.err_locked Diese Miete ist abgelaufen. Verlängere sie zuerst.
+@acct.err_inactive Dieses Gerät ist nicht aktiv.
+@acct.err_no_agent Dieser Mac unterstützt das nicht in Eigenregie. Bitte eröffne ein Ticket.
+@acct.err_agent_old Das Verwaltungsprogramm wird gerade aktualisiert. Versuch es in ein paar Minuten noch einmal.
+@acct.err_webhook_https_only Die Webhook-URL muss mit https:// beginnen.
+@acct.err_webhook_bad_url Diese URL kann nicht als Webhook verwendet werden.
+@acct.err_webhook_private_address Die Webhook-URL muss auf eine öffentliche Adresse zeigen, nicht auf eine private oder lokale.
+@acct.err_webhook_unresolvable Dieser Hostname lässt sich nicht auflösen. Prüfe die URL.
+@acct.err_webhook_limit Du kannst höchstens 5 Endpunkte haben. Lösche zuerst einen.
+@acct.wh_all Alle Ereignisse
+@acct.wh_all_sub Auch künftig hinzukommende
+@acct.wh_add Hinzufügen
+@acct.wh_test Test senden
+@acct.wh_delete Löschen
+@acct.wh_enable Wieder einschalten
+@acct.wh_last_ok Zuletzt zugestellt: {time}
+@acct.wh_never Noch nichts zugestellt
+@acct.wh_fail Letzter Fehler: {error}
+@acct.wh_off Ausgeschaltet: {why}
+@acct.wh_left Noch {n} möglich
+@acct.wh_test_sent Testereignis gesendet. Es kommt in wenigen Sekunden an.
+@acct.wh_delete_confirm Diesen Endpunkt löschen? Er bekommt dann keine Ereignisse mehr.
+@acct.wh_secret_title Signaturgeheimnis
+@acct.wh_secret_note Es wird nur dieses eine Mal vollständig angezeigt – kopiere es jetzt. Damit prüfst du den Header Macyun-Signature jeder Anfrage.
+@acct.ev_order_paid Bestellung bezahlt
+@acct.ev_device_ready Maschine bereit
+@acct.ev_device_renewed Miete verlängert
+@acct.ev_device_expiring Läuft bald ab (7, 3 und 1 Tag vorher)
+@acct.ev_device_expired Miete abgelaufen
+@acct.ev_device_released Maschine zurückgenommen
+@acct.ev_device_compensated Ausfall gutgeschrieben
+@acct.ev_device_reset Zurücksetzen fertig
+@acct.ev_order_refunded Bestellung erstattet
+483 Mac neu starten
+484 Zurücksetzen: löscht das Benutzerkonto samt allen Dateien und legt ein neues mit neuen Passwörtern an
+485 Deine Webhook-Endpunkte
+486 Webhook-Endpunkt hinzufügen; die Antwort enthält das Signaturgeheimnis (wird nur dieses eine Mal angezeigt)
+487 Webhook-Endpunkt löschen
+488 Testereignis an den Endpunkt senden
+489 Die letzten 50 Zustellungen an den Endpunkt
+490 Neustart oder Zurücksetzen geht gerade nicht: Das Gerät ist nicht aktiv, die Miete ist abgelaufen, der Mac ist nicht erreichbar oder unterstützt es nicht, oder der letzte Vorgang läuft noch.
+491 Ein Zurücksetzen ohne {"confirm": "erase"} oder eine unbrauchbare Webhook-URL (sie muss eine öffentliche https-Adresse sein; höchstens 5).

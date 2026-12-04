@@ -6,7 +6,7 @@
 #   - firewall: only SSH, 80 and 443 are reachable (PostgreSQL and the back end stay inside Docker)
 #   - SSH: turns off password login, but only after checking that a key is already set up, so you cannot lock yourself out
 #   - fail2ban against SSH password guessing, automatic security updates
-#   - daily database backup at 04:15 (deploy/backup.sh, kept 30 days)
+#   - hourly encrypted database backup, copied off-site (deploy/backup.sh; fill BACKUP_* in deploy/.env first)
 set -eu
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -26,7 +26,7 @@ export DEBIAN_FRONTEND=noninteractive
 echo "== 系统更新与基础软件"
 apt-get update -q
 apt-get -y -q upgrade
-apt-get -y -q install ca-certificates curl gnupg ufw fail2ban unattended-upgrades python3 cron
+apt-get -y -q install ca-certificates curl gnupg ufw fail2ban unattended-upgrades python3 cron age rclone
 
 echo "== Docker"
 if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
@@ -97,13 +97,23 @@ APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 CONF
 
-echo "== 每日数据库备份"
-chmod +x "$PROJECT/deploy/backup.sh"
-cat > /etc/cron.d/minibay-backup <<CONF
-# macyun: daily PostgreSQL backup, kept 30 days in $PROJECT/deploy/backups
-15 4 * * * root $PROJECT/deploy/backup.sh >> /var/log/minibay-backup.log 2>&1
+echo "== 每小时加密备份数据库并传到异地"
+chmod +x "$PROJECT/deploy/backup.sh" "$PROJECT/deploy/restore.sh"
+rm -f /etc/cron.d/minibay-backup
+cat > /etc/cron.d/macyun-backup <<CONF
+# macyun: hourly encrypted PostgreSQL backup, copied off-site (see deploy/backup.sh)
+17 * * * * root $PROJECT/deploy/backup.sh >> /var/log/macyun-backup.log 2>&1
 CONF
-chmod 644 /etc/cron.d/minibay-backup
+chmod 644 /etc/cron.d/macyun-backup
+cat > /etc/logrotate.d/macyun-backup <<'CONF'
+/var/log/macyun-backup.log {
+  weekly
+  rotate 8
+  compress
+  missingok
+  notifempty
+}
+CONF
 
 if [ -f "$PROJECT/deploy/.env" ]; then
   chmod 600 "$PROJECT/deploy/.env"
@@ -114,4 +124,4 @@ echo "服务器准备好了。接下来："
 echo "  1. 填写 deploy/.env 和 tools/site.config.json（见 README）"
 echo "  2. 在本机生成网站后上传 dist，或在服务器上装好 Node.js 后运行 cd tools && python3 site_build.py"
 echo "  3. sh deploy/deploy.sh"
-echo "备份文件在 $PROJECT/deploy/backups，请定期拷到别的地方；deploy/.env（尤其是 FERNET_KEY）也要另外保存一份。"
+echo "备份每小时一次，加密后传到 deploy/.env 里设置的异地存储。deploy/.env（尤其是 FERNET_KEY）和备份私钥要另外保存在服务器以外的地方。"

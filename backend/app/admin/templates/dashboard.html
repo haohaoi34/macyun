@@ -2,19 +2,27 @@
 {% from "macros.html" import pill, ai_list %}
 {% block title %}概览{% endblock %}
 {% block main %}
-<div class="top"><h1>概览</h1><span class="sub">当前汇率 1 美元 = {{ rate }} 元 · <a href="/admin/settings">修改</a></span></div>
+<div class="top"><h1>概览</h1><span class="sub">当前汇率 1 美元 = {{ rate }} 元 · <a href="/admin/settings">修改</a>
+  {% if backup.at %} · 最近备份 {{ backup.at|dt }}{{ '（已传到异地）' if backup.offsite else '（仅本机）' }}{% endif %}</span></div>
 
-{% if not epay_ready %}<div class="flash err">还没有填写易支付的商户信息，用户现在无法付款。请到 <a href="/admin/settings">汇率与支付</a> 填写。</div>{% endif %}
+{% if not epay_ready and not epusdt_ready %}<div class="flash err">支付宝（易支付）和 USDT（epusdt）都还没有配置，用户现在只能用账户余额付款。请到 <a href="/admin/settings">汇率与支付</a> 填写。</div>{% endif %}
+{% if backup.problem and not dev %}<div class="flash err">{{ backup.problem }}</div>{% endif %}
 {% if counts.failed_mail %}<div class="flash err">有 {{ counts.failed_mail }} 封邮件发送失败，请到 <a href="/admin/mail">邮件记录</a> 查看。</div>{% endif %}
+{% if counts.failed_tg %}<div class="flash err">有 {{ counts.failed_tg }} 条 Telegram 通知发送失败，请到 <a href="/admin/notify">Telegram 通知</a> 查看。</div>{% endif %}
 
 <div class="grid">
-  <div class="stat"><span class="sub">今日收款</span><b>{{ paid_today[1]|cny }}</b><span class="sub">{{ paid_today[0] }} 笔订单</span></div>
-  <div class="stat"><span class="sub">本月收款</span><b>{{ paid_month[1]|cny }}</b><span class="sub">{{ paid_month[0] }} 笔订单</span></div>
+  {% for label, c in (('今日', paid_today), ('本月', paid_month)) %}
+  <div class="stat"><span class="sub">{{ label }}收款</span><b>{{ c.alipay_cny|cny }}</b><span class="sub">支付宝 · 另收 USDT {{ c.usdt|usd }}</span>
+    <div class="sub">{{ c.orders }} 笔订单 · 销售额 {{ c.sales|usd }}</div></div>{% endfor %}
   <div class="stat"><span class="sub">使用中的设备</span><b>{{ counts.active }}</b><a href="/admin/devices">查看</a></div>
+  <div class="stat"><span class="sub">月度经常性收入</span><b>{{ mrr.total|usd }}</b><a href="/admin/fleet">收益明细</a></div>
+  <div class="stat"><span class="sub">机器代理</span><b><span class="good">{{ counts.online }}</span> 在线{% if counts.offline %} · <span class="bad">{{ counts.offline }}</span> 离线{% endif %}</b><a href="/admin/fleet">机群监控</a></div>
   <div class="stat"><span class="sub">注册用户</span><b>{{ counts.users }}</b><a href="/admin/users">用户管理</a></div>
   <div class="stat"><span class="sub">待付款订单</span><b>{{ counts.unpaid }}</b><span class="sub">超过 30 分钟自动取消</span></div>
   <div class="stat"><span class="sub">待处理工单</span><b>{{ counts.tickets }}</b><a href="/admin/tickets">处理</a></div>
   <div class="stat"><span class="sub">新的托管申请</span><b>{{ counts.hosting }}</b><a href="/admin/hosting?status=new">处理</a></div>
+  <div class="stat"><span class="sub">待审核 API 申请</span><b>{{ counts.api }}</b><a href="/admin/api">审核</a></div>
+  <div class="stat"><span class="sub">欠费客户</span><b class="{{ 'bad' if counts.debtors }}">{{ counts.debtors }}</b><a href="/admin/billing">查看</a></div>
 </div>
 
 <div class="card">
@@ -70,9 +78,9 @@
   <h2>库存</h2>
   {% if stock %}
   <div class="scroll"><table>
-    <tr><th>配置</th><th>空闲</th><th>出租中</th><th>维护中</th><th>待清理</th></tr>
+    <tr><th>配置</th><th>空闲</th><th>出租中</th><th>初始化中</th><th>维护中</th><th>待清理</th></tr>
     {% for s in stock %}
-    <tr><td>{{ s.spec }}</td><td class="{{ 'good' if s.available }}">{{ s.available or 0 }}</td><td>{{ s.rented or 0 }}</td><td>{{ s.maintenance or 0 }}</td><td>{{ s.recycle or 0 }}</td></tr>
+    <tr><td>{{ s.spec }}</td><td class="{{ 'good' if s.available }}">{{ s.available or 0 }}</td><td>{{ s.rented or 0 }}</td><td>{{ s.setup or 0 }}</td><td>{{ s.maintenance or 0 }}</td><td>{{ s.recycle or 0 }}</td></tr>
     {% endfor %}
   </table></div>
   {% else %}<div class="empty">还没有录入机器。<a href="/admin/machines/new">添加第一台</a></div>{% endif %}

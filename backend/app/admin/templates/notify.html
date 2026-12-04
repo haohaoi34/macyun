@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "macros.html" import otp %}
+{% block title %}Telegram 通知{% endblock %}
+{% block main %}
+<div class="top"><h1>Telegram 通知</h1></div>
+
+<form method="post" class="card" style="max-width: 860px" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="token">
+  <h2>机器人</h2>
+  <p class="sub" style="margin-top: -6px">在 Telegram 里找 @BotFather，发送 /newbot 创建一个机器人，把它给你的 Token 粘贴到这里。保存时会先验证 Token 能不能用。</p>
+  <div class="field"><label for="tg_token">机器人 Token</label>
+    <input id="tg_token" name="tg_token" type="password" class="mono" placeholder="{{ '已保存（末 4 位 ' ~ token_tail ~ '），留空不修改' if has_token else '123456789:AAE…' }}"></div>
+  <div class="actions">{{ otp(me, verified) }}<button class="btn" type="submit">保存并验证</button>
+    {% if has_token %}<button class="btn danger" type="submit" name="clear" value="1" formnovalidate data-confirm="清除后所有 Telegram 通知都会停止。确定？">清除</button>{% endif %}</div>
+</form>
+
+<div class="card" style="max-width: 860px">
+  <h2>接收人</h2>
+  <p class="sub" style="margin-top: -6px">可以添加多个人、群或频道，每个单独选择收哪些通知。发给个人：对方先给机器人发一条消息；发到群：先把机器人拉进群；发到频道：把机器人设为频道管理员。</p>
+  {% for r in recipients %}
+  <form method="post" style="border-top: 1px solid var(--line); padding: 16px 0">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="rid" value="{{ r.id }}">
+    <div class="row">
+      <div class="field"><label>名称</label><input name="label" type="text" value="{{ r.label }}"></div>
+      <div class="field"><label>Chat ID</label><input name="chat_id" type="text" class="mono" value="{{ r.chat_id }}"></div>
+    </div>
+    <div class="field" style="display: grid; gap: 4px">
+      {% for k, label in TG_EVENTS.items() %}<label class="check"><input type="checkbox" name="ev_{{ k }}" {{ 'checked' if k in r.events }}> {{ label }}</label>{% endfor %}
+      <label class="check" style="margin-top: 6px"><input type="checkbox" name="enabled" {{ 'checked' if r.enabled }}> 启用</label>
+    </div>
+    <div class="actions">
+      <button class="btn small" type="submit" name="action" value="edit">保存</button>
+      <button class="btn ghost small" type="submit" name="action" value="test">发送测试消息</button>
+      <button class="btn danger small" type="submit" name="action" value="delete" data-confirm="确定删除这个接收人？">删除</button>
+    </div>
+  </form>
+  {% else %}<div class="empty">还没有接收人。</div>{% endfor %}
+
+  <form method="post" style="border-top: 1px solid var(--line); padding-top: 16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="add">
+    <h3>添加接收人</h3>
+    <div class="row">
+      <div class="field"><label for="new-label">名称</label><input id="new-label" name="label" type="text" placeholder="例如：运营群、老板"></div>
+      <div class="field"><label for="new-chat">Chat ID</label><input id="new-chat" name="chat_id" type="text" class="mono" placeholder="123456789 或 -1001234567890"></div>
+    </div>
+    <div class="field" style="display: grid; gap: 4px">
+      {% for k, label in TG_EVENTS.items() %}<label class="check"><input type="checkbox" name="ev_{{ k }}" {{ 'checked' if k in ('order', 'renew', 'stock', 'topup', 'api', 'alert', 'security') }}> {{ label }}</label>{% endfor %}
+    </div>
+    <button class="btn" type="submit">添加</button>
+  </form>
+</div>
+
+<div class="card" style="max-width: 860px">
+  <h2>不知道 Chat ID？</h2>
+  <p class="sub" style="margin-top: -6px">先在要接收通知的私聊或群里给机器人发一句话（群里可以发 /start），然后点下面的按钮，最近和机器人说过话的聊天都会列出来。</p>
+  <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="discover">
+    <button class="btn ghost" type="submit" {{ 'disabled' if not has_token }}>查找最近的聊天</button></form>
+  {% if discovered %}
+    {% if chats %}
+    <div class="scroll" style="margin-top: 14px"><table>
+      <tr><th>名称</th><th>类型</th><th>Chat ID</th><th></th></tr>
+      {% for c in chats %}<tr><td>{{ c.title }}{% if c.username %} <span class="sub">@{{ c.username }}</span>{% endif %}</td>
+        <td>{{ {'private': '个人', 'group': '群', 'supergroup': '群', 'channel': '频道'}.get(c.type, c.type) }}</td><td class="mono">{{ c.id }}</td>
+        <td><form method="post" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="add">
+          <input type="hidden" name="label" value="{{ c.title or c.id }}"><input type="hidden" name="chat_id" value="{{ c.id }}">
+          {% for k in ('order', 'renew', 'stock', 'topup', 'api', 'alert', 'security') %}<input type="hidden" name="ev_{{ k }}" value="on">{% endfor %}
+          <button class="btn ghost small" type="submit">添加</button></form></td></tr>{% endfor %}
+    </table></div>
+    {% else %}<div class="empty">没有找到。请先在私聊或群里给机器人发一条消息，再点一次。</div>{% endif %}
+  {% endif %}
+</div>
+
+<div class="card" style="max-width: 860px">
+  <h2>最近发送</h2>
+  {% if log %}
+  <div class="scroll"><table>
+    <tr><th>时间</th><th>接收人</th><th>通知</th><th>状态</th><th></th></tr>
+    {% for m in log %}<tr><td class="nw">{{ m.created_at|dt }}</td><td>{{ m.label or m.chat_id }}</td><td>{{ TG_EVENTS.get(m.event, m.event).split('（')[0] }}</td>
+      <td>{% if m.status == 'sent' %}<span class="pill green">已发送</span>{% elif m.status == 'failed' %}<span class="pill red">失败</span><div class="sub" style="font-size: 12px">{{ m.error }}</div>{% else %}<span class="pill gray">排队中</span>{% if m.error %}<div class="sub" style="font-size: 12px">{{ m.error }}</div>{% endif %}{% endif %}</td>
+      <td>{% if m.status == 'failed' %}<form method="post" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="retry"><input type="hidden" name="mid" value="{{ m.id }}"><button class="btn ghost small" type="submit">重发</button></form>{% endif %}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有发送过通知。</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,5 +1,6 @@
 class Component extends DCLogic {
   state = { show: false, mode: null, busy: false, err: '', info: '', wait: 0 };
+  didMount() { if (this.props.live) MacyunRT.captchaWarm(); }     // the bot check (if on) is ready before the first click
   renderVals() {
     /*PRE:acct*/
     const kind = /*KIND*/;
@@ -17,10 +18,12 @@ class Component extends DCLogic {
       return /^\/(?!\/)[\w\-./?=&%]*$/.test(n) ? n : 'Account.dc.html';
     };
     const fail = (r) => this.setState({ busy: false, info: '', err: err(r.data.error) });
-    const go = (path, body) => {
+    const go = (path, body, checked) => {
       if (!live) { location.href = 'Account.dc.html'; return; }
       this.setState({ busy: true, err: '', info: '' });
-      MacyunRT.api('POST', path, body).then((r) => { if (r.ok) location.href = next(); else fail(r); });
+      (checked ? MacyunRT.captcha() : Promise.resolve('')).then((captcha) => {
+        MacyunRT.api('POST', path, checked ? { ...body, captcha } : body).then((r) => { if (r.ok) location.href = next(); else fail(r); });
+      });
     };
     // Verification codes: one request a minute, with a countdown on the button.
     const tick = () => {
@@ -37,7 +40,7 @@ class Component extends DCLogic {
       if (!live) { this.setState({ wait: 60, err: '', info: fmt(L.code_sent_to, { email }) }); tick(); return; }
       this.setState({ wait: 60, err: '', info: '' });
       tick();
-      MacyunRT.api('POST', '/api/auth/code', { email, purpose: kind === 'login' ? 'reset' : 'register', lang: L.lang }).then((r) => {
+      MacyunRT.captcha().then((captcha) => MacyunRT.api('POST', '/api/auth/code', { email, purpose: kind === 'login' ? 'reset' : 'register', lang: L.lang, captcha })).then((r) => {
         if (r.ok) this.setState({ info: fmt(L.code_sent_to, { email }) });
         else { clearInterval(this.timer); this.setState({ wait: 0, err: err(r.data.error), info: '' }); }
       });
@@ -62,7 +65,7 @@ class Component extends DCLogic {
           if (e && e.preventDefault) e.preventDefault();
           const email = val('login-email'), password = (document.getElementById('login-pw') || {}).value || '';
           if (!email || !password) { this.setState({ err: L.err_fill }); return; }
-          go('/api/auth/login', { email, password, remember: checked('login-keep') });
+          go('/api/auth/login', { email, password, remember: checked('login-keep') }, true);
         },
         submitReset: (e) => {
           if (e && e.preventDefault) e.preventDefault();

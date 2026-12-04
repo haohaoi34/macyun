@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill %}
+{% block title %}API 申请{% endblock %}
+{% block main %}
+<div class="top"><h1>API 申请</h1></div>
+<div class="tabs">
+  {% for k, label in (('pending', '待审核'), ('approved', '已批准'), ('rejected', '已拒绝'), ('all', '全部')) %}
+  <a href="/admin/api?status={{ k }}" class="{{ 'on' if status == k }}">{{ label }}</a>{% endfor %}
+</div>
+{% for a in rows %}
+<div class="card">
+  <div class="top" style="margin-bottom: 10px">
+    <div><h2 style="margin: 0"><a href="/admin/users/{{ a.user_id }}#api">{{ a.user.email }}</a></h2>
+      <div class="sub">{{ a.created_at|dt }} 提交 · 语言 {{ a.lang }}{% if a.reviewed_at %} · {{ a.reviewed_at|dt }} 由 {{ a.reviewer.email if a.reviewer else '—' }} 处理{% endif %}</div></div>
+    {{ pill(API_STATUS, a.status) }}
+  </div>
+  <dl class="kv">
+    <dt>公司或团队</dt><dd>{{ a.company or '—' }}</dd>
+    <dt>网站</dt><dd class="mono">{{ a.website or '—' }}</dd>
+    <dt>预计每月开通</dt><dd>{{ VOLUME.get(a.volume, a.volume or '—') }}</dd>
+    <dt>联系方式</dt><dd>{{ a.contact or a.user.contact or '—' }}</dd>
+    <dt>用途</dt><dd style="white-space: pre-wrap">{{ a.use_case }}</dd>
+    <dt>账户情况</dt><dd>注册于 {{ a.user.created_at|dt('%Y-%m-%d') }} · 余额 {{ a.user.balance|usd }} · 欠费额度 {{ a.user.credit_limit|usd }} · 订单 {{ a.user.orders|length }} 个</dd>
+    {% if a.review_note %}<dt>审核说明</dt><dd>{{ a.review_note }}</dd>{% endif %}
+  </dl>
+  {% if a.status == 'pending' %}
+  <form method="post" action="/admin/api/{{ a.id }}" style="margin-top: 16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="field"><label for="note-{{ a.id }}">给客户的说明</label><textarea id="note-{{ a.id }}" name="note" placeholder="批准时可留空；拒绝时必填，会写进邮件"></textarea></div>
+    <div class="actions">
+      <button class="btn" type="submit" name="action" value="approve">批准</button>
+      <button class="btn danger" type="submit" name="action" value="reject">拒绝</button>
+    </div>
+    <div class="hint sub" style="margin-top: 8px; font-size: 12px">批准后客户就能在账户页创建密钥。如果要让他先开后付，请到他的用户页设置欠费额度。</div>
+  </form>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><div class="empty">没有{{ {'pending': '待审核的', 'approved': '已批准的', 'rejected': '已拒绝的'}.get(status, '') }}申请。</div></div>
+{% endfor %}
+
+<div class="card">
+  <h2>已开通 API 的用户</h2>
+  {% if users %}
+  <div class="scroll"><table>
+    <tr><th>用户</th><th>状态</th><th>有效密钥</th><th>余额</th><th>欠费额度</th></tr>
+    {% for u in users %}<tr><td><a href="/admin/users/{{ u.id }}#api">{{ u.email }}</a></td><td>{{ pill(API_STATUS, u.api_access) }}</td>
+      <td>{{ key_count.get(u.id, 0) }}</td><td class="{{ 'bad' if u.balance < 0 }}">{{ u.balance|usd }}</td><td>{{ u.credit_limit|usd }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有。</div>{% endif %}
+</div>
+{% endblock %}

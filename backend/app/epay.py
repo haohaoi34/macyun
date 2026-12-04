@@ -6,6 +6,8 @@ import hashlib
 import hmac
 from urllib.parse import urlencode
 
+from . import net
+
 
 def sign(params: dict, key: str) -> str:
     items = sorted((k, str(v)) for k, v in params.items() if k not in ('sign', 'sign_type') and v not in (None, ''))
@@ -27,6 +29,25 @@ def pay_url(gateway: str, pid: str, key: str, *, method, out_trade_no, name, mon
     params['sign_type'] = 'MD5'
     base = gateway if gateway.endswith('.php') else gateway.rstrip('/') + '/submit.php'
     return base + '?' + urlencode({k: v for k, v in params.items() if v != ''})
+
+
+def api_url(gateway: str) -> str:
+    """The merchant API (api.php) next to the gateway's submit.php."""
+    if gateway.endswith('.php'):
+        return gateway.rsplit('/', 1)[0] + '/api.php'
+    return gateway.rstrip('/') + '/api.php'
+
+
+def query(gateway: str, pid: str, key: str, out_trade_no: str):
+    """Ask the gateway itself about an order (act=order). The order dict, or None when the gateway cannot be reached or
+    does not know the order. A paid order has code 1 and status 1."""
+    try:
+        j = net.fetch_json('GET', api_url(gateway) + '?' + urlencode({'act': 'order', 'pid': pid, 'key': key, 'out_trade_no': out_trade_no}))
+    except net.NetError:
+        return None
+    if not isinstance(j, dict) or str(j.get('code')) != '1':
+        return None
+    return j
 
 
 def fen(money: str) -> int:

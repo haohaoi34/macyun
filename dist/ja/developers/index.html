@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ja" dir="ltr" data-lang="ja" data-langs="zh-cn zh-tw en ja ko es fr de pt ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APIドキュメント：プログラムからクラウドMacを注文・更新 – macyun</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="/assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta name="description" content="macyun APIで、Mac mini・Mac Studioの構成と在庫の確認、残高からの注文・開通と更新、接続情報の取得をプログラムから行えます。認証、課金ルール、サンプル、エラーコードを掲載。">
+<link rel="canonical" href="https://macyun.top/ja/developers/">
+<link rel="alternate" hreflang="zh-Hans" href="https://macyun.top/zh-cn/developers/">
+<link rel="alternate" hreflang="zh-Hant" href="https://macyun.top/zh-tw/developers/">
+<link rel="alternate" hreflang="en" href="https://macyun.top/en/developers/">
+<link rel="alternate" hreflang="ja" href="https://macyun.top/ja/developers/">
+<link rel="alternate" hreflang="ko" href="https://macyun.top/ko/developers/">
+<link rel="alternate" hreflang="es" href="https://macyun.top/es/developers/">
+<link rel="alternate" hreflang="fr" href="https://macyun.top/fr/developers/">
+<link rel="alternate" hreflang="de" href="https://macyun.top/de/developers/">
+<link rel="alternate" hreflang="pt" href="https://macyun.top/pt/developers/">
+<link rel="alternate" hreflang="ru" href="https://macyun.top/ru/developers/">
+<link rel="alternate" hreflang="x-default" href="https://macyun.top/en/developers/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="macyun">
+<meta property="og:title" content="APIドキュメント：プログラムからクラウドMacを注文・更新 – macyun">
+<meta property="og:description" content="macyun APIで、Mac mini・Mac Studioの構成と在庫の確認、残高からの注文・開通と更新、接続情報の取得をプログラムから行えます。認証、課金ルール、サンプル、エラーコードを掲載。">
+<meta property="og:url" content="https://macyun.top/ja/developers/">
+<meta property="og:image" content="https://macyun.top/assets/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="APIドキュメント：プログラムからクラウドMacを注文・更新 – macyun">
+<meta name="twitter:description" content="macyun APIで、Mac mini・Mac Studioの構成と在庫の確認、残高からの注文・開通と更新、接続情報の取得をプログラムから行えます。認証、課金ルール、サンプル、エラーコードを掲載。">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<link rel="stylesheet" href="/assets/site.css?v=e88e84954b">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "macyun", "item": "https://macyun.top/ja/"}, {"@type": "ListItem", "position": 2, "name": "サポート", "item": "https://macyun.top/ja/support/"}, {"@type": "ListItem", "position": 3, "name": "APIドキュメント", "item": "https://macyun.top/ja/developers/"}]}</script>
+</head>
+<body>
+<div id="app">
+<div>
+
+<nav class="gn" aria-label="メインナビゲーション">
+<div class="gn-in" style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<a class="gn-logo" href="/ja/">macyun</a>
+<button type="button" class="gn-menu" aria-expanded="false" aria-controls="gn-list" aria-label="メニュー"><span></span></button>
+<div class="gn-list" id="gn-list">
+<div class="gn-links">
+<a href="/ja/mac-mini/">Mac mini</a>
+<a href="/ja/mac-studio/">Mac Studio</a>
+<a href="/ja/hosting/">ハウジング</a>
+<a href="/ja/support/">サポート</a>
+</div>
+<div class="gn-acct">
+<a href="/ja/account/">マイデバイス</a>
+<a href="/ja/login/">ログイン</a>
+<a class="gn-lang" href="/choose-language/#developers/"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>日本語 <span class="vh">言語を選択</span></a>
+</div>
+</div>
+</div>
+</nav>
+<main id="main">
+
+<header style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 64px">
+<p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">開発者向け</p>
+<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">macyun API。</h1>
+<p style="margin-top: 14px; max-width: 720px; font-size: 21px; line-height: 1.38; color: #6e6e73">構成と在庫の確認、アカウント残高からのMacの注文・開通と更新、接続情報の取得を、お客様のプログラムから行えます。CIパイプライン、まとめての開通、運用の自動化に。</p>
+</header>
+
+<section id="start" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">はじめに。</h2>
+<ol style="margin-top: 36px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 20px">
+<li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
+<p style="font-size: 14px; font-weight: 600; color: #6e6e73">ステップ1</p>
+<h3 style="margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.19">APIの利用を申請</h3>
+<p style="margin-top: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">ログイン後、「マイデバイス」のAPIタブから利用目的を添えて申請してください。審査のうえ、結果をメールでお知らせします。</p>
+</li>
+<li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
+<p style="font-size: 14px; font-weight: 600; color: #6e6e73">ステップ2</p>
+<h3 style="margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.19">APIキーを発行</h3>
+<p style="margin-top: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">承認後、同じタブでAPIキーを発行します。参照用キーは照会のみ、取引用キーは注文と更新に使えます。</p>
+</li>
+<li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
+<p style="font-size: 14px; font-weight: 600; color: #6e6e73">ステップ3</p>
+<h3 style="margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.19">残高を用意</h3>
+<p style="margin-top: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">「残高」タブでチャージしてください。継続してご利用の法人様は、ご相談のうえ後払い枠を設定し、先に開通して後からお支払いいただけます。</p>
+</li>
+<li style="background: #fff; border-radius: 18px; padding: 28px; box-sizing: border-box">
+<p style="font-size: 14px; font-weight: 600; color: #6e6e73">ステップ4</p>
+<h3 style="margin-top: 8px; font-size: 21px; font-weight: 600; line-height: 1.19">APIを呼び出す</h3>
+<p style="margin-top: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">リクエストのたびにAPIキーを送ります。注文が完了すると、在庫のあるマシンはすぐに開通します。</p>
+</li>
+</ol>
+</div>
+</section>
+
+<section id="ai" style="padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">AI に任せて連携。</h2>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">プログラミングの経験がなくても大丈夫です。下の完全版ガイドを AI アシスタント（ChatGPT、Claude、Gemini など）に渡して、やりたいことを伝えれば、そのまま動く連携プログラムを書いてくれます。ガイドにはすべてのエンドポイント、エラーコード、守るべきルールに加え、すぐに使える Python プログラムも載っています。</p>
+<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://macyun.top/api/v1/llms.txt" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 980px; background: #0071e3; color: #fff; font-size: 17px; text-decoration: none">AI 向けガイド（llms.txt）</a>
+<a href="https://macyun.top/api/v1/openapi.json" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 980px; border: 1px solid #0071e3; color: #0066cc; font-size: 17px; text-decoration: none">API 仕様（OpenAPI）</a>
+</div>
+<p style="margin-top: 36px; max-width: 760px; font-size: 17px; font-weight: 600">AI にそのまま貼り付けられる文章です。かっこ内をやりたいことに書き換えてください。</p>
+<div style="margin-top: 12px; max-width: 760px; background: #fff; border: 1px solid #d2d2d7; border-radius: 18px; padding: 20px 24px; font-size: 16px; line-height: 1.6; color: #1d1d1f; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere">まず、この macyun API ガイドを最後まで読んでください：https://macyun.top/api/v1/llms.txt<br>そのうえで、次のことをする Python プログラムを書いてください：（例：実行時に顧客番号を受け取り、Mac mini M4 を 1 か月分注文して、IP アドレスと SSH パスワードを表示する）。API キーは環境変数 MACYUN_KEY から読み込むこと。ガイドの「Rules your code must follow」をすべて守ること。まず "dry_run": true で試し、結果を私に見せてから本番の注文をすること。</div>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">ガイドは英語ですが、AI はそのほうが正確に読み取れます。AI とのやり取りは日本語で大丈夫です。まずは <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">"dry_run": true</span> で試してもらいましょう。料金・在庫・残高はすべて確認されますが、引き落としもマシンの確保も行われません。</p>
+</div>
+</section>
+
+<section id="auth" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">認証。</h2>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">すべてのリクエストで、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Authorization</span>ヘッダーに<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Bearer APIキー</span>の形式でキーを付けてください。</p>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl https://macyun.top/api/v1/account \
+  -H "Authorization: Bearer mcy_live_…"</code></pre>
+<ul style="margin-top: 20px; max-width: 760px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.47; color: #6e6e73">
+<li>APIキーが表示されるのは発行時の一度だけです。当社が保存するのはキーの指紋だけで、サポート担当者もキーを見ることはできません。</li>
+<li>参照用キーはアカウント、構成、注文、デバイスを照会できますが、マシンのパスワードは見られません。取引用キーはさらに注文と更新、接続情報の取得ができます。</li>
+<li>キーごとにIP許可リストを設定し、お客様のサーバーからだけ使えるようにできます。</li>
+<li>キーが漏れたときは、すぐにAPIタブで無効化し、新しいキーを発行してください。</li>
+<li>APIはAPIキーでのみ認証し、ブラウザのログイン状態は使いません。サーバーから呼び出し、キーをWebページやスマートフォンアプリに含めないでください。</li>
+</ul>
+</div>
+</section>
+
+<section id="conventions" style="padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">共通仕様。</h2>
+<div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
+<thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">項目</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">説明</th></tr></thead>
+<tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">ベースURL</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">すべてのエンドポイントは<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">https://macyun.top/api/v1</span>の下にあり、HTTPSのみで利用できます。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">形式</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">リクエストとレスポンスはUTF-8のJSONです。ボディを送るときは<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Content-Type: application/json</span>を付けてください。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">金額</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">金額は米ドル建てで、セント単位の整数で表します。<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">9990</span>はUS$99.90です。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">日時</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">日時はタイムゾーン付きのISO 8601形式です（例：<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">2026-12-03T08:14:05+00:00</span>）。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">ページング</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">一覧は新しい順に並びます。<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">limit</span>で1ページの件数（1〜100、既定は20）を指定し、レスポンスの<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">has_more</span>がtrueのときは、最後の項目のIDを<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">starting_after</span>に指定すると次のページを取得できます。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">レート制限</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">APIキーごとに1分あたり120リクエスト、アカウントごとに1分あたり注文と更新を30回までです。超えると<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">429</span>が返るので、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Retry-After</span>ヘッダーの時間だけ待ってから再試行してください。</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="billing" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">課金と後払い。</h2>
+<ul style="margin-top: 24px; max-width: 760px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.47; color: #6e6e73">
+<li>注文と更新の代金はアカウント残高から引き落とされ、引き落としと開通は一度に行われます。</li>
+<li>残高と利用可能な後払い枠の合計が足りないときは<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">402 insufficient_funds</span>が返り、引き落としも注文の作成も行われません。</li>
+<li>後払い枠のあるアカウントは、枠の範囲内で残高がマイナスになっても注文できます。マイナス分は、アカウントページに表示される期限までにチャージして精算してください。</li>
+<li>未払いの期限を過ぎると、チャージして精算するまで注文と更新は<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">402 account_overdue</span>を返します。開通済みのマシンには影響しません。</li>
+<li>在庫がないときは、既定では注文も引き落としも行いません。入荷を待てる場合は<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">"allow_preorder": true</span>を指定してください。代金を引き落としてご予約となり、72時間以内に開通します。開通するとステータスが<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">delivered</span>に変わります。</li>
+</ul>
+</div>
+</section>
+
+<section id="idempotency" style="padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">安全な再試行。</h2>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">注文と更新のリクエストには <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Idempotency-Key</span> ヘッダー（英数字または <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">- _ . :</span> で 1〜64 文字）が必須です。新しい注文ごとに UUID などの新しい値を使い、ネットワークのタイムアウト後に再送するときは同じ値を使ってください。最初の結果がそのまま返り、二重に引き落とされることはありません。同じ値で内容の違うリクエストを送ると <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">409 idempotency_conflict</span>、ヘッダーがないと <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">400 missing_idempotency_key</span> を返します。</p>
+</div>
+</section>
+
+<section id="endpoints" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">エンドポイント。</h2>
+<div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
+<thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">メソッドとパス</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">説明</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">キー</th></tr></thead>
+<tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /account</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">残高、後払い枠、未払いの状況</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /catalog</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">注文できる構成と月額、在庫数、長期割引、AIサブスクリプション</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /quote</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">注文せずに構成の価格を計算</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /orders</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">注文して開通（残高から引き落とし）</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">取引用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /orders</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">注文の一覧</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /orders/{no}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">1件の注文とそのデバイス</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /devices</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">デバイスの一覧（ご予約中・期間満了を含む）</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /devices/{id}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">1台のデバイス</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/renew</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">更新（現在の満了日から延長）</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">取引用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/reboot</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Mac を再起動</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">取引用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /devices/{id}/reset</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">リセット：ユーザーアカウントを中のファイルごと削除し、新しいアカウントとパスワードに置き換え</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">取引用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /transactions</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">残高の明細（チャージ、引き落とし、返金、調整）</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /webhooks</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Webhook のエンドポイント一覧</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /webhooks</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Webhook のエンドポイントを追加。レスポンスに署名シークレットが含まれます（表示はこの 1 回のみ）</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">取引用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">DELETE /webhooks/{id}</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">Webhook のエンドポイントを削除</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">取引用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">POST /webhooks/{id}/test</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">エンドポイントにテストイベントを送信</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">取引用</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">GET /webhooks/{id}/deliveries</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">エンドポイントへの直近 50 件の配信記録</td><td class="dt-tag" style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="orders" style="padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">注文と開通。</h2>
+<h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Mac miniを1台注文する</h3>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">構成は<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">sku</span>で指定します。skuは<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /catalog</span>で確認できます。<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">model</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">chip</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">cpu_cores</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gpu_cores</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">memory_gb</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">storage_gb</span>を個別に指定することもできます。</p>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>curl -X POST https://macyun.top/api/v1/orders \
+  -H "Authorization: Bearer $MACYUN_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: build-2026-12-03-001" \
+  -d '{
+    "sku": "mac-mini_m4_10c10g_16gb_256gb",
+    "months": 1,
+    "ai": [{"provider": "claude", "tier": 1, "ban_protection": false}],
+    "allow_preorder": false,
+    "reference": "job-1042"
+  }'</code></pre>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">在庫があればその場で開通し、レスポンスに接続情報が含まれます。</p>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 201 Created
+
+{
+  "order": {
+    "no": "MB20261203482913",
+    "type": "new",
+    "status": "delivered",
+    "spec": {"sku": "mac-mini_m4_10c10g_16gb_256gb", "model": "Mac mini", "chip": "M4",
+             "cpu_cores": 10, "gpu_cores": 10, "memory_gb": 16, "storage_gb": 256},
+    "months": 1,
+    "amounts": {"currency": "USD", "machine_monthly": 9990, "rent": 9990,
+                "ai_monthly": 3000, "discount": 0, "total": 12990},
+    "pay_method": "balance",
+    "device_id": 128,
+    "paid_at": "2026-12-03T08:14:05+00:00",
+    "delivered_at": "2026-12-03T08:14:05+00:00",
+    "preorder_deadline": null,
+    "reference": "job-1042"
+  },
+  "device": {
+    "id": 128,
+    "status": "active",
+    "starts_at": "2026-12-03T08:14:05+00:00",
+    "ends_at": "2027-01-03T08:14:05+00:00",
+    "connection": {
+      "ip": "203.0.113.24",
+      "ssh_user": "admin",
+      "ssh_password": "…",
+      "uu_code": "832 541 907",
+      "uu_password": "…",
+      "sunlogin_id": "1 284 556 790",
+      "sunlogin_code": "…"
+    }
+  },
+  "account": {"currency": "USD", "balance": 37010, "credit_limit": 0, "available": 37010,
+              "debt": {"amount": 0, "since": null, "due_at": null, "overdue": false}}
+}</code></pre>
+<h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">Pythonから呼び出す</h3>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>import os, uuid, requests
+
+API = "https://macyun.top/api/v1"
+H = {"Authorization": "Bearer " + os.environ["MACYUN_KEY"]}
+
+stock = requests.get(API + "/catalog", params={"model": "Mac mini", "in_stock": "true"}, headers=H, timeout=30).json()
+sku = stock["machines"][0]["sku"]
+
+r = requests.post(API + "/orders", headers={**H, "Idempotency-Key": str(uuid.uuid4())},
+                  json={"sku": sku, "months": 1}, timeout=30)
+r.raise_for_status()
+device = r.json()["device"]
+print(device["connection"]["ip"])</code></pre>
+<h3 style="margin-top: 40px; font-size: 24px; font-weight: 600; line-height: 1.17">リクエストのフィールド</h3>
+<div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
+<thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">フィールド</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">説明</th></tr></thead>
+<tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">sku</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">構成のID。<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /catalog</span>で取得できます。skuの代わりにmodel、chip、cpu_cores、gpu_cores、memory_gb、storage_gbを指定することもできます。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">months</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">契約期間：<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">1</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">3</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">6</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">12</span>か月。長いほど月あたりが割安になります。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">ai</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">AIサブスクリプション（任意）。各項目に<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">provider</span>（<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gpt</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">claude</span>、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">gemini</span>）、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">tier</span>（プラン、1から）、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">ban_protection</span>（アカウント停止補償の有無）を指定します。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">discount_code</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">割引コード（任意）。サイトと同じく、マシンの利用料にのみ適用されます。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">allow_preorder</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">在庫がないときに予約を受け付けるかどうか。既定は<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">false</span>で、注文も引き落としも行わず<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">409 out_of_stock</span>を返します。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">reference</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">お客様側の管理番号（任意）。顧客番号やジョブ番号など。あとから <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">GET /orders?reference=…</span> でこの注文を探せます。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">dry_run</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">true</span> にすると、注文せずに確認だけ行います。料金・在庫・残高・未払い状況はすべて確認されますが、引き落としもマシンの確保も行われません。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top; white-space: nowrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">note</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">当社へのメモ（任意、1,000文字まで）。</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="errors" style="background: #f5f5f7; padding: 88px 0">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box">
+<h2 style="font-size: clamp(32px, 4.2vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">エラー。</h2>
+<p style="margin-top: 12px; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73">エラー時は、対応するHTTPステータスコードとJSONを返します。<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">error</span>はプログラムで判定するためのエラーコード、<span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">message</span>は英語の説明です。</p>
+<pre style="margin-top: 18px; background: #1d1d1f; color: #f5f5f7; border-radius: 18px; padding: 22px 24px; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; white-space: pre"><code>HTTP/1.1 402 Payment Required
+
+{
+  "error": "insufficient_funds",
+  "message": "Balance plus credit line is less than the order total. Nothing was charged. Add funds and try again."
+}</code></pre>
+<div class="dt" style="margin-top: 24px; overflow-x: auto"><table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.47">
+<thead><tr><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">HTTP</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">エラーコード</th><th scope="col" style="padding: 0 16px 12px 0; text-align: left; font-size: 12px; font-weight: 600; color: #6e6e73">意味</th></tr></thead>
+<tbody><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">400</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">bad_request · missing_idempotency_key · bad_idempotency_key · bad_reference · bad_sku · bad_term · bad_ai</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">パラメーターが不足している、無効、または不明です（フィールド名のつづり間違いもエラーになり、黙って無視されることはありません）。レスポンスの <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">fields</span> がどのフィールドかを示します。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">400</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">discount_…</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">この注文には割引コードを使えません。存在しない、期限切れ、利用上限に達した、または利用条件を満たしていないためです。コードを外して注文するか、別のコードをお使いください。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">401</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">missing_key · invalid_key</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">APIキーが送られていないか、存在しない・無効化されたキーです。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">402</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">insufficient_funds</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">残高と利用可能額が不足しています。引き落としは行われていません。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">402</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">account_overdue</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">未払いの期限を過ぎています。精算するまで注文と更新はできません。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">403</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">insufficient_scope</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">参照用キーでは注文と更新はできません。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">403</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">ip_not_allowed · api_suspended · api_not_approved · account_disabled</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">IPが許可リストにないか、アカウントのAPI利用が承認されていない、または停止されています。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">404</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">not_found</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">注文またはデバイスが存在しないか、お客様のアカウントのものではありません。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">405</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">method_not_allowed</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">このパスはその HTTP メソッドに対応していません。上のエンドポイント一覧をご確認ください。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">409</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">out_of_stock · idempotency_conflict · cannot_renew</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">在庫がない、同じ冪等キーが別のリクエストに使われた、またはこのデバイスは更新できない、のいずれかです。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">409</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">inactive · locked · machine_offline · no_agent · agent_old · job_running</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">現在は再起動・リセットできません。デバイスが利用中でない、期間が終了している、Mac に接続できない・非対応である、または前回の処理が終わっていません。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">400</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">confirm_required · webhook_…</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">リセットに {"confirm": "erase"} が付いていない、または Webhook の URL が使えません（公開された https のアドレスで、最大 5 件）。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">429</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">rate_limited</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">リクエストが多すぎます。Retry-Afterヘッダーの時間だけ待ってから再試行してください。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">429</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">too_many_unpaid</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">ウェブサイト上に未払いの注文が多すぎます。サイトで支払うかキャンセルしてから、API で注文してください。</td></tr><tr><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">500</td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top"><span style="font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 14px">server_error</span></td><td style="padding: 14px 16px 14px 0; border-top: 1px solid #d2d2d7; vertical-align: top">こちら側で問題が発生しました。数秒後に同じ <span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px">Idempotency-Key</span> で同じリクエストを再送してください。二重に引き落とされることはありません。</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+</main>
+<footer style="background: #f5f5f7; font-size: 12px; line-height: 1.5; color: #6e6e73">
+<div style="max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box; padding-top: 22px; padding-bottom: 26px">
+<ol aria-label="パンくずリスト" style="list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; border-top: 1px solid #d2d2d7; border-bottom: 1px solid #d2d2d7; margin-bottom: 22px"><li><a href="/ja/" style="display: inline-flex; align-items: center; min-height: 44px">macyun</a></li><li aria-hidden="true" style="color: #86868b">›</li><li><a href="/ja/support/" style="display: inline-flex; align-items: center; min-height: 44px">サポート</a></li><li aria-hidden="true" style="color: #86868b">›</li><li aria-current="page" style="color: #1d1d1f">APIドキュメント</li></ol>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 26px 24px">
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">レンタル</p><a href="/ja/mac-mini/">Mac mini</a><a href="/ja/mac-studio/">Mac Studio</a><a href="/ja/configure/mac-mini/">カスタマイズ</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">ハウジング</p><a href="/ja/hosting/">ハウジング</a><a href="/ja/hosting/apply/">ハウジングを申し込む</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">アカウント</p><a href="/ja/account/">マイデバイス</a><a href="/ja/login/">ログイン</a><a href="/ja/register/">新規登録</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">サポート</p><a href="/ja/support/">サポート</a><a href="/ja/support/">接続ガイド</a><a href="/ja/support/">お問い合わせ</a><a href="/ja/developers/">APIドキュメント</a></div>
+<div style="display: flex; flex-direction: column; gap: 0"><p style="font-weight: 600; color: #1d1d1f; margin-bottom: 4px">規約</p><a href="/ja/legal/terms/">利用規約</a><a href="/ja/legal/privacy/">プライバシーポリシー</a><a href="/ja/legal/refund/">返金ポリシー</a></div>
+</div>
+<p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">macyunは独立して運営する機器レンタル・ハウジングサービスです。Apple、OpenAI、Anthropic、Googleとの提携関係はなく、各社の承認や後援も受けていません。記載の製品名および商標は各所有者に帰属します。</p>
+<div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">
+<p>© 2026 macyun · [会社名 / 登録番号]</p>
+<a href="/choose-language/#developers/" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>日本語 <span class="vh">言語を選択</span></a>
+</div>
+</div>
+</footer>
+
+</div>
+</div>
+<script src="/assets/site.js?v=8c767e20d9"></script>
+</body>
+</html>
