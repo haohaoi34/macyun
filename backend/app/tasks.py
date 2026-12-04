@@ -40,7 +40,8 @@ def maintenance():
     try:
         if db.bind.dialect.name == 'postgresql' and not db.execute(text('SELECT pg_try_advisory_xact_lock(724001)')).scalar():
             return {}                                 # another process is doing it
-        out = {'cancelled': fulfill.cancel_stale(db), 'served': fulfill.serve_preorders(db), 'renewed': fulfill.auto_renew(db),
+        out = {'pay_reminded': fulfill.remind_unpaid(db), 'cancelled': fulfill.cancel_stale(db), 'served': fulfill.serve_preorders(db),
+               'renewed': fulfill.auto_renew(db), 'wipe_warned': fulfill.warn_wipe(db),
                'expired': fulfill.expire(db), 'reminded': fulfill.remind_expiring(db), 'warned': fulfill.warn_deadlines(db),
                'topups_cancelled': billing.cancel_stale_topups(db, settings.unpaid_minutes), 'overdue': billing.warn_overdue(db)}
         out.update(fleet.maintenance(db))          # machine jobs that timed out, offline / Activation Lock alerts

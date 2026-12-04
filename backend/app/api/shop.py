@@ -410,6 +410,7 @@ def hosting(body: HostingIn, request: Request, db: DB = Depends(get_db), user: U
     db.add(r)
     db.flush()
     mailer.notify_admin_hosting(db, r)
+    mailer.send_hosting_received(db, r, user)
     db.commit()
     mailer.kick()
     return {'ok': True, 'id': r.id}

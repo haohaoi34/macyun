@@ -770,3 +770,10 @@ SIZE = {  # (GB, TB)
     'ko': ('{n}GB', '{n}TB'), 'es': ('{n} GB', '{n} TB'), 'pt': ('{n} GB', '{n} TB'), 'fr': ('{n} Go', '{n} To'),
     'de': ('{n} GB', '{n} TB'), 'ru': ('{n} ГБ', '{n} ТБ'),
 }
+
+
+# Order and rental emails added later (payment reminder, cancellation, pre-order ready, machine moved…)
+from .mail_texts_more import MORE  # noqa: E402
+
+for _lang, _texts in MORE.items():
+    T[_lang].update(_texts)

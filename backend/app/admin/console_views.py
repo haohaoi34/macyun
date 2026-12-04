@@ -1,4 +1,4 @@
-"""The operations screen, the to-do queue, the global search, the theme switch and the machine charts' data."""
+"""The operations screen, the to-do queue, the global search and the machine charts' data."""
 from datetime import datetime, timedelta
 
 from fastapi import Depends, HTTPException, Request
@@ -10,7 +10,7 @@ from .. import console, fleet, health, store
 from ..config import settings
 from ..db import get_db
 from ..models import Device, Machine, MachineJob, MachineMetric, MachineMetricHourly, Order, User, now, spec_key
-from .views import CST, THEME_COOKIE, _cash, _size, admin, back, form, render, role_of, router
+from .views import CST, _cash, _size, admin, render, role_of, router
 
 SCENE_NAMES = {'overview': '运营总览', 'fleet': '机群', 'business': '经营'}
 
@@ -79,20 +79,6 @@ def search_page(request: Request, q: str = '', db: DB = Depends(get_db), me: Use
 @router.get('/api/search')
 def search_data(q: str = '', db: DB = Depends(get_db), me: User = Depends(admin)):
     return _no_store({'results': console.search(db, q)[:12]})
-
-
-# ---------- theme ----------
-
-@router.post('/theme')
-async def set_theme(request: Request, me: User = Depends(admin)):
-    f = await form(request)
-    to = 'light' if f.get('theme') == 'light' else 'dark'
-    nxt = f.get('back') or '/admin/'
-    if not nxt.startswith('/admin') or '//' in nxt or '\\' in nxt:
-        nxt = '/admin/'
-    r = RedirectResponse(nxt, status_code=303)
-    r.set_cookie(THEME_COOKIE, to, max_age=365 * 86400, httponly=True, secure=settings.cookie_secure, samesite='strict', path='/admin')
-    return r
 
 
 # ---------- one machine's charts ----------

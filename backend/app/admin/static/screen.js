@@ -30,7 +30,7 @@
     if (size) { s.setAttribute('width', size); s.setAttribute('height', size); s.style.width = size + 'px'; s.style.height = size + 'px'; }
     var bang = function (colour, dy) { dy = dy || 0; s.appendChild(svg('path', { d: 'M11 ' + (6 + dy) + 'v' + (6 - dy / 2) + 'M11 ' + (15.6 + dy / 2) + 'v.4', stroke: colour, 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' })); };
     if (level === 'critical') { s.appendChild(svg('circle', { cx: 11, cy: 11, r: 10, fill: C.critical })); bang('#fff'); }
-    else if (level === 'serious') { s.appendChild(svg('path', { d: 'M11 2 21 20H1z', fill: C.serious })); bang('#0e131a', 2.5); }
+    else if (level === 'serious') { s.appendChild(svg('path', { d: 'M11 2 21 20H1z', fill: C.serious })); bang('#fff', 2.5); }
     else if (level === 'warning') { s.appendChild(svg('path', { d: 'M11 1.5 20.5 11 11 20.5 1.5 11z', fill: 'none', stroke: C.warning, 'stroke-width': 2 })); bang(C.warning); }
     else if (level === 'ok') { s.appendChild(svg('circle', { cx: 11, cy: 11, r: 10, fill: C.good })); s.appendChild(svg('path', { d: 'M6.5 11.3l3 3 6-6.3', fill: 'none', stroke: '#fff', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); }
     else { s.appendChild(svg('circle', { cx: 11, cy: 11, r: 9, fill: 'none', stroke: C.s1, 'stroke-width': 2 })); s.appendChild(svg('path', { d: 'M11 10v6M11 6.5v.5', stroke: C.s1, 'stroke-width': 2.2, 'stroke-linecap': 'round' })); }
@@ -228,7 +228,7 @@
     list.forEach(function (e) {
       var ic = svg('svg', { viewBox: '0 0 18 18', 'aria-hidden': 'true' });
       if (e.kind === 'pay') { ic.appendChild(svg('circle', { cx: 9, cy: 9, r: 8, fill: C.s1 })); ic.appendChild(svg('path', { d: 'M5.5 9.3l2.4 2.4 4.6-5', fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); }
-      else if (e.kind === 'fail') { ic.appendChild(svg('path', { d: 'M9 1.5 17 16H1z', fill: C.serious })); ic.appendChild(svg('path', { d: 'M9 7v4M9 13.4v.3', stroke: '#0e131a', 'stroke-width': 2, 'stroke-linecap': 'round' })); }
+      else if (e.kind === 'fail') { ic.appendChild(svg('path', { d: 'M9 1.5 17 16H1z', fill: C.serious })); ic.appendChild(svg('path', { d: 'M9 7v4M9 13.4v.3', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round' })); }
       else if (e.kind === 'ticket') { ic.appendChild(svg('path', { d: 'M2 3h14v9H7l-5 4z', fill: 'none', stroke: C.sub, 'stroke-width': 1.6, 'stroke-linejoin': 'round' })); }
       else { ic.appendChild(svg('rect', { x: 2, y: 5, width: 14, height: 8, rx: 2.5, fill: 'none', stroke: C.sub, 'stroke-width': 1.6 })); ic.appendChild(svg('circle', { cx: 12.5, cy: 9, r: 1.2, fill: C.sub })); }
       ul.appendChild(add(el('li'), el('time', '', e.t), ic, el('span', 'x', e.text), el('span', 'm', e.meta)));
@@ -342,7 +342,7 @@
         xAxis: axis({ type: 'category', data: h.hours, splitArea: { show: false }, axisLabel: { color: C.sub, fontSize: 12, fontFamily: NUM, interval: 2 } }),
         yAxis: axis({ type: 'category', data: h.machines, axisLabel: { color: C.sub, fontSize: 11, fontFamily: NUM, interval: Math.max(0, Math.ceil(h.machines.length / (cfg.wall ? 16 : 24)) - 1) }, inverse: true }),
         visualMap: { min: 0, max: 100, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 12, itemHeight: 160, text: ['100%', '0%'],
-                     textStyle: { color: C.sub, fontFamily: NUM }, inRange: { color: [C.raise, '#1b64be', C.s1, C.serious] } },
+                     textStyle: { color: C.sub, fontFamily: NUM }, inRange: { color: [C.raise, '#9cc8f5', C.s1, C.serious] } },
         series: [{ type: 'heatmap', data: h.cells, itemStyle: { borderColor: C.panel, borderWidth: 1 }, emphasis: { itemStyle: { borderColor: C.ink, borderWidth: 1 } } }] });
     },
     specs: function (d) {
@@ -519,6 +519,4 @@
       if (p >= 1) go(order[(order.indexOf(scene) + 1) % order.length]);
     }
   }, 1000);
-  // a theme switch elsewhere: redraw with the new colours
-  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { colors(); build(data); });
 })();

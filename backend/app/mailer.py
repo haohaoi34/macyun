@@ -1,5 +1,7 @@
 """Emails. Messages are written to the out_mail table inside the current transaction and sent by the background
-worker (tasks.py) after commit. Customer emails use the order's language; admin alerts are in Chinese."""
+worker (tasks.py) after commit. Customer emails use the order's language; admin alerts are in Chinese.
+Every message has a plain-text part and an HTML part (mail_render); emails a customer can switch off carry a
+one-click unsubscribe link and header."""
 import logging
 import re
 import smtplib
@@ -7,14 +9,15 @@ import ssl
 import threading
 from datetime import timedelta, timezone
 from email.message import EmailMessage
-from email.utils import formataddr, make_msgid
+from email.utils import formataddr, formatdate, make_msgid
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import object_session
 
+from . import mail_render
 from .config import settings
 from .mail_texts import CNY, MONTHS, SIZE, T, USD, ZONE
-from .models import OutMail, now
+from .models import MailSuppression, OutMail, now
 
 log = logging.getLogger('macyun.mail')
 LANGS = list(T)
@@ -114,28 +117,56 @@ def datetime_(lang, dt):
     return '%s %s %s%s (%s)' % (day, joiner, hm, tail, label)
 
 
+
+
+
 # ---------- queueing ----------
 
-def queue(db, to, subject, body, kind):
+def suppressed(db, email):
+    return bool(email) and db.get(MailSuppression, email.strip().lower()) is not None
+
+
+def suppress(db, email, reason, source='bounce'):
+    e = (email or '').strip().lower()
+    if e and db.get(MailSuppression, e) is None:
+        db.add(MailSuppression(email=e, reason=(reason or '')[:300], source=source))
+        db.flush()                                  # so a second bounce in the same batch finds it
+
+
+def queue(db, to, subject, body, kind, html=None, user_id=None, pref=None):
     if not to:
         return
-    db.add(OutMail(to=to, subject=subject[:255], body=body, kind=kind))
+    m = OutMail(to=to, subject=subject[:255], body=body, html=html, kind=kind, user_id=user_id, pref=pref)
+    if kind not in ('code', 'admin') and suppressed(db, to):
+        m.status, m.error = 'suppressed', '这个地址之前退信或被停止发送，没有发出'
+    db.add(m)
 
 
-def _compose(lang, key_body, **kw):
-    t = T[lang]
+def _body(lang, key, **kw):
     kw.setdefault('support', link(lang, 'support/'))
-    body = t[key_body].format(**kw)
-    return '%s\n\n%s\n\n—\nmacyun\n%s' % (t['hello'], body, t['footer'].format(**kw))
+    return T[lang][key].format(**kw)
+
+
+def _send(db, to, lang, subject, body, kind, user=None, pref=None, code=None, quote=None):
+    """One customer email: plain text and HTML, with the account's email-settings link when there is an account."""
+    uid = None
+    if user is not None:
+        if user.id is None:
+            db.flush()
+        uid = user.id
+    footer = T[lang]['footer'].format(support=link(lang, 'support/'))
+    text, html = mail_render.compose(lang, to=to, subject=subject, hello=T[lang]['hello'], body=body, footer=footer, kind=kind,
+                                     user_id=uid, pref=pref, code=code, quote=quote)
+    queue(db, to, subject, text, kind, html=html, user_id=uid, pref=pref)
 
 
 def send_code(db, email, lang, purpose, code, minutes=10):
     lang = lang_of(lang)
-    t = T[lang]
-    queue(db, email, t['code_subject_' + purpose].format(code=code), _compose(lang, 'code_body', code=code, minutes=minutes), 'code')
+    _send(db, email, lang, T[lang]['code_subject_' + purpose].format(code=code), _body(lang, 'code_body', code=code, minutes=minutes),
+          'code', code=code)
 
 
-def _order_mail(order, kind):
+def _order_mail(order, kind, subject_key=None, body_key=None):
     db = object_session(order)
     user = order.user
     lang = lang_of(order.lang)
@@ -148,17 +179,20 @@ def _order_mail(order, kind):
         kw['until'] = date(lang, dev.ends_at)
     if order.deadline_at:
         kw['deadline'] = datetime_(lang, order.deadline_at)
-    body = _compose(lang, kind + '_body', **kw)
+    body = _body(lang, body_key or kind + '_body', **kw)
     if order.pay_method == 'balance':
         paid = t['paid_balance'].format(amount=usd(lang, order.total))
     else:
         paid = t['paid_line'].format(amount='%s (%s)' % (cny(lang, order.total_cny), usd(lang, order.total)))
-    body = body.replace('\n\n—\n', '\n\n%s\n\n—\n' % paid, 1)
-    queue(db, user.email, t[kind + '_subject'].format(**kw), body, kind)
+    _send(db, user.email, lang, t[subject_key or kind + '_subject'].format(**kw), body + '\n\n' + paid, kind, user=user)
 
 
-def send_delivered(order):
-    _order_mail(order, 'delivered')
+def send_delivered(order, preorder=False):
+    """The Mac is ready. A pre-order that waited for stock gets its own wording ("your pre-ordered Mac is ready")."""
+    if preorder:
+        _order_mail(order, 'delivered', 'ready_subject', 'ready_body')
+    else:
+        _order_mail(order, 'delivered')
 
 
 def send_preorder(order):
@@ -169,9 +203,92 @@ def send_renewed(order):
     _order_mail(order, 'renewed')
 
 
+def _spec_of(lang, x):
+    return spec(lang, x.model, x.chip, x.memory_gb, x.storage_gb)
+
+
+def send_unpaid(db, order):
+    """Halfway through the payment window: the order is still unpaid and will be cancelled at the deadline."""
+    user = order.user
+    lang = lang_of(order.lang or user.lang)
+    _customer_mail(db, user, lang, 'unpaid_subject', 'unpaid_body', 'unpaid', no=order.no, spec=_spec_of(lang, order),
+                   amount=usd(lang, order.total), deadline=datetime_(lang, order.created_at + timedelta(minutes=settings.unpaid_minutes)),
+                   link=link(lang, 'orders/?no=' + order.no))
+
+
+def send_cancelled(db, order, by_admin=False):
+    """An unpaid order was cancelled: automatically at the end of the payment window, or by an admin."""
+    user = order.user
+    lang = lang_of(order.lang or user.lang)
+    _customer_mail(db, user, lang, 'cancelled_subject', 'cancelled_admin_body' if by_admin else 'cancelled_body', 'cancelled',
+                   no=order.no, spec=_spec_of(lang, order), minutes=settings.unpaid_minutes, link=link(lang, ''))
+
+
+def send_ai_ready(db, device, names):
+    user = device.user
+    lang = lang_of(user.lang)
+    sep = '、' if lang in ('zh-CN', 'zh-TW', 'ja') else ', '
+    _customer_mail(db, user, lang, 'ai_subject', 'ai_body', 'ai_ready', names=sep.join(names), spec=_spec_of(lang, device),
+                   link=link(lang, 'account/'))
+
+
+def send_swapped(db, device):
+    """The rental moved to another machine: new IP and connection details, files stay behind."""
+    user = device.user
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'swap_subject', 'swap_body', 'swapped', spec=_spec_of(lang, device), until=date(lang, device.ends_at),
+                   link=link(lang, 'account/'))
+
+
+def send_ends_changed(db, device, old):
+    user = device.user
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'ends_subject', 'ends_body', 'ends_changed', spec=_spec_of(lang, device),
+                   until=datetime_(lang, device.ends_at), old=datetime_(lang, old) if old else '—', link=link(lang, 'account/'))
+
+
+def send_wipe_soon(db, device):
+    """About a day before an ended rental's data is erased: the last chance to renew."""
+    user = device.user
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'wipe_subject', 'wipe_body', 'wipe_soon', spec=_spec_of(lang, device), until=date(lang, device.ends_at),
+                   keep=datetime_(lang, device.ends_at + timedelta(days=settings.retention_days)), link=link(lang, 'account/'))
+
+
+def send_released(db, device):
+    user = device.user
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'released_subject', 'released_body', 'released', spec=_spec_of(lang, device), link=link(lang, ''))
+
+
+def send_ticket_opened(ticket):
+    db = object_session(ticket)
+    lang = lang_of(ticket.lang)
+    _customer_mail(db, ticket.user, lang, 'ticket_open_subject', 'ticket_open_body', 'ticket_open', no=ticket.no,
+                   link=link(lang, 'account/?tab=tickets'))
+
+
+def send_hosting_received(db, req, user):
+    """Only to a signed-in customer who used their own (verified) address: the form is public, and a confirmation to any
+    address typed into it would let anyone send our mail to strangers."""
+    if user is None or (req.email or '').strip().lower() != user.email.lower():
+        return
+    lang = lang_of(req.lang)
+    _send(db, req.email, lang, T[lang]['hosting_subject'], _body(lang, 'hosting_body', qty=req.quantity), 'hosting', user=user)
+
+
+def send_welcome(db, user):
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'welcome_subject', 'welcome_body', 'welcome', link=link(lang, ''))
+
+
 def _admin(db, subject, body):
     if settings.admin_email:
-        queue(db, settings.admin_email, '[macyun 后台] ' + subject, body + '\n\n后台：%s/admin/' % settings.site_url, 'admin')
+        subject = '[macyun 后台] ' + subject
+        body = body + '\n\n打开后台：\n%s/admin/' % settings.site_url
+        text, html = mail_render.compose('zh-CN', to=settings.admin_email, subject=subject, hello=None, body=body, footer='', kind='admin',
+                                         admin=True)
+        queue(db, settings.admin_email, subject, text, 'admin', html=html)
 
 
 def _cn_spec(o):
@@ -210,10 +327,12 @@ def notify_admin_login(db, user, ip, agent):
 
 # ---------- security notices and reminders for customers ----------
 
-def _customer_mail(db, user, lang, subject_key, body_key, kind, **kw):
+def _customer_mail(db, user, lang, subject_key, body_key, kind, pref=None, **kw):
     lang = lang_of(lang)
     kw.setdefault('login', link(lang, 'login/'))
-    queue(db, user if isinstance(user, str) else user.email, T[lang][subject_key].format(**kw), _compose(lang, body_key, **kw), kind)
+    account = None if isinstance(user, str) else user
+    _send(db, user if account is None else account.email, lang, T[lang][subject_key].format(**kw), _body(lang, body_key, **kw), kind,
+          user=account, pref=pref)
 
 
 def send_account_exists(db, email, lang):
@@ -222,8 +341,8 @@ def send_account_exists(db, email, lang):
     _customer_mail(db, email, lang, 'exists_subject', 'exists_body', 'exists')
 
 
-# E-mails a customer can switch off on the account page (Account & security). Everything else (codes, password and
-# two-step changes, payments, failures, the notice that a rental has ended) is always sent.
+# E-mails a customer can switch off (email settings page, or the unsubscribe link in each of these emails). Everything
+# else (codes, password and two-step changes, payments, failures, the notice that a rental has ended) is always sent.
 OPTIONAL = ('expiry', 'signin', 'service')
 
 
@@ -245,7 +364,7 @@ def send_signin(db, user, ip, agent):
     if not wants(user, 'signin'):
         return
     lang = lang_of(user.lang)
-    _customer_mail(db, user, lang, 'signin_subject', 'signin_body', 'signin', time=datetime_(lang, now()), ip=ip or '?',
+    _customer_mail(db, user, lang, 'signin_subject', 'signin_body', 'signin', pref='signin', time=datetime_(lang, now()), ip=ip or '?',
                    agent=(agent or '?')[:160])
 
 
@@ -263,11 +382,14 @@ def send_key_created(db, user, key, ip):
                    ips=(key.allowed_ips or '').replace(',', ', ') or t['ips_any'], link=link(lang, 'account/?tab=api'))
 
 
+def _balance(lang, cents):
+    return usd(lang, cents) if cents >= 0 else '−' + usd(lang, -cents)
+
+
 def send_topup_paid(db, topup, user):
     lang = lang_of(user.lang)
     _customer_mail(db, user, lang, 'topup_subject', 'topup_body', 'topup', amount=usd(lang, topup.amount), no=topup.no,
-                   balance=usd(lang, user.balance) if user.balance >= 0 else '−' + usd(lang, -user.balance),
-                   link=link(lang, 'account/?tab=balance'))
+                   balance=_balance(lang, user.balance), link=link(lang, 'account/?tab=balance'))
 
 
 def send_refunded(db, order, amount, to):
@@ -277,8 +399,7 @@ def send_refunded(db, order, amount, to):
     ended = T[lang]['refund_ended'] if order.device and order.device.status == 'released' and order.kind == 'new' else ''
     if to == 'balance':
         _customer_mail(db, user, lang, 'refund_subject', 'refund_body_balance', 'refund', no=order.no, amount=usd(lang, amount),
-                       balance=usd(lang, user.balance) if user.balance >= 0 else '−' + usd(lang, -user.balance), ended=ended,
-                       link=link(lang, 'account/?tab=balance'))
+                       balance=_balance(lang, user.balance), ended=ended, link=link(lang, 'account/?tab=balance'))
     else:
         _customer_mail(db, user, lang, 'refund_subject', 'refund_body_original', 'refund', no=order.no, amount=usd(lang, amount),
                        ended=ended, link=link(lang, 'orders/?no=' + order.no))
@@ -288,20 +409,20 @@ def send_preorder_late(db, order):
     """A pre-order that missed its promised activation time."""
     user = order.user
     lang = lang_of(order.lang or user.lang)
-    _customer_mail(db, user, lang, 'late_subject', 'late_body', 'late', no=order.no,
-                   spec=spec(lang, order.model, order.chip, order.memory_gb, order.storage_gb), link=link(lang, 'orders/?no=' + order.no))
+    _customer_mail(db, user, lang, 'late_subject', 'late_body', 'late', no=order.no, spec=_spec_of(lang, order),
+                   link=link(lang, 'orders/?no=' + order.no))
 
 
 def send_autorenew(db, device, order=None, failed_reason=None, amount=0):
     """Automatic renewal from the balance: done (order) or not possible (failed_reason: funds | overdue | other)."""
     user = device.user
     lang = lang_of(user.lang)
-    kw = dict(spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), until=date(lang, device.ends_at),
-              amount=usd(lang, order.total if order else amount), link=link(lang, 'account/'))
+    kw = dict(spec=_spec_of(lang, device), until=date(lang, device.ends_at), amount=usd(lang, order.total if order else amount),
+              link=link(lang, 'account/'))
     if order:
         if not wants(user, 'service'):
             return
-        _customer_mail(db, user, lang, 'autorenew_subject', 'autorenew_body', 'autorenew', **kw)
+        _customer_mail(db, user, lang, 'autorenew_subject', 'autorenew_body', 'autorenew', pref='service', **kw)
     else:
         _customer_mail(db, user, lang, 'autorenew_fail_subject', 'autorenew_fail_body', 'autorenew',
                        reason=T[lang]['reason_' + (failed_reason if failed_reason in ('funds', 'overdue') else 'other')], **kw)
@@ -313,33 +434,30 @@ def send_compensated(db, device, comp):
     if not wants(user, 'service'):
         return
     lang = lang_of(user.lang)
-    kw = dict(spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), hours=comp.hours,
-              until=datetime_(lang, device.ends_at), link=link(lang, 'account/'), note='')
+    kw = dict(spec=_spec_of(lang, device), hours=comp.hours, until=datetime_(lang, device.ends_at), link=link(lang, 'account/'), note='')
     if comp.kind == 'outage' and comp.outage_from and comp.outage_to:
-        _customer_mail(db, user, lang, 'comp_subject', 'comp_body', 'compensated', start=datetime_(lang, comp.outage_from),
+        _customer_mail(db, user, lang, 'comp_subject', 'comp_body', 'compensated', pref='service', start=datetime_(lang, comp.outage_from),
                        end=datetime_(lang, comp.outage_to), minutes=comp.minutes, **kw)
     else:
-        _customer_mail(db, user, lang, 'comp_subject', 'comp_manual_body', 'compensated', **kw)
+        _customer_mail(db, user, lang, 'comp_subject', 'comp_manual_body', 'compensated', pref='service', **kw)
 
 
 def send_reset_done(db, device):
     """The customer's Mac was reset to a fresh account: new passwords are on the account page."""
     user = device.user
     lang = lang_of(user.lang)
-    _customer_mail(db, user, lang, 'reset_subject', 'reset_body', 'reset',
-                   spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), link=link(lang, 'account/'))
+    _customer_mail(db, user, lang, 'reset_subject', 'reset_body', 'reset', spec=_spec_of(lang, device), link=link(lang, 'account/'))
 
 
 def send_expiry(db, device, expired):
     """A reminder before a rental ends (expired=False) or the notice on the day it ends."""
-    from datetime import timedelta
     user = device.user
     if not expired and not wants(user, 'expiry'):
         return
     lang = lang_of(user.lang)
     key = 'expired' if expired else 'expiring'
-    _customer_mail(db, user, lang, key + '_subject', key + '_body', key,
-                   spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), until=date(lang, device.ends_at),
+    _customer_mail(db, user, lang, key + '_subject', key + '_body', key, pref=None if expired else 'expiry',
+                   spec=_spec_of(lang, device), until=date(lang, device.ends_at),
                    keep=date(lang, device.ends_at + timedelta(days=settings.retention_days)), link=link(lang, 'account/'))
 
 
@@ -361,20 +479,19 @@ def send_api_decision(db, app, approved):
     note = t['note_line'].format(note=app.review_note.strip()) if app.review_note else ''
     kw = {'link': link(lang, 'account/?tab=api' if approved else 'support/'), 'docs': link(lang, 'developers/'), 'note': note}
     key = 'api_approved' if approved else 'api_rejected'
-    queue(db, app.user.email, t[key + '_subject'], _compose(lang, key + '_body', **kw), key)
+    _send(db, app.user.email, lang, t[key + '_subject'], _body(lang, key + '_body', **kw), key, user=app.user)
 
 
 def send_overdue(db, user, due):
     lang = lang_of(user.lang)
-    t = T[lang]
     kw = {'amount': usd(lang, -user.balance), 'due': date(lang, due), 'link': link(lang, 'account/?tab=balance')}
-    queue(db, user.email, t['overdue_subject'], _compose(lang, 'overdue_body', **kw), 'overdue')
+    _send(db, user.email, lang, T[lang]['overdue_subject'], _body(lang, 'overdue_body', **kw), 'overdue', user=user)
 
 
 def notify_admin_api_application(db, app):
     _admin(db, '新的 API 申请 · %s' % app.user.email,
-           '客户：%s\n公司或团队：%s\n网站：%s\n预计每月开通：%s 台\n联系方式：%s\n\n用途：\n%s\n\n审核：%s/admin/api' % (
-               app.user.email, app.company or '—', app.website or '—', app.volume or '—', app.contact or '—', app.use_case[:3000], settings.site_url))
+           '客户：%s\n公司或团队：%s\n网站：%s\n预计每月开通：%s 台\n联系方式：%s\n\n用途：\n%s' % (
+               app.user.email, app.company or '—', app.website or '—', app.volume or '—', app.contact or '—', app.use_case[:3000]))
 
 
 def notify_admin_topup(topup, user):
@@ -392,8 +509,9 @@ def send_ticket_reply(ticket, reply):
     db = object_session(ticket)
     lang = lang_of(ticket.lang)
     t = T[lang]
-    kw = {'no': ticket.no, 'reply': reply.strip(), 'link': link(lang, 'account/?tab=tickets')}
-    queue(db, ticket.user.email, t['ticket_subject'].format(**kw), _compose(lang, 'ticket_body', **kw), 'ticket')
+    kw = {'no': ticket.no, 'reply': mail_render.QUOTE, 'link': link(lang, 'account/?tab=tickets')}
+    _send(db, ticket.user.email, lang, t['ticket_subject'].format(**kw), _body(lang, 'ticket_body', **kw), 'ticket', user=ticket.user,
+          quote=reply.strip())
 
 
 def notify_admin_ticket(ticket, body, new):
@@ -405,6 +523,9 @@ def notify_admin_ticket(ticket, body, new):
 
 
 # ---------- sending ----------
+
+RETRY_MINUTES = (1, 5, 15, 60, 180)        # waits before attempts 2-6 after a temporary failure; then it is marked failed
+
 
 def kick():
     """Wake the worker so a just-committed email (e.g. a verification code) goes out at once."""
@@ -432,43 +553,84 @@ def scrub(m):
     """Verification codes are not kept in the database once the email has gone out."""
     m.subject = re.sub(r'\d{6}', '••••••', m.subject)
     m.body = '(verification code email, content removed after sending)'
+    m.html = None
+
+
+def message(m):
+    """The MIME message for one out_mail row: plain text first, HTML as the alternative clients prefer."""
+    msg = EmailMessage()
+    msg['From'] = formataddr(('macyun', settings.smtp_from or 'no-reply@macyun.top'))
+    msg['To'] = m.to
+    msg['Subject'] = m.subject
+    msg['Date'] = formatdate(usegmt=True)
+    msg['Message-ID'] = make_msgid(domain=(settings.smtp_from or 'macyun.top').split('@')[-1])
+    msg['Auto-Submitted'] = 'auto-generated'                # RFC 3834: no out-of-office replies to these
+    msg['X-Auto-Response-Suppress'] = 'All'
+    msg['Feedback-ID'] = '%s:macyun' % m.kind
+    if m.pref and m.user_id:                                # RFC 8058 one-click unsubscribe (Gmail, Outlook, Apple Mail)
+        msg['List-Unsubscribe'] = '<%s>' % mail_render.unsubscribe_url(m.user_id, m.pref)
+        msg['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
+    msg.set_content(m.body)
+    if m.html:
+        msg.add_alternative(m.html, subtype='html')
+    return msg
+
+
+def _verdict(e):
+    """(give up now, the address itself is bad). A 5xx answer to the recipient means the mailbox does not exist; a 5xx
+    to the message itself will not change on a retry. Connection, sign-in and 4xx problems are worth retrying."""
+    if isinstance(e, smtplib.SMTPRecipientsRefused):
+        codes = [c for c, _ in e.recipients.values()]
+        bad = bool(codes) and all(500 <= c < 600 for c in codes)
+        return bad, bad
+    if isinstance(e, smtplib.SMTPDataError) and 500 <= e.smtp_code < 600:
+        return True, False
+    return False, False
 
 
 def deliver(db, limit=20):
-    """Send queued mail. Without SMTP settings (development) the messages are only logged."""
-    rows = db.execute(select(OutMail).where(OutMail.status == 'queued').order_by(OutMail.id).limit(limit)
-                      .with_for_update(skip_locked=True)).scalars().all()
+    """Send queued mail that is due. Without SMTP settings (development) the messages are only logged."""
+    t = now()
+    rows = db.execute(select(OutMail).where(OutMail.status == 'queued', or_(OutMail.next_try_at.is_(None), OutMail.next_try_at <= t))
+                      .order_by(OutMail.id).limit(limit).with_for_update(skip_locked=True)).scalars().all()
     if not rows:
         return 0
     conn = None
     sent = 0
     for m in rows:
+        if m.kind not in ('code', 'admin') and suppressed(db, m.to):
+            m.status, m.error = 'suppressed', '这个地址之前退信或被停止发送，没有发出'
+            continue
         m.attempts += 1
         try:
             if settings.smtp_host:
                 if conn is None:
                     conn = _smtp()
-                msg = EmailMessage()
-                msg['From'] = formataddr(('macyun', settings.smtp_from))
-                msg['To'] = m.to
-                msg['Subject'] = m.subject
-                msg['Message-ID'] = make_msgid(domain=(settings.smtp_from or 'macyun.top').split('@')[-1])
-                msg.set_content(m.body)
-                conn.send_message(msg)
+                conn.send_message(message(m))
             else:
                 log.info('mail (not sent, no SMTP) to=%s subject=%s\n%s', m.to, m.subject, m.body)
-            m.status, m.sent_at, m.error = 'sent', now(), None
+            m.status, m.sent_at, m.error, m.next_try_at = 'sent', now(), None, None
             sent += 1
             if m.kind == 'code':
                 scrub(m)
-        except Exception as e:                      # keep going; retry later, give up after 5 attempts
+        except Exception as e:
+            give_up, bounce = _verdict(e)
             log.warning('mail to %s failed: %s', m.to, e)
             m.error = str(e)[:500]
-            if m.attempts >= 5:
-                m.status = 'failed'
+            if bounce:
+                suppress(db, m.to, m.error)
+            if give_up or m.attempts > len(RETRY_MINUTES):
+                m.status, m.next_try_at = 'failed', None
                 if m.kind == 'code':
                     scrub(m)
-            conn = None
+            else:
+                m.next_try_at = now() + timedelta(minutes=RETRY_MINUTES[m.attempts - 1])
+            if conn is not None and not isinstance(e, smtplib.SMTPRecipientsRefused):
+                try:                                        # the connection may be broken: open a new one
+                    conn.close()
+                except Exception:
+                    pass
+                conn = None
     if conn is not None:
         try:
             conn.quit()

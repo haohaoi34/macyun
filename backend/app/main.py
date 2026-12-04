@@ -10,10 +10,11 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 
 from . import tasks
-from .admin import console_views, fleet_views, ops_views  # noqa: F401  (add their pages to the admin router before it is included)
+from .admin import console_views, fleet_views, mail_views, ops_views  # noqa: F401  (add their pages to the admin router before it is included)
 from .admin.views import Hidden, NeedLogin, NeedTwoStep, ScreenOnly, router as admin_router
 from .api.account import router as account_router
 from .api.center import router as center_router
+from .api.mailprefs import router as mailprefs_router
 from .api.agent import router as agent_router
 from .api.auth import router as auth_router
 from .api.shop import router as shop_router
@@ -48,8 +49,9 @@ async def guard(request: Request, call_next):
         request.scope['path'] = path
         request.scope['raw_path'] = path.encode()
     # The payment gateway posts to /api/pay/*, API clients authenticate /api/v1/* with a key and the Mac agents
-    # /api/agent/* with a bearer token; none of them uses cookies. Everything else under /api needs the header.
-    if path.startswith('/api/') and not path.startswith(('/api/pay/', '/api/v1/', '/api/agent/')):
+    # /api/agent/* with a bearer token; none of them uses cookies. /api/mail/* are the email-settings links (signed, no
+    # cookie, opened from a mail client). Everything else under /api needs the header.
+    if path.startswith('/api/') and not path.startswith(('/api/pay/', '/api/v1/', '/api/agent/', '/api/mail/')):
         try:
             api_guard(request)
             # every website API call counts against the address, including the ones that need no sign-in
@@ -155,6 +157,7 @@ def health():
 
 app.include_router(account_router)
 app.include_router(center_router)
+app.include_router(mailprefs_router)
 app.include_router(agent_router)
 app.include_router(auth_router)
 app.include_router(shop_router)

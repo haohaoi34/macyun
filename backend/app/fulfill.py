@@ -49,7 +49,7 @@ def assign(db: DB, device: Device, machine: Machine):
     order.machine_id = machine.id
     db.add(AuditLog(action='auto_assign', target=order.no, detail='machine #%d %s' % (machine.id, machine.label)))
     db.flush()          # the session does not autoflush: write 'rented' now so the next lookup cannot pick this machine again
-    mailer.send_delivered(order)
+    mailer.send_delivered(order, preorder=was_preorder)
     webhooks.emit(db, order.user_id, 'device.ready', webhooks.device_data(device))
     if was_preorder:
         notify.preorder_assigned(order, machine)
@@ -178,12 +178,23 @@ def manual_assign(db: DB, order: Order, machine: Machine, actor_id):
     db.add(AuditLog(actor_id=actor_id, action='manual_assign', target=order.no, detail='machine #%d' % machine.id))
 
 
+def remind_unpaid(db: DB):
+    """Halfway through the payment window, one reminder with the payment link."""
+    cutoff = now() - timedelta(minutes=settings.unpaid_minutes / 2)
+    rows = db.execute(select(Order).where(Order.status == 'unpaid', Order.pay_reminded.is_(False), Order.created_at < cutoff)).scalars().all()
+    for o in rows:
+        o.pay_reminded = True
+        mailer.send_unpaid(db, o)
+    return len(rows)
+
+
 def cancel_stale(db: DB):
-    """Unpaid orders are cancelled after UNPAID_MINUTES."""
+    """Unpaid orders are cancelled after UNPAID_MINUTES, and the customer is told nothing was charged."""
     cutoff = now() - timedelta(minutes=settings.unpaid_minutes)
     rows = db.execute(select(Order).where(Order.status == 'unpaid', Order.created_at < cutoff)).scalars().all()
     for o in rows:
         o.status = 'cancelled'
+        mailer.send_cancelled(db, o)
     return len(rows)
 
 
@@ -205,6 +216,7 @@ def expire(db: DB):
     for d in db.execute(select(Device).where(Device.status == 'active', Device.ends_at < t)).scalars().all():
         d.status = 'expired'
         d.reminded_days = 0
+        d.wipe_warned = False
         fleet.lock(db, d.machine, 'expired')               # the agent closes remote access and replaces the UU code
         db.add(AuditLog(action='expired', target='device:%d' % d.id))
         mailer.send_expiry(db, d, expired=True)
@@ -219,9 +231,22 @@ def expire(db: DB):
         d.status = 'released'
         release_machine(d.machine, db=db)   # wiped (or re-installed with the agent) before anyone else rents it
         db.add(AuditLog(action='released', target='device:%d' % d.id))
+        mailer.send_released(db, d)
         webhooks.emit(db, d.user_id, 'device.released', webhooks.device_data(d))
         n += 1
     return n
+
+
+def warn_wipe(db: DB):
+    """About a day before an ended rental's data is erased (RETENTION_DAYS after the end), the last reminder."""
+    if settings.retention_days < 2:
+        return 0
+    cutoff = now() - timedelta(days=settings.retention_days - 1)
+    rows = db.execute(select(Device).where(Device.status == 'expired', Device.wipe_warned.is_(False), Device.ends_at < cutoff)).scalars().all()
+    for d in rows:
+        d.wipe_warned = True
+        mailer.send_wipe_soon(db, d)
+    return len(rows)
 
 
 REMIND_DAYS = (7, 3, 1)

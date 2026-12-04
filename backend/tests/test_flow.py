@@ -404,5 +404,5 @@ def test_worker_sends_mail_and_runs_maintenance(client, db, caplog):
     assert tasks.send_mail() >= 1
     db.expire_all()
     assert db.execute(select(OutMail)).scalars().first().status == 'sent'
-    assert tasks.maintenance() == {'cancelled': 0, 'served': 0, 'renewed': 0, 'expired': 0, 'reminded': 0, 'warned': 0, 'topups_cancelled': 0, 'overdue': 0,
+    assert tasks.maintenance() == {'pay_reminded': 0, 'cancelled': 0, 'wipe_warned': 0, 'served': 0, 'renewed': 0, 'expired': 0, 'reminded': 0, 'warned': 0, 'topups_cancelled': 0, 'overdue': 0,
                                    'timeouts': 0, 'alerts': 0}

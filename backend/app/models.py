@@ -222,6 +222,7 @@ class Order(Base):
     deadline_at: Mapped[datetime | None] = mapped_column(TS)                # pre-orders: activation promised by
     alerted: Mapped[bool] = mapped_column(Boolean, default=False)           # admin already warned about the deadline
     late_notified: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')  # customer told the deadline passed
+    pay_reminded: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')   # customer reminded to pay
     machine_id: Mapped[int | None] = mapped_column(ForeignKey('machines.id'), index=True)  # the Mac this payment was for (revenue)
 
     user: Mapped[User] = relationship(back_populates='orders')
@@ -253,6 +254,7 @@ class Device(Base):
     starts_at: Mapped[datetime | None] = mapped_column(TS)
     ends_at: Mapped[datetime | None] = mapped_column(TS)
     reminded_days: Mapped[int | None] = mapped_column(Integer)              # the last expiry reminder sent (7, 3, 1, 0 days before)
+    wipe_warned: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')  # last reminder before erasing went out
     auto_renew: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')  # renew from the balance before it ends
     auto_renew_tried: Mapped[datetime | None] = mapped_column(TS)           # last automatic renewal attempt
     name: Mapped[str | None] = mapped_column(String(40))                   # the customer's own name for it ("构建机")
@@ -501,6 +503,20 @@ class OutMail(Base):
     error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
     sent_at: Mapped[datetime | None] = mapped_column(TS)
+    html: Mapped[str | None] = mapped_column(Text)                          # the HTML part; body is the plain-text part
+    user_id: Mapped[int | None] = mapped_column(Integer, index=True)         # the customer it is about (settings links)
+    pref: Mapped[str | None] = mapped_column(String(16))                     # expiry | signin | service: can be unsubscribed
+    next_try_at: Mapped[datetime | None] = mapped_column(TS)                 # after a temporary failure: not before
+
+
+class MailSuppression(Base):
+    """Addresses we no longer write to: the receiving server said the mailbox does not exist (hard bounce), or an
+    admin added them. Verification codes and admin alerts still go out."""
+    __tablename__ = 'mail_suppression'
+    email: Mapped[str] = mapped_column(String(254), primary_key=True)        # lower case
+    reason: Mapped[str | None] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(16), default='bounce')        # bounce | manual
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
 
 
 class Compensation(Base):

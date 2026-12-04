@@ -132,7 +132,9 @@ def register(body: RegisterIn, request: Request, response: Response, db: DB = De
     db.add(u)
     db.flush()
     token, days = new_session(db, u, request, remember=True)
+    mailer.send_welcome(db, u)
     db.commit()
+    mailer.kick()
     set_cookie(response, token, days)
     return me_json(u)
 

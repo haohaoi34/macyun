@@ -1,24 +1,36 @@
 {% extends "base.html" %}
-{% block title %}邮件记录{% endblock %}
+{% from "macros.html" import pager, chips %}
+{% block title %}邮件{% endblock %}
 {% block main %}
-<div class="top"><h1>邮件记录</h1><span class="sub">最近 200 封</span></div>
+{% include "mail_head.html" %}
+<form class="bar" method="get" action="/admin/mail" role="search">
+  <select name="status" aria-label="状态"><option value="">全部状态</option>{% for k, v in STATUS.items() %}<option value="{{ k }}" {{ 'selected' if status == k }}>{{ v[0] }}</option>{% endfor %}</select>
+  <select name="kind" aria-label="类型"><option value="">全部类型</option>{% for k, v in KIND.items()|sort(attribute='1') %}<option value="{{ k }}" {{ 'selected' if kind == k }}>{{ v }}</option>{% endfor %}</select>
+  <input type="search" name="q" value="{{ q }}" placeholder="收件人或主题" aria-label="搜索邮件">
+  <button class="btn" type="submit">筛选</button>
+</form>
+{{ chips([(('状态：' ~ STATUS[status][0]) if status in STATUS else '', '/admin/mail?kind=' ~ kind ~ '&q=' ~ (q|urlencode)),
+          (('类型：' ~ KIND[kind]) if kind in KIND else '', '/admin/mail?status=' ~ status ~ '&q=' ~ (q|urlencode)),
+          (('搜索：' ~ q) if q else '', '/admin/mail?status=' ~ status ~ '&kind=' ~ kind)], total, '封') }}
 <div class="card">
   {% if rows %}
-  <div class="scroll"><table>
-    <tr><th>时间</th><th>收件人</th><th>类型</th><th>主题</th><th>状态</th></tr>
+  <div class="scroll"><table class="sortable">
+    <tr><th>时间</th><th>收件人</th><th>类型</th><th>主题</th><th>状态</th><th data-nosort></th></tr>
     {% for m in rows %}
     <tr>
-      <td>{{ m.created_at|dt }}</td>
-      <td>{{ m.to }}</td>
-      <td>{{ {'code': '验证码', 'delivered': '开通通知', 'preorder': '预定通知', 'renewed': '续费通知', 'admin': '后台提醒'}.get(m.kind, m.kind) }}</td>
-      <td>{% if m.kind == 'code' %}<span class="sub">验证码邮件（内容已隐藏）</span>{% else %}{{ m.subject }}{% endif %}</td>
-      <td>{% if m.status == 'sent' %}<span class="pill green">已发送</span>
-          {% elif m.status == 'queued' %}<span class="pill orange">排队中</span>
-          {% else %}<span class="pill red">失败</span><div class="sub" style="font-size: 12px">{{ (m.error or '')[:120] }}</div>
-            <form method="post" action="/admin/mail/{{ m.id }}/retry"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn ghost small" type="submit">重新发送</button></form>{% endif %}</td>
+      <td class="nw" data-v="{{ m.created_at.isoformat() }}">{{ m.created_at|dt }}</td>
+      <td>{{ m.to }}{% if m.to.lower() in blocked %} <span class="pill gray" title="这个地址在停止发送列表里">已停止</span>{% endif %}</td>
+      <td class="nw">{{ KIND.get(m.kind, m.kind) }}{% if m.pref %} <span class="sub" title="客户可以退订这类邮件">· 可退订</span>{% endif %}</td>
+      <td>{% if m.kind == 'code' %}<span class="sub">验证码邮件（发出后内容已清除）</span>{% else %}<a href="/admin/mail/{{ m.id }}">{{ m.subject }}</a>{% endif %}</td>
+      <td class="nw">{% set st = STATUS.get(m.status, (m.status, 'gray')) %}<span class="pill {{ st[1] }}">{{ st[0] }}</span>
+        {% if m.status == 'queued' and m.next_try_at %}<div class="sub" style="font-size: 12px">第 {{ m.attempts }} 次失败，{{ m.next_try_at|dt('%H:%M') }} 重试</div>{% endif %}
+        {% if m.status in ('failed', 'suppressed') and m.error %}<div class="sub" style="font-size: 12px; max-width: 280px; white-space: normal">{{ m.error[:140] }}</div>{% endif %}</td>
+      <td class="nw"><a class="btn ghost small" href="/admin/mail/{{ m.id }}">查看</a></td>
     </tr>
     {% endfor %}
   </table></div>
-  {% else %}<div class="empty">还没有邮件。</div>{% endif %}
+  {{ pager(page, pages, total, '/admin/mail?status=' ~ status ~ '&kind=' ~ kind ~ '&q=' ~ (q|urlencode) ~ '&') }}
+  {% else %}<div class="empty">没有符合条件的邮件。</div>{% endif %}
 </div>
 {% endblock %}
+{% block scripts %}{% endblock %}

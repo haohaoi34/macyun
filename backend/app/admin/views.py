@@ -20,7 +20,7 @@ from markupsafe import Markup
 from .. import billing, fleet, fulfill, health, mailer, notify, pricing, ratelimit, store, totp
 from ..config import settings
 from ..db import get_db
-from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, Device, DiscountCode, HostingRequest, Machine, Order, OutMail, Session,
+from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, Device, DiscountCode, HostingRequest, Machine, Order, Session,
                       Setting, TgMessage, TgRecipient, Ticket, TicketMessage, TopUp, User, now, spec_key)
 from ..security import (ADMIN_COOKIE, burn_password_time, check_csrf, check_password, clear_admin_cookie, client_ip, csrf_token,
                         current_admin_session, end_session, hash_password, new_admin_session, seal, set_admin_cookie, unseal)
@@ -48,7 +48,7 @@ class ScreenOnly(Exception):
 
 
 # What a read-only wall-screen account may open: the screen, its data, signing out and setting up its authenticator.
-SCREEN_PATHS = ('/admin/screen', '/admin/api/screen', '/admin/logout', '/admin/security', '/admin/theme')
+SCREEN_PATHS = ('/admin/screen', '/admin/api/screen', '/admin/logout', '/admin/security')
 
 
 def ip_in(ip, nets):
@@ -215,7 +215,8 @@ def _hours_left(d):
     return (d - now()).total_seconds() / 3600 if d else None
 
 
-ACTIONS = {'auto_assign': '自动分配机器', 'manual_assign': '手动分配机器', 'preorder': '无现货转预定', 'renewed': '续费到账',
+ACTIONS = {'mail_prefs': '客户修改邮件设置', 'mail_unsubscribe': '客户退订邮件', 'mail_suppress': '停止给地址发邮件',
+           'mail_unsuppress': '恢复给地址发邮件', 'mail_test': '发送测试邮件', 'mail_retry': '重发邮件', 'auto_assign': '自动分配机器', 'manual_assign': '手动分配机器', 'preorder': '无现货转预定', 'renewed': '续费到账',
            'expired': '设备到期', 'released': '自动回收', 'pay_mismatch': '付款金额不符', 'late_payment': '超时后付款',
            'admin_login': '登录后台', 'user_edit': '修改用户资料', 'user_disable': '停用用户', 'user_enable': '恢复用户',
            'user_role': '修改权限', 'user_reset_password': '重置密码', 'user_logout_all': '退出所有登录', 'mark_paid': '手动确认收款',
@@ -274,13 +275,6 @@ def static_url(name):
     return '/admin/static/%s?v=%s' % (name, _versions[name])
 
 
-THEME_COOKIE = 'mb_admin_theme'
-
-
-def theme_of(request: Request):
-    return 'light' if request.cookies.get(THEME_COOKIE) == 'light' else 'dark'
-
-
 def _todo_counts(request: Request):
     """For the bell in the header: uses the page's own database session."""
     from .. import console
@@ -297,7 +291,6 @@ templates.env.globals.update(static_url=static_url, todo_counts=_todo_counts)
 
 
 def render(request: Request, name, **ctx):
-    ctx.setdefault('theme', theme_of(request))
     ctx.update(request=request, csrf=csrf_token(request), me=getattr(request.state, 'admin', None), verified=verified(request), now=now(),
                flash=ctx.get('flash_now') or request.query_params.get('ok'),
                error=ctx.get('error') or request.query_params.get('err'), nav=ctx.get('nav', ''))
@@ -770,6 +763,7 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
             return back(url, err='只有待付款的订单可以取消')
         o.status = 'cancelled'
         audit(db, request, 'cancel', o.no)
+        mailer.send_cancelled(db, o, by_admin=True)
     elif act == 'refund':
         left = billing.refundable(o)
         if o.status not in ('preorder', 'delivered') or left <= 0:
@@ -888,23 +882,31 @@ async def device_action(did: int, request: Request, db: DB = Depends(get_db), me
     if act in ('ai_on', 'ai_off'):
         prov = f.get('provider')
         items = [dict(a) for a in d.ai or []]
+        newly = []
         for a in items:
             if a.get('provider') == prov:
+                if act == 'ai_on' and a.get('status') != 'active':
+                    newly.append(('%s %s' % (a.get('brand') or '', a.get('name') or '')).strip() or prov)
                 a['status'] = 'active' if act == 'ai_on' else 'pending'
                 a['changed_at'] = now().isoformat()
         d.ai = items
         audit(db, request, act, 'device:%d' % d.id, prov)
+        if newly and d.status == 'active':
+            mailer.send_ai_ready(db, d, newly)
     elif act == 'ends_at':
         try:
             local = datetime.strptime(f.get('ends_at', ''), '%Y-%m-%dT%H:%M').replace(tzinfo=CST)
         except ValueError:
             return back(url, err='日期格式不正确')
+        old_end = d.ends_at
         d.ends_at = local
         d.reminded_days = None
         if d.status == 'expired' and local > now() and d.machine_id:
             d.status = 'active'
             fleet.unlock(db, d.machine, 'extended', me.id)
         audit(db, request, 'device_ends_at', 'device:%d' % d.id, local.isoformat())
+        if d.status in ('active', 'expired') and old_end != local:
+            mailer.send_ends_changed(db, d, old_end)
     elif act == 'swap':
         m = db.execute(select(Machine).where(Machine.id == int(f.get('machine_id') or 0)).with_for_update()).scalar_one_or_none()
         if not m or m.status != 'available' or d.status != 'active':
@@ -915,14 +917,19 @@ async def device_action(did: int, request: Request, db: DB = Depends(get_db), me
         d.machine_id = m.id
         d.machine = m
         audit(db, request, 'device_swap', 'device:%d' % d.id, '%s -> %s' % (old.label if old else '-', m.label))
+        mailer.send_swapped(db, d)
     elif act == 'release':
+        was = d.status
         if d.status != 'released':
             fulfill.release_machine(d.machine, db=db, reason='released', actor_id=me.id)
         d.status = 'released'
         audit(db, request, 'device_release', 'device:%d' % d.id)
+        if was in ('active', 'expired'):
+            mailer.send_released(db, d)
     else:
         return back(url, err='未知操作')
     db.commit()
+    mailer.kick()
     return back(url, ok='已保存')
 
 
@@ -1487,23 +1494,6 @@ async def settings_save(request: Request, db: DB = Depends(get_db), me: User = D
         alarm(db, request, '<b>修改了收款设置</b>\n改动：%s' % '、'.join(names[k] for k in changed))
     db.commit()
     return back('/admin/settings', ok='设置已保存')
-
-
-@router.get('/mail', response_class=HTMLResponse)
-def mail(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
-    rows = db.execute(select(OutMail).order_by(OutMail.id.desc()).limit(200)).scalars().all()
-    return render(request, 'mail.html', nav='mail', rows=rows)
-
-
-@router.post('/mail/{mid}/retry')
-async def mail_retry(mid: int, request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
-    await form(request)
-    m = db.get(OutMail, mid)
-    if m and m.status == 'failed':
-        m.status, m.attempts = 'queued', 0
-        db.commit()
-        mailer.kick()
-    return back('/admin/mail', ok='已重新排队')
 
 
 @router.get('/audit', response_class=HTMLResponse)

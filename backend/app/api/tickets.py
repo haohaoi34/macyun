@@ -93,6 +93,7 @@ def open_ticket(data: TicketIn, user: User = Depends(require_user), db: DB = Dep
     db.add(t)
     db.flush()
     mailer.notify_admin_ticket(t, body, new=True)
+    mailer.send_ticket_opened(t)
     notify.ticket(t, body, True)
     db.commit()
     mailer.kick()

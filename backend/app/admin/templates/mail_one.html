@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}邮件 · {{ m.subject }}{% endblock %}
+{% block main %}
+<div class="top">
+  <div><a href="/admin/mail">← 发送记录</a><h1 style="margin-top: 6px">{% if m.kind == 'code' %}验证码邮件{% else %}{{ m.subject }}{% endif %}</h1></div>
+  <div>{% set st = STATUS.get(m.status, (m.status, 'gray')) %}<span class="pill {{ st[1] }}">{{ st[0] }}</span></div>
+</div>
+<div class="card summary">
+  <div class="facts">
+    <div><span>收件人</span><b>{{ m.to }}</b>{% if blocked %} <span class="pill gray">已停止发送</span>{% endif %}</div>
+    <div><span>类型</span><b>{{ KIND.get(m.kind, m.kind) }}</b>{% if m.pref %} <span class="sub">客户可退订</span>{% endif %}</div>
+    <div><span>创建</span><b class="num">{{ m.created_at|dt('%Y-%m-%d %H:%M:%S') }}</b></div>
+    <div><span>发出</span><b class="num">{{ m.sent_at|dt('%Y-%m-%d %H:%M:%S') if m.sent_at else '—' }}</b></div>
+    <div><span>尝试次数</span><b class="num">{{ m.attempts }}</b>{% if m.next_try_at %} <span class="sub">{{ m.next_try_at|dt('%H:%M') }} 重试</span>{% endif %}</div>
+  </div>
+</div>
+{% if m.error %}<div class="card"><h2>{{ '未发送的原因' if m.status == 'suppressed' else '最近一次错误' }}</h2><div class="cmd" style="user-select: text">{{ m.error }}</div>
+  {% if m.status in ('failed', 'suppressed') %}
+  <form method="post" action="/admin/mail/{{ m.id }}/retry" class="bar" style="margin: 12px 0 0"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn" type="submit" {{ 'disabled' if blocked }}>重新发送</button>{% if blocked %}<span class="sub">这个地址在<a href="/admin/mail/blocked">停止发送列表</a>里，需要先移出。</span>{% endif %}</form>
+  {% endif %}</div>{% endif %}
+<div class="card">
+  <div class="top" style="margin-bottom: 10px"><h2 style="margin: 0">客户看到的样子</h2>
+    <div class="tabs" style="margin: 0"><a href="?w=0" class="{{ 'on' if not w }}">电脑</a><a href="?w=390" class="{{ 'on' if w }}">手机</a></div></div>
+  <iframe src="/admin/mail/{{ m.id }}/html" title="邮件预览" style="display: block; width: {{ (w ~ 'px') if w else '100%' }}; max-width: 100%; height: 760px; border: 1px solid var(--line); border-radius: 12px; background: #fff" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+</div>
+<div class="card">
+  <h2>纯文本版本</h2>
+  <pre style="margin: 0; white-space: pre-wrap; font: 13px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--ink)">{{ m.body }}</pre>
+</div>
+{% endblock %}

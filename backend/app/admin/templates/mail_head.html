@@ -1,0 +1,15 @@
+{# shared top of the email pages: tabs and the numbers that matter #}
+<div class="top"><h1>邮件</h1></div>
+<div class="tabs">
+  <a href="/admin/mail" class="{{ 'on' if tab == 'log' }}">发送记录</a>
+  <a href="/admin/mail/templates" class="{{ 'on' if tab == 'templates' }}">模板预览</a>
+  <a href="/admin/mail/blocked" class="{{ 'on' if tab == 'blocked' }}">停止发送的地址{% if stats and stats.blocked %} <span class="badge">{{ stats.blocked }}</span>{% endif %}</a>
+</div>
+{% if stats %}
+<div class="grid">
+  <div class="stat"><div class="sub">24 小时内已发送</div><b class="num">{{ stats.sent }}</b><div class="sub">封</div></div>
+  <div class="stat"><div class="sub">排队中</div><b class="num">{{ stats.queued }}</b><div class="sub">{% if stats.retrying %}其中 {{ stats.retrying }} 封在等待重试{% else %}没有在重试的{% endif %}</div></div>
+  <div class="stat"><div class="sub">24 小时内失败</div><b class="num {{ 'bad' if stats.failed }}">{{ stats.failed }}</b><div class="sub">{% if stats.suppressed %}另有 {{ stats.suppressed }} 封因地址退信未发送{% else %}重试 5 次后仍失败才算{% endif %}</div></div>
+  <div class="stat"><div class="sub">7 天失败率</div><b class="num {{ 'bad' if stats.rate and stats.rate >= 5 }}">{{ stats.rate if stats.rate is not none else '—' }}{% if stats.rate is not none %}<span style="font-size: 16px">%</span>{% endif %}</b><div class="sub">超过 5% 请检查发信设置和域名验证</div></div>
+</div>
+{% endif %}

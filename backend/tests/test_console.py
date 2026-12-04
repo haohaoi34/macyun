@@ -13,7 +13,7 @@ from app.models import AuditLog, Device, MachineMetric, MachineMetricHourly, Out
 from app.security import hash_password
 
 from test_features import as_admin, buyer, post
-from test_flow import M4, add_machine, csrf, last_code, signup
+from test_flow import M4, add_machine, last_code, signup
 
 
 def rent(client, db, months=1):
@@ -274,7 +274,7 @@ def test_screen_data_masks_customers_and_can_leave_every_amount_out(client, db):
     assert page.status_code == 200 and 'unsafe-inline' not in page.headers['content-security-policy'].split('script-src')[1].split(';')[0]
 
 
-def test_todo_search_and_theme(client, db):
+def test_todo_search_and_white_theme(client, db):
     signup(client, db)
     add_machine(db)
     no = client.post('/api/orders', json=dict(M4, months=1, pay_method='alipay')).json()['no']
@@ -285,11 +285,9 @@ def test_todo_search_and_theme(client, db):
     assert client.get('/admin/api/search?q=b').json()['results'] == []
     assert any(x['href'].startswith('/admin/users/') for x in client.get('/admin/api/search?q=buyer@').json()['results'])
     assert no in client.get('/admin/search?q=' + no).text
-    token = csrf(client, '/admin/')
-    r = client.post('/admin/theme', data={'csrf': token, 'theme': 'light', 'back': '//evil.example'}, follow_redirects=False)
-    assert r.status_code == 303 and r.headers['location'] == '/admin/'
-    assert 'data-theme="light"' in client.get('/admin/').text
-    assert client.post('/admin/theme', data={'csrf': 'bad', 'theme': 'dark'}, follow_redirects=False).status_code in (400, 403)
+    page = client.get('/admin/')
+    assert '<meta name="color-scheme" content="light">' in page.text and '/admin/theme' not in page.text
+    assert client.post('/admin/theme', data={'theme': 'dark'}, follow_redirects=False).status_code in (403, 404, 405)
 
 
 def test_machine_charts_use_the_hourly_roll_up_for_long_ranges(client, db):

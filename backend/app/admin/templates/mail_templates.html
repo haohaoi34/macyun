@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}邮件模板预览{% endblock %}
+{% block main %}
+{% include "mail_head.html" %}
+<p class="sub" style="margin: -4px 0 14px">客户邮件的文字按语言单独写好（不是机器翻译），这里用示例数据显示每一封在每种语言下的样子。测试邮件会发到你自己的邮箱 {{ me.email }}。</p>
+<div class="tabs">{% for k, v in LANG_NAMES.items() %}<a href="?id={{ sid }}&lang={{ k }}" class="{{ 'on' if lang == k }}" lang="{{ k }}">{{ v }}</a>{% endfor %}</div>
+<div style="display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start">
+  <div class="card" style="position: sticky; top: 72px; padding: 10px 8px; max-height: calc(100vh - 96px); overflow: auto">
+    {% for name, items in groups %}
+    <div class="sub" style="font-size: 12px; padding: 10px 10px 4px">{{ name }}</div>
+    {% for e in items %}<a href="?id={{ e[0] }}&lang={{ lang }}" style="display: block; padding: 6px 10px; border-radius: 7px; {{ 'background: var(--accent-soft); color: var(--accent-ink); font-weight: 600;' if e[0] == sid else 'color: var(--ink);' }}">{{ e[1] }}</a>{% endfor %}
+    {% endfor %}
+  </div>
+  <div>
+    <div class="card">
+      <div class="top" style="margin-bottom: 8px; align-items: flex-start">
+        <div><div class="sub" style="font-size: 12px">主题</div><h2 style="margin: 2px 0 0" lang="{{ lang }}">{{ subject }}</h2>
+          <div class="sub" style="font-size: 12px; margin-top: 4px">类型：{{ KIND.get(entry[4], entry[4]) }}{% if entry[5].get('pref') %} · 客户可以退订{% else %} · 总会发送{% endif %}</div></div>
+        <form method="post" action="/admin/mail/templates/{{ sid }}/test"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="lang" value="{{ lang }}">
+          <button class="btn" type="submit">发测试邮件给我</button></form>
+      </div>
+      <iframe src="/admin/mail/templates/{{ sid }}/html?lang={{ lang }}" title="邮件预览" style="display: block; width: 100%; height: 820px; border: 1px solid var(--line); border-radius: 12px; background: #fff" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+    <details class="card"><summary style="cursor: pointer; font-weight: 600">纯文本版本</summary>
+      <pre style="margin: 12px 0 0; white-space: pre-wrap; font: 13px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace" lang="{{ lang }}">{{ text }}</pre></details>
+  </div>
+</div>
+{% endblock %}

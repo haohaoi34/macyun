@@ -1,35 +1,20 @@
-/* macyun back office. One set of variables, two themes: dark (default, also on the wall screen) and light.
-   The server writes data-theme on <html> from a cookie, so a page never flashes the other theme. */
-@font-face { font-family: "Barlow SC"; font-weight: 500; font-display: swap; src: url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format("woff2"); }
-@font-face { font-family: "Barlow SC"; font-weight: 600; font-display: swap; src: url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2"); }
-
-:root, [data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0e131a; --panel: #151b24; --raise: #1c2430; --hover: #212b39; --line: #263040; --line-soft: #1e2733;
-  --ink: #e9eef4; --sub: #93a0b2; --faint: #6b7889;
-  --accent: #338ced; --accent-ink: #6fb0f5; --accent-soft: #338ced24; --s2: #00a888; --quiet: #4d5b70;
-  --good: #0aac23; --good-ink: #4fd26a; --good-soft: #0aac2324;
-  --warning: #fbb315; --warning-ink: #fbc54e; --warning-soft: #fbb3151f;
-  --serious: #f18a59; --serious-ink: #f5a47c; --serious-soft: #f18a5922;
-  --critical: #dc3c3d; --critical-ink: #ff7b7b; --critical-soft: #dc3c3d2b;
-  --alu: #2c3644; --alu-edge: #44526a; --shadow: 0 12px 32px #0009;
-  --input: #10161e; --input-line: #2f3a4b;
-}
-[data-theme="light"] {
+/* macyun back office: one white theme in the style of the website (Apple's light palette).
+   Charts read these variables too (charts.js, screen.js). */
+:root {
   color-scheme: light;
-  --bg: #f2f4f7; --panel: #ffffff; --raise: #f3f5f8; --hover: #eef1f5; --line: #e1e5ec; --line-soft: #eceff4;
-  --ink: #17202b; --sub: #5c6878; --faint: #8a95a5;
-  --accent: #257de0; --accent-ink: #1b64be; --accent-soft: #257de01a; --s2: #00a383; --quiet: #b3bcc8;
-  --good: #0aac23; --good-ink: #0d7a2a; --good-soft: #0aac231c;
-  --warning: #e8a000; --warning-ink: #8a5a00; --warning-soft: #fbb31524;
-  --serious: #e5733f; --serious-ink: #a8481c; --serious-soft: #f18a5924;
-  --critical: #dc3c3d; --critical-ink: #b42324; --critical-soft: #dc3c3d1a;
-  --alu: #dfe4ea; --alu-edge: #b9c2ce; --shadow: 0 12px 32px #18202b26;
-  --input: #ffffff; --input-line: #cfd6df;
+  --bg: #f5f5f7; --panel: #ffffff; --raise: #f5f5f7; --hover: #f0f0f2; --line: #e3e3e8; --line-soft: #efeff2;
+  --ink: #1d1d1f; --sub: #6e6e73; --faint: #86868b;
+  --accent: #0071e3; --accent-ink: #0066cc; --accent-soft: #0071e314; --s2: #30b0c7; --quiet: #c7c7cc;
+  --good: #34c759; --good-ink: #1d7a36; --good-soft: #34c7591f;
+  --warning: #ff9f0a; --warning-ink: #9a5b00; --warning-soft: #ff9f0a24;
+  --serious: #ff6a1a; --serious-ink: #b64400; --serious-soft: #ff6a1a1f;
+  --critical: #ff3b30; --critical-ink: #d70015; --critical-soft: #ff3b301a;
+  --alu: #e8e8ed; --alu-edge: #c7c7cc; --shadow: 0 10px 30px rgba(0, 0, 0, .08);
+  --input: #ffffff; --input-line: #d2d2d7;
 }
 /* names older templates use */
 :root { --blue: var(--accent-ink); --green: var(--good-ink); --orange: var(--serious-ink); --red: var(--critical-ink);
-        --num: "Barlow SC", "DIN Alternate", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
         --text: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif; }
 
 * { box-sizing: border-box; }
@@ -171,7 +156,7 @@ pre.out { white-space: pre-wrap; word-break: break-all; background: var(--raise)
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--sub); margin: 4px 0 8px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .legend i.ln { height: 0; width: 14px; border-top: 2px dashed var(--sub); border-radius: 0; vertical-align: 3px; }
-.cmd { display: block; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; background: #0a0e13; color: #e9eef4; border-radius: 10px; padding: 14px 16px; user-select: all; overflow-wrap: anywhere; border: 1px solid var(--line); }
+.cmd { display: block; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; background: var(--raise); color: var(--ink); border-radius: 10px; padding: 14px 16px; user-select: all; overflow-wrap: anywhere; border: 1px solid var(--line); }
 .selbar { position: sticky; bottom: 16px; z-index: 5; display: none; align-items: center; gap: 10px; width: fit-content; margin: 12px auto 0; padding: 8px 10px 8px 16px;
           background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
 .selbar.on { display: flex; }

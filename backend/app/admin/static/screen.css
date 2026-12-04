@@ -1,5 +1,5 @@
 /* Operations screen. Fluid inside the back office; on a wall (.scr.wall) a fixed 1920 × 1080 canvas that screen.js
-   scales to the display. Colours come from admin.css, so both themes work. */
+   scales to the display. Colours come from admin.css. */
 .scr { --gap: 12px; display: grid; gap: var(--gap); }
 .scr.standalone { padding: 16px 20px 18px; min-height: 100vh; grid-template-rows: auto auto 1fr; }
 .scr.wall { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; padding: 18px 22px 20px; grid-template-rows: 50px 118px 1fr; transform-origin: 0 0; overflow: hidden; }
@@ -182,7 +182,7 @@ a.mac:hover .body { filter: brightness(1.18); }
 .jobs .s.failed { background: var(--critical-soft); color: var(--critical-ink); }
 .jobs .s.queued, .jobs .s.sent { background: var(--accent-soft); color: var(--accent-ink); }
 .jobs small { display: block; color: var(--sub); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stip { position: fixed; z-index: 50; pointer-events: none; background: color-mix(in srgb, var(--panel) 96%, #000); box-shadow: 0 0 0 1px var(--line), var(--shadow); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.6; white-space: nowrap; }
+.stip { position: fixed; z-index: 50; pointer-events: none; background: var(--panel); box-shadow: 0 0 0 1px var(--line), var(--shadow); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.6; white-space: nowrap; }
 .stip b { font-size: 14px; } .stip span { color: var(--sub); }
 
 @media (max-width: 1360px) {

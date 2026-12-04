@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}停止发送的地址{% endblock %}
+{% block main %}
+{% include "mail_head.html" %}
+<div class="card">
+  <h2>停止发送的地址</h2>
+  <p class="sub" style="margin-top: -4px">收件服务器回复「邮箱不存在」时，系统会自动把地址加到这里，之后不再给它发邮件，免得影响发信信誉。验证码和后台提醒不受影响。客户换了能用的邮箱或问题已解决，可以移出列表。</p>
+  <form method="post" class="bar" action="/admin/mail/blocked"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="add">
+    <input type="email" name="email" required placeholder="邮箱地址" aria-label="邮箱地址" style="flex: 0 1 280px">
+    <input type="text" name="reason" placeholder="原因（可选）" aria-label="原因" style="flex: 1 1 240px">
+    <button class="btn ghost" type="submit">停止给这个地址发邮件</button></form>
+  {% if rows %}
+  <div class="scroll"><table class="sortable">
+    <tr><th>地址</th><th>来源</th><th>原因</th><th>时间</th><th data-nosort></th></tr>
+    {% for r in rows %}
+    <tr><td>{{ r.email }}</td><td class="nw">{{ '退信' if r.source == 'bounce' else '后台添加' }}</td><td class="sub" style="max-width: 420px">{{ r.reason or '—' }}</td>
+      <td class="nw" data-v="{{ r.created_at.isoformat() }}">{{ r.created_at|dt }}</td>
+      <td class="nw"><form method="post" action="/admin/mail/blocked" data-confirm="恢复给 {{ r.email }} 发邮件？"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="action" value="remove"><input type="hidden" name="email" value="{{ r.email }}"><button class="btn ghost small" type="submit">移出列表</button></form></td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有被停止发送的地址。</div>{% endif %}
+</div>
+{% endblock %}
