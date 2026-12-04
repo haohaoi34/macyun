@@ -13,7 +13,7 @@ import sys
 from sqlalchemy import select
 
 from .db import Base, SessionLocal, engine
-from .models import AuditLog, Session, User
+from .models import ApiKey, AuditLog, Session, User, now
 from .security import hash_password, password_ok
 
 
@@ -28,9 +28,12 @@ def create_admin(email):
     u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
     if u:
         u.role, u.status, u.password_hash = 'admin', 'active', hash_password(pw)
+        u.admin_role = 'owner'
+        db.query(Session).filter(Session.user_id == u.id).delete()
+        db.query(ApiKey).filter(ApiKey.user_id == u.id, ApiKey.revoked_at.is_(None)).update({ApiKey.revoked_at: now()})
         print('已把现有账户 %s 设为管理员，并更新了密码。' % email)
     else:
-        db.add(User(email=email, password_hash=hash_password(pw), role='admin', lang='zh-CN'))
+        db.add(User(email=email, password_hash=hash_password(pw), role='admin', admin_role='owner', lang='zh-CN'))
         print('已创建管理员 %s。' % email)
     db.commit()
 
@@ -42,6 +45,7 @@ def reset_2fa(email):
         sys.exit('没有这个账户。')
     u.totp_enabled, u.totp_secret, u.totp_last = False, None, None
     db.query(Session).filter(Session.user_id == u.id).delete()
+    db.add(AuditLog(action='admin_2fa_reset', target=u.email, detail='server CLI'))
     db.commit()
     print('已重置 %s 的两步验证，并退出了它的所有登录。下次登录后台时需要重新设置。' % u.email)
 
@@ -58,7 +62,8 @@ def reset_password(email):
         sys.exit('两次输入的密码不一致。')
     u.password_hash = hash_password(pw)
     db.query(Session).filter(Session.user_id == u.id).delete()
-    db.add(AuditLog(actor_id=u.id, action='user_reset_password', target=u.email, detail='on the server (app.cli)'))
+    db.query(ApiKey).filter(ApiKey.user_id == u.id, ApiKey.revoked_at.is_(None)).update({ApiKey.revoked_at: now()})
+    db.add(AuditLog(action='user_reset_password', target=u.email, detail='server CLI'))
     db.commit()
     print('已重设 %s 的密码，并退出了它的所有登录。' % u.email)
 

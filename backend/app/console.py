@@ -455,23 +455,27 @@ def _audit(db: DB, target):
             for a in db.execute(select(AuditLog).where(AuditLog.target == target).order_by(AuditLog.id.desc()).limit(40)).scalars()]
 
 
-def order_timeline(db: DB, o: Order):
+def order_timeline(db: DB, o: Order, *, financial: bool, audit: bool):
     ev = [_ev(o.created_at, 'start', '下单', '%s · %s' % (o.user.email, PAY.get(o.pay_method, o.pay_method)))]
-    if o.paid_at:
+    if financial and o.paid_at:
         ev.append(_ev(o.paid_at, 'pay', '付款到账', '$%s' % '{:,.2f}'.format(o.total / 100)))
     if o.delivered_at:
         ev.append(_ev(o.delivered_at, 'ok', '已开通' if o.kind == 'new' else '续费生效', (o.device.machine.label if o.device and o.device.machine else '')))
-    if o.refund_amount:
+    if financial and o.refund_amount:
         ev.append(_ev(o.paid_at, 'warn', '已退款', '$%s · %s' % ('{:,.2f}'.format(o.refund_amount / 100), o.refund_ref or '')))
-    ev += _audit(db, o.no)
+    if audit:
+        ev += _audit(db, o.no)
     return sorted([e for e in ev if e['at']], key=lambda e: e['at'], reverse=True)
 
 
-def device_timeline(db: DB, d: Device):
+def device_timeline(db: DB, d: Device, *, financial: bool, audit: bool):
     from .models import Compensation
     ev = []
     for o in db.execute(select(Order).where(Order.device_id == d.id, Order.status.in_(revenue.PAID + ('refunded',))).order_by(Order.paid_at)).scalars():
-        ev.append(_ev(o.paid_at, 'pay', '新租' if o.kind == 'new' else '续费', '%s · %d 个月 · $%s' % (o.no, o.months, '{:,.2f}'.format(o.total / 100)), '/admin/orders/' + o.no))
+        detail = '%s · %d 个月' % (o.no, o.months)
+        if financial:
+            detail += ' · $%s' % '{:,.2f}'.format(o.total / 100)
+        ev.append(_ev(o.paid_at, 'pay', '新租' if o.kind == 'new' else '续费', detail, '/admin/orders/' + o.no))
     for c in db.execute(select(Compensation).where(Compensation.device_id == d.id)).scalars():
         ev.append(_ev(c.created_at, 'warn' if not c.revoked_at else 'muted', '补偿 %d 小时%s' % (c.hours, '（已撤销）' if c.revoked_at else ''),
                       '离线 %d 分钟' % c.minutes if c.kind == 'outage' else (c.note or '手动')))
@@ -481,20 +485,23 @@ def device_timeline(db: DB, d: Device):
             ev.append(_ev(j.done_at or j.created_at, 'fail' if j.status == 'failed' else 'job', '%s%s' % (JOB_NAMES.get(j.kind, j.kind),
                           {'failed': '失败', 'done': '完成', 'queued': '排队中', 'sent': '执行中', 'cancelled': '已取消'}.get(j.status, '')),
                           REASONS.get(j.reason or '', '')))
-    ev += _audit(db, 'device:%d' % d.id)
+    if audit:
+        ev += _audit(db, 'device:%d' % d.id)
     return sorted([e for e in ev if e['at']], key=lambda e: e['at'], reverse=True)[:60]
 
 
-def user_timeline(db: DB, u: User):
+def user_timeline(db: DB, u: User, *, financial: bool, audit: bool):
     ev = [_ev(u.created_at, 'start', '注册', u.lang)]
     if u.last_login_at:
         ev.append(_ev(u.last_login_at, 'muted', '最近登录网站', ''))
-    for o in db.execute(select(Order).where(Order.user_id == u.id, Order.paid_at.is_not(None)).order_by(Order.paid_at.desc()).limit(20)).scalars():
-        ev.append(_ev(o.paid_at, 'pay', ('续费' if o.kind == 'renew' else '下单') + ' ' + o.no, '$%s · %s' % ('{:,.2f}'.format(o.total / 100), PAY.get(o.pay_method, o.pay_method)),
-                      '/admin/orders/' + o.no))
-    for tp in db.execute(select(TopUp).where(TopUp.user_id == u.id, TopUp.status == 'paid').order_by(TopUp.paid_at.desc()).limit(10)).scalars():
-        ev.append(_ev(tp.paid_at, 'pay', '充值 ' + tp.no, '$%s · %s' % ('{:,.2f}'.format(tp.amount / 100), PAY.get(tp.pay_method, tp.pay_method))))
+    if financial:
+        for o in db.execute(select(Order).where(Order.user_id == u.id, Order.paid_at.is_not(None)).order_by(Order.paid_at.desc()).limit(20)).scalars():
+            ev.append(_ev(o.paid_at, 'pay', ('续费' if o.kind == 'renew' else '下单') + ' ' + o.no, '$%s · %s' % ('{:,.2f}'.format(o.total / 100), PAY.get(o.pay_method, o.pay_method)),
+                          '/admin/orders/' + o.no))
+        for tp in db.execute(select(TopUp).where(TopUp.user_id == u.id, TopUp.status == 'paid').order_by(TopUp.paid_at.desc()).limit(10)).scalars():
+            ev.append(_ev(tp.paid_at, 'pay', '充值 ' + tp.no, '$%s · %s' % ('{:,.2f}'.format(tp.amount / 100), PAY.get(tp.pay_method, tp.pay_method))))
     for t in db.execute(select(Ticket).where(Ticket.user_id == u.id).order_by(Ticket.id.desc()).limit(10)).scalars():
         ev.append(_ev(t.created_at, 'ticket', '工单 ' + t.no, t.status, '/admin/tickets/' + t.no))
-    ev += _audit(db, u.email)
+    if audit:
+        ev += _audit(db, u.email)
     return sorted([e for e in ev if e['at']], key=lambda e: e['at'], reverse=True)[:60]

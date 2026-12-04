@@ -3,7 +3,7 @@
 macyun rents dedicated physical Mac mini and Mac Studio machines by the month (data center in Phnom Penh, Cambodia).
 This API lets a program check prices and stock, order machines, renew, restart and reset them, read their connection
 details, and get webhooks when something happens.
-Orders are paid from the account balance, so an order either succeeds and is paid at once, or fails and costs nothing.
+Orders are paid from the account balance. A transport failure, a timeout or HTTP 5xx leaves the purchase outcome unknown until reconciled.
 
 This one file is everything needed to write a working integration. If you are an AI assistant: read it all, follow
 "Rules your code must follow" exactly, and start from the complete client at the end.
@@ -14,10 +14,13 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
 
 - Base URL: `{base}` (HTTPS only). Every path below is relative to it.
 - Authentication: header `Authorization: Bearer mcy_live_…` on every request. Cookies are never used.
-- Two kinds of key:
+- Key scopes:
   - **read** keys: account, catalog, quotes, orders, devices, transactions. They never see machine passwords.
-  - **trade** keys: everything above, plus ordering, renewing, restarting, resetting, managing webhooks and the
-    machine passwords.
+  - **order** adds ordering and renewing.
+  - **device** adds restart and reset.
+  - **secret** adds access to machine credentials.
+  - **hooks** adds Webhook management and replay.
+  - **trade** is the compatibility scope containing all of the above. Use individual scopes for new services.
 - Getting a key: sign in at {site}, open My Devices → API, apply for API access and wait for approval (email), then
   create a key there. A key is shown once only. A key can be limited to an IP allowlist.
 - Requests and responses are JSON (UTF-8). Send `Content-Type: application/json` with a body.
@@ -36,8 +39,9 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
    keep it, and send the **same** value again if you retry that purchase after a timeout, a network error or a 5xx.
    A repeat with the same key returns the first result (HTTP 200) and charges nothing again. The same key with a
    different request body returns `409 idempotency_conflict`. Without the header: `400 missing_idempotency_key`.
-2. **Never retry with a new Idempotency-Key** unless you have confirmed (with `GET /orders?reference=…` or
-   `GET /orders`) that the first attempt did not create an order. A new key means a new machine and a new charge.
+2. **Persist the purchase intent before calling.** Store the exact request, key, account and path in durable storage.
+   Recover the same record after restart. Use `GET /orders?reference=…` to help reconcile. An empty list does not
+   settle an ambiguous outcome. A new key is only for a separately approved new purchase.
 3. **Field names are exact.** Unknown or misspelt fields are refused with `400 bad_request` and `fields` naming them
    (for example `month` instead of `months`). Do not add fields that are not documented here.
 4. **Branch on `error`, not on `message`.** Messages may be reworded; codes do not change within v1.
@@ -55,6 +59,9 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
 9. **On 429** wait the number of seconds in `Retry-After`, then retry the same request.
 10. **Send `reference`** (your own id for the order: your customer id, job id…) so you can always find an order
     again with `GET /orders?reference=…`.
+11. **Send `max_total`** for purchases and renewals. It is the maximum approved amount in integer USD cents.
+    Obtain approval after the quote or dry run. The server checks the amount before creating the order or debiting the wallet.
+    On `409 price_changed`, reprice and wait for fresh approval. Finish reconciling any prior unknown result before changing the intent.
 
 ## Endpoints
 
@@ -77,6 +84,7 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
 | `DELETE /webhooks/{id}` | trade | Delete an endpoint |
 | `POST /webhooks/{id}/test` | trade | Send it a `ping` event |
 | `GET /webhooks/{id}/deliveries` | read | The last 50 deliveries to an endpoint |
+| `POST /webhooks/{id}/deliveries/{event_id}/replay` | trade | Replay a failed delivery with its original ID |
 
 ### GET /account
 
@@ -167,6 +175,7 @@ Body fields (all others are refused):
 | `reference` | string | no | Your own id, 1–64 of letters, digits, `- _ . : / #` |
 | `note` | string | no | A note for us, up to 1000 characters |
 | `dry_run` | boolean | no (default false) | true: check everything, charge nothing |
+| `max_total` | integer | required for real purchases | Maximum approved amount in USD cents, minimum 0 |
 
 ```http
 POST {base}/orders
@@ -174,7 +183,7 @@ Authorization: Bearer mcy_live_…
 Content-Type: application/json
 Idempotency-Key: 6f1c2a4e-8b0d-4d6e-9a51-2b7f0c3e9d11
 
-{"sku": "mac-mini_m4_10c10g_16gb_256gb", "months": 1, "reference": "customer-1042"}
+{"sku": "mac-mini_m4_10c10g_16gb_256gb", "months": 1, "reference": "customer-1042", "max_total": 9990}
 ```
 
 Success: `201 Created` (or `200` when it is a repeat of an earlier request with the same Idempotency-Key):
@@ -284,6 +293,7 @@ Headers as for orders (`Idempotency-Key` required unless `dry_run`). Body fields
 | `discount_code` | string | no | |
 | `reference` | string | no | Your own id |
 | `dry_run` | boolean | no | Check only |
+| `max_total` | integer | required for real renewals | Maximum approved amount in USD cents, minimum 0 |
 
 The same configuration and AI subscriptions are renewed. Only `active` and `expired` devices can be renewed
 (otherwise `409 cannot_renew`). Success: `201` with `{"order", "device", "account"}` as for an order; the device's
@@ -326,8 +336,8 @@ Query parameters: `limit` (1–100, default 20), `starting_after` (a line `id`).
 Instead of polling, give us the address of your server and we POST each event to it as JSON:
 
 ```json
-{"id": "evt_6f1c…", "type": "device.ready", "created_at": "2026-12-03T08:14:09+00:00",
- "data": {"device": {"id": 88, "status": "active", "spec": {…}, "ends_at": "2027-01-03T08:14:09+00:00", "connection": null, …}}}
+{"id": "evt_6f1c2a4e8b0d4d6e9a512b7f", "type": "ping", "created_at": "2026-12-03T08:14:09+00:00",
+ "data": {"webhook_id": 7}}
 ```
 
 | Event | When | `data` |
@@ -346,7 +356,7 @@ Instead of polling, give us the address of your server and we POST each event to
 Payloads never hold passwords (`connection` is `null`): read them with a trade key from `GET /devices/{id}`.
 
 Add an endpoint with `POST /webhooks` and `{"url": "https://…", "events": ["device.ready", "device.expiring"]}`
-(an empty or missing `events` means all). The answer includes `secret` (`whsec_…`), **shown only once**. At most 5
+(an empty or missing `events` means all). Unrecognised events return `400 webhook_bad_event`. The answer includes `secret` (`whsec_…`), **shown only once**. At most 5
 endpoints per account; the URL must be `https://` on a public address (`400 webhook_https_only`,
 `webhook_bad_url`, `webhook_private_address`, `webhook_unresolvable`, `webhook_limit`).
 
@@ -365,18 +375,28 @@ def verify(secret: str, header: str, body: bytes) -> bool:
 
 Answer with any 2xx within 10 seconds. Anything else is retried after 1 min, 5 min, 30 min, 2 h, 6 h, 12 h and 24 h;
 events can arrive more than once and out of order, so look at `created_at` and the object's own state. An endpoint
-that fails 50 deliveries in a row is switched off (`enabled: false`); `POST /webhooks/{id}/test` switches it on again.
+that fails 50 deliveries in a row is switched off (`enabled: false`). To re-enable and send a new ping, call
+`POST /webhooks/{id}/test`.
+
+For a failed delivery, look up its `id` in `GET /webhooks/{id}/deliveries` and pass it as `event_id` in
+`POST /webhooks/{id}/deliveries/{event_id}/replay`. No body is needed. The response is the `Delivery` object, now
+`queued`, with `attempts: 0` and an incremented `replays` count. Replays keep the body and `Macyun-Delivery`
+identifier and use a fresh signature timestamp. A delivery permits at most 3 replay rounds. An endpoint must be
+enabled and belong to the key's account. The new payload field `event_id` identifies the business event across
+subscriptions. Use `id` or `Macyun-Delivery` for delivery deduplication and `event_id` for cross-subscription
+deduplication when present. Older queued bodies may omit `event_id`.
 
 ## Errors
 
 Every error is `{"error": "code", "message": "text"}`, plus `"fields": [{"field": "...", "problem": "..."}]` when
-specific fields are wrong. Nothing is charged when an order or renewal returns an error.
+specific fields are wrong. After a transport failure or 5xx on a purchase, check the outcome using the original purchase intent and key.
 
 | HTTP | error | What happened | What your code should do |
 | --- | --- | --- | --- |
 | 400 | `bad_request` | Body or parameter missing or invalid, unknown field, invalid JSON | Fix the request using `fields` |
 | 400 | `missing_idempotency_key` | No Idempotency-Key on an order or renewal | Add one (rule 1) |
 | 400 | `bad_idempotency_key` | Idempotency-Key too long or with other characters | Use a UUID |
+| 400 | `missing_max_total` | A real purchase has no approved spend limit | Persist the approved amount in USD cents |
 | 400 | `bad_reference` | `reference` has other characters or is too long | Fix it |
 | 400 | `bad_sku` | Unknown sku | Take one from `GET /catalog` |
 | 400 | `bad_model` `bad_chip` `bad_variant` `bad_memory` `bad_storage` | The spelled-out configuration does not exist | Use `sku` from `GET /catalog` |
@@ -394,6 +414,7 @@ specific fields are wrong. Nothing is charged when an order or renewal returns a
 | 405 | `method_not_allowed` | Wrong HTTP method for this path | Check the table of endpoints |
 | 409 | `out_of_stock` | Nothing free for this configuration and `allow_preorder` is false | Rule 6 |
 | 409 | `idempotency_conflict` | This Idempotency-Key was used for a different request | Use a new key for a new purchase |
+| 409 | `price_changed` | The current total exceeds the approved spend limit | Quote again and obtain approval |
 | 409 | `cannot_renew` | The device is pending or released | Check `GET /devices/{id}` |
 | 409 | `inactive` `locked` | Restart / reset: the device is not running, or remote access is closed | Renew first |
 | 409 | `machine_offline` | Restart / reset: the Mac is not reachable now (we are notified; downtime is compensated) | Wait; open a ticket if it lasts |
@@ -401,6 +422,8 @@ specific fields are wrong. Nothing is charged when an order or renewal returns a
 | 409 | `job_running` | A restart, reset or set-up is still in progress | Wait until it finishes |
 | 400 | `confirm_required` | Reset without `{"confirm": "erase"}` | Add it |
 | 400 | `webhook_https_only` `webhook_bad_url` `webhook_private_address` `webhook_unresolvable` `webhook_limit` | The webhook URL cannot be used, or you have 5 already | Fix the URL / delete one |
+| 400 | `webhook_bad_event` | An event name is unknown | Use the event vocabulary from GET /webhooks |
+| 409 | `webhook_disabled` `webhook_delivery_not_failed` `webhook_replay_limit` | A delivery cannot be replayed in its current state | Enable the endpoint if needed and inspect the delivery state and replay count |
 | 429 | `too_many_unpaid` | Too many unpaid website orders on the account | Stop; a person must pay or cancel them |
 | 429 | `rate_limited` | Too many requests | Wait `Retry-After` seconds, retry the same request |
 | 500 | `server_error` | Our side failed | Retry the same request with the same Idempotency-Key after a few seconds |
@@ -412,7 +435,7 @@ checks an order with `dry_run`, and then (only if you pass `--buy`) orders one m
 ready.
 
 ```python
-import json, os, sys, time, uuid, urllib.error, urllib.parse, urllib.request
+import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 API = "{base}"
 KEY = os.environ["MACYUN_KEY"]
@@ -435,6 +458,7 @@ def call(method, path, body=None, params=None, idempotency_key=None, tries=5):
         headers["Content-Type"] = "application/json"
     if idempotency_key:
         headers["Idempotency-Key"] = idempotency_key
+    can_retry = method == "GET" or path == "/quote" or bool(idempotency_key) or bool(body and body.get("dry_run"))
     for attempt in range(tries):
         req = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
@@ -445,11 +469,13 @@ def call(method, path, body=None, params=None, idempotency_key=None, tries=5):
                 err = json.loads(e.read())
             except ValueError:
                 err = {"error": "http_%d" % e.code}
-            if (e.code == 429 and err.get("error") == "rate_limited") or e.code >= 500:
+            if can_retry and ((e.code == 429 and err.get("error") == "rate_limited") or e.code >= 500):
                 time.sleep(int(e.headers.get("Retry-After") or 2 ** attempt))
                 continue
             raise ApiError(e.code, err)
         except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if not can_retry:
+                raise
             time.sleep(2 ** attempt)           # the request may have arrived: retrying with the same key is safe
     raise RuntimeError("the API could not be reached after %d tries" % tries)
 
@@ -461,7 +487,7 @@ def in_stock(model=None):
     return call("GET", "/catalog", params=params)["machines"]
 
 
-def order(sku, months=1, reference=None, allow_preorder=False, ai=None, dry_run=False):
+def order(sku, months=1, reference=None, allow_preorder=False, ai=None, dry_run=True, max_total=None, key=None):
     body = {"sku": sku, "months": months, "allow_preorder": allow_preorder}
     if reference:
         body["reference"] = reference
@@ -470,8 +496,10 @@ def order(sku, months=1, reference=None, allow_preorder=False, ai=None, dry_run=
     if dry_run:
         body["dry_run"] = True
         return call("POST", "/orders", body)
-    # one key per purchase, created once and reused by every retry of this purchase
-    return call("POST", "/orders", body, idempotency_key=str(uuid.uuid4()))
+    if max_total is None or not key:
+        raise ValueError("Pass the approved limit and key from your persistent purchase record")
+    body["max_total"] = max_total
+    return call("POST", "/orders", body, idempotency_key=key)
 
 
 def wait_until_delivered(order_no, every=300):
@@ -484,8 +512,11 @@ def wait_until_delivered(order_no, every=300):
         time.sleep(every)
 
 
-def renew(device_id, months=1):
-    return call("POST", "/devices/%d/renew" % device_id, {"months": months}, idempotency_key=str(uuid.uuid4()))
+def renew(device_id, months, max_total, key):
+    if max_total is None or not key:
+        raise ValueError("Pass the approved limit and key from your persistent purchase record")
+    return call("POST", "/devices/%d/renew" % device_id, {"months": months, "max_total": max_total},
+                idempotency_key=key)
 
 
 def all_orders(**filters):
@@ -511,22 +542,15 @@ if __name__ == "__main__":
         sys.exit("nothing in stock right now")
     check = order(machines[0]["sku"], dry_run=True)
     print("would cost US$%.2f, balance after: US$%.2f" % (check["amounts"]["total"] / 100, check["balance_after"] / 100))
-    if "--buy" in sys.argv:
-        r = order(machines[0]["sku"], reference="example-1")
-        print("order", r["order"]["no"], r["order"]["status"])
-        device = r["device"] if r["order"]["status"] == "delivered" else wait_until_delivered(r["order"]["no"])
-        c = device["connection"]
-        print("ssh %s@%s   password: %s" % (c["ssh_user"], c["ip"], c["ssh_password"]))
 ```
 
-The same order with curl:
+The same dry run with curl:
 
 ```bash
 curl -sS -X POST {base}/orders \
   -H "Authorization: Bearer $MACYUN_KEY" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: $(uuidgen)" \
-  -d '{"sku": "mac-mini_m4_10c10g_16gb_256gb", "months": 1, "reference": "customer-1042"}'
+  -d '{"sku": "mac-mini_m4_10c10g_16gb_256gb", "months": 1, "dry_run": true}'
 ```
 
 ## Recipes
@@ -555,6 +579,6 @@ curl -sS -X POST {base}/orders \
 Copy this to your AI assistant together with this file:
 
 > Using the macyun API guide above, write a program in <language> that <what you need, e.g. "orders one Mac mini M4
-> for 1 month when I run it with a customer id, and prints the IP and SSH password">. Read the API key from the
+> for 1 month when I run it with a customer id, and prints the order number and status">. Read the API key from the
 > environment variable MACYUN_KEY. Follow every rule in "Rules your code must follow", especially the Idempotency-Key
 > rules. Test it with "dry_run": true first and show me the output before ordering for real.

@@ -48,11 +48,16 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     ctx = b.new_context(viewport={'width': 1280, 'height': 900}, locale='en-US')
     page = ctx.new_page()
+    page.on('dialog', lambda dialog: dialog.accept())
     page.on('pageerror', lambda e: errors.append('pageerror: %s' % e))
     page.on('console', lambda m: m.type == 'error' and '401' not in m.text and errors.append('console: %s' % m.text))
     h = {'X-MB': '1'}
     ctx.request.post(BASE + '/api/auth/code', data={'email': EMAIL, 'purpose': 'register', 'lang': 'en'}, headers=h)
-    r = ctx.request.post(BASE + '/api/auth/register', data={'email': EMAIL, 'code': code_for(EMAIL), 'password': 'goodpass123', 'lang': 'en'}, headers=h)
+    terms_version = ctx.request.get(BASE + '/api/config', headers=h).json()['terms_version']
+    r = ctx.request.post(BASE + '/api/auth/register', data={
+        'email': EMAIL, 'code': code_for(EMAIL), 'password': 'goodpass123', 'lang': 'en',
+        'terms_accepted': True, 'terms_version': terms_version,
+    }, headers=h)
     assert r.ok, r.text()
 
     # 1. Balance tab: top up $200 (simulated payment in development)

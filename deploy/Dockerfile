@@ -1,5 +1,5 @@
 # macyun back end (API + back office). Build from the project root:  docker compose -f deploy/docker-compose.yml build
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PRICES_PATH=/srv/tools/prices.json
 WORKDIR /srv/backend
 # requirements.lock pins every package (and what they pull in) to exact versions and file hashes: a tampered or
@@ -9,6 +9,7 @@ COPY backend/requirements.lock .
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 COPY backend/ /srv/backend/
 COPY tools/prices.json /srv/tools/prices.json
+COPY tools/site.config.json /srv/tools/site.config.json
 RUN useradd --system --home /srv minibay && chown -R minibay /srv
 USER minibay
 EXPOSE 8000

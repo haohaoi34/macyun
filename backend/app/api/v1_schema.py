@@ -66,7 +66,7 @@ class Order(_M):
     ai: list[AiItem]
     amounts: Amounts
     discount_code: str | None
-    pay_method: Literal['balance', 'alipay', 'usdt', 'wxpay'] = Field(description='Always balance for orders placed through the API')
+    pay_method: Literal['balance', 'alipay', 'usdt', 'wxpay', 'manual'] = Field(description='Always balance for orders placed through the API')
     device_id: int | None
     created_at: str
     paid_at: str | None
@@ -79,9 +79,9 @@ class Connection(_M):
     ssh_user: str | None
     uu_code: str | None = Field(description='UU Remote device code')
     sunlogin_id: str | None = Field(description='Sunlogin (向日葵) id')
-    ssh_password: str | None = Field(None, description='Trade keys only; absent for read-only keys')
-    uu_password: str | None = Field(None, description='Trade keys only')
-    sunlogin_code: str | None = Field(None, description='Trade keys only')
+    ssh_password: str | None = Field(None, description='Requires the secret scope or a compatibility trade key')
+    uu_password: str | None = Field(None, description='Requires the secret scope or a compatibility trade key')
+    sunlogin_code: str | None = Field(None, description='Requires the secret scope or a compatibility trade key')
 
 
 class Device(_M):
@@ -228,6 +228,7 @@ class Delivery(_M):
     event: str
     status: Literal['queued', 'sent', 'failed']
     attempts: int
+    replays: int = Field(description='Number of operator-requested replay rounds')
     response_code: int | None
     error: str | None
     created_at: str
@@ -266,6 +267,7 @@ RESPONSES = {
     ('delete', '/api/v1/webhooks/{hid}'): (200, Ok, 'Delete a webhook endpoint'),
     ('post', '/api/v1/webhooks/{hid}/test'): (200, TestSent, 'Send a ping event to an endpoint'),
     ('get', '/api/v1/webhooks/{hid}/deliveries'): (200, DeliveryList, 'The last 50 deliveries to an endpoint'),
+    ('post', '/api/v1/webhooks/{hid}/deliveries/{event_id}/replay'): (200, Delivery, 'Replay a failed delivery with its original ID'),
 }
 MODELS = [Account, Catalog, Quote, OrderResult, OrderDetail, OrderList, Device, DeviceList, TxnList, DryRun, Error, DeviceAction, Webhook,
           WebhookCreated, WebhookList, DeliveryList, Ok, TestSent]

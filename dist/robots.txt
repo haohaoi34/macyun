@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /api/
+Allow: /api/v1/llms.txt
+Allow: /api/v1/openapi.json
 Disallow: /admin
 
 Sitemap: https://macyun.top/sitemap.xml

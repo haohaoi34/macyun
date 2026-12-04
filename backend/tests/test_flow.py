@@ -182,7 +182,8 @@ def test_full_discount_needs_no_payment(client, db):
     assert r['pay_url'] is None and r['status'] == 'delivered'
 
 
-def test_epay_notify_marks_paid_once(client, db):
+def test_epay_notify_marks_paid_once(client, db, epay_gateway):
+    epay_gateway['trade_no'] = '2026120322001'
     store.put(db, 'epay_gateway', 'https://pay.example.com/')
     store.put(db, 'epay_pid', '1001')
     store.put(db, 'epay_key', 'merchantkey')
@@ -203,6 +204,9 @@ def test_epay_notify_marks_paid_once(client, db):
     short['sign'] = epay.sign(short, 'merchantkey')
     assert client.get('/api/pay/notify', params=short, headers={'X-MB': ''}).text == 'fail'
     good = dict(cb, sign=epay.sign(cb, 'merchantkey'), sign_type='MD5')
+    returned = client.get('/api/pay/return', params=good, follow_redirects=False)
+    assert returned.status_code == 303
+    assert client.get('/api/orders/' + r['no']).json()['status'] == 'unpaid'
     assert client.get('/api/pay/notify', params=good, headers={'X-MB': ''}).text == 'success'
     assert client.get('/api/pay/notify', params=good, headers={'X-MB': ''}).text == 'success'      # repeated: no-op
     db.expire_all()
@@ -289,7 +293,7 @@ def test_hosting_request(client, db):
 # ---------- back office ----------
 
 def admin_login(client, db):
-    db.add(User(email='boss@minibay.test', password_hash=hash_password('adminpass1'), role='admin', lang='zh-CN'))
+    db.add(User(email='boss@minibay.test', password_hash=hash_password('adminpass1'), role='admin', admin_role='owner', lang='zh-CN'))
     db.commit()
     r = client.post('/admin/login', data={'email': 'boss@minibay.test', 'password': 'adminpass1'}, follow_redirects=False)
     assert r.status_code == 303
@@ -353,8 +357,11 @@ def test_admin_actions(client, db):
     client.post('/admin/users/%d' % uid, data={'csrf': t, 'action': 'disable'})
     db.expire_all()
     assert db.get(User, uid).status == 'disabled'
-    r = client.post('/admin/users/%d' % uid, data={'csrf': t, 'action': 'reset_password'})
-    assert '只显示这一次' in r.text
+    password_hash = db.get(User, uid).password_hash
+    r = client.post('/admin/users/%d' % uid, data={'csrf': t, 'action': 'reset_password'}, follow_redirects=False)
+    assert r.status_code == 303 and 'err=' in r.headers['location']
+    db.expire_all()
+    assert db.get(User, uid).password_hash == password_hash
     # discount code and settings
     t = csrf(client, '/admin/discounts/new')
     r = client.post('/admin/discounts/new', data={'csrf': t, 'code': 'spring-26', 'kind': 'fixed', 'value': '19.90', 'min_months': '3',

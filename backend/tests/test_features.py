@@ -236,4 +236,8 @@ def test_admin_roles_limit_what_each_admin_can_do(client, db):
     db.commit()
     assert 'ok=' in post(client, '/admin/users/%d' % u.id, action='adjust', amount='5', note='goodwill')
     m = add_machine(db)
-    assert 'err=' in post(client, '/admin/machines/%d' % m.id, label='X', status='maintenance')
+    machine_path = '/admin/machines/%d' % m.id
+    assert client.get(machine_path).status_code == 403
+    token = csrf(client, '/admin/users/%d' % u.id)
+    response = client.post(machine_path, data={'csrf': token, 'label': 'X', 'status': 'maintenance'}, follow_redirects=False)
+    assert 'err=' in response.headers['location']

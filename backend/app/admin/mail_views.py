@@ -57,7 +57,8 @@ def mail(request: Request, status: str = '', kind: str = '', q: str = '', page: 
         stmt = stmt.where(OutMail.kind == kind)
     if q.strip():
         like = '%' + q.strip().lower() + '%'
-        stmt = stmt.where(or_(func.lower(OutMail.to).like(like), func.lower(OutMail.subject).like(like)))
+        stmt = stmt.where(or_(func.lower(OutMail.to).like(like),
+                              (OutMail.kind != 'code') & func.lower(OutMail.subject).like(like)))
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar()
     pages = max(1, math.ceil(total / PER_PAGE))
     page = min(max(1, page), pages)
@@ -139,6 +140,8 @@ def mail_one(mid: int, request: Request, w: int = 0, db: DB = Depends(get_db), m
     m = db.get(OutMail, mid)
     if m is None:
         return back('/admin/mail', err='没有这封邮件')
+    if m.kind == 'code':
+        return back('/admin/mail', err='验证码邮件内容已隐藏')
     return render(request, 'mail_one.html', nav='mail', tab='log', m=m, KIND=KIND, STATUS=STATUS, w=390 if w == 390 else 0,
                   blocked=mailer.suppressed(db, m.to))
 
@@ -146,7 +149,7 @@ def mail_one(mid: int, request: Request, w: int = 0, db: DB = Depends(get_db), m
 @router.get('/mail/{mid:int}/html', response_class=HTMLResponse)
 def mail_one_html(mid: int, db: DB = Depends(get_db), me: User = Depends(admin)):
     m = db.get(OutMail, mid)
-    if m is None or not m.html:
+    if m is None or m.kind == 'code' or not m.html:
         return _preview('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font:14px -apple-system,sans-serif;color:#6e6e73;padding:24px">'
                         '%s</body></html>' % escape('这封邮件没有 HTML 版本（较早的邮件或验证码邮件，内容已清除）。'))
     return _preview(m.html)

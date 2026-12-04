@@ -64,7 +64,7 @@
 @apply.hint_quote 提交后由客服为你报价
 @apply.units other={n} 台
 @pay.amount_paid 实付金额
-@pay.title_pending 等待付款。
+@pay.title_pending 等待付款
 @pay.sub_pending 请在 30 分钟内完成付款。超过时间，订单会自动取消。
 @pay.amount_due 应付金额
 @pay.foot_pending 已经付过款？页面会在收到付款结果后自动更新。
@@ -106,31 +106,31 @@
 @faq.8.a 可以，具体条件见「退款规则」页面。交付前取消与交付后退款的处理方式不同。
 @faq.9.q 可以托管我自己的电脑吗？
 @faq.9.a 可以。Mac 和台式电脑都能寄到金边机房托管，同样配独享家庭宽带和独立 IP，在「设备托管」页面提交申请即可。
-@meta.home.title 独享裸金属 Mac mini 租赁，云 Mac 物理机 – macyun
-@meta.home.desc macyun 提供 Mac mini 租赁与 Mac Studio 租赁：柬埔寨金边机房里的独享物理机，不是虚拟机。每台云 Mac 配独享家庭宽带和独立 IP，按月付费，可当作 Mac 云服务器使用。
-@meta.mini.title Mac mini 租赁：独享裸金属物理机，M4 / M6 / M5 Pro – macyun
+@meta.home.title 独享裸金属 Mac mini 租赁，云 Mac 物理机 – MacYun
+@meta.home.desc MacYun 提供 Mac mini 租赁与 Mac Studio 租赁：柬埔寨金边机房里的独享物理机，不是虚拟机。每台云 Mac 配独享家庭宽带和独立 IP，按月付费，可当作 Mac 云服务器使用。
+@meta.mini.title Mac mini 租赁：独享裸金属物理机，M4 / M6 / M5 Pro – MacYun
 @meta.mini.desc 按月租用独享 Mac mini：裸金属物理机，不是虚拟机。M4、M6、M5 Pro 芯片可选，内存和存储自选。每台云 Mac 配独享家庭宽带和独立 IP，电费与网络全含。
-@meta.studio.title Mac Studio 租赁：独享裸金属，M5 Max / M5 Ultra – macyun
+@meta.studio.title Mac Studio 租赁：独享裸金属，M5 Max / M5 Ultra – MacYun
 @meta.studio.desc 按月租用独享 Mac Studio：裸金属物理机，最高 512GB 统一内存，适合本地大模型、渲染和大型项目构建。每台配独享家庭宽带和独立 IP，柬埔寨金边机房。
-@meta.hosting.title Mac mini 托管：柬埔寨金边机房，千兆宽带 – macyun
+@meta.hosting.title Mac mini 托管：柬埔寨金边机房，千兆宽带 – MacYun
 @meta.hosting.desc 把自己的 Mac mini、Mac Studio 或台式电脑托管到柬埔寨金边机房。每台设备配独享家庭宽带和独立 IP，电费全含，有人看护，按月付费。
-@meta.support.title 技术支持：云 Mac 连接方法与常见问题 – macyun
+@meta.support.title 技术支持：云 Mac 连接方法与常见问题 – MacYun
 @meta.support.desc 用屏幕共享、SSH、UU 远程或向日葵连接你租用的 Mac mini 和 Mac Studio。这里还有独立 IP、付款、开通、退款和设备托管的常见问题。
-@meta.cfg_mini.title 自选配置 Mac mini：芯片、内存、存储逐项选 – macyun
+@meta.cfg_mini.title 自选配置 Mac mini：芯片、内存、存储逐项选 – MacYun
 @meta.cfg_mini.desc 逐项选配你要租的 Mac mini：M4、M6 或 M5 Pro 芯片，再选内存、存储和租期，月租实时显示。独享物理机，独享千兆宽带，独立 IP。
-@meta.cfg_studio.title 自选配置 Mac Studio：M5 Max 或 M5 Ultra – macyun
+@meta.cfg_studio.title 自选配置 Mac Studio：M5 Max 或 M5 Ultra – MacYun
 @meta.cfg_studio.desc 逐项选配你要租的 Mac Studio：M5 Max 或 M5 Ultra 芯片、处理器核心、内存、存储和租期，月租实时显示。独享物理机，独享千兆宽带，独立 IP。
-@meta.terms.title 服务条款 – macyun
-@meta.terms.desc macyun 的 Mac mini、Mac Studio 租用与设备托管服务条款：账户、订单与付款、开通交付、续费到期、使用规范与责任。
-@meta.privacy.title 隐私政策 – macyun
-@meta.privacy.desc macyun 隐私政策：我们收集哪些信息、怎么使用和保存，以及你对自己的数据拥有的权利。
-@meta.refund.title 退款规则 – macyun
-@meta.refund.desc macyun 退款规则：交付前取消、交付后退款、AI 订阅和设备托管各自的退款条件与办理方式。
-@title.apply 申请托管 – macyun
-@title.pay 订单进度 – macyun
-@title.account 我的设备 – macyun
-@title.login 登录 – macyun
-@title.register 注册 – macyun
+@meta.terms.title 服务条款 – MacYun
+@meta.terms.desc MacYun 的 Mac mini、Mac Studio 租用与设备托管服务条款：账户、订单与付款、开通交付、续费到期、使用规范与责任。
+@meta.privacy.title 隐私政策 – MacYun
+@meta.privacy.desc MacYun 隐私政策：我们收集哪些信息、怎么使用和保存，以及你对自己的数据拥有的权利。
+@meta.refund.title 退款规则 – MacYun
+@meta.refund.desc MacYun 退款规则：交付前取消、交付后退款、AI 订阅和设备托管各自的退款条件与办理方式。
+@title.apply 申请托管 – MacYun
+@title.pay 订单进度 – MacYun
+@title.account 我的设备 – MacYun
+@title.login 登录 – MacYun
+@title.register 注册 – MacYun
 @banner 这个页面有简体中文版。
 @banner_yes 切换到简体中文
 @banner_no 不用了
@@ -181,14 +181,14 @@
 @acct.err_not_found 找不到相关记录，请刷新页面。
 @acct.submitting 正在提交…
 @acct.loading 正在载入…
-@acct.login_title 登录。
+@acct.login_title 登录
 @acct.login_sub 管理你的设备和订单。
 @acct.sign_in 登录
 @acct.register 注册
 @acct.renew 续费
 @order.submit 提交订单并付款
 @apply.submit 提交托管申请
-@acct.reset_title 重设密码。
+@acct.reset_title 重设密码
 @acct.reset_sub 用邮箱验证码设置一个新密码。
 @acct.signing_in 正在登录…
 @acct.reset_go 重设密码并登录
@@ -221,18 +221,18 @@
 @acct.pw_saved 密码已修改，其他设备上的登录已退出。
 @pay.eyebrow 订单 {no}
 @pay.eyebrow_plain 订单
-@pay.title_loading 正在载入订单。
-@pay.title_missing 找不到这个订单。
+@pay.title_loading 正在载入订单
+@pay.title_missing 找不到这个订单
 @pay.not_found 请确认链接是否完整，或在「我的设备」的订单记录里查看。
-@pay.title_delivered 你的 Mac 已经开通。
+@pay.title_delivered 你的 Mac 已经开通
 @pay.sub_delivered 连接信息已经显示在「我的设备」中，我们也发了邮件通知你。
 @pay.foot_delivered 租期从今天开始计算。到期前可以在「我的设备」里续费。
-@pay.title_pre 付款成功，已为你预定。
+@pay.title_pre 付款成功，已为你预定
 @pay.sub_pre 这台配置暂时没有现货，我们会在 {time} 前为你开通，开通后马上发邮件通知你。
 @pay.foot_pre 租期从开通当天开始计算，等待的时间不计入租期。
-@pay.title_cancelled 订单已取消。
+@pay.title_cancelled 订单已取消
 @pay.sub_cancelled 这个订单没有付款，已经取消，不会产生任何费用。需要的话可以重新下单。
-@pay.title_refunded 订单已退款。
+@pay.title_refunded 订单已退款
 @pay.sub_refunded 款项会按原支付渠道退回，到账时间以支付渠道为准。
 @pay.state_cancelled 已取消
 @pay.state_pre 预定中，最晚 {time} 前开通
@@ -271,7 +271,7 @@
 @acct.st_t_closed 已关闭
 @acct.ticket_meta 工单 {no} · 更新于 {time}
 @acct.who_me 你
-@acct.who_staff macyun 技术支持
+@acct.who_staff MacYun 技术支持
 @acct.colon ：
 @acct.view_thread 查看对话
 @acct.hide_thread 收起
@@ -353,8 +353,8 @@
 @acct.err_too_many_keys 有效密钥已经到上限，请先吊销不用的密钥。
 @acct.err_key_name 请给密钥起个名字。
 @acct.err_bad_ip IP 白名单里有无法识别的地址，请检查格式。
-@meta.developers.title API 文档：用程序开通云 Mac、续费与查询 – macyun
-@meta.developers.desc macyun API 让你的程序查询 Mac mini 和 Mac Studio 的配置与库存，从账户余额下单开通、续费，并读取连接信息。含认证、扣款规则、示例和错误码。
+@meta.developers.title API 文档：用程序开通云 Mac、续费与查询 – MacYun
+@meta.developers.desc MacYun API 让你的程序查询 Mac mini 和 Mac Studio 的配置与库存，从账户余额下单开通、续费，并读取连接信息。含认证、扣款规则、示例和错误码。
 @dev_auth 在每个请求的 <mono>Authorization</mono> 头里带上密钥，格式是 <mono>Bearer 你的密钥</mono>：
 @dev_base 所有接口都在 <mono>{api_base}</mono> 下，只接受 HTTPS。
 @dev_json 请求和响应都是 UTF-8 编码的 JSON。带请求体时加上 <mono>Content-Type: application/json</mono>。
@@ -379,7 +379,7 @@
 @dev_ai_guide AI 对接说明（llms.txt）
 @dev_ai_spec 接口规范（OpenAPI）
 @dev_ai_prompt_label 可以直接复制给 AI 的一段话，把括号里的内容换成你要做的事：
-@dev_ai_prompt 请先完整阅读这份 macyun API 说明：{api_base}/llms.txt<br>然后用 Python 写一个程序：（例如：运行时输入客户编号，下单一台 Mac mini M4，租 1 个月，把 IP 和 SSH 密码打印出来）。API 密钥从环境变量 MACYUN_KEY 读取。严格遵守说明里「Rules your code must follow」的每一条。先用 "dry_run": true 试运行，把结果给我看过之后再真正下单。
+@dev_ai_prompt 请先完整阅读这份 MacYun API 说明：{api_base}/llms.txt<br>然后用 Python 写一个程序：（例如：运行时输入客户编号，下单一台 Mac mini M4，租 1 个月，把 IP 和 SSH 密码打印出来）。API 密钥从环境变量 MACYUN_KEY 读取。严格遵守说明里「Rules your code must follow」的每一条。先用 "dry_run": true 试运行，把结果给我看过之后再真正下单。
 @dev_ai_note 说明是英文的，AI 读起来最准确，你用中文和它交流就行。让 AI 先用 <mono>"dry_run": true</mono> 试运行：价格、库存、余额都照常检查，但不扣款，也不占用机器。
 @dev_err_400 参数缺失、无效或者不认识（字段名写错也会报错，不会被悄悄忽略）。响应里的 <mono>fields</mono> 会指出是哪个字段。
 @dev_f_ref 你自己的编号，选填，比如你的客户编号或任务编号。之后可以用 <mono>GET /orders?reference=…</mono> 找到这个订单。
@@ -457,6 +457,26 @@
 @acct.ev_device_compensated 故障补偿
 @acct.ev_device_reset 重置完成
 @acct.ev_order_refunded 订单退款
+@photo_crop 已裁切
+@gallery_label 产品图片
+@gallery_previous 上一张图片
+@gallery_next 下一张图片
+@gallery_front 正面
+@gallery_rear 背面
+@gallery_top 顶部
+@gallery_bottom 底部
+@gallery_setup 搭配显示器
+@gallery_play 播放图片
+@gallery_pause 暂停轮播
+@ui.skip_content 跳转到主要内容
+@ui.code_example 代码示例
+@ui.script_unavailable 此功能需要加载脚本。请刷新页面，或联系支持。
+@ui.retry 重试
+@ui.status_unavailable 暂时无法获取最新状态。
+@ui.checking_payment 正在确认付款。若已付款，请稍后重试查询。
+@ui.confirm_payment 确认本次应付金额：{amount}。
+@ui.price_changed 当前报价已变更。请再次提交以查看并确认最新金额。
+@ui.billing_duplicate_unknown 暂时无法确认操作结果。请重试当前操作，或先查看你的订单和余额。
 
 # signed-in header, two-step sign-in (2026-12)
 @acct.otp_note 这个账户开启了两步验证。输入验证器 App 里的 6 位数字；手机不在身边时，可以用一个恢复码。

@@ -3,20 +3,18 @@ machines to pre-orders, expires rentals (which locks the Macs' remote access), w
 to their deadline, and checks the fleet (offline Macs, Activation Lock, jobs the agent never finished)."""
 import logging
 import threading
-import time
 
 from datetime import timedelta
 
 from sqlalchemy import delete, text
 
-from . import billing, fleet, fulfill, health, mailer, monitor, notify, stock, webhooks
+from . import billing, fleet, fulfill, health, mailer, monitor, notify, payments, ratelimit, stock, webhooks
 from .config import settings
 from .db import SessionLocal
 from .models import EmailCode, OutMail, Session, now
 
 log = logging.getLogger('macyun.tasks')
 _stop = threading.Event()
-_hourly = {'last': 0.0}
 
 
 def hourly():
@@ -67,6 +65,7 @@ def cleanup(db):
     db.execute(delete(EmailCode).where(EmailCode.created_at < t - timedelta(days=1)))
     db.execute(delete(OutMail).where(OutMail.status != 'queued', OutMail.created_at < t - timedelta(days=180)))
     webhooks.cleanup(db)
+    ratelimit.purge(db)
 
 
 def send_mail():
@@ -111,27 +110,32 @@ def send_webhooks():
         db.close()
 
 
-def _run():
-    last = 0.0
+def _periodic(task, seconds):
     while not _stop.is_set():
-        if time.monotonic() - last >= 60:
-            maintenance()
-            last = time.monotonic()
-        if time.monotonic() - _hourly['last'] >= 3600:
-            hourly()
-            _hourly['last'] = time.monotonic()
-        while send_mail():
-            pass
-        send_telegram()
-        send_webhooks()
-        mailer.wait(5)
+        task()
+        _stop.wait(seconds)
+
+
+def reconcile_payments():
+    with SessionLocal() as db:
+        try:
+            payments.reconcile_pending(db)
+        except Exception:
+            db.rollback()
+            log.exception('payment reconciliation failed')
+
+
+def _mail_loop():
+    while not _stop.is_set():
+        if not send_mail():
+            mailer.wait(5)
 
 
 def start():
     monitor.start()
-    t = threading.Thread(target=_run, name='macyun-tasks', daemon=True)
-    t.start()
-    return t
+    for task, seconds in ((maintenance, 60), (hourly, 3600), (send_telegram, 5), (send_webhooks, 5), (reconcile_payments, 5)):
+        threading.Thread(target=_periodic, args=(task, seconds), name='macyun-' + task.__name__, daemon=True).start()
+    threading.Thread(target=_mail_loop, name='macyun-mail', daemon=True).start()
 
 
 def stop():

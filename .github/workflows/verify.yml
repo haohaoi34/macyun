@@ -1,0 +1,81 @@
+name: Verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+        env:
+          POSTGRES_USER: macyun_ci
+          POSTGRES_PASSWORD: disposable-ci-password
+          POSTGRES_DB: macyun_ci_test
+        ports:
+          - '55432:5432'
+        options: >-
+          --health-cmd "pg_isready -U macyun_ci -d macyun_ci_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24.13.0'
+          package-manager-cache: false
+      - name: Install pinned build and test dependencies
+        run: >-
+          python -m pip install --require-hashes --only-binary=:all:
+          -r backend/requirements.lock -r .github/workflows/verification-dependencies.lock
+      - name: Check Python and deployment shell syntax
+        run: |
+          python -m compileall -q backend deploy tools
+          for script in deploy/deploy.sh deploy/db-roles.sh deploy/server-setup.sh; do
+            sh -n "$script"
+          done
+          for script in deploy/backup.sh deploy/offsite.sh deploy/restore.sh; do
+            bash -n "$script"
+          done
+      - name: Build clean multilingual site and verify output
+        run: |
+          python tools/check_l10n.py
+          python tools/site_build.py --output "$RUNNER_TEMP/macyun-dist"
+          python tools/site_check.py --directory "$RUNNER_TEMP/macyun-dist"
+      - name: Test against disposable PostgreSQL
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://macyun_ci:disposable-ci-password@127.0.0.1:55432/macyun_ci_test
+        run: python -m pytest -q tests
+      - name: Validate Compose and Caddy with fixture settings
+        env:
+          SITE_HOST: macyun-ci.test
+          SITE_ALT_HOST: www.macyun-ci.test
+          SITE_URL: https://macyun-ci.test
+          SECRET_KEY: verification-only-dummy-secret-key
+          FERNET_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          POSTGRES_PASSWORD: disposable-base-password
+          POSTGRES_APP_PASSWORD: disposable-runtime-password
+          POSTGRES_MIGRATOR_PASSWORD: disposable-migration-password
+          ADMIN_EMAIL: admin@macyun-ci.test
+          SMTP_HOST: smtp.macyun-ci.test
+          SMTP_USER: mail@macyun-ci.test
+          SMTP_PASSWORD: disposable-smtp-password
+          SMTP_FROM: mail@macyun-ci.test
+        run: |
+          docker compose -f deploy/docker-compose.yml --profile operations config --quiet
+          docker compose -f deploy/docker-compose.yml build app
+          docker compose -f deploy/docker-compose.yml run --rm --no-deps caddy \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

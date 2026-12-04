@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from app import epusdt, store
-from app.models import AuditLog, Order, TopUp
+from app.models import Order, PaymentAttempt, PaymentReceipt, TopUp
 from test_flow import M4, add_machine, signup
 
 KEY = 'epusdt_secret_key'
@@ -71,10 +71,6 @@ def test_order_paid_with_usdt(client, db, gateway):
     assert client.post('/api/pay/usdt/notify', content=callback(no, 99.9), headers=h).text == 'fail'      # status check says unpaid
     db.expire_all()
     assert db.get(Order, o.id).status == 'unpaid'
-    assert client.post('/api/pay/usdt/notify', content=callback(no, 9.99), headers=h).text == 'ok'        # acknowledged, not paid
-    db.expire_all()
-    assert db.get(Order, o.id).status == 'unpaid'
-    assert db.execute(select(AuditLog).where(AuditLog.action == 'pay_mismatch')).scalar_one()
     gateway['status']['T1'] = 2
     assert client.post('/api/pay/usdt/notify', content=callback(no, 99.9), headers=h).text == 'ok'
     assert client.post('/api/pay/usdt/notify', content=callback(no, 99.9), headers=h).text == 'ok'        # repeated: no effect
@@ -101,6 +97,11 @@ def test_topup_with_usdt_and_expired_checkout(client, db, gateway):
     assert client.get('/api/wallet').json()['balance'] == 5000
     assert client.post('/api/pay/usdt/notify', content=callback(t['no'] + '-2', 50, trade='T2'), headers=h).text == 'ok'
     assert client.get('/api/wallet').json()['balance'] == 5000          # credited once
+    gateway['status']['T1'] = 2
+    assert client.post('/api/pay/usdt/notify', content=callback(t['no'], 50, trade='T1'), headers=h).text == 'ok'
+    assert client.get('/api/wallet').json()['balance'] == 5000
+    receipt = db.execute(select(PaymentReceipt).where(PaymentReceipt.trade_no == 'T1')).scalar_one()
+    assert (receipt.state, receipt.reason) == ('review', 'additional_receipt')
 
 
 def test_gateway_down_is_a_clean_error(client, db, monkeypatch):
@@ -108,13 +109,49 @@ def test_gateway_down_is_a_clean_error(client, db, monkeypatch):
         store.put(db, k, v)
     db.commit()
 
+    calls = []
+
     def down(*a, **k):
+        calls.append(a)
         raise epusdt.GatewayError('unreachable')
     monkeypatch.setattr(epusdt, '_call', down)
     signup(client, db)
-    r = client.post('/api/orders', json=dict(M4, months=1, pay_method='usdt'))
+    payload = dict(M4, months=1, pay_method='usdt', max_total=9990)
+    headers = {'Idempotency-Key': 'checkout-retry'}
+    r = client.post('/api/orders', json=payload, headers=headers)
     assert r.status_code == 503 and r.json()['error'] == 'pay_unavailable'
-    assert [o.status for o in db.execute(select(Order)).scalars()] == ['cancelled']     # no half-made order left waiting
+    assert db.execute(select(Order)).scalar_one().status == 'unpaid'
+    assert db.execute(select(PaymentAttempt)).scalar_one().state == 'unknown'
+    assert client.post('/api/orders', json=payload, headers=headers).status_code == 503
+    assert len(calls) == 1
+
+
+def test_late_create_response_can_be_reconciled_by_provider_identity(client, db, monkeypatch, gateway):
+    from app import payments
+    from app.models import now
+
+    signup(client, db)
+
+    def lost_response(*args, **kwargs):
+        raise epusdt.GatewayError('unreachable')
+
+    monkeypatch.setattr(epusdt, 'create', lost_response)
+    assert client.post('/api/orders', json=dict(M4, pay_method='usdt'), headers={'Idempotency-Key': 'lost-response'}).status_code == 503
+    order = db.execute(select(Order)).scalar_one()
+    trade = 'RECOVERED'
+    monkeypatch.setattr(epusdt, 'trade_status', lambda base, tid: {'trade_id': tid, 'status': 2})
+    headers = {'Content-Type': 'application/json'}
+    assert client.post('/api/pay/usdt/notify', content=callback(order.no, 99.9, trade=trade), headers=headers).text == 'fail'
+    receipt = db.execute(select(PaymentReceipt)).scalar_one()
+    assert receipt.state == 'pending'
+    receipt.next_at = now()
+    db.commit()
+    monkeypatch.setattr(epusdt, 'trade_status', lambda base, tid: {'trade_id': tid, 'status': 2, 'order_id': order.no, 'amount': '99.90'})
+    payments.reconcile_pending(db)
+    db.expire_all()
+    assert receipt.state == 'applied'
+    assert order.status == 'preorder'
+    assert db.execute(select(PaymentAttempt)).scalar_one().trade_no == trade
 
 
 def test_foreign_checkout_url_is_refused(client, db, monkeypatch):

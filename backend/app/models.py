@@ -1,7 +1,7 @@
 """Database tables. Money is stored in integer US cents; the CNY amount actually charged is stored in fen."""
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -21,6 +21,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(16), default='user')          # user | admin
     admin_role: Mapped[str | None] = mapped_column(String(16))             # admins: owner (default) | finance | ops | support
+    terms_version: Mapped[str | None] = mapped_column(String(32))
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(TS)
     status: Mapped[str] = mapped_column(String(16), default='active')      # active | disabled
     lang: Mapped[str] = mapped_column(String(8), default='en')
     contact: Mapped[str | None] = mapped_column(String(120))               # WeChat ID or Telegram, from the last order
@@ -210,6 +212,7 @@ class Order(Base):
     idempotency_hash: Mapped[str | None] = mapped_column(String(64))        # sha256 of that request, so a different request with the key is refused
     reference: Mapped[str | None] = mapped_column(String(64))               # API clients: their own id for the order (their customer, their job)
     refund_amount: Mapped[int | None] = mapped_column(BigInteger)           # US cents refunded
+    renewal_reversed: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
     refund_ref: Mapped[str | None] = mapped_column(String(120))             # the refund's transaction number or note
     contact: Mapped[str | None] = mapped_column(String(120))
     note: Mapped[str | None] = mapped_column(Text)
@@ -263,6 +266,10 @@ class Device(Base):
     user: Mapped[User] = relationship(back_populates='devices')
     machine: Mapped[Machine | None] = relationship()
     order: Mapped[Order] = relationship(foreign_keys=[order_id])
+
+    __table_args__ = (Index('uq_devices_current_machine', 'machine_id', unique=True,
+                            postgresql_where=text("status IN ('active', 'expired')"),
+                            sqlite_where=text("status IN ('active', 'expired')")),)
 
 
 class HostingRequest(Base):
@@ -336,6 +343,70 @@ class TopUp(Base):
     paid_at: Mapped[datetime | None] = mapped_column(TS)
 
     user: Mapped[User] = relationship()
+
+
+class BrowserCheckout(Base):
+    __tablename__ = 'browser_checkouts'
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), primary_key=True)
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    request_hash: Mapped[str] = mapped_column(String(64))
+    local_no: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+
+
+class PaymentAttempt(Base):
+    __tablename__ = 'payment_attempts'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    local_no: Mapped[str] = mapped_column(String(32), index=True)
+    provider: Mapped[str] = mapped_column(String(16))
+    merchant: Mapped[str] = mapped_column(String(100))
+    merchant_order: Mapped[str] = mapped_column(String(64))
+    gateway: Mapped[str] = mapped_column(Text)
+    trade_no: Mapped[str | None] = mapped_column(String(128))
+    currency: Mapped[str] = mapped_column(String(3))
+    amount: Mapped[int] = mapped_column(BigInteger)
+    token: Mapped[str | None] = mapped_column(String(32))
+    network: Mapped[str | None] = mapped_column(String(32))
+    address: Mapped[str | None] = mapped_column(String(200))
+    token_amount: Mapped[str | None] = mapped_column(String(64))
+    state: Mapped[str] = mapped_column(String(16))  # opening | unknown | open
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+
+    __table_args__ = (UniqueConstraint('provider', 'merchant', 'merchant_order', name='uq_payment_attempt_merchant_order'),
+                      UniqueConstraint('provider', 'merchant', 'trade_no', name='uq_payment_attempt_trade'))
+
+
+class PaymentReceipt(Base):
+    __tablename__ = 'payment_receipts'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider: Mapped[str] = mapped_column(String(16))
+    merchant: Mapped[str] = mapped_column(String(100))
+    trade_no: Mapped[str] = mapped_column(String(128))
+    merchant_order: Mapped[str] = mapped_column(String(64))
+    local_no: Mapped[str] = mapped_column(String(32), index=True)
+    evidence: Mapped[dict] = mapped_column(JSON)
+    state: Mapped[str] = mapped_column(String(16))  # pending | applied | review
+    reason: Mapped[str | None] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+    reviewed_at: Mapped[datetime | None] = mapped_column(TS)
+    next_at: Mapped[datetime] = mapped_column(TS, default=now)
+
+    __table_args__ = (UniqueConstraint('provider', 'merchant', 'trade_no', name='uq_payment_receipt_trade'),
+                      Index('ix_payment_receipts_due', 'state', 'next_at'))
+
+
+class FinancialApproval(Base):
+    __tablename__ = 'financial_approvals'
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    target: Mapped[str] = mapped_column(String(40), index=True)
+    action: Mapped[str] = mapped_column(String(24))
+    reference_key: Mapped[str | None] = mapped_column(String(160), unique=True)
+    details: Mapped[dict] = mapped_column(JSON)
+    submitted_by: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    approved_by: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+    approved_at: Mapped[datetime | None] = mapped_column(TS)
 
 
 class BalanceTxn(Base):
@@ -592,6 +663,8 @@ class WebhookDelivery(Base):
     payload: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(12), default='queued')       # queued | sent | failed
     attempts: Mapped[int] = mapped_column(Integer, default=0)
+    replays: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
+    lease_id: Mapped[str | None] = mapped_column(String(32))
     next_at: Mapped[datetime] = mapped_column(TS, default=now)
     response_code: Mapped[int | None] = mapped_column(Integer)
     error: Mapped[str | None] = mapped_column(String(300))
@@ -600,7 +673,8 @@ class WebhookDelivery(Base):
 
     webhook: Mapped[Webhook] = relationship()
 
-    __table_args__ = (Index('ix_webhook_deliveries_due', 'status', 'next_at'),)
+    __table_args__ = (Index('ix_webhook_deliveries_due', 'status', 'next_at'),
+                      UniqueConstraint('webhook_id', 'event_id', name='uq_webhook_delivery_event'))
 
 
 UniqueConstraint  # re-exported for migrations

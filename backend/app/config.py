@@ -1,5 +1,7 @@
 """Settings, read from environment variables (see deploy/.env.example)."""
 import os
+from ipaddress import ip_network
+from urllib.parse import quote, urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -12,7 +14,17 @@ def _env(name, default=None):
 class Settings:
     def __init__(self):
         self.dev_mode = _env('DEV_MODE', '0') == '1'
-        self.database_url = _env('DATABASE_URL', 'postgresql+psycopg://minibay@/minibay?host=/tmp/pg&port=5433')
+        self.database_url = _env('DATABASE_URL')
+        if not self.database_url:
+            db_user, db_password = _env('DB_USER'), _env('DB_PASSWORD')
+            db_name = _env('DB_NAME', 'minibay')
+            if db_user and db_password:
+                self.database_url = 'postgresql+psycopg://%s:%s@db:5432/%s' % (
+                    quote(db_user, safe=''), quote(db_password, safe=''), quote(db_name, safe=''))
+            elif self.dev_mode:
+                self.database_url = 'postgresql+psycopg://minibay@/minibay?host=/tmp/pg&port=5433'
+            else:
+                raise RuntimeError('Set DATABASE_URL or DB_USER and DB_PASSWORD')
         self.secret_key = _env('SECRET_KEY', 'dev-secret-change-me' if self.dev_mode else None)
         if not self.secret_key:
             raise RuntimeError('SECRET_KEY is not set')
@@ -36,16 +48,15 @@ class Settings:
         self.preorder_hours = int(_env('PREORDER_HOURS', '72'))
         self.unpaid_minutes = int(_env('UNPAID_MINUTES', '30'))
         self.retention_days = int(_env('RETENTION_DAYS', '7'))
-        self.cookie_secure = self.site_url.startswith('https://')
+        site = urlsplit(self.site_url)
+        self.cookie_secure = site.scheme == 'https'
         self.run_tasks = _env('RUN_TASKS', '1') == '1'
         # Back office protection: two-step sign-in for every admin (on by default) and an optional IP allowlist.
         self.admin_require_2fa = _env('ADMIN_REQUIRE_2FA', '0' if self.dev_mode else '1') == '1'
         self.admin_allow_ips = [x.strip() for x in (_env('ADMIN_ALLOW_IPS', '') or '').split(',') if x.strip()]
+        host = site.hostname or ''
         if self.dev_mode:
-            from urllib.parse import urlsplit
-            host = urlsplit(self.site_url).hostname or ''
-            if self.site_url.startswith('https://') and host not in ('localhost', '127.0.0.1') and not host.endswith(('.test', '.localhost')):
-                # DEV_MODE turns on the payment simulator: never on a real address
+            if host not in ('localhost', '127.0.0.1', '::1', 'testserver') and not host.endswith(('.test', '.localhost')):
                 raise RuntimeError('DEV_MODE=1 is refused for %s: development mode is only for local machines' % self.site_url)
         if not self.dev_mode:
             problems = []
@@ -58,8 +69,18 @@ class Settings:
                     break
             if len(self.secret_key) < 32 or self.secret_key == 'dev-secret-change-me':
                 problems.append('SECRET_KEY must be a random string of at least 32 characters')
-            if not self.cookie_secure:
-                problems.append('SITE_URL must start with https:// in production')
+            if site.scheme != 'https' or not host or site.username or site.password or site.path or site.query or site.fragment:
+                problems.append('SITE_URL must be a canonical HTTPS origin in production')
+            if self.smtp_tls not in ('ssl', 'starttls'):
+                problems.append('SMTP_TLS must be ssl or starttls in production')
+            if not self.admin_require_2fa:
+                problems.append('ADMIN_REQUIRE_2FA must be enabled in production')
+            if not self.run_tasks:
+                problems.append('RUN_TASKS must be enabled in this production deployment')
+            try:
+                self.admin_allow_ips = [str(ip_network(value, strict=False)) for value in self.admin_allow_ips]
+            except ValueError:
+                problems.append('ADMIN_ALLOW_IPS must contain IP addresses or CIDR networks')
             if problems:
                 raise RuntimeError('; '.join(problems))
 

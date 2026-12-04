@@ -103,6 +103,11 @@ def _close(s):
     return s
 
 
+def _site_link(url):
+    home = settings.site_url.rstrip('/')
+    return url == home or url.startswith(home + '/')
+
+
 def button_label(lang, url):
     u = U[lang]
     if '/admin' in url:
@@ -126,8 +131,10 @@ def blocks(lang, text, admin=False):
             out.append(('quote',))
             continue
         url = None
-        if URL.fullmatch(lines[-1].strip()):
-            url = lines.pop().strip()
+        last_line = lines[-1].strip()
+        if URL.fullmatch(last_line) and _site_link(last_line):
+            url = last_line
+            lines.pop()
         prose, facts = [], []
 
         def flush():
@@ -176,7 +183,10 @@ def inline(text):
         parts.append(escape(text[last:m.start()]))
         u = m.group(0).rstrip('.,;:)）。')
         tail = m.group(0)[len(u):]
-        parts.append('<a href="%s" style="color:%s;text-decoration:none">%s</a>%s' % (escape(u), LINK, escape(_shown(u)), escape(tail)))
+        if _site_link(u):
+            parts.append('<a href="%s" style="color:%s;text-decoration:none">%s</a>%s' % (escape(u), LINK, escape(_shown(u)), escape(tail)))
+        else:
+            parts.append(escape(m.group(0)))
         last = m.end()
     parts.append(escape(text[last:]))
     return ''.join(parts).replace('\n', '<br>')

@@ -1,16 +1,16 @@
 """email system: HTML part and settings links on out_mail, retries with a delay, addresses that bounced, payment
 reminders for unpaid orders and the last reminder before an ended rental's data is erased
 
-Revision ID: 0010
-Revises: 0009
+Revision ID: 0014
+Revises: 0013
 Create Date: 2026-12-04 08:00:00
 """
 from alembic import op
 import sqlalchemy as sa
 
 
-revision = '0010'
-down_revision = '0009'
+revision = '0014'
+down_revision = '0013'
 branch_labels = None
 depends_on = None
 
