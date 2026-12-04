@@ -57,14 +57,15 @@ def site_css():
     return common.CSS + EXTRA_CSS
 
 
-# Stylesheet and script links carry a content hash, so the server can let browsers cache them for a year
-# and a new build is picked up at once.
+# Bundles use immutable filenames in production. Other assets keep query-string versions.
+SITE_BUNDLES = {}
 VERSION = {}
 
 
 def asset(name, cur):
-    path = '/assets/' + name + (('?v=' + VERSION[name]) if name in VERSION else '')
-    return posixpath.relpath('/assets/' + name, cur) + path[len('/assets/' + name):] if REL else path
+    filename = name if REL else SITE_BUNDLES.get(name, name)
+    path = url_of('/assets/' + filename, cur)
+    return path + ('?v=' + VERSION[name] if name in VERSION else '')
 
 
 def map_links(text, lang, cur):
@@ -413,10 +414,10 @@ def landmark(tpl):
     return tpl[:a] + '\n<main id="main">' + tpl[a:b] + '</main>\n' + tpl[b:]
 
 
-def write(path, text):
+def write(path, text, *, newline=None):
     full = os.path.join(OUT, path.lstrip('/'))
     os.makedirs(os.path.dirname(full), exist_ok=True)
-    open(full, 'w', encoding='utf-8').write(text)
+    open(full, 'w', encoding='utf-8', newline=newline).write(text)
 
 
 def chooser():
@@ -450,7 +451,7 @@ def chooser():
           % (CFG['brand'], DOMAIN + cur, asset('site.css', cur), icon_links(cur) + ('' if REL else '\n' + csp([js])), body, js))
 
 
-def extras():
+def extras(bundles):
     home = link('/%s/' % DIRS[XDEF], '/')
     for credit in PHOTO_CREDITS.values():
         if page := credit.get('page'):
@@ -495,8 +496,10 @@ def extras():
                 'Expires: %sT00:00:00Z' % (datetime.date.today() + datetime.timedelta(days=360)).isoformat(),
                 'Preferred-Languages: en, zh', 'Canonical: %s/.well-known/security.txt' % DOMAIN]
         write('/.well-known/security.txt', '\n'.join(sec) + '\n')
-    write('/assets/site.js', site_js())
-    write('/assets/site.css', site_css())
+    for name, contents in bundles.items():
+        write('/assets/' + name, contents, newline='\n')
+        if not REL:
+            write('/assets/' + SITE_BUNDLES[name], contents, newline='\n')
     for file in GALLERY_FILES:
         shutil.copyfile(os.path.join(HERE, 'web', file), os.path.join(OUT, 'assets', file))
     shutil.copytree(os.path.join(HERE, 'web', 'gallery'), os.path.join(OUT, 'assets', 'gallery'))
@@ -534,8 +537,11 @@ def report():
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
-    VERSION['site.js'] = hashlib.sha256(site_js().encode()).hexdigest()[:10]
-    VERSION['site.css'] = hashlib.sha256(site_css().encode()).hexdigest()[:10]
+    bundles = {'site.js': site_js(), 'site.css': site_css()}
+    for name, contents in bundles.items():
+        stem, ext = name.split('.')
+        digest = hashlib.sha256(contents.encode('utf-8')).hexdigest()[:10]
+        SITE_BUNDLES[name] = f'{stem}.{digest}.{ext}'
     for file in (BRAND_MARK, 'favicon.ico', 'apple-touch-icon.png'):
         with open(os.path.join(ICON_DIR, file), 'rb') as source:
             VERSION[file] = hashlib.sha256(source.read()).hexdigest()[:10]
@@ -574,7 +580,7 @@ def main():
     for jid, (lang, name, cur, tpl, script, props, dynamic) in meta.items():
         write(cur + 'index.html', document(lang, name, cur, rendered[jid], tpl, script, props, dynamic))
     chooser()
-    n = extras()
+    n = extras(bundles)
     print('%s: %d pages in %d languages, %d sitemap URLs%s' % (os.path.basename(OUT), len(meta), len(LANGS), n, ' (relative links)' if REL else ''))
 
 
