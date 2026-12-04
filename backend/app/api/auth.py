@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DB
 
-from .. import captcha, mailer, notify, ratelimit
+from .. import captcha, mailer, notify, ratelimit, twostep
 from ..db import get_db
 from ..models import ApiKey, AuditLog, EmailCode, OutMail, Session, User, now
 from ..security import (burn_password_time, check_password, clear_cookie, client_ip, end_session, hash_code, hash_password, new_code, new_session,
@@ -31,7 +31,8 @@ def clean_email(e):
 def me_json(u: User):
     j = {'email': u.email, 'lang': u.lang, 'contact': u.contact, 'created_at': u.created_at.isoformat(), 'admin': u.role == 'admin',
          'billing': {'name': u.bill_name, 'company': u.bill_company, 'tax_id': u.bill_tax_id, 'address': u.bill_address},
-         'api': u.api_access == 'approved'}
+         'api': u.api_access == 'approved', 'totp': bool(u.totp_enabled and u.role != 'admin'),
+         'notify': {k: mailer.wants(u, k) for k in mailer.OPTIONAL}}
     if (u.rent_discount_pct or u.ai_discount_pct) and (not u.discount_until or u.discount_until > now()):
         j['discount'] = {'rent_pct': u.rent_discount_pct or 0, 'ai_pct': u.ai_discount_pct or 0,
                          'until': u.discount_until.isoformat() if u.discount_until else None}
@@ -78,6 +79,15 @@ def send_code(body: CodeIn, request: Request, db: DB = Depends(get_db)):
     db.commit()
     mailer.kick()
     return {'ok': True}
+
+
+def peek_code(db: DB, email, purpose, code):
+    """Raises like use_code when the code is wrong (and counts the failure), but leaves a right code unused."""
+    row = db.execute(select(EmailCode).where(EmailCode.email == email, EmailCode.purpose == purpose, EmailCode.used.is_(False))
+                     .order_by(EmailCode.id.desc()).limit(1)).scalar_one_or_none()
+    if row and row.expires_at >= now() and row.attempts < 5 and hmac.compare_digest(row.code_hash, hash_code((code or '').strip()[:12])):
+        return
+    use_code(db, email, purpose, code)
 
 
 def use_code(db: DB, email, purpose, code):
@@ -132,6 +142,21 @@ class LoginIn(BaseModel):
     password: str
     remember: bool = True
     captcha: str = ''
+    otp: str = ''                   # two-step sign-in: the authenticator code or a recovery code
+
+
+def second_step(db: DB, u: User, otp, ip):
+    """Accounts with two-step sign-in need the authenticator code (or a recovery code) after the password. The answer
+    'otp_required' only comes after a correct password, so it tells nobody else whether the account uses it."""
+    if not u.totp_enabled or u.role == 'admin':
+        return
+    if not (otp or '').strip():
+        raise HTTPException(401, 'otp_required')
+    ratelimit.hit('otp:user:%d' % u.id, 10, 900)
+    if not twostep.check(u, otp):
+        db.add(AuditLog(actor_id=u.id, action='user_2fa_failed', target=u.email, detail=ip))
+        db.commit()
+        raise HTTPException(401, 'bad_otp')
 
 
 @router.post('/auth/login')
@@ -151,6 +176,7 @@ def login(body: LoginIn, request: Request, response: Response, db: DB = Depends(
         raise HTTPException(401, 'bad_login')
     if u.status != 'active':
         raise HTTPException(403, 'disabled')
+    second_step(db, u, body.otp, ip)
     known = db.execute(select(Session.id).where(Session.user_id == u.id, Session.ip == ip).limit(1)).first()
     if not known and u.last_login_at:
         mailer.send_signin(db, u, ip, request.headers.get('user-agent', ''))      # a network this account has not used lately
@@ -174,6 +200,7 @@ class ResetIn(BaseModel):
     email: str
     code: str
     password: str
+    otp: str = ''
 
 
 @router.post('/auth/reset')
@@ -185,6 +212,15 @@ def reset(body: ResetIn, request: Request, response: Response, db: DB = Depends(
     u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
     if not u or u.role == 'admin':
         raise HTTPException(400, 'code_expired')
+    # The e-mailed code proves the mailbox, not the phone: with two-step sign-in on, the reset also needs the
+    # authenticator (or a recovery code), checked before the e-mailed code is used up so the customer can retry.
+    if u.totp_enabled:
+        if not (body.otp or '').strip():
+            peek_code(db, email, 'reset', body.code)
+            raise HTTPException(401, 'otp_required')
+        ratelimit.hit('otp:user:%d' % u.id, 10, 900)
+        if not twostep.check(u, body.otp):
+            raise HTTPException(401, 'bad_otp')
     use_code(db, email, 'reset', body.code)
     u.password_hash = hash_password(body.password)
     db.query(Session).filter(Session.user_id == u.id).delete()       # sign out everywhere
@@ -215,10 +251,17 @@ class BillingIn(BaseModel):
     address: str = ''
 
 
+class NotifyIn(BaseModel):
+    expiry: bool | None = None
+    signin: bool | None = None
+    service: bool | None = None
+
+
 class MeIn(BaseModel):
     lang: str | None = None
     contact: str | None = None
     billing: BillingIn | None = None        # printed on receipts issued from now on
+    notify: NotifyIn | None = None          # optional e-mails (mailer.OPTIONAL)
 
 
 @router.patch('/me')
@@ -234,6 +277,13 @@ def update_me(body: MeIn, user: User = Depends(require_user), db: DB = Depends(g
         u.bill_company = b.company.strip()[:160] or None
         u.bill_tax_id = b.tax_id.strip()[:64] or None
         u.bill_address = b.address.replace('\r\n', '\n').strip()[:500] or None
+    if body.notify is not None:
+        prefs = dict(u.notify or {})
+        for k in mailer.OPTIONAL:
+            v = getattr(body.notify, k)
+            if v is not None:
+                prefs[k] = bool(v)
+        u.notify = prefs
     db.commit()
     return me_json(u)
 

@@ -2,7 +2,7 @@
 <html lang="es" dir="ltr" data-lang="es" data-langs="zh-cn zh-tw en ja ko es fr de pt ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tOybuzWpJ4vbZ5A1T34PVpnqF0wtKjHL/QATQCaW58Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colocation de Mac en Phnom Penh con 1 Gbps – macyun</title>
 <meta name="theme-color" content="#ffffff">
@@ -45,7 +45,8 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="ru_RU">
-<link rel="stylesheet" href="/assets/site.css?v=e88e84954b">
+<script>try{if(localStorage.getItem('mb_in')==='1')document.documentElement.classList.add('mb-in')}catch(e){}</script>
+<link rel="stylesheet" href="/assets/site.css?v=42ed09bc7c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Colocation de Mac y PC", "description": "Aloja tu Mac mini, Mac Studio o PC de escritorio en nuestro centro de datos de Phnom Penh, con línea de 1 Gbps e IP dedicada. Luz incluida, pago mensual.", "provider": {"@type": "Organization", "name": "macyun"}, "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": "29.00", "url": "https://macyun.top/es/hosting/apply/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "macyun", "item": "https://macyun.top/es/"}, {"@type": "ListItem", "position": 2, "name": "Colocation", "item": "https://macyun.top/es/hosting/"}]}</script>
 </head>
@@ -65,8 +66,21 @@
 <a href="/es/support/">Soporte</a>
 </div>
 <div class="gn-acct">
-<a href="/es/account/">Mis equipos</a>
-<a href="/es/login/">Iniciar sesión</a>
+<a class="gn-dev" href="/es/account/">Mis equipos</a>
+<a class="gn-login" href="/es/login/">Iniciar sesión</a>
+<div class="gn-me">
+<button type="button" class="gn-me-btn" aria-expanded="false" aria-controls="gn-me-menu" aria-label="Menú de la cuenta"><span class="gn-av" aria-hidden="true"></span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="gn-me-menu" id="gn-me-menu">
+<p class="gn-me-mail"></p>
+<a href="/es/account/?tab=overview">Resumen de la cuenta</a>
+<a href="/es/account/?tab=devices">Mis equipos</a>
+<a href="/es/account/?tab=orders">Historial de pedidos</a>
+<a href="/es/account/?tab=balance">Saldo</a>
+<a href="/es/account/?tab=tickets">Incidencias</a>
+<a href="/es/account/?tab=settings">Ajustes de la cuenta</a>
+<button type="button" class="gn-out">Cerrar sesión</button>
+</div>
+</div>
 <a class="gn-lang" href="/choose-language/#hosting/"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>Español <span class="vh">Elegir idioma</span></a>
 </div>
 </div>
@@ -255,6 +269,6 @@
 </div>
 </div>
 <script type="application/json" id="baked-prices">{"money": "US${n}", "sep": ".", "dec": ",", "items": {"c:Mac mini|M4": 9990, "c:Mac mini|M6": 11900, "c:Mac mini|M5 Pro": 19900, "m:Mac mini": 9990, "c:Mac Studio|M5 Max": 29900, "c:Mac Studio|M5 Ultra": 59900, "m:Mac Studio": 29900, "h:Mac mini": 2900, "h:Mac Studio": 3900, "h:desktop": 4900}}</script>
-<script src="/assets/site.js?v=8c767e20d9"></script>
+<script src="/assets/site.js?v=eaf195aca3"></script>
 </body>
 </html>

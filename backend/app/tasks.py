@@ -23,7 +23,8 @@ def hourly():
     """Reconcile every balance with its ledger, check that backups keep coming, and warn about running out of stock."""
     db = SessionLocal()
     try:
-        out = {'unbalanced': len(health.reconcile(db)), 'backup_problem': health.check_backups(db), 'stock_alerts': stock.alert_low(db)}
+        out = {'unbalanced': len(health.reconcile(db)), 'backup_problem': health.check_backups(db), 'stock_alerts': stock.alert_low(db),
+               'metric_hours': fleet.rollup(db)}
         db.commit()
         return out
     except Exception:

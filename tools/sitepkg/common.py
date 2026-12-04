@@ -101,9 +101,29 @@ html.bb-on .bb{visibility:visible;transform:none;transition:transform .3s cubic-
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}
 .rv-wait{opacity:0;transform:translateY(28px)}
 .rv-go{transition:opacity .9s cubic-bezier(.25,.1,.25,1),transform .9s cubic-bezier(.25,.1,.25,1)}}
-.ph-stage[data-product="Mac Studio"] .for-mini,.ph-stage:not([data-product="Mac Studio"]) .for-studio{display:none}'''
+.ph-stage[data-product="Mac Studio"] .for-mini,.ph-stage:not([data-product="Mac Studio"]) .for-studio{display:none}
+.gn-me{position:relative;display:none}
+html.mb-in .gn-me{display:block}
+html.mb-in .gn-login,html.mb-in .gn-dev{display:none}
+.gn-me-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;background:none;border:0;color:#1d1d1f;font-size:12px;opacity:.82}
+.gn-me-btn:hover{opacity:1}
+.gn-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1d1d1f;color:#fff;font-size:11px;font-weight:600;line-height:1;text-transform:uppercase}
+.gn-me-btn svg{transition:transform .2s}
+html.gn-me-open .gn-me-btn svg{transform:rotate(180deg)}
+.gn-me-menu{display:none;position:absolute;right:-10px;top:calc(100% + 2px);min-width:232px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.06);z-index:30;box-sizing:border-box}
+html.gn-me-open .gn-me-menu{display:block}
+.gn-me-mail{margin:0 0 4px;padding:10px 12px 12px;border-bottom:1px solid #e8e8ed;font-size:12px;line-height:1.33;color:#6e6e73;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gn .gn-me-menu a,.gn-me-menu button{display:flex;align-items:center;width:100%;min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;color:#1d1d1f;opacity:1;background:none;border:0;text-align:left;box-sizing:border-box}
+.gn .gn-me-menu a:hover,.gn-me-menu button:hover{background:#f5f5f7;text-decoration:none}
+.gn-me-menu .gn-out{margin-top:4px;border-top:1px solid #e8e8ed;border-radius:0 0 8px 8px;color:#0066cc}
+@media(max-width:833px){html.gn-open .gn-me-btn{display:none}
+html.gn-open .gn-me-menu{display:block;position:static;min-width:0;padding:0;background:none;box-shadow:none}
+html.gn-open .gn-me-mail{padding:0 0 10px;border:0;font-size:14px}
+html.gn-open .gn .gn-me-menu a,html.gn-open .gn-me-menu button{min-height:44px;padding:0;font-size:17px;font-weight:600;color:#333336}
+html.gn-open .gn-me-menu .gn-out{border:0;color:#0066cc}}'''
 
 ICONS = {
+    'down': '<path d="m6 9 6 6 6-6"/>',
     'bolt': '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
     'box': '<rect x="3" y="8" width="18" height="8" rx="2.5"/><path d="M7 12h.01M17 12h.01"/>',
     'tower': '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 6.5h4M10 9.5h4M12 17.5h.01"/>',
@@ -152,8 +172,21 @@ def nav():
 <a href="Support.dc.html">@@SUPPORT@@</a>
 </div>
 <div class="gn-acct">
-<a href="Account.dc.html">@@DEVICES@@</a>
-<a href="Login.dc.html">@@LOGIN@@</a>
+<a class="gn-dev" href="Account.dc.html">@@DEVICES@@</a>
+<a class="gn-login" href="Login.dc.html">@@LOGIN@@</a>
+<div class="gn-me">
+<button type="button" class="gn-me-btn" aria-expanded="false" aria-controls="gn-me-menu" aria-label="账户菜单"><span class="gn-av" aria-hidden="true"></span>@@DOWN@@</button>
+<div class="gn-me-menu" id="gn-me-menu">
+<p class="gn-me-mail"></p>
+<a href="Account.dc.html?tab=overview">账户概览</a>
+<a href="Account.dc.html?tab=devices">我的设备</a>
+<a href="Account.dc.html?tab=orders">订单记录</a>
+<a href="Account.dc.html?tab=balance">余额</a>
+<a href="Account.dc.html?tab=tickets">工单</a>
+<a href="Account.dc.html?tab=settings">账户设置</a>
+<button type="button" class="gn-out">退出登录</button>
+</div>
+</div>
 <a class="gn-lang" href="Language.dc.html">@@GLOBE@@<!--k:lang_name--> <span class="vh">@@LANGLABEL@@</span></a>
 </div>
 </div>
@@ -161,7 +194,7 @@ def nav():
 </nav>'''.replace('@@W@@', W) \
         .replace('@@HOSTING@@', t['nav_hosting']).replace('@@SUPPORT@@', t['nav_support']).replace('@@DEVICES@@', t['nav_devices']) \
         .replace('@@LOGIN@@', t['nav_login']).replace('@@LANGLABEL@@', t['nav_lang_label']) \
-        .replace('@@GLOBE@@', icon('lang', 15, 'currentColor', '1.6'))
+        .replace('@@GLOBE@@', icon('lang', 15, 'currentColor', '1.6')).replace('@@DOWN@@', icon('down', 12, 'currentColor', '2'))
 
 
 NAV = nav()

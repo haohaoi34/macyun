@@ -10,7 +10,7 @@ class Component extends DCLogic {
   didMount() {
     if (!this.props.live) return;
     const api = MacyunRT.api;
-    const want = { orders: 1, balance: 2, tickets: 3, api: 4, settings: 5 }[(location.search.match(/[?&]tab=(\w+)/) || [])[1]];
+    const want = { devices: 0, overview: 0, orders: 1, balance: 2, tickets: 3, api: 4, settings: 5 }[(location.search.match(/[?&]tab=(\w+)/) || [])[1]];
     if (want) this.setState({ tab: want });
     const topup = (location.search.match(/[?&]topup=(TU\d+)/) || [])[1];
     if (topup) this.watchTopup(topup, 0);
@@ -26,7 +26,11 @@ class Component extends DCLogic {
       this.billShown = shown && !!b;
     });
     api('GET', '/api/me').then((r) => {
-      if (!r.ok) { location.href = 'Login.dc.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+      if (!r.ok) {
+        if (window.MacyunNav) window.MacyunNav.signedOut();
+        location.href = 'Login.dc.html?next=' + encodeURIComponent(location.pathname + location.search); return;
+      }
+      if (window.MacyunNav) window.MacyunNav.signedIn(r.data);
       this.setState({ me: r.data });
       this.reload();
       api('GET', '/api/config').then((c) => { if (c.ok) this.setState({ methods: c.data.methods }); });
@@ -592,7 +596,10 @@ class Component extends DCLogic {
       orders: orderRows, noOrders: ready && orderRows.length === 0,
       logout: () => {
         if (!live) { location.href = 'Login.dc.html'; return; }
-        MacyunRT.api('POST', '/api/auth/logout').then(() => { location.href = 'Login.dc.html'; });
+        MacyunRT.api('POST', '/api/auth/logout').then(() => {
+          if (window.MacyunNav) window.MacyunNav.signedOut();
+          location.href = 'Login.dc.html';
+        });
       },
       billBusy: !!s.billBusy, billMsg: s.billMsg, hasBillMsg: !!s.billMsg, billInk: s.billOk ? '#1d7a36' : '#b3261e',
       saveBill: (e) => {

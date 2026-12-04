@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>运营中控 · macyun</title>
+<link rel="icon" href="/admin/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ static_url('admin.css') }}">
+<link rel="stylesheet" href="{{ static_url('screen.css') }}">
+<script src="{{ static_url('vendor/echarts-6.1.0.min.js') }}" defer></script>
+<script src="{{ static_url('screen.js') }}" defer></script>
+</head>
+<body>
+<div class="scr {{ 'wall' if wall else 'standalone' }}" id="scr"></div>
+{% if wall and role_of(me) != 'screen' %}
+<div class="wallctl">
+  <a class="btn ghost small" href="/admin/">返回后台</a>
+  <a class="btn ghost small" href="/admin/screen?wall=1&rotate={{ rotate }}&money={{ 0 if money else 1 }}&scene={{ scene }}">{{ '隐藏金额' if money else '显示金额' }}</a>
+  <a class="btn ghost small" href="/admin/screen?wall=1&rotate={{ 0 if rotate else 60 }}&money={{ 1 if money else 0 }}&scene={{ scene }}">{{ '停止轮播' if rotate else '开始轮播' }}</a>
+  <a class="btn ghost small" href="/admin/screen?scene={{ scene }}">退出挂屏</a>
+</div>
+{% elif wall %}
+<form class="wallctl" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <a class="btn ghost small" href="/admin/screen?wall=1&rotate={{ rotate }}&money={{ 0 if money else 1 }}&scene={{ scene }}">{{ '隐藏金额' if money else '显示金额' }}</a>
+  <button class="btn ghost small" type="submit">退出登录</button></form>
+{% endif %}
+<script type="application/json" id="screen-cfg">{{ {'scene': scene, 'scenes': scenes.items()|list, 'wall': wall, 'money': money, 'rotate': rotate, 'mode': 'wall' if wall else 'window', 'api': '/admin/api/screen', 'clickable': not wall}|tojson }}</script>
+<script type="application/json" id="screen-data">{{ data|tojson }}</script>
+</body>
+</html>

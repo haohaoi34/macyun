@@ -222,7 +222,28 @@ def send_account_exists(db, email, lang):
     _customer_mail(db, email, lang, 'exists_subject', 'exists_body', 'exists')
 
 
+# E-mails a customer can switch off on the account page (Account & security). Everything else (codes, password and
+# two-step changes, payments, failures, the notice that a rental has ended) is always sent.
+OPTIONAL = ('expiry', 'signin', 'service')
+
+
+def wants(user, key):
+    """expiry: reminders before a rental ends · signin: sign-in from a new network · service: renewals that went through
+    and outage compensation."""
+    return bool((getattr(user, 'notify', None) or {}).get(key, True))
+
+
+def send_totp(db, user, ip, on, by_support=False):
+    """Two-step sign-in was switched on or off for a customer (by them, or by our staff at their request)."""
+    lang = lang_of(user.lang)
+    _customer_mail(db, user, lang, 'totp_on_subject' if on else 'totp_off_subject',
+                   'totp_reset_body' if by_support else 'totp_on_body' if on else 'totp_off_body', 'totp',
+                   time=datetime_(lang, now()), ip=ip or '?')
+
+
 def send_signin(db, user, ip, agent):
+    if not wants(user, 'signin'):
+        return
     lang = lang_of(user.lang)
     _customer_mail(db, user, lang, 'signin_subject', 'signin_body', 'signin', time=datetime_(lang, now()), ip=ip or '?',
                    agent=(agent or '?')[:160])
@@ -278,6 +299,8 @@ def send_autorenew(db, device, order=None, failed_reason=None, amount=0):
     kw = dict(spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), until=date(lang, device.ends_at),
               amount=usd(lang, order.total if order else amount), link=link(lang, 'account/'))
     if order:
+        if not wants(user, 'service'):
+            return
         _customer_mail(db, user, lang, 'autorenew_subject', 'autorenew_body', 'autorenew', **kw)
     else:
         _customer_mail(db, user, lang, 'autorenew_fail_subject', 'autorenew_fail_body', 'autorenew',
@@ -287,6 +310,8 @@ def send_autorenew(db, device, order=None, failed_reason=None, amount=0):
 def send_compensated(db, device, comp):
     """Rental time added after an outage (or by an admin)."""
     user = device.user
+    if not wants(user, 'service'):
+        return
     lang = lang_of(user.lang)
     kw = dict(spec=spec(lang, device.model, device.chip, device.memory_gb, device.storage_gb), hours=comp.hours,
               until=datetime_(lang, device.ends_at), link=link(lang, 'account/'), note='')
@@ -309,6 +334,8 @@ def send_expiry(db, device, expired):
     """A reminder before a rental ends (expired=False) or the notice on the day it ends."""
     from datetime import timedelta
     user = device.user
+    if not expired and not wants(user, 'expiry'):
+        return
     lang = lang_of(user.lang)
     key = 'expired' if expired else 'expiring'
     _customer_mail(db, user, lang, key + '_subject', key + '_body', key,

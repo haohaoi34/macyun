@@ -21,7 +21,7 @@ def test_security_headers(client, db):
     csp = r.headers['content-security-policy']
     assert "script-src 'self'" in csp and 'unsafe-inline' not in csp.split('script-src')[1].split(';')[0]
     assert r.headers['x-robots-tag'] == 'noindex, nofollow' and r.headers['x-frame-options'] == 'DENY'
-    assert 'onsubmit=' not in r.text and '<script src="/admin/static/admin.js"' in r.text
+    assert 'onsubmit=' not in r.text and '<script src="/admin/static/admin.js?v=' in r.text
     assert client.get('/admin/static/admin.js').status_code == 200
 
 

@@ -876,6 +876,10 @@ def auth(kind):
 <form onSubmit="{{submit}}" style="margin-top: 40px; display: flex; flex-direction: column; gap: 18px">
 @@EMAIL@@
 @@PW@@
+<sc-if value="{{otpOn}}" hint-placeholder-val="{{ false }}">
+@@OTP@@
+<p style="margin-top: -8px; font-size: 14px; line-height: 1.43; color: #424245">{{otpNote}}</p>
+</sc-if>
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px">
 <div style="display: flex; align-items: center; gap: 10px; min-height: 44px">
 <input id="login-keep" type="checkbox" checked style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0071e3">
@@ -893,13 +897,19 @@ def auth(kind):
 @@EMAIL@@
 @@CODE@@
 @@NEWPW@@
+<sc-if value="{{otpOn}}" hint-placeholder-val="{{ false }}">
+@@ROTP@@
+<p style="margin-top: -8px; font-size: 14px; line-height: 1.43; color: #424245">{{otpNote}}</p>
+</sc-if>
 @@MSG@@
 <button type="submit" class="btn lg" disabled="{{busy}}">{{resetText}}</button>
 <button type="button" onClick="{{toLogin}}" style="align-self: center; min-height: 44px; padding: 0 8px; background: none; border: 0; color: #0066cc; font-size: 17px">返回登录</button>
 </form>
 </sc-if>'''.replace('@@EMAIL@@', f('login-email', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"')) \
             .replace('@@PW@@', field('login-pw', '密码', '{{pwType}}', 'autocomplete="current-password"', inner='<button type="button" onClick="{{toggle}}">{{btn}}</button>')) \
-            .replace('@@CODE@@', code_row('reset-code')).replace('@@NEWPW@@', f('reset-pw', '新密码', 'password', 'autocomplete="new-password" placeholder="至少 8 位，包含字母和数字"')).replace('@@MSG@@', msg)
+            .replace('@@CODE@@', code_row('reset-code')).replace('@@NEWPW@@', f('reset-pw', '新密码', 'password', 'autocomplete="new-password" placeholder="至少 8 位，包含字母和数字"')).replace('@@MSG@@', msg) \
+            .replace('@@OTP@@', f('login-otp', '两步验证码', 'text', 'inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="6 位数字或恢复码"')) \
+            .replace('@@ROTP@@', f('reset-otp', '两步验证码', 'text', 'inputmode="text" autocomplete="one-time-code" maxlength="12" placeholder="6 位数字或恢复码"'))
         title, sub, foot = '{{title}}', '{{sub}}', '<!--k:auth_foot_login-->'
         script = open(__file__.rsplit('/', 2)[0] + '/auth_script.js', encoding='utf-8').read().replace('/*KIND*/', "'login'")
         h = 900

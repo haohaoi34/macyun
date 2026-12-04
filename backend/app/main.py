@@ -10,9 +10,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 
 from . import tasks
-from .admin import fleet_views, ops_views  # noqa: F401  (add their pages to the admin router before it is included)
-from .admin.views import Hidden, NeedLogin, NeedTwoStep, router as admin_router
+from .admin import console_views, fleet_views, ops_views  # noqa: F401  (add their pages to the admin router before it is included)
+from .admin.views import Hidden, NeedLogin, NeedTwoStep, ScreenOnly, router as admin_router
 from .api.account import router as account_router
+from .api.center import router as center_router
 from .api.agent import router as agent_router
 from .api.auth import router as auth_router
 from .api.shop import router as shop_router
@@ -66,6 +67,10 @@ async def guard(request: Request, call_next):
         h.setdefault('Cache-Control', 'no-store')
         h.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
         h.setdefault('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+    elif path.startswith('/admin/static/'):
+        # pages link these with ?v=<content hash> (views.static_url), so a browser may keep them for a year
+        h.setdefault('Cache-Control', 'public, max-age=31536000, immutable' if request.query_params.get('v') else 'no-cache')
+        h.setdefault('Referrer-Policy', 'same-origin')
     elif path.startswith('/admin'):
         h.setdefault('Cache-Control', 'no-store')
         h.setdefault('Referrer-Policy', 'same-origin')
@@ -83,6 +88,11 @@ async def need_login(request: Request, exc: NeedLogin):
 @app.exception_handler(NeedTwoStep)
 async def need_two_step(request: Request, exc: NeedTwoStep):
     return RedirectResponse('/admin/security', status_code=303)
+
+
+@app.exception_handler(ScreenOnly)
+async def screen_only(request: Request, exc: ScreenOnly):
+    return RedirectResponse('/admin/screen?wall=1', status_code=303)
 
 
 @app.exception_handler(Hidden)
@@ -144,6 +154,7 @@ def health():
 
 
 app.include_router(account_router)
+app.include_router(center_router)
 app.include_router(agent_router)
 app.include_router(auth_router)
 app.include_router(shop_router)

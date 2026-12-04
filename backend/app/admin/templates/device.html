@@ -1,10 +1,19 @@
 {% extends "base.html" %}
-{% from "macros.html" import pill, paid %}
+{% from "macros.html" import pill, paid, timeline %}
 {% block title %}设备 #{{ d.id }}{% endblock %}
 {% block main %}
 <div class="top">
-  <div><a href="/admin/devices">← 租用中的设备</a><h1 style="margin-top: 6px">设备 #{{ d.id }} · {{ d.model }} {{ d.chip }}</h1></div>
+  <div><a href="/admin/devices">← 租用中的设备</a><h1 style="margin-top: 6px">设备 #{{ d.id }} · {{ d.model }} {{ d.chip }}{% if d.name %} <span class="sub" style="font-size: 15px; font-weight: 400">客户命名「{{ d.name }}」</span>{% endif %}</h1></div>
   <div>{{ pill(DEVICE_STATUS, d.status) }}</div>
+</div>
+<div class="card summary">
+  <div class="facts">
+    <div><span>客户</span><b><a href="/admin/users/{{ d.user_id }}">{{ d.user.email }}</a></b></div>
+    <div><span>机器</span><b>{% if d.machine %}<a href="/admin/machines/{{ d.machine.id }}">{{ d.machine.label }}</a>{% else %}未分配{% endif %}</b></div>
+    <div><span>到期</span><b class="num {{ 'warn' if d.status == 'active' and d.ends_at and d.ends_at|hours_left < 72 }}">{{ d.ends_at|dt('%Y-%m-%d %H:%M') }}</b>{% if d.status == 'active' and d.ends_at %} <span class="sub">{{ d.ends_at|left }}</span>{% endif %}</div>
+    <div><span>自动续费</span><b>{{ '已开启' if d.auto_renew else '未开启' }}</b></div>
+    <div><span>现在</span><b>{% if live %}{% if live.online %}<span class="dot on"></span>在线{% if live.cpu is not none %} · CPU {{ live.cpu }}%{% endif %}{% if live.mem is not none %} · 内存 {{ live.mem }}%{% endif %}{% else %}<span class="dot off"></span><span class="bad">离线</span>{% endif %}{% else %}<span class="sub">没装代理，看不到</span>{% endif %}</b></div>
+  </div>
 </div>
 
 <div class="two">
@@ -123,4 +132,9 @@
   <table>{% for o in renewals %}<tr><td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td><td>{{ '续费' if o.kind == 'renew' else '新租' }}</td><td>{{ o.months }} 个月</td><td>{{ paid(o) }}</td><td>{{ pill(ORDER_STATUS, o.status) }}</td><td>{{ o.created_at|dt }}</td></tr>{% endfor %}</table>
 </div>
 {% endif %}
+<div class="card">
+  <h2>时间线</h2>
+  <p class="sub" style="margin-top: -6px">付款、补偿、这台机器上的重启和重装，以及后台对这台设备的操作。</p>
+  {{ timeline(events) }}
+</div>
 {% endblock %}

@@ -900,3 +900,14 @@
 489 As últimas 50 entregas ao endpoint
 490 Não é possível reiniciar nem redefinir agora: o dispositivo não está ativo, o aluguel terminou, o Mac não responde ou não oferece suporte, ou o anterior ainda não terminou.
 491 Uma redefinição sem {"confirm": "erase"}, ou uma URL de webhook que não pode ser usada (precisa ser um endereço https público; no máximo 5).
+
+# signed-in header, two-step sign-in (2026-12)
+492 Visão geral da conta
+493 Chamados
+494 Ajustes da conta
+495 Menu da conta
+496 Código de verificação em duas etapas
+497 6 dígitos ou um código de recuperação
+@acct.otp_note Esta conta usa verificação em duas etapas. Digite o código de 6 dígitos do seu app autenticador ou, se estiver sem o celular, um dos seus códigos de recuperação.
+@acct.err_otp_required Digite o código de verificação em duas etapas.
+@acct.err_bad_otp O código está errado ou já foi usado. Digite o código de 6 dígitos mais recente do seu app autenticador ou um código de recuperação que você ainda não usou.

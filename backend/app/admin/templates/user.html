@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% from "macros.html" import pill, ai_list, paid, otp %}
+{% from "macros.html" import pill, ai_list, paid, otp, timeline %}
 {% block title %}{{ u.email }}{% endblock %}
 {% block main %}
 <div class="top">
-  <div><a href="/admin/users">← 用户管理</a><h1 style="margin-top: 6px">{{ u.email }}</h1></div>
+  <div><a href="/admin/users">← 用户管理</a><h1 style="margin-top: 6px">{{ u.email }}</h1>
+    <div class="sub">{% if u.role == 'admin' %}{{ ROLES[role_of(u)] }}{% else %}客户{% endif %} · 注册于 {{ u.created_at|dt('%Y-%m-%d') }}{% if u.totp_enabled %} · 已开两步验证{% endif %}</div></div>
   <div class="actions">
     {% if u.status == 'active' %}
     <form class="inline" method="post" data-confirm="停用后这个用户将无法登录，正在租用的机器不受影响。确定停用？">
@@ -13,6 +14,16 @@
     <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="enable">
       <button class="btn" type="submit">恢复账户</button></form>
     {% endif %}
+  </div>
+</div>
+
+<div class="card summary">
+  <div class="facts">
+    <div><span>在租设备</span><b class="num">{{ devices|selectattr('status', 'equalto', 'active')|list|length }} 台</b></div>
+    <div><span>已付订单</span><b class="num">{{ orders|selectattr('paid_at')|list|length }} 个</b></div>
+    <div><span>余额</span><b class="num {{ 'bad' if wallet.balance < 0 }}">{{ wallet.balance|usd }}</b></div>
+    <div><span>最近登录</span><b class="num">{{ u.last_login_at|dt('%Y-%m-%d %H:%M') if u.last_login_at else '—' }}</b></div>
+    <div><span>联系方式</span><b>{{ u.contact or '—' }}</b></div>
   </div>
 </div>
 
@@ -33,12 +44,30 @@
       <label for="admin_role" style="margin: 0">后台角色</label>
       <select id="admin_role" name="admin_role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if (u.admin_role or 'owner') == k }}>{{ v }}</option>{% endfor %}</select>
       {{ otp(me, verified) }}<button class="btn ghost small" type="submit">保存角色</button>
-      <span class="sub">财务：收款、退款、余额、折扣；运维：机器和代理；客服：工单和客户账户；超级管理员：全部和所有设置。</span>
+      <span class="sub">财务：收款、退款、余额、折扣；运维：机器和代理；客服：工单和客户账户；大屏（只读）：只能打开运营大屏，只能从登记的地址登录；超级管理员：全部和所有设置。</span>
     </form>
+    {% if u.admin_role == 'screen' %}
+    <form class="bar" method="post" id="screen" style="margin: 0 0 10px; align-items: flex-start">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="screen_ips">
+      <div style="flex: 1 1 260px">
+        <label for="admin_ips" style="margin: 0 0 4px">允许登录的地址</label>
+        <input id="admin_ips" name="admin_ips" type="text" class="mono" value="{{ (u.admin_ips or '').replace(',', ', ') }}" placeholder="例如 203.0.113.10, 198.51.100.0/24">
+        <div class="sub" style="font-size: 12px; margin-top: 4px">填大屏电视或办公室的公网 IP，多个用逗号隔开。{% if not u.admin_ips %}<span class="bad">还没登记，这个账号现在登录不了。</span>{% endif %}保存后这个账号会在所有设备上退出。</div>
+      </div>
+      {{ otp(me, verified) }}<button class="btn ghost small" type="submit">保存地址</button>
+    </form>
+    {% endif %}
     {% endif %}
     <dl class="kv">
       <dt>状态</dt><dd>{% if u.status == 'active' %}<span class="pill green">正常</span>{% else %}<span class="pill red">已停用</span>{% endif %}</dd>
       <dt>权限</dt><dd>{{ '管理员' if u.role == 'admin' else '普通用户' }}</dd>
+      <dt>两步验证</dt><dd id="twostep">{% if u.totp_enabled %}<span class="good">已开启</span>{% if u.role != 'admin' %} <span class="sub">· 剩 {{ recovery_left }} 个恢复码</span>{% endif %}{% else %}<span class="sub">未开启</span>{% endif %}
+        {% if u.totp_enabled and u.role != 'admin' %}
+        <form method="post" class="bar" style="margin: 8px 0 0" data-confirm="会关闭这个客户的两步验证，并让他在所有设备上退出登录；客户会收到邮件通知。只在核实了是本人、而且他丢了手机和恢复码时使用。继续？">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reset_2fa">
+          <input type="text" name="reason" required minlength="4" maxlength="200" placeholder="怎么核实的身份，例如：工单里核对了最近两笔付款" style="flex: 1 1 240px">
+          {{ otp(me, verified) }}<button class="btn ghost small" type="submit">关闭两步验证</button>
+        </form>{% endif %}</dd>
       <dt>注册时间</dt><dd>{{ u.created_at|dt }}</dd>
       <dt>最近登录</dt><dd>{{ u.last_login_at|dt }}</dd>
       <dt>开票抬头</dt><dd>{% if u.bill_company or u.bill_name %}{{ u.bill_company or '' }} {{ u.bill_name or '' }}{% if u.bill_tax_id %}<div class="sub">税号 {{ u.bill_tax_id }}</div>{% endif %}{% if u.bill_address %}<div class="sub" style="white-space: pre-line">{{ u.bill_address }}</div>{% endif %}{% else %}<span class="sub">未填写</span>{% endif %}</dd>
@@ -189,5 +218,9 @@
     {% endfor %}
   </table></div>
   {% else %}<div class="empty">还没有订单。</div>{% endif %}
+</div>
+<div class="card">
+  <h2>时间线</h2>
+  {{ timeline(events) }}
 </div>
 {% endblock %}

@@ -104,6 +104,16 @@ def invoices(user: User = Depends(require_user), db: DB = Depends(get_db)):
     return {'invoices': [receipts.json_of(i) for i in rows]}
 
 
+@router.get('/invoices/print', response_class=HTMLResponse)
+def invoices_print(request: Request, lang: str = '', user: User = Depends(require_user), db: DB = Depends(get_db)):
+    """Several of the customer's receipts in one page, to print or save as one PDF: /api/invoices/print?no=A&no=B."""
+    nos = [n[:32] for n in request.query_params.getlist('no') if n][:50]
+    rows = db.execute(select(Invoice).where(Invoice.no.in_(nos), Invoice.user_id == user.id).order_by(Invoice.id)).scalars().all() if nos else []
+    if not rows:
+        raise HTTPException(404, 'not_found')
+    return HTMLResponse(receipts.render_many(rows, lang or user.lang), headers={'Content-Security-Policy': receipts.CSP, 'Cache-Control': 'private, no-store'})
+
+
 @router.get('/invoices/{no}', response_class=HTMLResponse)
 def invoice_page(no: str, lang: str = '', user: User = Depends(require_user), db: DB = Depends(get_db)):
     inv = db.execute(select(Invoice).where(Invoice.no == no[:32], Invoice.user_id == user.id)).scalar_one_or_none()
@@ -124,6 +134,12 @@ def _hook(db: DB, user: User, hid):
 def _api_user(user: User):
     if user.api_access != 'approved':
         raise HTTPException(403, 'api_not_approved')
+
+
+@router.get('/webhooks/{hid}/deliveries')
+def hook_deliveries(hid: int, user: User = Depends(require_user), db: DB = Depends(get_db)):
+    """The latest 20 deliveries to one of the customer's webhook addresses, newest first."""
+    return {'deliveries': webhooks.deliveries_of(db, _hook(db, user, hid))}
 
 
 @router.get('/webhooks')

@@ -20,7 +20,7 @@
     <div class="card">
       <h2>对话</h2>
       {% for m in t.messages %}
-      <div style="margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: {{ '#e8f2fd' if m.staff else 'var(--bg)' }}">
+      <div style="margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: {{ 'var(--accent-soft)' if m.staff else 'var(--raise)' }}">
         <div class="sub" style="font-size: 12px; margin-bottom: 6px">{{ ('我方 · ' ~ names.get(m.author_id, '管理员')) if m.staff else ('客户 · ' ~ t.user.email) }} · {{ m.created_at|dt }}</div>
         <div style="white-space: pre-wrap; overflow-wrap: anywhere">{{ m.body }}</div>
       </div>

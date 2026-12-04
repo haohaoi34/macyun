@@ -18,3 +18,15 @@
 {% endmacro %}
 
 {% macro paid(o) %}{% if o.pay_method in ('alipay', 'wxpay') %}{{ o.total_cny|cny }}<div class="sub">{{ o.total|usd }} · {{ PAY_METHOD.get(o.pay_method, o.pay_method) }}</div>{% else %}{{ o.total|usd }}<div class="sub">{{ PAY_METHOD.get(o.pay_method, o.pay_method) }}{% if o.api_key_id %} · API{% endif %}</div>{% endif %}{% endmacro %}
+
+{# active filters as removable chips: items = [(label, url without this filter)] #}
+{% macro chips(items, total=None, unit='条') %}{% set on = items|selectattr(0)|list %}{% if on or total is not none %}
+<div class="chips">{% if total is not none %}<span>共 {{ total }} {{ unit }}</span>{% endif %}{% for label, url in on %}<span class="chip">{{ label }}<a href="{{ url }}" aria-label="去掉筛选：{{ label }}" title="去掉这个筛选">×</a></span>{% endfor %}</div>
+{% endif %}{% endmacro %}
+
+{# events from console.*_timeline #}
+{% macro timeline(events) %}{% if events %}
+<ul class="timeline">{% for e in events %}
+  <li class="{{ e.kind }}"><time datetime="{{ e.at.isoformat() }}" title="{{ e.at|dt('%Y-%m-%d %H:%M:%S') }}">{{ e.at|dt('%m-%d %H:%M') }}</time>
+    <div class="t">{% if e.href %}<a href="{{ e.href }}">{{ e.text }}</a>{% else %}{{ e.text }}{% endif %}{% if e.meta %}<small>{{ e.meta }}</small>{% endif %}</div></li>{% endfor %}
+</ul>{% else %}<div class="empty">还没有记录。</div>{% endif %}{% endmacro %}

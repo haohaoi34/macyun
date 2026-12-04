@@ -43,6 +43,37 @@ class Hidden(Exception):
     """The back office does not exist for addresses outside ADMIN_ALLOW_IPS."""
 
 
+class ScreenOnly(Exception):
+    """A wall-screen account (role "screen") asked for anything but the operations screen."""
+
+
+# What a read-only wall-screen account may open: the screen, its data, signing out and setting up its authenticator.
+SCREEN_PATHS = ('/admin/screen', '/admin/api/screen', '/admin/logout', '/admin/security', '/admin/theme')
+
+
+def ip_in(ip, nets):
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    for n in nets:
+        try:
+            if a in ipaddress.ip_network(n, strict=False):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def screen_ips(u: User):
+    return [x.strip() for x in (u.admin_ips or '').replace('\n', ',').split(',') if x.strip()]
+
+
+def screen_ip_ok(request: Request, u: User):
+    """Wall-screen accounts only work from the addresses written on them (and never without any)."""
+    return bool(screen_ips(u)) and ip_in(client_ip(request), screen_ips(u))
+
+
 def ip_allowed(request: Request):
     if not settings.admin_allow_ips:
         return True
@@ -66,8 +97,16 @@ def admin(request: Request, db: DB = Depends(get_db)):
         db.delete(s)                                  # opened before the authenticator was set up: sign in again
         db.commit()
         raise NeedLogin()
+    if user.admin_role == 'screen':
+        if not screen_ip_ok(request, user):
+            db.delete(s)                              # the TV was moved, or the cookie was copied elsewhere
+            db.commit()
+            raise NeedLogin()
+        if not request.url.path.startswith(SCREEN_PATHS):
+            raise ScreenOnly()
     request.state.admin = user
     request.state.admin_session = s
+    request.state.db = db
     request.state.open_tickets = db.execute(select(func.count()).select_from(Ticket).where(Ticket.status == 'open')).scalar_one()
     request.state.api_pending = db.execute(select(func.count()).select_from(ApiApplication).where(ApiApplication.status == 'pending')).scalar_one()
     if settings.admin_require_2fa and not user.totp_enabled and request.url.path not in ('/admin/security', '/admin/logout'):
@@ -100,7 +139,7 @@ def step_up(request: Request, f, me: User):
     return None
 
 
-ROLES = {'owner': '超级管理员', 'finance': '财务', 'ops': '运维', 'support': '客服'}
+ROLES = {'owner': '超级管理员', 'finance': '财务', 'ops': '运维', 'support': '客服', 'screen': '大屏（只读）'}
 # Who may do what. money: payments, refunds, balances, discounts, credit, giving machines; fleet: machines and the
 # agents; owner: payment and Telegram settings, the agent settings, other admins. Everyone can read every page and
 # handle customers (tickets, hosting requests, sign-in problems).
@@ -167,7 +206,13 @@ def _left(d):
     if s <= 0:
         return '已超时'
     h, m = divmod(s // 60, 60)
+    if h >= 48:
+        return '剩 %d 天 %d 小时' % divmod(h, 24)
     return '剩 %d 小时 %d 分' % (h, m) if h else '剩 %d 分钟' % m
+
+
+def _hours_left(d):
+    return (d - now()).total_seconds() / 3600 if d else None
 
 
 ACTIONS = {'auto_assign': '自动分配机器', 'manual_assign': '手动分配机器', 'preorder': '无现货转预定', 'renewed': '续费到账',
@@ -191,7 +236,9 @@ ACTIONS = {'auto_assign': '自动分配机器', 'manual_assign': '手动分配�
            'compensation_revoke': '撤销补偿', 'customer_reboot': '客户自助重启', 'customer_reset': '客户自助重置', 'machine_spare': '设置备用机',
            'prices_edit': '修改价格', 'prices_reset': '价格恢复为文件', 'ops_settings': '修改运营设置', 'report_export': '导出报表',
            'webhook_create': '客户添加 Webhook', 'webhook_delete': '删除 Webhook', 'webhook_disabled': 'Webhook 连续失败被停用',
-           'webhook_disable': '后台停用 Webhook', 'webhook_enable': '后台启用 Webhook'}
+           'webhook_disable': '后台停用 Webhook', 'webhook_enable': '后台启用 Webhook', 'screen_ips': '修改大屏账号的地址',
+           'screen_ip_refused': '大屏账号从未登记的地址登录', 'user_2fa_on': '客户开启两步验证', 'user_2fa_off': '客户关闭两步验证',
+           'user_2fa_failed': '客户两步验证码错误', 'user_2fa_codes': '客户换了新的恢复码', 'user_2fa_reset': '客服关闭客户的两步验证'}
 PAY_METHOD = {'alipay': '支付宝', 'usdt': 'USDT', 'balance': '账户余额', 'wxpay': '微信支付', 'manual': '后台分配'}
 TXN_KIND = {'topup': ('充值', 'green'), 'charge': ('扣款', 'blue'), 'refund': ('退款', 'orange'), 'adjust': ('人工调整', 'gray')}
 TOPUP_STATUS = {'unpaid': ('待付款', 'gray'), 'paid': ('已到账', 'green'), 'cancelled': ('已取消', 'gray')}
@@ -205,14 +252,52 @@ MACHINE_STATUS = {'available': ('空闲', 'green'), 'rented': ('出租中', 'blu
                   'recycle': ('待清理', 'red')}
 HOSTING_STATUS = {'new': ('新申请', 'orange'), 'quoted': ('已报价', 'blue'), 'done': ('已成交', 'green'), 'closed': ('已关闭', 'gray')}
 TICKET_STATUS = {'open': ('待处理', 'orange'), 'answered': ('已回复，等客户', 'blue'), 'closed': ('已关闭', 'gray')}
-templates.env.filters.update(usd=_usd, cny=_cny, dt=_dt, size=_size, spec=_spec, left=_left, unseal=unseal, speclabel=_speclabel)
+templates.env.filters.update(usd=_usd, cny=_cny, dt=_dt, size=_size, spec=_spec, left=_left, hours_left=_hours_left, unseal=unseal, speclabel=_speclabel)
 templates.env.globals.update(ROLES=ROLES, role_of=role_of, PAY_METHOD=PAY_METHOD, TXN_KIND=TXN_KIND, TOPUP_STATUS=TOPUP_STATUS, API_STATUS=API_STATUS, VOLUME=VOLUME,
                              TG_EVENTS=notify.EVENTS)
 templates.env.globals.update(ORDER_STATUS=ORDER_STATUS, DEVICE_STATUS=DEVICE_STATUS, MACHINE_STATUS=MACHINE_STATUS,
                              HOSTING_STATUS=HOSTING_STATUS, TICKET_STATUS=TICKET_STATUS, TICKET_CATEGORY=mailer.CATEGORY_CN, ACTIONS=ACTIONS, PROVIDER={'gpt': 'ChatGPT', 'claude': 'Claude', 'gemini': 'Gemini'})
 
 
+STATIC = os.path.join(os.path.dirname(__file__), 'static')
+_versions = {}
+
+
+def static_url(name):
+    """/admin/static/<name>?v=<first 10 hex of its sha256>: browsers cache it for a year and fetch a changed file at once."""
+    if name not in _versions or settings.dev_mode:
+        import hashlib
+        try:
+            _versions[name] = hashlib.sha256(open(os.path.join(STATIC, name), 'rb').read()).hexdigest()[:10]
+        except OSError:
+            _versions[name] = '0'
+    return '/admin/static/%s?v=%s' % (name, _versions[name])
+
+
+THEME_COOKIE = 'mb_admin_theme'
+
+
+def theme_of(request: Request):
+    return 'light' if request.cookies.get(THEME_COOKIE) == 'light' else 'dark'
+
+
+def _todo_counts(request: Request):
+    """For the bell in the header: uses the page's own database session."""
+    from .. import console
+    db = getattr(request.state, 'db', None)
+    if db is None:
+        return {'critical': 0, 'total': 0}
+    try:
+        return console.todo_counts(db)
+    except Exception:
+        return {'critical': 0, 'total': 0}
+
+
+templates.env.globals.update(static_url=static_url, todo_counts=_todo_counts)
+
+
 def render(request: Request, name, **ctx):
+    ctx.setdefault('theme', theme_of(request))
     ctx.update(request=request, csrf=csrf_token(request), me=getattr(request.state, 'admin', None), verified=verified(request), now=now(),
                flash=ctx.get('flash_now') or request.query_params.get('ok'),
                error=ctx.get('error') or request.query_params.get('err'), nav=ctx.get('nav', ''))
@@ -277,6 +362,11 @@ async def login(request: Request, db: DB = Depends(get_db)):
         return fail()
     if u.role != 'admin' or u.status != 'active' or not check_password(u.password_hash, (f.get('password') or '')[:256]):
         return fail()
+    if u.admin_role == 'screen' and not screen_ip_ok(request, u):
+        db.add(AuditLog(actor_id=u.id, action='screen_ip_refused', detail=ip))
+        notify.security(db, '<b>大屏账号从未登记的地址登录，已拒绝</b>\n账户：%s · IP %s' % (notify.e(u.email), notify.e(ip)))
+        db.commit()
+        return render(request, 'login.html', error='这是大屏专用账号，只能在登记过的网络里登录。请让超级管理员在用户页面添加这个地址。', email=email)
     mfa = False
     if u.totp_enabled:
         step = totp.verify(unseal(u.totp_secret), f.get('otp'), u.totp_last)
@@ -360,48 +450,7 @@ async def security_save(request: Request, db: DB = Depends(get_db), me: User = D
     return back('/admin/', ok=msg) if act == 'enable' else back('/admin/security', ok=msg)
 
 
-# ---------- dashboard ----------
-
-@router.get('/', response_class=HTMLResponse)
-def dashboard(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
-    t = now()
-    day0 = datetime.now(CST).replace(hour=0, minute=0, second=0, microsecond=0)
-    month0 = day0.replace(day=1)
-    paid_today, paid_month = _cash(db, day0), _cash(db, month0)
-    preorders = db.execute(select(Order).where(Order.status == 'preorder').order_by(Order.deadline_at)).scalars().all()
-    expiring = db.execute(select(Device).where(Device.status == 'active', Device.ends_at < t + timedelta(days=7))
-                          .order_by(Device.ends_at).limit(20)).scalars().all()
-    ai_todo = [d for d in db.execute(select(Device).where(Device.status.in_(('active', 'pending')))).scalars().all()
-               if any(a.get('status') != 'active' for a in d.ai or [])]
-    stock = db.execute(select(Machine.model, Machine.chip, Machine.cpu, Machine.gpu, Machine.memory_gb, Machine.storage_gb,
-                              Machine.status, func.count()).group_by(Machine.model, Machine.chip, Machine.cpu, Machine.gpu,
-                                                                     Machine.memory_gb, Machine.storage_gb, Machine.status)).all()
-    by_spec = {}
-    for r in stock:
-        k = spec_key(*r[:6])
-        by_spec.setdefault(k, {'spec': '%s %s · %d/%d核 · %s · %s' % (r[0], r[1], r[2], r[3], _size(r[4]), _size(r[5]))})[r[6]] = r[7]
-    counts = {
-        'users': db.execute(select(func.count()).select_from(User)).scalar_one(),
-        'active': db.execute(select(func.count()).select_from(Device).where(Device.status == 'active')).scalar_one(),
-        'unpaid': db.execute(select(func.count()).select_from(Order).where(Order.status == 'unpaid')).scalar_one(),
-        'hosting': db.execute(select(func.count()).select_from(HostingRequest).where(HostingRequest.status == 'new')).scalar_one(),
-        'tickets': request.state.open_tickets,
-        'failed_mail': db.execute(select(func.count()).select_from(OutMail).where(OutMail.status == 'failed')).scalar_one(),
-        'failed_tg': db.execute(select(func.count()).select_from(TgMessage).where(TgMessage.status == 'failed')).scalar_one(),
-        'api': request.state.api_pending,
-        'debtors': db.execute(select(func.count()).select_from(User).where(User.balance < 0)).scalar_one(),
-    }
-    off = fleet.offline_minutes(db)
-    agents = db.execute(select(Machine).where(Machine.agent_token.is_not(None))).scalars().all()
-    counts['online'] = sum(1 for m in agents if fleet.online(m, off))
-    counts['offline'] = len(agents) - counts['online']
-    from .. import revenue
-    mrr, _ = revenue.mrr(db)
-    return render(request, 'dashboard.html', nav='home', mrr=mrr, paid_today=paid_today, paid_month=paid_month, preorders=preorders,
-                  expiring=expiring, ai_todo=ai_todo, stock=sorted(by_spec.values(), key=lambda x: x['spec']), counts=counts,
-                  epay_ready=store.epay_ready(db), epusdt_ready=store.epusdt_ready(db), rate=store.rate(db),
-                  backup=health.backup_state(db), dev=settings.dev_mode)
-
+# ---------- money received (used by the overview and reports) ----------
 
 def _cash(db: DB, since):
     """Money received since a time: Alipay in CNY and USDT in USD, from orders and top-ups; plus sales (every paid order,
@@ -447,8 +496,10 @@ def _user_page(request, db, u, **extra):
     keys = db.execute(select(ApiKey).where(ApiKey.user_id == u.id).order_by(ApiKey.id.desc())).scalars().all()
     apps = db.execute(select(ApiApplication).where(ApiApplication.user_id == u.id).order_by(ApiApplication.id.desc()).limit(5)).scalars().all()
     give = db.execute(select(Machine).where(fleet.deliverable(db)).order_by(Machine.model, Machine.chip, Machine.label)).scalars().all()
+    from .. import console, twostep
     return render(request, 'user.html', nav='users', u=u, sessions=sessions, langs=mailer.LANGS, wallet=billing.state(db, u), txns=txns, give=give,
-                  keys=keys, apps=apps, devices=[d for d in u.devices if d.status != 'released'], orders=u.orders[:100], **extra)
+                  keys=keys, apps=apps, devices=[d for d in u.devices if d.status != 'released'], orders=u.orders[:100],
+                  events=console.user_timeline(db, u), recovery_left=twostep.recovery_left(u), **extra)
 
 
 def _cents(text, allow_negative=False):
@@ -479,10 +530,10 @@ async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: 
     url = '/admin/users/%d' % uid
     act = f.get('action')
     bad = deny(me, 'money' if act in ('adjust', 'credit', 'discount', 'give_machine')
-               else 'owner' if act in ('make_admin', 'make_user', 'set_role') else 'support')
+               else 'owner' if act in ('make_admin', 'make_user', 'set_role', 'screen_ips') else 'support')
     if bad:
         return back(url, err=bad)
-    if act in ('adjust', 'credit', 'make_admin', 'make_user', 'discount', 'give_machine', 'set_role'):
+    if act in ('adjust', 'credit', 'make_admin', 'make_user', 'discount', 'give_machine', 'set_role', 'screen_ips', 'reset_2fa'):
         bad = step_up(request, f, me)
         if bad:
             return back(url + ('#wallet' if act in ('adjust', 'credit') else ''), err=bad)
@@ -517,6 +568,31 @@ async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: 
     elif act == 'logout_all':
         db.query(Session).filter(Session.user_id == u.id).delete()
         audit(db, request, 'user_logout_all', u.email)
+    elif act == 'screen_ips':
+        if u.role != 'admin' or u.admin_role != 'screen':
+            return back(url, err='只有「大屏（只读）」角色的账号需要登记地址')
+        nets = [x.strip() for x in re.split(r'[\s,，]+', f.get('admin_ips') or '') if x.strip()]
+        for n in nets:
+            try:
+                ipaddress.ip_network(n, strict=False)
+            except ValueError:
+                return back(url + '#screen', err='「%s」不是 IP 地址或网段，例如 203.0.113.10 或 203.0.113.0/24' % n[:40])
+        if len(nets) > 20:
+            return back(url + '#screen', err='最多登记 20 个地址')
+        u.admin_ips = ','.join(nets) or None
+        db.query(Session).filter(Session.user_id == u.id).delete()
+        audit(db, request, 'screen_ips', u.email, u.admin_ips or '（清空）')
+        alarm(db, request, '<b>修改大屏账号的地址</b>\n账户：%s\n%s' % (notify.e(u.email), notify.e(u.admin_ips or '已清空，这个账号现在无法登录')))
+    elif act == 'reset_2fa':
+        if u.role == 'admin' or not u.totp_enabled:
+            return back(url, err='这个客户没有开启两步验证')
+        if len((f.get('reason') or '').strip()) < 4:
+            return back(url + '#twostep', err='请写明核实身份的方式，例如「工单 T123 里核对了最近两笔付款」')
+        u.totp_enabled, u.totp_secret, u.recovery_codes = False, None, None
+        db.query(Session).filter(Session.user_id == u.id).delete()
+        mailer.send_totp(db, u, client_ip(request), on=False, by_support=True)
+        audit(db, request, 'user_2fa_reset', u.email, (f.get('reason') or '')[:200])
+        alarm(db, request, '<b>关闭客户的两步验证</b>\n客户：%s\n原因：%s' % (notify.e(u.email), notify.e((f.get('reason') or '')[:200])))
     elif act == 'adjust':
         amount = _cents(f.get('amount'), allow_negative=True)
         note = (f.get('note') or '').strip()
@@ -549,6 +625,8 @@ async def user_update(uid: int, request: Request, db: DB = Depends(get_db), me: 
             return back(url, err='不能降低自己的角色（防止后台没有超级管理员）')
         old = ROLES[role_of(u)]
         u.admin_role = f['admin_role']
+        if u.id != me.id:
+            db.query(Session).filter(Session.user_id == u.id).delete()     # the new role applies from the next sign-in
         audit(db, request, 'admin_role', u.email, '%s → %s' % (old, ROLES[u.admin_role]))
         alarm(db, request, '<b>修改后台角色</b>\n账户：%s\n%s → %s' % (notify.e(u.email), old, ROLES[u.admin_role]))
     elif act == 'discount':
@@ -643,8 +721,9 @@ def order_detail(no: str, request: Request, db: DB = Depends(get_db), me: User =
     log = db.execute(select(AuditLog).where(AuditLog.target == o.no).order_by(AuditLog.id.desc())).scalars().all()
     from ..models import Invoice
     receipt = db.execute(select(Invoice).where(Invoice.order_id == o.id)).scalar_one_or_none()
+    from .. import console
     return render(request, 'order.html', nav='orders', o=o, free=free, others=others, log=log, refundable=billing.refundable(o),
-                  receipt=receipt)
+                  receipt=receipt, events=console.order_timeline(db, o))
 
 
 @router.post('/orders/{no}')
@@ -783,7 +862,10 @@ def device_detail(did: int, request: Request, db: DB = Depends(get_db), me: User
     from ..models import Compensation
     comps = db.execute(select(Compensation).where(Compensation.device_id == d.id).order_by(Compensation.id.desc()).limit(50)).scalars().all()
     swap = sorted(swap, key=lambda m: (not m.spare, m.id))          # spares first: they are there for this
-    return render(request, 'device.html', nav='devices', d=d, swap=swap, renewals=renewals, reveal=reveal, comps=comps)
+    from .. import console
+    from ..api.shop import live_of
+    return render(request, 'device.html', nav='devices', d=d, swap=swap, renewals=renewals, reveal=reveal, comps=comps,
+                  events=console.device_timeline(db, d), live=live_of(d))
 
 
 @router.post('/devices/{did}')

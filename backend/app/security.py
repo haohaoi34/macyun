@@ -24,6 +24,8 @@ COOKIE = '__Host-mb_session' if settings.cookie_secure else 'mb_session'
 ADMIN_COOKIE = '__Host-mb_admin' if settings.cookie_secure else 'mb_admin'
 ADMIN_IDLE = timedelta(minutes=30)          # back-office sessions end after 30 minutes without a request
 ADMIN_MAX = timedelta(hours=12)             # and after 12 hours in any case
+SCREEN_MAX = timedelta(days=30)             # read-only wall-screen accounts (role "screen"): only from their own addresses
+USER_SEEN = timedelta(minutes=10)           # customer sessions note when they were last used, for the account page
 _ph = PasswordHasher()
 _DUMMY = None
 
@@ -96,7 +98,7 @@ def new_session(db: DB, user: User, request: Request, remember: bool):
     """A website session (customer sign-in)."""
     token = secrets.token_urlsafe(32)
     days = 30 if remember else 1
-    db.add(Session(id=_digest(token), user_id=user.id, expires_at=now() + timedelta(days=days), kind='user',
+    db.add(Session(id=_digest(token), user_id=user.id, expires_at=now() + timedelta(days=days), kind='user', last_seen_at=now(),
                    ip=client_ip(request), user_agent=(request.headers.get('user-agent') or '')[:255]))
     user.last_login_at = now()
     return token, days
@@ -106,7 +108,8 @@ def new_admin_session(db: DB, user: User, request: Request, mfa: bool):
     """A back-office session. mfa: the authenticator code was checked at sign-in."""
     token = secrets.token_urlsafe(32)
     t = now()
-    db.add(Session(id=_digest(token), user_id=user.id, expires_at=t + ADMIN_MAX, kind='admin', mfa=mfa, last_seen_at=t,
+    life = SCREEN_MAX if user.admin_role == 'screen' else ADMIN_MAX
+    db.add(Session(id=_digest(token), user_id=user.id, expires_at=t + life, kind='admin', mfa=mfa, last_seen_at=t,
                    ip=client_ip(request), user_agent=(request.headers.get('user-agent') or '')[:255]))
     user.last_login_at = t
     return token
@@ -140,8 +143,12 @@ def current_user(request: Request, db: DB = Depends(get_db)):
     if not token:
         return None
     s = db.get(Session, _digest(token))
-    if not s or s.kind != 'user' or s.expires_at < now() or s.user.status != 'active':
+    t = now()
+    if not s or s.kind != 'user' or s.expires_at < t or s.user.status != 'active':
         return None
+    if not s.last_seen_at or t - s.last_seen_at > USER_SEEN:
+        s.last_seen_at = t
+        db.commit()
     request.state.session_id = s.id
     return s.user
 
@@ -155,7 +162,8 @@ def current_admin_session(request: Request, db: DB):
     t = now()
     if not s or s.kind != 'admin' or s.expires_at < t or s.user.status != 'active' or s.user.role != 'admin':
         return None
-    if not s.last_seen_at or t - s.last_seen_at > ADMIN_IDLE:
+    idle = SCREEN_MAX if s.user.admin_role == 'screen' else ADMIN_IDLE    # a wall screen polls all day; nights off are fine
+    if not s.last_seen_at or t - s.last_seen_at > idle:
         db.delete(s)
         db.commit()
         return None

@@ -457,3 +457,8 @@
 @acct.ev_device_compensated 故障补偿
 @acct.ev_device_reset 重置完成
 @acct.ev_order_refunded 订单退款
+
+# signed-in header, two-step sign-in (2026-12)
+@acct.otp_note 这个账户开启了两步验证。输入验证器 App 里的 6 位数字；手机不在身边时，可以用一个恢复码。
+@acct.err_otp_required 请输入两步验证码。
+@acct.err_bad_otp 验证码不对或已经用过。请输入验证器 App 里新出现的 6 位数字，或一个没用过的恢复码。

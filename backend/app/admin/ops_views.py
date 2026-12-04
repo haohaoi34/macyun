@@ -228,8 +228,28 @@ def stock_page(request: Request, db: DB = Depends(get_db), me: User = Depends(ad
     fc = stock.forecast(db)
     spares = db.execute(select(Machine).where(Machine.spare.is_(True)).order_by(Machine.model, Machine.id)).scalars().all()
     free = db.execute(select(Machine).where(Machine.status == 'available', Machine.spare.is_(False)).order_by(Machine.model, Machine.id)).scalars().all()
-    return render(request, 'stock.html', nav='stock', fc=fc, spares=spares, free=free, alert_days=store.get(db, 'stock_alert_days'),
-                  speclabel=_speclabel)
+    alert = int(store.get(db, 'stock_alert_days') or 0)
+    cap = max(60, alert * 3)          # bars stop here so one slow seller does not flatten the rest
+    bars, idle = [], []
+    for r in sorted((r for r in fc['rows'] if r['sold']), key=lambda r: r['days_left'] if r['days_left'] is not None else 1e9):
+        p = r['spec'].split('|')
+        name = '%s %s %sGB' % (p[0].replace('Mac ', ''), p[1], _size_gb(p[4])) if len(p) == 6 else r['spec']
+        d = r['days_left']
+        if d is None:                 # nothing sold in 30 days: no rate to divide by
+            idle.append(name)
+            continue
+        bars.append({'name': name, 'value': min(d, cap), 'warn': d < alert,
+                     'label': '没货了' if d <= 0 else ('%g 天' % d if d < cap else '%d 天以上' % cap)})
+    buy = [r for r in fc['rows'] if r['buy']]
+    return render(request, 'stock.html', nav='stock', fc=fc, spares=spares, free=free, alert_days=alert,
+                  speclabel=_speclabel, bars=bars, idle=idle, buy=buy, cap=cap)
+
+
+def _size_gb(v):
+    try:
+        return int(v)
+    except ValueError:
+        return v
 
 
 @router.post('/machines/{mid:int}/spare')

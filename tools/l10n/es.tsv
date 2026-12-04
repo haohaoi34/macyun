@@ -900,3 +900,14 @@
 489 Las últimas 50 entregas al endpoint
 490 Ahora no se puede reiniciar ni restablecer: el equipo no está activo, el alquiler ha terminado, el Mac no responde o no lo admite, o el anterior aún no ha terminado.
 491 Un restablecimiento sin {"confirm": "erase"}, o una URL de webhook que no se puede usar (debe ser una dirección https pública; 5 como máximo).
+
+# signed-in header, two-step sign-in (2026-12)
+492 Resumen de la cuenta
+493 Incidencias
+494 Ajustes de la cuenta
+495 Menú de la cuenta
+496 Código de verificación en dos pasos
+497 6 dígitos o un código de recuperación
+@acct.otp_note Esta cuenta tiene activada la verificación en dos pasos. Escribe el código de 6 dígitos de tu app de autenticación o, si no tienes el móvil a mano, uno de tus códigos de recuperación.
+@acct.err_otp_required Escribe el código de verificación en dos pasos.
+@acct.err_bad_otp El código no es correcto o ya se ha usado. Escribe el código de 6 dígitos más reciente de tu app de autenticación o un código de recuperación que no hayas usado.

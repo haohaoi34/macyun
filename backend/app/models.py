@@ -49,6 +49,9 @@ class User(Base):
     bill_company: Mapped[str | None] = mapped_column(String(160))
     bill_tax_id: Mapped[str | None] = mapped_column(String(64))
     bill_address: Mapped[str | None] = mapped_column(Text)
+    admin_ips: Mapped[str | None] = mapped_column(Text)               # screen accounts: the addresses the wall screen may sign in from
+    recovery_codes: Mapped[str | None] = mapped_column(Text)          # customers with two-step sign-in: JSON list of sha256 of unused codes
+    notify: Mapped[dict | None] = mapped_column(JSON)                 # customers: which optional e-mails they want (see mailer.wants)
 
     orders: Mapped[list['Order']] = relationship(back_populates='user', order_by='Order.id.desc()')
     devices: Mapped[list['Device']] = relationship(back_populates='user', order_by='Device.id.desc()')
@@ -214,7 +217,7 @@ class Order(Base):
     trade_no: Mapped[str | None] = mapped_column(String(64))
     pay_raw: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
-    paid_at: Mapped[datetime | None] = mapped_column(TS)
+    paid_at: Mapped[datetime | None] = mapped_column(TS, index=True)
     delivered_at: Mapped[datetime | None] = mapped_column(TS)
     deadline_at: Mapped[datetime | None] = mapped_column(TS)                # pre-orders: activation promised by
     alerted: Mapped[bool] = mapped_column(Boolean, default=False)           # admin already warned about the deadline
@@ -252,6 +255,7 @@ class Device(Base):
     reminded_days: Mapped[int | None] = mapped_column(Integer)              # the last expiry reminder sent (7, 3, 1, 0 days before)
     auto_renew: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')  # renew from the balance before it ends
     auto_renew_tried: Mapped[datetime | None] = mapped_column(TS)           # last automatic renewal attempt
+    name: Mapped[str | None] = mapped_column(String(40))                   # the customer's own name for it ("构建机")
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
 
     user: Mapped[User] = relationship(back_populates='devices')
@@ -288,6 +292,7 @@ class Ticket(Base):
     lang: Mapped[str] = mapped_column(String(8), default='en')
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
     updated_at: Mapped[datetime] = mapped_column(TS, default=now, index=True)
+    user_seen_at: Mapped[datetime | None] = mapped_column(TS)               # the customer last opened it: newer staff replies are unread
 
     user: Mapped[User] = relationship()
     device: Mapped[Device | None] = relationship()
@@ -465,6 +470,21 @@ class MachineMetric(Base):
     tx: Mapped[int | None] = mapped_column(BigInteger)                      # bytes per second out
 
     __table_args__ = (Index('ix_machine_metrics_machine_at', 'machine_id', 'at'), Index('ix_machine_metrics_at', 'at'))
+
+
+class MachineMetricHourly(Base):
+    """Hourly roll-up of MachineMetric, kept for METRIC_HOURLY_DAYS, for the 30 and 90-day charts."""
+    __tablename__ = 'machine_metrics_hourly'
+    machine_id: Mapped[int] = mapped_column(ForeignKey('machines.id', ondelete='CASCADE'), primary_key=True)
+    hour: Mapped[datetime] = mapped_column(TS, primary_key=True, index=True)
+    samples: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
+    cpu: Mapped[float | None] = mapped_column(Float)                        # average percent
+    cpu_max: Mapped[float | None] = mapped_column(Float)
+    mem: Mapped[float | None] = mapped_column(Float)
+    disk: Mapped[float | None] = mapped_column(Float)                       # highest percent in the hour
+    gpu: Mapped[float | None] = mapped_column(Float)
+    rx: Mapped[int | None] = mapped_column(BigInteger)                      # average bytes per second
+    tx: Mapped[int | None] = mapped_column(BigInteger)
 
 
 class OutMail(Base):

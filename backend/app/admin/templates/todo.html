@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill %}
+{% block title %}待办{% endblock %}
+{% block main %}
+{% set LV = {'critical': ('紧急', 'red'), 'serious': ('严重', 'orange'), 'warning': ('注意', 'gray'), 'info': ('提示', 'blue')} %}
+<div class="top"><h1>待办</h1><span class="sub">所有需要人处理的事，最紧急的在最上面。处理完会自动消失。</span></div>
+
+<div class="card">
+  {% if items %}
+  <div class="scroll"><table class="sortable">
+    <tr><th>级别</th><th>事项</th><th>说明</th><th>发生于</th><th data-nosort></th></tr>
+    {% for x in items %}
+    <tr>
+      <td class="nw" data-v="{{ loop.index }}">{{ pill(LV, x.lv) }}</td>
+      <td><b>{{ x.text }}</b></td>
+      <td class="sub">{{ x.meta }}</td>
+      <td class="nw sub" data-v="{{ x.at or '' }}">{{ x.at[:16].replace('T', ' ') if x.at else '' }}</td>
+      <td class="nw">{% if x.href %}<a class="btn small" href="{{ x.href }}">去处理</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有需要处理的事。</div>{% endif %}
+</div>
+
+<div class="card" id="preorders">
+  <h2>等待开通的预定订单 <small>{{ preorders|length }} 笔</small></h2>
+  <p class="sub" style="margin-top: -6px">没有现货的订单要在付款后 72 小时内开通。到「机器库存」添加一台相同配置的空闲机器，系统会按付款先后自动分配。</p>
+  {% if preorders %}
+  <div class="scroll"><table class="sortable">
+    <tr><th>订单</th><th>配置</th><th>客户</th><th>付款时间</th><th>最晚开通</th><th data-nosort></th></tr>
+    {% for o in preorders %}
+    <tr>
+      <td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td>
+      <td>{{ o|spec }}</td>
+      <td><a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a></td>
+      <td class="nw">{{ o.paid_at|dt }}</td>
+      <td class="nw" data-v="{{ o.deadline_at.isoformat() if o.deadline_at else '' }}">{{ o.deadline_at|dt }}<br><span class="{{ 'bad' if (o.deadline_at|left) == '已超时' else 'warn' }}">{{ o.deadline_at|left }}</span></td>
+      <td><a class="btn small" href="/admin/machines/new?spec={{ o.spec_key|urlencode }}">添加机器</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有等待中的预定订单。</div>{% endif %}
+</div>
+
+<div class="two">
+  <div class="card" id="ai">
+    <h2>待开通的 AI 订阅 <small>{{ ai_todo|length }} 台设备</small></h2>
+    {% if ai_todo %}
+    <div class="scroll"><table>
+      <tr><th>设备</th><th>客户</th><th>待开通</th></tr>
+      {% for d in ai_todo %}
+      <tr>
+        <td class="nw"><a href="/admin/devices/{{ d.id }}">#{{ d.id }}</a> {{ d.machine.label if d.machine else '（未分配机器）' }}</td>
+        <td>{{ d.user.email }}</td>
+        <td>{% for a in d.ai if a.status != 'active' %}<div>{{ a.brand }} {{ a.name }}{% if a.guard %} · 含包赔{% endif %}</div>{% endfor %}</td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<div class="empty">全部已开通。</div>{% endif %}
+  </div>
+  <div class="card" id="expiring">
+    <h2>7 天内到期 <small>{{ expiring|length }} 台</small></h2>
+    {% if expiring %}
+    <div class="scroll"><table class="sortable">
+      <tr><th>设备</th><th>客户</th><th>到期</th><th>自动续费</th></tr>
+      {% for d in expiring %}
+      <tr><td class="nw"><a href="/admin/devices/{{ d.id }}">#{{ d.id }}</a> {{ d.machine.label if d.machine else '' }}</td><td>{{ d.user.email }}</td>
+        <td class="nw" data-v="{{ d.ends_at.isoformat() }}">{{ d.ends_at|dt }}</td><td>{{ '已开' if d.auto_renew else '—' }}</td></tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<div class="empty">没有即将到期的设备。</div>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>库存 <small>按配置</small></h2>
+  {% if stock %}
+  <div class="scroll"><table class="sortable">
+    <tr><th>配置</th><th class="n">空闲</th><th class="n">出租中</th><th class="n">初始化中</th><th class="n">维护中</th><th class="n">待清理</th></tr>
+    {% for s in stock %}
+    <tr><td>{{ s.spec }}</td><td class="n {{ 'good' if s.available }}">{{ s.available or 0 }}</td><td class="n">{{ s.rented or 0 }}</td><td class="n">{{ s.setup or 0 }}</td><td class="n">{{ s.maintenance or 0 }}</td><td class="n">{{ s.recycle or 0 }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有录入机器。<a href="/admin/machines/new">添加第一台</a></div>{% endif %}
+</div>
+{% endblock %}

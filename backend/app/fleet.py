@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session as DB
 
 from . import mailer, notify, pricing, store
 from .config import settings
-from .models import AuditLog, Device, Machine, MachineJob, MachineMetric, User, now, spec_key
+from .models import AuditLog, Device, Machine, MachineJob, MachineMetric, MachineMetricHourly, User, now, spec_key
 from .security import seal
 
 log = logging.getLogger('macyun.fleet')
@@ -663,6 +663,28 @@ def maintenance(db: DB):
             m.alerts = alerts
     db.execute(delete(MachineMetric).where(MachineMetric.at < t - timedelta(days=METRIC_DAYS)))
     return out
+
+
+METRIC_HOURLY_DAYS = 120
+
+
+def rollup(db: DB):
+    """Fold the per-minute samples of every finished hour into machine_metrics_hourly (once per hour, from the hourly
+    task), so the machine page can draw 30 and 90 days after the minute samples are gone. Returns the rows written."""
+    from sqlalchemy import text
+    t = now()
+    last = db.execute(select(func.max(MachineMetricHourly.hour))).scalar_one_or_none()
+    start = max(last + timedelta(hours=1) if last else t - timedelta(days=METRIC_DAYS), t - timedelta(days=METRIC_DAYS))
+    end = t.replace(minute=0, second=0, microsecond=0)
+    if start >= end:
+        return 0
+    n = db.execute(text(
+        "INSERT INTO machine_metrics_hourly (machine_id, hour, samples, cpu, cpu_max, mem, disk, gpu, rx, tx) "
+        "SELECT machine_id, date_trunc('hour', at), count(*), avg(cpu), max(cpu), avg(mem), max(disk), avg(gpu), avg(rx)::bigint, avg(tx)::bigint "
+        "FROM machine_metrics WHERE at >= date_trunc('hour', CAST(:a AS timestamptz)) AND at < :b "
+        "GROUP BY machine_id, date_trunc('hour', at) ON CONFLICT (machine_id, hour) DO NOTHING"), {'a': start, 'b': end}).rowcount
+    db.execute(delete(MachineMetricHourly).where(MachineMetricHourly.hour < t - timedelta(days=METRIC_HOURLY_DAYS)))
+    return n
 
 
 # ---------- deliverable machines ----------

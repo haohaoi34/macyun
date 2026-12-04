@@ -96,3 +96,63 @@
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
   for (i = 0; i < wait.length; i++) io.observe(wait[i]);
 })();
+
+/* Signed in or not, on every page: the header shows "Sign in" or the account menu. The flag in localStorage lets the
+   page draw the right header before anything loads (a tiny inline script in <head> sets html.mb-in); /api/me then
+   confirms it, so a session that ended elsewhere turns the header back. The state lives on <html> and the menu is
+   filled again after each repaint, because page scripts redraw the header with the rest of the page. */
+(function () {
+  var html = document.documentElement, me = null, KEY = 'mb_in';
+  function flag(on) {
+    try { if (on) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) {}
+    html.classList.toggle('mb-in', !!on);
+    if (!on) html.classList.remove('gn-me-open');
+  }
+  function paint() {
+    var i, n;
+    if (me) {
+      n = document.querySelectorAll('.gn-me-mail');
+      for (i = 0; i < n.length; i++) n[i].textContent = me.email;
+      n = document.querySelectorAll('.gn-av');
+      for (i = 0; i < n.length; i++) n[i].textContent = (me.email || '?').charAt(0);
+    }
+    n = document.querySelectorAll('.gn-me-btn');
+    for (i = 0; i < n.length; i++) n[i].setAttribute('aria-expanded', html.classList.contains('gn-me-open') ? 'true' : 'false');
+  }
+  function check() {
+    if (typeof fetch !== 'function') return;
+    fetch('/api/me', { credentials: 'same-origin', headers: { 'X-MB': '1', 'Accept': 'application/json' } }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { me = null; flag(false); return null; }
+      return r.ok ? r.json() : null;
+    }).then(function (d) { if (d && d.email) { me = d; flag(true); paint(); } }, function () {});
+  }
+  window.MacyunNav = {
+    signedIn: function (u) { if (u && u.email) me = u; flag(true); paint(); },
+    signedOut: function () { me = null; flag(false); paint(); }
+  };
+  var on = false;
+  try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (on) check();
+  function open(v) { html.classList.toggle('gn-me-open', v); paint(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    if (t.closest('.gn-me-btn')) { open(!html.classList.contains('gn-me-open')); return; }
+    if (t.closest('.gn-out')) {
+      e.preventDefault();
+      var home = (document.querySelector('.gn-logo') || {}).href || '/';
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'X-MB': '1' } })
+        .then(function () {}, function () {}).then(function () { flag(false); location.href = home; });
+      return;
+    }
+    if (!t.closest('.gn-me-menu')) open(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && html.classList.contains('gn-me-open')) {
+      open(false);
+      var b = document.querySelector('.gn-me-btn'); if (b) b.focus({ preventScroll: true });
+    }
+  });
+  window.addEventListener('pageshow', function () { html.classList.remove('gn-me-open'); paint(); });
+  document.addEventListener('mb:paint', paint);
+})();

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}搜索{% endblock %}
+{% block main %}
+<div class="top"><h1>搜索{% if q %}：{{ q }}{% endif %}</h1><span class="sub">可以搜订单号、充值单号、客户邮箱或联系方式、公司名、机器编号、序列号、IP、主机名、工单号，或输入 #设备编号。</span></div>
+<div class="card">
+  {% if not q or q|length < 2 %}<div class="empty">请至少输入 2 个字符。</div>
+  {% elif results %}
+  <div class="scroll"><table class="sortable">
+    <tr><th>类型</th><th>名称</th><th>说明</th></tr>
+    {% for r in results %}<tr><td class="nw">{{ r.kind }}</td><td><a href="{{ r.href }}">{{ r.title }}</a></td><td class="sub">{{ r.meta }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<div class="empty">没有找到“{{ q }}”。</div>{% endif %}
+</div>
+{% endblock %}

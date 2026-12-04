@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}运营中控{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static_url('screen.css') }}">{% endblock %}
+{% block main %}
+<div class="top ovhead">
+  <h1>运营中控</h1>
+  <nav class="tabs" style="margin: 0" aria-label="场景">{% for k, label in scenes.items() %}<a href="/admin/?scene={{ k }}" data-scene-tab="{{ k }}" class="{{ 'on' if scene == k }}">{{ label }}</a>{% endfor %}</nav>
+  <div class="right">
+    <span class="sub">今日到账：支付宝 {{ cash.alipay_cny|cny }} · USDT {{ cash.usdt|usd }} · 汇率 {{ rate }}</span>
+    <a class="btn ghost small" href="/admin/screen?scene={{ scene }}" target="_blank" rel="noopener">全屏</a>
+    <a class="btn small" href="/admin/screen?wall=1" target="_blank" rel="noopener">挂屏模式</a>
+  </div>
+</div>
+<div class="ovhead" style="margin: -6px 0 12px"><div class="verdict" id="verdict"></div><ul class="health" id="health" aria-label="系统体检"></ul></div>
+<div class="scr" id="scr" aria-live="off"></div>
+<script type="application/json" id="screen-cfg">{{ {'scene': scene, 'scenes': scenes.items()|list, 'wall': False, 'money': True, 'rotate': 0, 'mode': 'shell', 'api': '/admin/api/screen', 'clickable': True}|tojson }}</script>
+<script type="application/json" id="screen-data">{{ data|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ static_url('vendor/echarts-6.1.0.min.js') }}" defer></script><script src="{{ static_url('screen.js') }}" defer></script>{% endblock %}

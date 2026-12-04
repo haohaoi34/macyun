@@ -5,19 +5,45 @@
 <p class="sub" style="max-width: 880px; margin-top: -8px">按近 30 天的新租销量、正在等待的预定、30 天内到期的租用（扣掉开了自动续费的，再按近 90 天的续费率 {{ '%.0f%%'|format(fc.renewal_rate * 100) if fc.renewal_rate is not none else '（暂无数据，按 70%）' }} 估算会退回多少台）计算。
   「可卖天数」少于 {{ alert_days }} 天时每天在 Telegram 提醒一次（在「运营设置」修改）。</p>
 
+{% if bars or idle or buy %}
+<div class="two">
+  <div class="card">
+    <h2>还能卖几天</h2>
+    <p class="sub" style="margin-top: -6px">现货加上准备中、30 天内会退回的机器，按最近的销量还能卖几天。红色低于 {{ alert_days }} 天，虚线是提醒线。</p>
+    {% if bars %}<div class="chart" data-chart="bars" data-src="stock-bars" data-unit=" 天" data-ref="{{ alert_days }}" data-ref-label="提醒线 {{ alert_days }} 天"
+         style="height: {{ [140, bars|length * 34 + 50]|max }}px" role="img" aria-label="各配置还能卖几天，详细数字见下面的表格"></div>
+    <script type="application/json" id="stock-bars">{{ bars|tojson }}</script>{% endif %}
+    {% if idle %}<p class="sub" style="margin: 8px 0 0">最近 30 天没卖出、算不出天数：{{ idle|join('、') }}</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>建议补货</h2>
+    {% if buy %}
+    <p class="sub" style="margin-top: -6px">一共 <b class="bad">{{ buy|sum(attribute='buy') }} 台</b>，按缺口从大到小。数字已经扣掉现货、准备中和预计退回的机器。</p>
+    <table>
+      {% for r in buy|sort(attribute='buy', reverse=True) %}
+      <tr><td>{{ r.spec|speclabel }}{% if r.waiting %}<div class="sub warn">{{ r.waiting }} 个预定在等</div>{% endif %}</td>
+        <td class="num" style="text-align: right; white-space: nowrap"><b class="bad">{{ r.buy }} 台</b></td>
+        <td style="text-align: right"><a class="btn ghost small" href="/admin/machines/new?spec={{ r.spec|urlencode }}">添加机器</a></td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty">各配置都够用，暂时不用补货。</div>{% endif %}
+  </div>
+</div>
+{% endif %}
+
 <div class="card">
   <h2>各配置</h2>
   {% if fc.rows %}
-  <div class="scroll"><table>
+  <div class="scroll"><table class="sortable">
     <tr><th>配置</th><th>现货</th><th>备用机</th><th>出租中</th><th>准备中</th><th>30 天卖出</th><th>每天</th><th>可卖天数</th><th>等待中的预定</th><th>30 天内退回</th><th>建议补货</th></tr>
     {% for r in fc.rows %}
     <tr>
       <td>{{ r.spec|speclabel }}{% if not r.sold %} <span class="pill gray">已下架</span>{% endif %}</td>
       <td>{{ r.stock }}</td><td>{{ r.spares }}</td><td>{{ r.rented }}</td><td>{{ r.coming }}</td><td>{{ r.sold30 }}</td><td>{{ r.daily }}</td>
-      <td>{% if r.days_left is none %}<span class="sub">—</span>{% elif r.days_left < alert_days|int %}<span class="bad">{{ r.days_left }}</span>{% else %}{{ r.days_left }}{% endif %}</td>
+      <td data-v="{{ r.days_left if r.days_left is not none else 99999 }}">{% if r.days_left is none %}<span class="sub">—</span>{% elif r.days_left < alert_days %}<span class="bad">{{ r.days_left }}</span>{% else %}{{ r.days_left }}{% endif %}</td>
       <td>{% if r.waiting %}<span class="warn">{{ r.waiting }}</span>{% else %}0{% endif %}</td>
       <td>{{ r.returns }}</td>
-      <td>{% if r.buy %}<b class="bad">{{ r.buy }} 台</b>{% else %}<span class="good">够用</span>{% endif %}</td>
+      <td data-v="{{ r.buy }}">{% if r.buy %}<b class="bad">{{ r.buy }} 台</b>{% else %}<span class="good">够用</span>{% endif %}</td>
     </tr>
     {% endfor %}
   </table></div>
@@ -43,3 +69,4 @@
   </div>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ static_url('vendor/echarts-6.1.0.min.js') }}" defer></script><script src="{{ static_url('charts.js') }}" defer></script>{% endblock %}

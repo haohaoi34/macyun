@@ -64,7 +64,8 @@ for path, html in sorted(pages.items()):
                 problems.append('%s: JSON-LD does not parse: %s' % (path, e))
     for href in re.findall(r'href="([^"#]+)(?:#[^"]*)?"', html):
         if href.startswith('/') and not href.startswith('//'):
-            target = href if href.endswith('/') else None
+            page_path = href.split('?')[0]                   # Account links may open a tab: /en/account/?tab=orders
+            target = page_path if page_path.endswith('/') else None
             if href.startswith('/assets/'):
                 if not os.path.exists(os.path.join(OUT, href.split('?')[0].lstrip('/'))):
                     problems.append('%s: missing asset %s' % (path, href))

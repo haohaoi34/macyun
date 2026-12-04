@@ -186,6 +186,9 @@ tr.sub td{color:#6e6e73;border-bottom:0;padding-top:4px}
 button{margin-top:28px;min-height:44px;padding:0 22px;border:0;border-radius:980px;background:#0071e3;color:#fff;font-size:15px;cursor:pointer}
 @media print{body{background:#fff}.page{margin:0;border-radius:0;padding:0;max-width:none}button{display:none}}
 @media(max-width:600px){.page{margin:0;border-radius:0;padding:28px 20px}.parties{grid-template-columns:1fr}.meta{text-align:left}}'''
+# The print button sits under the last receipt; on paper every receipt starts a new sheet.
+MANY_CSS = '''body>#p{display:block;margin:0 auto 40px}
+@media print{.page{break-after:page}.page:last-of-type{break-after:auto}}'''
 
 
 def lines(lang, inv: Invoice):
@@ -206,7 +209,7 @@ def lines(lang, inv: Invoice):
     return out
 
 
-def render(inv: Invoice, lang):
+def _page(inv: Invoice, lang):
     lang = mailer.lang_of(lang)
     t = S[lang]
     e = lambda s: html.escape(str(s or ''), quote=True)
@@ -235,16 +238,35 @@ def render(inv: Invoice, lang):
         rows += '<tr class="sub"><td>%s</td><td class="n">%s</td></tr>' % (e(t['net']), e(mailer.usd(lang, inv.amount - refunded)))
     foot = [t['usd']] + ([t['legal']] if t['legal'] else []) + ([sel['note']] if sel.get('note') else [])
     hl = {'zh-CN': 'zh-Hans', 'zh-TW': 'zh-Hant'}.get(lang, lang)
-    return ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            '<meta name="robots" content="noindex"><title>%s %s</title><style>%s</style></head><body><main class="page">'
+    page = ('<main class="page">'
             '<div class="top"><h1>%s</h1><div class="meta"><p><span class="k">%s</span><br><b>%s</b></p><p style="margin-top:8px">%s' + c + '%s<br>%s' + c + '%s<br>%s' + c + '%s</p></div></div>'
             '<div class="parties"><div><h2>%s</h2><p>%s</p></div><div><h2>%s</h2><p>%s</p></div></div>'
             '<table><thead><tr><th>%s</th><th class="n">%s</th></tr></thead><tbody>%s</tbody></table>'
-            '<div class="foot">%s</div><button type="button" id="p">%s</button></main><script>%s</script></body></html>') % (
-        hl, e(t['title']), e(inv.no), CSS, e(t['title']), e(t['no']), e(inv.no), e(t['issued']), e(mailer.date(lang, inv.issued_at)),
+            '<div class="foot">%s</div>%%s</main>') % (
+        e(t['title']), e(t['no']), e(inv.no), e(t['issued']), e(mailer.date(lang, inv.issued_at)),
         e(t['paid']), e(mailer.datetime_(lang, paid)) if paid else '—', e(t['order']), e(ref),
         e(t['seller']), '<br>'.join(e(x) for x in seller_lines if x), e(t['buyer']), '<br>'.join(e(x) for x in buyer_lines if x),
-        e(t['item']), e(t['amount']), rows, ''.join('<p>%s</p>' % e(x) for x in foot), e(t['print']), PRINT_JS)
+        e(t['item']), e(t['amount']), rows, ''.join('<p>%s</p>' % e(x) for x in foot))
+    return hl, '%s %s' % (t['title'], inv.no), page, t['print']
+
+
+def _document(hl, title, pages, button):
+    return ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<meta name="robots" content="noindex"><title>%s</title><style>%s</style></head><body>%s'
+            '<button type="button" id="p">%s</button><script>%s</script></body></html>') % (
+        hl, html.escape(title), CSS + MANY_CSS, ''.join(pages), html.escape(button), PRINT_JS)
+
+
+def render(inv: Invoice, lang):
+    hl, title, page, button = _page(inv, lang)
+    return _document(hl, title, [page % ''], button)
+
+
+def render_many(invs, lang):
+    """Several receipts in one printable document, one per sheet (the account page prints the ones a customer picks)."""
+    parts = [_page(i, lang) for i in invs]
+    hl, _, _, button = parts[0]
+    return _document(hl, ', '.join(p[1] for p in parts[:3]) + ('…' if len(parts) > 3 else ''), [p[2] % '' for p in parts], button)
 
 
 def store_name():

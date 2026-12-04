@@ -302,13 +302,30 @@ def back_from_usdt(no: str = '', l: str = 'en'):
 
 # ---------- devices ----------
 
+def live_of(d: Device):
+    """How the customer's own Mac is doing right now (agent-managed machines, active rentals only): online, when it last
+    reported, and its latest load. Nothing about the machine room or other customers."""
+    m = d.machine
+    if d.status != 'active' or not m or not m.agent_token:
+        return None
+    from sqlalchemy.orm import object_session
+    db = object_session(d)
+    mt = m.metrics or {}
+    on = fleet.online(m, fleet.offline_minutes(db) if db else 5)
+    pick = lambda k: round(float(mt[k]), 1) if on and isinstance(mt.get(k), (int, float)) else None
+    return {'online': on, 'seen_at': iso(m.agent_seen_at), 'cpu': pick('cpu'), 'mem': pick('mem'), 'disk': pick('disk') if mt.get('disk') is not None else None,
+            'gpu': pick('gpu'), 'rx': int(mt['rx_bps']) if on and isinstance(mt.get('rx_bps'), (int, float)) else None,
+            'tx': int(mt['tx_bps']) if on and isinstance(mt.get('tx_bps'), (int, float)) else None}
+
+
 def device_json(d: Device):
     j = {'id': d.id, 'status': d.status, 'model': d.model, 'chip': d.chip, 'cpu': d.cpu, 'gpu': d.gpu, 'memory_gb': d.memory_gb,
          'storage_gb': d.storage_gb, 'starts_at': iso(d.starts_at), 'ends_at': iso(d.ends_at),
          'ai': [{k: a.get(k) for k in ('provider', 'tier', 'brand', 'name', 'split', 'official', 'guard', 'status')} for a in d.ai or []],
-         'order_no': d.order.no if d.order else None, 'auto_renew': bool(d.auto_renew)}
+         'order_no': d.order.no if d.order else None, 'auto_renew': bool(d.auto_renew), 'nickname': d.name}
     from .account import self_service
     j['self'] = self_service(d)
+    j['live'] = live_of(d)
     if d.status == 'pending' and d.order:
         j['deadline_at'] = iso(d.order.deadline_at)
     if d.status == 'active' and d.machine:

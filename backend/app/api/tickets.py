@@ -22,9 +22,15 @@ def iso(dt):
     return dt.isoformat() if dt else None
 
 
+def unread(t: Ticket):
+    """A reply from our staff that the customer has not opened yet."""
+    return any(m.staff and (not t.user_seen_at or m.created_at > t.user_seen_at) for m in t.messages)
+
+
 def ticket_json(t: Ticket):
     d = t.device
     return {'no': t.no, 'status': t.status, 'category': t.category, 'created_at': iso(t.created_at), 'updated_at': iso(t.updated_at),
+            'unread': unread(t),
             'device': {'id': d.id, 'model': d.model, 'chip': d.chip, 'memory_gb': d.memory_gb, 'storage_gb': d.storage_gb} if d else None,
             'messages': [{'staff': m.staff, 'body': m.body, 'at': iso(m.created_at)} for m in t.messages]}
 
@@ -106,12 +112,22 @@ def reply(no: str, data: ReplyIn, user: User = Depends(require_user), db: DB = D
     t.messages.append(TicketMessage(staff=False, author_id=user.id, body=body))
     t.status = 'open'           # a reply to a closed ticket opens it again
     t.updated_at = now()
+    t.user_seen_at = now()      # whoever answers has read the thread
     mailer.notify_admin_ticket(t, body, new=False)
     notify.ticket(t, body, False)
     db.commit()
     mailer.kick()
     db.refresh(t)
     return {'ticket': ticket_json(t)}
+
+
+@router.post('/tickets/{no}/seen')
+def seen(no: str, user: User = Depends(require_user), db: DB = Depends(get_db)):
+    """The customer opened the conversation: our replies so far are read."""
+    t = mine(db, user, no)
+    t.user_seen_at = now()
+    db.commit()
+    return {'ok': True}
 
 
 @router.post('/tickets/{no}/close')

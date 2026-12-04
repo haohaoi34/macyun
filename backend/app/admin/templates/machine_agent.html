@@ -75,27 +75,27 @@
 </div>
 
 {% if m.agent_token %}
-<div class="card">
+<div class="card" id="monitor">
   <div class="top" style="margin-bottom: 8px">
     <h2 style="margin: 0">资源监控</h2>
-    <div class="tabs" style="margin: 0">{% for k, label in [('6h', '6 小时'), ('24h', '24 小时'), ('7d', '7 天')] %}<a href="/admin/machines/{{ m.id }}?range={{ k }}#monitor" class="{{ 'on' if range == k }}">{{ label }}</a>{% endfor %}</div>
+    <div class="tabs" style="margin: 0">{% for k, label in [('1h', '1 小时'), ('24h', '24 小时'), ('7d', '7 天'), ('30d', '30 天'), ('90d', '90 天')] %}<a href="/admin/machines/{{ m.id }}?range={{ k }}#monitor" data-range-tab="{{ k }}" class="{{ 'on' if range == k }}">{{ label }}</a>{% endfor %}</div>
   </div>
-  <div class="grid" id="monitor" style="margin-bottom: 12px">
+  <div class="grid" style="margin-bottom: 12px">
     <div class="stat"><span class="sub">CPU</span><b>{{ mt.cpu|pctf }}</b><span class="sub">{{ m.cpu }} 核</span></div>
     <div class="stat"><span class="sub">内存</span><b>{{ mt.mem|pctf }}</b><span class="sub">{{ mt.mem_used|nbytes }} / {{ mt.mem_total|nbytes }}</span></div>
     <div class="stat"><span class="sub">GPU</span><b>{{ mt.gpu|pctf }}</b><span class="sub">{{ m.gpu }} 核</span></div>
     <div class="stat"><span class="sub">磁盘</span><b>{{ mt.disk|pctf }}</b><span class="sub">剩余 {{ ((mt.disk_total or 0) - (mt.disk_used or 0))|nbytes }}</span></div>
-    <div class="stat"><span class="sub">网络</span><b style="font-size: 18px">↓ {{ mt.rx_bps|rate }}</b><span class="sub">↑ {{ mt.tx_bps|rate }}</span></div>
+    <div class="stat"><span class="sub">网络</span><b style="font-size: 20px">↓ {{ mt.rx_bps|rate }}</b><span class="sub">↑ {{ mt.tx_bps|rate }}</span></div>
   </div>
-  <h3>CPU、内存、GPU</h3>
-  <div class="legend"><span><i style="background: #0071e3"></i>CPU</span><span><i style="background: #b25000"></i>内存</span><span><i style="background: #1f8a3b"></i>GPU</span></div>
-  {{ usage_chart }}
-  <h3 style="margin-top: 16px">网络</h3>
-  <div class="legend"><span><i style="background: #0071e3"></i>下行</span><span><i style="background: #b25000"></i>上行</span></div>
-  {{ net_chart }}
-  <h3 style="margin-top: 16px">磁盘</h3>
-  {{ disk_chart }}
-  <p class="sub" style="margin-bottom: 0; font-size: 12px">每分钟记录一次，保留 8 天。这段时间共 {{ samples }} 个点；断线的时段曲线会断开。</p>
+  <div data-chart="machine" data-machine="{{ m.id }}" data-range="{{ range }}">
+    <h3>CPU、内存、GPU <small class="sub" style="font-weight: 400">%</small></h3>
+    <div class="chart" data-part="use"></div>
+    <h3 style="margin-top: 14px">网络</h3>
+    <div class="chart short" data-part="net"></div>
+    <h3 style="margin-top: 14px">磁盘 <small class="sub" style="font-weight: 400">%</small></h3>
+    <div class="chart short" data-part="disk"></div>
+    <p class="sub" style="margin: 6px 0 0; font-size: 12px" data-part="note"></p>
+  </div>
 </div>
 
 <div class="card">

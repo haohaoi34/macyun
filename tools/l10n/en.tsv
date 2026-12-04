@@ -900,3 +900,14 @@
 489 The last 50 deliveries to the endpoint
 490 Restart or reset isn’t possible right now: the device isn’t running, the rental has ended, the Mac is unreachable or unsupported, or the last one hasn’t finished.
 491 A reset without {"confirm": "erase"}, or a webhook URL that can’t be used (it must be a public https address; 5 at most).
+
+# signed-in header, two-step sign-in (2026-12)
+492 Account Overview
+493 Tickets
+494 Account Settings
+495 Account menu
+496 Two-step verification code
+497 6 digits or a recovery code
+@acct.otp_note This account uses two-step verification. Enter the 6-digit code from your authenticator app, or one of your recovery codes if you don't have your phone.
+@acct.err_otp_required Enter your two-step verification code.
+@acct.err_bad_otp That code is wrong or has already been used. Enter the newest 6-digit code from your authenticator app, or a recovery code you haven't used yet.

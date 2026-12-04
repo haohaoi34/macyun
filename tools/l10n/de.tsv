@@ -900,3 +900,14 @@
 489 Die letzten 50 Zustellungen an den Endpunkt
 490 Neustart oder Zurücksetzen geht gerade nicht: Das Gerät ist nicht aktiv, die Miete ist abgelaufen, der Mac ist nicht erreichbar oder unterstützt es nicht, oder der letzte Vorgang läuft noch.
 491 Ein Zurücksetzen ohne {"confirm": "erase"} oder eine unbrauchbare Webhook-URL (sie muss eine öffentliche https-Adresse sein; höchstens 5).
+
+# signed-in header, two-step sign-in (2026-12)
+492 Kontoübersicht
+493 Tickets
+494 Kontoeinstellungen
+495 Kontomenü
+496 Zwei-Faktor-Code
+497 6 Ziffern oder ein Wiederherstellungscode
+@acct.otp_note Für dieses Konto ist die Zwei-Faktor-Anmeldung aktiv. Gib den 6-stelligen Code aus deiner Authenticator-App ein – oder einen deiner Wiederherstellungscodes, falls du dein Handy nicht zur Hand hast.
+@acct.err_otp_required Gib deinen Zwei-Faktor-Code ein.
+@acct.err_bad_otp Der Code stimmt nicht oder wurde schon verwendet. Gib den neuesten 6-stelligen Code aus deiner Authenticator-App ein oder einen Wiederherstellungscode, den du noch nicht benutzt hast.

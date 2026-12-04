@@ -900,3 +900,14 @@
 489 Les 50 dernières livraisons vers l’endpoint
 490 Redémarrage ou réinitialisation impossible pour l’instant : l’appareil n’est pas actif, la location est terminée, le Mac est injoignable ou non compatible, ou l’opération précédente n’est pas finie.
 491 Une réinitialisation sans {"confirm": "erase"}, ou une URL de webhook inutilisable (adresse https publique obligatoire ; 5 au maximum).
+
+# signed-in header, two-step sign-in (2026-12)
+492 Vue d'ensemble du compte
+493 Tickets
+494 Réglages du compte
+495 Menu du compte
+496 Code de validation en deux étapes
+497 6 chiffres ou un code de secours
+@acct.otp_note Ce compte utilise la validation en deux étapes. Saisissez le code à 6 chiffres de votre application d'authentification, ou l'un de vos codes de secours si vous n'avez pas votre téléphone.
+@acct.err_otp_required Saisissez votre code de validation en deux étapes.
+@acct.err_bad_otp Ce code est incorrect ou a déjà été utilisé. Saisissez le dernier code à 6 chiffres de votre application d'authentification, ou un code de secours encore inutilisé.

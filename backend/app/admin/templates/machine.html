@@ -111,3 +111,4 @@
 </form>
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if m and m.id and m.agent_token %}<script src="{{ static_url('vendor/echarts-6.1.0.min.js') }}" defer></script><script src="{{ static_url('charts.js') }}" defer></script>{% endif %}{% endblock %}

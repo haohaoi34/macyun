@@ -2,7 +2,7 @@
 <html lang="ko" dir="ltr" data-lang="ko" data-langs="zh-cn zh-tw en ja ko es fr de pt ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tOybuzWpJ4vbZ5A1T34PVpnqF0wtKjHL/QATQCaW58Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mac mini 임대: 단독 베어메탈 클라우드 Mac – macyun</title>
 <meta name="theme-color" content="#ffffff">
@@ -45,7 +45,8 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="ru_RU">
-<link rel="stylesheet" href="/assets/site.css?v=e88e84954b">
+<script>try{if(localStorage.getItem('mb_in')==='1')document.documentElement.classList.add('mb-in')}catch(e){}</script>
+<link rel="stylesheet" href="/assets/site.css?v=42ed09bc7c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "macyun", "url": "https://macyun.top/ko/", "description": "Mac mini·Mac Studio를 월 단위로 임대하세요. 캄보디아 프놈펜 데이터센터의 단독 물리 서버로, 가상 머신이 아닙니다. 한 대마다 전용 회선과 고정 IP 제공.", "logo": "https://macyun.top/assets/icon-512.png"}</script>
 </head>
 <body>
@@ -64,8 +65,21 @@
 <a href="/ko/support/">지원</a>
 </div>
 <div class="gn-acct">
-<a href="/ko/account/">내 기기</a>
-<a href="/ko/login/">로그인</a>
+<a class="gn-dev" href="/ko/account/">내 기기</a>
+<a class="gn-login" href="/ko/login/">로그인</a>
+<div class="gn-me">
+<button type="button" class="gn-me-btn" aria-expanded="false" aria-controls="gn-me-menu" aria-label="계정 메뉴"><span class="gn-av" aria-hidden="true"></span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="gn-me-menu" id="gn-me-menu">
+<p class="gn-me-mail"></p>
+<a href="/ko/account/?tab=overview">계정 개요</a>
+<a href="/ko/account/?tab=devices">내 기기</a>
+<a href="/ko/account/?tab=orders">주문 내역</a>
+<a href="/ko/account/?tab=balance">잔액</a>
+<a href="/ko/account/?tab=tickets">티켓</a>
+<a href="/ko/account/?tab=settings">계정 설정</a>
+<button type="button" class="gn-out">로그아웃</button>
+</div>
+</div>
 <a class="gn-lang" href="/choose-language/#"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>한국어 <span class="vh">언어 선택</span></a>
 </div>
 </div>
@@ -162,6 +176,6 @@
 </div>
 </div>
 <script type="application/json" id="baked-prices">{"money": "US${n}", "sep": ",", "dec": ".", "items": {"c:Mac mini|M4": 9990, "c:Mac mini|M6": 11900, "c:Mac mini|M5 Pro": 19900, "m:Mac mini": 9990, "c:Mac Studio|M5 Max": 29900, "c:Mac Studio|M5 Ultra": 59900, "m:Mac Studio": 29900, "h:Mac mini": 2900, "h:Mac Studio": 3900, "h:desktop": 4900}}</script>
-<script src="/assets/site.js?v=8c767e20d9"></script>
+<script src="/assets/site.js?v=eaf195aca3"></script>
 </body>
 </html>

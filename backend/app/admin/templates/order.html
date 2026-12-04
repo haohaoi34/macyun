@@ -1,14 +1,24 @@
 {% extends "base.html" %}
-{% from "macros.html" import pill, ai_list, otp %}
+{% from "macros.html" import pill, ai_list, otp, timeline %}
 {% block title %}订单 {{ o.no }}{% endblock %}
 {% block main %}
 <div class="top">
   <div><a href="/admin/orders">← 订单</a><h1 style="margin-top: 6px" class="mono">{{ o.no }}</h1></div>
   <div>{{ pill(ORDER_STATUS, o.status) }}</div>
 </div>
+<div class="card summary">
+  <div class="facts">
+    <div><span>客户</span><b><a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a></b></div>
+    <div><span>{{ '续费' if o.kind == 'renew' else '新租' }}</span><b>{{ o|spec }}</b></div>
+    <div><span>租期</span><b class="num">{{ o.months }} 个月</b></div>
+    <div><span>实付</span><b class="num">{{ o.total|usd }}</b>{% if o.refund_amount %} <span class="bad">已退 {{ o.refund_amount|usd }}</span>{% endif %}</div>
+    <div><span>支付方式</span><b>{{ PAY_METHOD.get(o.pay_method, o.pay_method) }}</b></div>
+    <div><span>设备</span><b>{% if o.device_id %}<a href="/admin/devices/{{ o.device_id }}">#{{ o.device_id }}</a>{% if o.device and o.device.machine %} · <a href="/admin/machines/{{ o.device.machine.id }}">{{ o.device.machine.label }}</a>{% endif %}{% else %}—{% endif %}</b></div>
+  </div>
+</div>
 
 {% if o.status == 'preorder' %}
-<div class="card" style="border: 2px solid #ffb35c">
+<div class="card" style="border: 2px solid var(--warning)">
   <h2>预定订单 · 最晚 {{ o.deadline_at|dt }} 前开通 <span class="warn">（{{ o.deadline_at|left }}）</span></h2>
   <p class="sub" style="margin-top: -6px">有相同配置的机器上架（手动添加或装代理自动登记）时，系统会自动分配给最早付款的预定订单。也可以在这里手动指定一台。</p>
   {% if free or others %}
@@ -104,4 +114,8 @@
   <table>{% for l in log %}<tr><td style="width: 170px">{{ l.created_at|dt }}</td><td>{{ l.action }}</td><td>{{ l.actor.email if l.actor else '系统' }}</td><td>{{ l.detail or '' }}</td></tr>{% endfor %}</table>
 </div>
 {% endif %}
+<div class="card">
+  <h2>时间线</h2>
+  {{ timeline(events) }}
+</div>
 {% endblock %}

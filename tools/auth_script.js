@@ -1,5 +1,5 @@
 class Component extends DCLogic {
-  state = { show: false, mode: null, busy: false, err: '', info: '', wait: 0 };
+  state = { show: false, mode: null, busy: false, err: '', info: '', wait: 0, otp: false };
   didMount() { if (this.props.live) MacyunRT.captchaWarm(); }     // the bot check (if on) is ready before the first click
   renderVals() {
     /*PRE:acct*/
@@ -17,14 +17,28 @@ class Component extends DCLogic {
       const n = new URLSearchParams(location.search).get('next') || '';
       return /^\/(?!\/)[\w\-./?=&%]*$/.test(n) ? n : 'Account.dc.html';
     };
-    const fail = (r) => this.setState({ busy: false, info: '', err: err(r.data.error) });
+    // Accounts with two-step sign-in: the server answers otp_required after a correct password; the page then asks for
+    // the code from the authenticator app (or a recovery code) and sends everything again.
+    const fail = (r) => {
+      if (r.data.error === 'otp_required') {
+        this.setState({ busy: false, otp: true, info: '', err: '' });
+        setTimeout(() => { const n = document.getElementById(mode === 'reset' ? 'reset-otp' : 'login-otp'); if (n) n.focus(); }, 30);
+        return;
+      }
+      this.setState({ busy: false, info: '', err: err(r.data.error) });
+    };
+    const signedIn = () => {
+      try { localStorage.setItem('mb_in', '1'); } catch (e) {}
+      location.href = next();
+    };
     const go = (path, body, checked) => {
       if (!live) { location.href = 'Account.dc.html'; return; }
       this.setState({ busy: true, err: '', info: '' });
       (checked ? MacyunRT.captcha() : Promise.resolve('')).then((captcha) => {
-        MacyunRT.api('POST', path, checked ? { ...body, captcha } : body).then((r) => { if (r.ok) location.href = next(); else fail(r); });
+        MacyunRT.api('POST', path, checked ? { ...body, captcha } : body).then((r) => { if (r.ok) signedIn(); else fail(r); });
       });
     };
+    const otpVal = (id) => (s.otp ? val(id) : '');
     // Verification codes: one request a minute, with a countdown on the button.
     const tick = () => {
       clearInterval(this.timer);
@@ -47,6 +61,7 @@ class Component extends DCLogic {
     };
     const common = {
       busy: !!s.busy, err: s.err, hasErr: !!s.err, info: s.info, hasInfo: !!s.info,
+      otpOn: !!s.otp, otpNote: L.otp_note,
       codeWait: s.wait > 0, codeBtn: s.wait > 0 ? fmt(L.code_again, { n: s.wait }) : L.code_get, sendCode
     };
     if (kind === 'login') {
@@ -57,15 +72,17 @@ class Component extends DCLogic {
         signIn: !resetting, resetting,
         title: resetting ? L.reset_title : L.login_title, sub: resetting ? L.reset_sub : L.login_sub,
         pwType: show ? 'text' : 'password', btn: show ? L.hide : L.show, toggle: () => this.setState({ show: !show }),
-        toReset: () => this.setState({ mode: 'reset', err: '', info: '' }),
-        toLogin: () => this.setState({ mode: 'login', err: '', info: '' }),
+        toReset: () => this.setState({ mode: 'reset', err: '', info: '', otp: false }),
+        toLogin: () => this.setState({ mode: 'login', err: '', info: '', otp: false }),
         submitText: s.busy ? L.signing_in : L.sign_in,
         resetText: s.busy ? L.submitting : L.reset_go,
         submit: (e) => {
           if (e && e.preventDefault) e.preventDefault();
           const email = val('login-email'), password = (document.getElementById('login-pw') || {}).value || '';
           if (!email || !password) { this.setState({ err: L.err_fill }); return; }
-          go('/api/auth/login', { email, password, remember: checked('login-keep') }, true);
+          const otp = otpVal('login-otp');
+          if (s.otp && !otp) { this.setState({ err: L.err_otp_required }); return; }
+          go('/api/auth/login', { email, password, remember: checked('login-keep'), otp }, true);
         },
         submitReset: (e) => {
           if (e && e.preventDefault) e.preventDefault();
@@ -73,7 +90,9 @@ class Component extends DCLogic {
           if (!okMail(email)) { this.setState({ err: L.err_bad_email }); return; }
           if (!/^\d{6}$/.test(code)) { this.setState({ err: L.err_code_format }); return; }
           if (!okPw(password)) { this.setState({ err: L.err_weak_password }); return; }
-          go('/api/auth/reset', { email, code, password });
+          const otp = otpVal('reset-otp');
+          if (s.otp && !otp) { this.setState({ err: L.err_otp_required }); return; }
+          go('/api/auth/reset', { email, code, password, otp });
         }
       };
     }

@@ -2,7 +2,7 @@
 <html lang="de" dir="ltr" data-lang="de" data-langs="zh-cn zh-tw en ja ko es fr de pt ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tOybuzWpJ4vbZ5A1T34PVpnqF0wtKjHL/QATQCaW58Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Erstattungsregeln – macyun</title>
 <meta name="theme-color" content="#ffffff">
@@ -45,7 +45,8 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="ru_RU">
-<link rel="stylesheet" href="/assets/site.css?v=e88e84954b">
+<script>try{if(localStorage.getItem('mb_in')==='1')document.documentElement.classList.add('mb-in')}catch(e){}</script>
+<link rel="stylesheet" href="/assets/site.css?v=42ed09bc7c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "macyun", "item": "https://macyun.top/de/"}, {"@type": "ListItem", "position": 2, "name": "Erstattungsregeln", "item": "https://macyun.top/de/legal/refund/"}]}</script>
 </head>
 <body>
@@ -64,8 +65,21 @@
 <a href="/de/support/">Support</a>
 </div>
 <div class="gn-acct">
-<a href="/de/account/">Meine Geräte</a>
-<a href="/de/login/">Anmelden</a>
+<a class="gn-dev" href="/de/account/">Meine Geräte</a>
+<a class="gn-login" href="/de/login/">Anmelden</a>
+<div class="gn-me">
+<button type="button" class="gn-me-btn" aria-expanded="false" aria-controls="gn-me-menu" aria-label="Kontomenü"><span class="gn-av" aria-hidden="true"></span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="gn-me-menu" id="gn-me-menu">
+<p class="gn-me-mail"></p>
+<a href="/de/account/?tab=overview">Kontoübersicht</a>
+<a href="/de/account/?tab=devices">Meine Geräte</a>
+<a href="/de/account/?tab=orders">Bestellverlauf</a>
+<a href="/de/account/?tab=balance">Saldo</a>
+<a href="/de/account/?tab=tickets">Tickets</a>
+<a href="/de/account/?tab=settings">Kontoeinstellungen</a>
+<button type="button" class="gn-out">Abmelden</button>
+</div>
+</div>
 <a class="gn-lang" href="/choose-language/#legal/refund/"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg>Deutsch <span class="vh">Sprache wählen</span></a>
 </div>
 </div>
@@ -144,6 +158,6 @@
 
 </div>
 </div>
-<script src="/assets/site.js?v=8c767e20d9"></script>
+<script src="/assets/site.js?v=eaf195aca3"></script>
 </body>
 </html>

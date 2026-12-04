@@ -312,6 +312,7 @@ def head(lang, name, cur, body):
         h += ['<meta property="og:locale:alternate" content="%s">' % i18n.OG[c] for c in LANGS if c != lang and exists(c, name)]
     else:
         h.append('<meta name="robots" content="noindex, follow">')
+    h.append('<script>%s</script>' % HEADJS)
     h.append('<link rel="stylesheet" href="%s">' % asset('site.css', cur))
     for block in (structured(lang, name, cur, desc, body) if index else []):
         h.append('<script type="application/ld+json">%s</script>' % json.dumps(block, ensure_ascii=False).replace('</', '<\\/'))
@@ -322,6 +323,9 @@ def icon_links(cur):
     return '<link rel="icon" href="%s" sizes="32x32">\n<link rel="icon" href="%s" type="image/svg+xml">\n<link rel="apple-touch-icon" href="%s">' % (
         asset('favicon.ico', cur), asset('icon.svg', cur), asset('apple-touch-icon.png', cur))
 
+
+# Runs before the stylesheet paints the header: a visitor who is signed in sees the account menu, not "Sign in".
+HEADJS = "try{if(localStorage.getItem('mb_in')==='1')document.documentElement.classList.add('mb-in')}catch(e){}"
 
 TURNSTILE = 'https://challenges.cloudflare.com'
 CAPTCHA_PAGES = ('Login', 'Register', 'HostingApply')      # forms with the Cloudflare Turnstile bot check (when it is on)
@@ -361,7 +365,7 @@ def document(lang, name, cur, body, tpl, script, props, dynamic):
     tail = ['<script src="%s"></script>' % asset('site.js', cur)]
     if name in PRICE_PAGES and not REL:
         tail.insert(0, baked_prices(lang))
-    inline = []
+    inline = [HEADJS]
     if dynamic:
         tail.append('<script type="application/json" id="tpl">%s</script>' % json.dumps(tpl, ensure_ascii=False).replace('<', '\\u003c'))
         code = '(function () {\nvar DCLogic = MacyunRT.DCLogic;\n%s\nMacyunRT.mount(Component, %s, JSON.parse(document.getElementById("tpl").textContent), document.getElementById("app"));\n})();' % (

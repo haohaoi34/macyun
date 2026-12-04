@@ -189,8 +189,10 @@ def fleet_page(request: Request, f: str = 'all', q: str = '', sort: str = 'label
                             .where(MachineJob.status == 'failed', MachineJob.done_at > t - timedelta(hours=24))).scalar_one()
     rented_offline = [r for r in rows if r['online'] is False and r['m'].status == 'rented']
     locked_alerts = [r for r in rows if r['m'].activation_lock]
-    return render(request, 'fleet.html', nav='fleet', rows=shown, counts=counts, f=f, q=q, sort=sort, totals=totals,
-                  months=months, chart=charts.bar_chart(months, _usd_txt), mrr=mrr, cost=cost, cost_usd=cost_usd_all, cost_rent=cost_rent,
+    from .. import console
+    rack = {'rows': console.machines(db)}
+    return render(request, 'fleet.html', nav='fleet', rack=rack, rows=shown, counts=counts, f=f, q=q, sort=sort, totals=totals,
+                  months=[{k: x[k] for k in ('label', 'year', 'month', 'total', 'rent', 'ai', 'orders')} for x in months], mrr=mrr, cost=cost, cost_usd=cost_usd_all, cost_rent=cost_rent,
                   spec_rows=spec_rows, failed_24h=failed_24h, rented_offline=rented_offline, locked_alerts=locked_alerts,
                   off=off, version=version, batch=BATCH, has_key=bool(fleet.enroll_key(db)))
 
@@ -233,31 +235,6 @@ async def fleet_batch(request: Request, db: DB = Depends(get_db), me: User = Dep
 def machine_context(db: DB, m: Machine, rng: str = '24h'):
     """Monitoring, jobs and revenue for the machine page (views.machine_form)."""
     t = now()
-    hours = {'6h': 6, '24h': 24, '7d': 168}.get(rng, 24)
-    start = t - timedelta(hours=hours)
-    rows = db.execute(select(MachineMetric).where(MachineMetric.machine_id == m.id, MachineMetric.at >= start)
-                      .order_by(MachineMetric.at)).scalars().all()
-    if hours > 24:                       # 10-minute averages keep the chart light
-        buckets = {}
-        for r in rows:
-            key = int(r.at.timestamp()) // 600
-            buckets.setdefault(key, []).append(r)
-        pts = []
-        for key in sorted(buckets):
-            b = buckets[key]
-            avg = lambda attr: (sum(getattr(x, attr) for x in b if getattr(x, attr) is not None) /
-                                max(1, sum(1 for x in b if getattr(x, attr) is not None))) if any(getattr(x, attr) is not None for x in b) else None
-            pts.append((b[len(b) // 2].at, avg('cpu'), avg('mem'), avg('gpu'), avg('disk'), avg('rx'), avg('tx')))
-        gap = 1500
-    else:
-        pts = [(r.at, r.cpu, r.mem, r.gpu, r.disk, r.rx, r.tx) for r in rows]
-        gap = 240
-    col = lambda i: [(p[0], p[i]) for p in pts]
-    usage = charts.line_chart([('CPU', '#0071e3', col(1)), ('内存', '#b25000', col(2)), ('GPU', '#1f8a3b', col(3))],
-                              start, t, ymax=100, gap_seconds=gap, label='CPU、内存、GPU 使用率', width=900)
-    net = charts.line_chart([('下行', '#0071e3', col(5)), ('上行', '#b25000', col(6))], start, t, fmt=charts.rate,
-                            gap_seconds=gap, label='网络速度', width=900)
-    disk = charts.line_chart([('磁盘', '#6e6e73', col(4))], start, t, ymax=100, gap_seconds=gap, label='磁盘使用率', height=110, width=900)
     jobs = db.execute(select(MachineJob).where(MachineJob.machine_id == m.id).order_by(MachineJob.id.desc()).limit(30)).scalars().all()
     machine_col = func.coalesce(Order.machine_id, Device.machine_id)
     orders = db.execute(select(Order).outerjoin(Device, Order.device_id == Device.id)
@@ -268,12 +245,12 @@ def machine_context(db: DB, m: Machine, rng: str = '24h'):
     since = m.purchased_at or m.created_at
     months = months_between(since, t)
     _, version, _ = fleet.agent_script()
-    return {'range': rng if rng in ('6h', '24h', '7d') else '24h', 'usage_chart': usage, 'net_chart': net, 'disk_chart': disk,
+    return {'range': rng if rng in ('1h', '24h', '7d', '30d', '90d') else '24h',
             'jobs': jobs, 'm_orders': orders, 'rev': {'total': ra.get('total', 0), 'rent': ra.get('rent', 0), 'orders': ra.get('orders', 0),
                                                        'month': rm.get('total', 0), 'months': months,
                                                        'per_month': ra.get('rent', 0) / months if months >= 1 else None,
                                                        'payback': ra.get('rent', 0) * 100.0 / cost_usd(m.cost_cny, store.rate(db)) if m.cost_cny else None},
-            'online': fleet.online(m, fleet.offline_minutes(db)), 'version': version, 'samples': len(rows),
+            'online': fleet.online(m, fleet.offline_minutes(db)), 'version': version,
             'install_cmd': fleet.install_command(db)}
 
 
