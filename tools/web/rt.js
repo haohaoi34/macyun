@@ -27,6 +27,8 @@
   function fill(s, scope, H) {
     s = s.replace(/\son([A-Za-z]+)="\{\{\s*([\w.]+)\s*\}\}"/g, function (m, ev, p) { H.push(get(scope, p)); return ' data-on-' + ev.toLowerCase() + '="' + (H.length - 1) + '"'; });
     s = s.replace(/\s(disabled|checked|hidden)="\{\{\s*([\w.]+)\s*\}\}"/g, function (m, a, p) { return get(scope, p) ? ' ' + a : ''; });
+    // {{{name}}}: HTML the back end has already made safe (a product description), written as it is
+    s = s.replace(/\{\{\{\s*([\w.]+)\s*\}\}\}/g, function (m, p) { var v = get(scope, p); return v == null ? '' : String(v); });
     return s.replace(/\{\{\s*([\w.]+)\s*\}\}/g, function (m, p) { return esc(get(scope, p)); });
   }
   function out(node, scope, H) {
@@ -98,6 +100,27 @@
     c.__paint();
     if (typeof c.didMount === 'function') c.didMount();   // live pages load their data here (never at build time)
     return c;
+  }
+
+  // Data the back end wrote into a page it served (<script type="application/json" id="page-data">): the shop pages
+  // carry their products, so they show them at once instead of asking for them again.
+  var seed;
+  function pageData() {
+    if (seed === undefined) {
+      seed = null;
+      try { var n = typeof document !== 'undefined' && document.getElementById('page-data'); if (n) seed = JSON.parse(n.textContent); } catch (e) { seed = null; }
+    }
+    return seed;
+  }
+
+  // A product tile of the shop (shop page, product page, home page). The back end builds the same values when it
+  // serves the shop pages (backend/app/shop_pages.py tile()); keep the two in step.
+  function shopTile(L, p, href, money, fmt) {
+    var look = { in: ['#dff3e4', '#0d5c26', L.st_in], pre: ['#ffe9c7', '#7a3d00', L.st_pre], out: ['#e8e8ed', '#6e6e73', L.st_out] };
+    var k = look[p.state] || look.out;
+    return { href: href, brand: p.brand, name: p.name, region: p.region || '', badge: (p.badge && L['badge_' + p.badge]) || '',
+             from: p.from == null ? '' : fmt(L.from, { p: money(p.from / 100) }), state: k[2], bg: k[0], ink: k[1],
+             cta: p.state === 'out' ? L.cta_view : L.cta_buy };
   }
 
   // JSON calls to the site's own back end. Resolves to { ok, status, data } and never rejects.
@@ -376,6 +399,6 @@
 
   var api = { render: render, DCLogic: DCLogic, mount: mount, api: call, checkout: checkout, languageState: languageState,
               prices: prices, hostPrice: hostPrice, captcha: captcha, captchaWarm: captchaWarm,
-              guestSave: guestSave, guestToken: guestToken };
+              guestSave: guestSave, guestToken: guestToken, pageData: pageData, shopTile: shopTile };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MacyunRT = api;
 })(typeof window !== 'undefined' ? window : this);

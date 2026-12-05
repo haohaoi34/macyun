@@ -103,6 +103,7 @@
       activeSlides = available;
       activeKey = group + ':' + (available[0].dataset.galleryFor || '');
       gallery.dataset.galleryActive = group;
+      gallery.toggleAttribute('data-gallery-single', available.length < 2);   // one picture: nothing to step through
 
       const buttons = available.map((slide, index) => {
         const button = document.createElement('button');

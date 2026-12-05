@@ -487,16 +487,12 @@ def order_timeline(db: DB, o: Order, *, financial: bool, audit: bool):
 
 
 def device_timeline(db: DB, d: Device, *, financial: bool, audit: bool):
-    from .models import Compensation
     ev = []
     for o in db.execute(select(Order).where(Order.device_id == d.id, Order.status.in_(revenue.PAID + ('refunded',))).order_by(Order.paid_at)).scalars():
         detail = '%s · %d 个月' % (o.no, o.months)
         if financial:
             detail += ' · $%s' % '{:,.2f}'.format(o.total / 100)
         ev.append(_ev(o.paid_at, 'pay', '新租' if o.kind == 'new' else '续费', detail, '/admin/orders/' + o.no))
-    for c in db.execute(select(Compensation).where(Compensation.device_id == d.id)).scalars():
-        ev.append(_ev(c.created_at, 'warn' if not c.revoked_at else 'muted', '补偿 %d 小时%s' % (c.hours, '（已撤销）' if c.revoked_at else ''),
-                      '离线 %d 分钟' % c.minutes if c.kind == 'outage' else (c.note or '手动')))
     if d.machine_id and d.starts_at:
         for j in db.execute(select(MachineJob).where(MachineJob.machine_id == d.machine_id, MachineJob.created_at >= d.starts_at)
                             .order_by(MachineJob.id.desc()).limit(30)).scalars():

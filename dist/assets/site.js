@@ -27,6 +27,8 @@
   function fill(s, scope, H) {
     s = s.replace(/\son([A-Za-z]+)="\{\{\s*([\w.]+)\s*\}\}"/g, function (m, ev, p) { H.push(get(scope, p)); return ' data-on-' + ev.toLowerCase() + '="' + (H.length - 1) + '"'; });
     s = s.replace(/\s(disabled|checked|hidden)="\{\{\s*([\w.]+)\s*\}\}"/g, function (m, a, p) { return get(scope, p) ? ' ' + a : ''; });
+    // {{{name}}}: HTML the back end has already made safe (a product description), written as it is
+    s = s.replace(/\{\{\{\s*([\w.]+)\s*\}\}\}/g, function (m, p) { var v = get(scope, p); return v == null ? '' : String(v); });
     return s.replace(/\{\{\s*([\w.]+)\s*\}\}/g, function (m, p) { return esc(get(scope, p)); });
   }
   function out(node, scope, H) {
@@ -98,6 +100,27 @@
     c.__paint();
     if (typeof c.didMount === 'function') c.didMount();   // live pages load their data here (never at build time)
     return c;
+  }
+
+  // Data the back end wrote into a page it served (<script type="application/json" id="page-data">): the shop pages
+  // carry their products, so they show them at once instead of asking for them again.
+  var seed;
+  function pageData() {
+    if (seed === undefined) {
+      seed = null;
+      try { var n = typeof document !== 'undefined' && document.getElementById('page-data'); if (n) seed = JSON.parse(n.textContent); } catch (e) { seed = null; }
+    }
+    return seed;
+  }
+
+  // A product tile of the shop (shop page, product page, home page). The back end builds the same values when it
+  // serves the shop pages (backend/app/shop_pages.py tile()); keep the two in step.
+  function shopTile(L, p, href, money, fmt) {
+    var look = { in: ['#dff3e4', '#0d5c26', L.st_in], pre: ['#ffe9c7', '#7a3d00', L.st_pre], out: ['#e8e8ed', '#6e6e73', L.st_out] };
+    var k = look[p.state] || look.out;
+    return { href: href, brand: p.brand, name: p.name, region: p.region || '', badge: (p.badge && L['badge_' + p.badge]) || '',
+             from: p.from == null ? '' : fmt(L.from, { p: money(p.from / 100) }), state: k[2], bg: k[0], ink: k[1],
+             cta: p.state === 'out' ? L.cta_view : L.cta_buy };
   }
 
   // JSON calls to the site's own back end. Resolves to { ok, status, data } and never rejects.
@@ -376,7 +399,7 @@
 
   var api = { render: render, DCLogic: DCLogic, mount: mount, api: call, checkout: checkout, languageState: languageState,
               prices: prices, hostPrice: hostPrice, captcha: captcha, captchaWarm: captchaWarm,
-              guestSave: guestSave, guestToken: guestToken };
+              guestSave: guestSave, guestToken: guestToken, pageData: pageData, shopTile: shopTile };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MacyunRT = api;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -386,7 +409,7 @@
   var html = document.documentElement, cur = html.getAttribute('data-lang');
   var have = (html.getAttribute('data-langs') || '').split(' ');
   if (!cur) return;
-  var T = {"zh-cn": {"lang": "zh-Hans", "msg": "这个页面有简体中文版。", "yes": "切换到简体中文", "no": "不用了", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "zh-tw": {"lang": "zh-Hant", "msg": "這個頁面有繁體中文版。", "yes": "切換到繁體中文", "no": "不用了", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "en": {"lang": "en", "msg": "This page is available in English.", "yes": "Switch to English", "no": "No thanks", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "ja": {"lang": "ja", "msg": "このページは日本語でもご覧いただけます。", "yes": "日本語に切り替える", "no": "このまま表示", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "ko": {"lang": "ko", "msg": "이 페이지는 한국어로도 볼 수 있습니다.", "yes": "한국어로 보기", "no": "괜찮습니다", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "es": {"lang": "es", "msg": "Esta página está disponible en español.", "yes": "Cambiar a español", "no": "No, gracias", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "fr": {"lang": "fr", "msg": "Cette page existe en français.", "yes": "Passer au français", "no": "Non merci", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "de": {"lang": "de", "msg": "Diese Seite gibt es auch auf Deutsch.", "yes": "Zu Deutsch wechseln", "no": "Nein danke", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "pt": {"lang": "pt", "msg": "Esta página está disponível em português.", "yes": "Mudar para português", "no": "Não, obrigado", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "ru": {"lang": "ru", "msg": "Эта страница доступна на русском языке.", "yes": "Перейти на русский", "no": "Нет, спасибо", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}};
+  var T = {"zh-cn": {"lang": "zh-Hans", "msg": "这个页面有简体中文版。", "yes": "切换到简体中文", "no": "不用了", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "zh-tw": {"lang": "zh-Hant", "msg": "這個頁面有繁體中文版。", "yes": "切換到繁體中文", "no": "不用了", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "en": {"lang": "en", "msg": "This page is available in English.", "yes": "Switch to English", "no": "No thanks", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "ja": {"lang": "ja", "msg": "このページは日本語でもご覧いただけます。", "yes": "日本語に切り替える", "no": "このまま表示", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "ko": {"lang": "ko", "msg": "이 페이지는 한국어로도 볼 수 있습니다.", "yes": "한국어로 보기", "no": "괜찮습니다", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "es": {"lang": "es", "msg": "Esta página está disponible en español.", "yes": "Cambiar a español", "no": "No, gracias", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "fr": {"lang": "fr", "msg": "Cette page existe en français.", "yes": "Passer au français", "no": "Non merci", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "de": {"lang": "de", "msg": "Diese Seite gibt es auch auf Deutsch.", "yes": "Zu Deutsch wechseln", "no": "Nein danke", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "pt": {"lang": "pt", "msg": "Esta página está disponível em português.", "yes": "Mudar para português", "no": "Não, obrigado", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}, "ru": {"lang": "ru", "msg": "Эта страница доступна на русском языке.", "yes": "Перейти на русский", "no": "Нет, спасибо", "routes": ["", "mac-mini/", "mac-studio/", "hosting/", "support/", "developers/", "partners/", "cards/", "configure/mac-mini/", "configure/mac-studio/", "hosting/apply/", "orders/", "cards/buy/", "cards/order/", "order-status/", "account/", "login/", "register/", "legal/terms/", "legal/privacy/", "legal/refund/"]}};
   var route = html.getAttribute('data-route');
   document.addEventListener('click', function (event) {
     var link = event.target.closest('a[href*="/choose-language/"]');
@@ -614,4 +637,22 @@
   });
   window.addEventListener('pageshow', function () { html.classList.remove('gn-me-open'); paint(); });
   document.addEventListener('mb:paint', paint);
+})();
+
+/* The support button floats at the bottom right. Where the configurator's bottom bar slides in (html.bb-on), the
+   button moves up by the bar's height, measured here because the bar's height changes with the screen width. */
+(function () {
+  var queued = false;
+  function measure() {
+    queued = false;
+    var bar = document.querySelector('.bb');
+    if (bar) document.documentElement.style.setProperty('--cs-bb', bar.offsetHeight + 'px');
+  }
+  function queue() {
+    if (!queued) { queued = true; window.requestAnimationFrame(measure); }
+  }
+  window.addEventListener('resize', queue);
+  window.addEventListener('load', queue);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', queue);
+  else queue();
 })();

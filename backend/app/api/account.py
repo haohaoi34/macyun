@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DB, object_session
 
-from .. import fleet, ratelimit, receipts, sla, webhooks
+from .. import fleet, ratelimit, receipts, webhooks
 from ..db import get_db
 from ..models import AuditLog, Device, Invoice, MachineJob, User, Webhook, now
 from ..security import check_password, require_user
@@ -27,16 +27,13 @@ def last_customer_job(db: DB, d: Device):
 
 
 def self_service(d: Device):
-    """What the account page shows for restart / reset, and the compensations of this rental."""
+    """What the account page shows for restart / reset."""
     db = object_session(d)
     m = d.machine if d.status == 'active' else None
     out = {'reboot': fleet.customer_can(m, 'reboot') if m else 'inactive',
            'reset': fleet.customer_can(m, 'reset') if m else 'inactive',
            'online': bool(m and m.agent_token and fleet.online(m, fleet.offline_minutes(db))),
            'job': last_customer_job(db, d) if m else None}
-    out['compensations'] = [{'hours': c.hours, 'minutes': c.minutes, 'kind': c.kind, 'at': c.created_at.isoformat(),
-                             'from': c.outage_from.isoformat() if c.outage_from else None,
-                             'to': c.outage_to.isoformat() if c.outage_to else None} for c in sla.recent(db, d)]
     return out
 
 
@@ -55,7 +52,7 @@ def start_job(db: DB, d: Device, kind, actor_id):
     if busy:
         raise HTTPException(409, 'job_running')
     j = fleet.enqueue(db, m, kind, 'customer', actor_id)
-    sla.maintenance_window(m, kind)
+    fleet.maintenance_window(m, kind)
     db.add(AuditLog(actor_id=actor_id, action='customer_' + kind, target='device:%d' % d.id, detail='machine #%d' % m.id))
     return j
 

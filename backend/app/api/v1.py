@@ -24,10 +24,10 @@ from sqlalchemy.orm import Session as DB
 
 import ipaddress
 
-from .. import billing, guest, mailer, pricing, ratelimit
+from .. import billing, cards, guest, mailer, pricing, ratelimit
 from ..config import settings
 from ..db import get_db
-from ..models import ApiKey, BalanceTxn, Device, Order, User, now, spec_key
+from ..models import ApiKey, BalanceTxn, CardOrder, CardSku, Device, Order, User, now, spec_key
 from ..security import client_ip, unseal
 from .shop import SpecIn, create_order, priced, stock_counts
 from .wallet import hash_key
@@ -70,7 +70,7 @@ MESSAGES = {
     'no_agent': 'This Mac is managed by hand: restart and reset are not available. Open a support ticket instead.',
     'agent_old': 'The management agent on this Mac is being updated. Try again in a few minutes.',
     'locked': 'Remote access to this Mac is closed (the rental expired). Renew it first.',
-    'machine_offline': 'The Mac is not reachable right now, so it cannot take the command. We are notified automatically; downtime is compensated.',
+    'machine_offline': 'The Mac is not reachable right now, so it cannot take the command. We are notified automatically and are on it.',
     'job_running': 'A restart, reset or set-up is already in progress on this Mac. Wait until it finishes.',
     'confirm_required': 'Resetting deletes every file on the Mac. Send {"confirm": "erase"} to go ahead.',
     'webhook_https_only': 'Webhook URLs must start with https://.',
@@ -82,6 +82,11 @@ MESSAGES = {
     'webhook_disabled': 'Enable the endpoint before replaying a failed delivery.',
     'webhook_delivery_not_failed': 'Only failed deliveries can be replayed.',
     'webhook_replay_limit': 'This delivery has already reached its replay limit.',
+    'not_for_sale': 'This shop option is not on sale. Get valid sku ids from GET /api/v1/shop/products.',
+    'bad_quantity': 'qty must be between 1 and the option\'s max_qty (see GET /api/v1/shop/products).',
+    'over_limit': 'This purchase would go over the product\'s daily limit for your account. Try a smaller qty, or tomorrow.',
+    'not_delivered': 'This shop order has not been delivered yet, so there is nothing to show. Wait for shop_order.delivered.',
+    'bad_pay_method': 'This product cannot be paid from the account balance, so it cannot be bought through the API.',
 }
 IDEM = re.compile(r'^[A-Za-z0-9_.:\-]{1,64}$')
 REF = re.compile(r'^[A-Za-z0-9_.:/#\-]{1,64}$')
@@ -179,6 +184,7 @@ def scoped_key(scope):
 order_key = scoped_key('order')
 device_key = scoped_key('device')
 hook_key = scoped_key('hooks')
+secret_key = scoped_key('secret')
 
 
 def can_read_secrets(key):
@@ -295,7 +301,7 @@ def to_spec(b: SpecV1):
         if extra:
             raise ApiError(400, 'bad_request', fields=[{'field': 'ai[%d].%s' % (i, k), 'problem': 'unknown field: check the spelling '
                                                         '(allowed: provider, tier, ban_protection)'} for k in extra])
-        if (not isinstance(a, dict) or a.get('provider') not in ('gpt', 'claude', 'gemini') or a.get('provider') in ai
+        if (not isinstance(a, dict) or a.get('provider') not in pricing.catalog()['ai'] or a.get('provider') in ai
                 or isinstance(a.get('tier'), bool) or not isinstance(a.get('tier'), int) or not isinstance(a.get('ban_protection', False), bool)):
             raise HTTPException(400, 'bad_ai')
         ai[a['provider']] = {'tier': a['tier'], 'guard': a.get('ban_protection', False)}
@@ -675,6 +681,164 @@ def transactions(limit: int = Query(20), starting_after: int = 0, k: ApiKey = De
     return {'data': [txn_json(t) for t in rows[:n]], 'has_more': len(rows) > n}
 
 
+# ---------- the shop: Claude activation and ready-made accounts ----------
+# The same products and rules as the website's shop (app/cards.py): paid from the balance only (never the credit
+# line), the product's daily limit, pre-orders only where the option allows them and only with allow_preorder.
+# What a delivered order contains (codes, account details) is read with a trade key from POST /shop/orders/{no}/reveal,
+# which counts as delivery, exactly like "Show codes" on the website.
+
+SHOP_LANG = 'en'
+
+
+def shop_sku_json(s: CardSku, c):
+    n = cards.free(c)
+    return {'id': s.id, 'label': cards.sku_label(s, SHOP_LANG), 'price': s.price, 'max_qty': max(1, s.max_qty),
+            'state': cards.state(s, n), 'in_stock': n, 'preorder_hours': s.ship_hours if s.preorder else None}
+
+
+def shop_product_json(p, c):
+    from . import cards as shop_api
+    j = shop_api.product_json(None, p, SHOP_LANG, c)
+    return {'slug': p.slug, 'category': {'membership': 'activation', 'gift_card': 'account'}.get(p.category, 'other'),
+            'brand': p.brand, 'name': j['name'], 'region': j['region'] or None,
+            'skus': [shop_sku_json(s, c.get(s.id)) for s in p.skus if s.active]}
+
+
+def shop_order_json(o: CardOrder):
+    p = o.sku.product if o.sku else None
+    return {'no': o.no, 'reference': o.reference, 'status': o.status, 'product': {'slug': p.slug if p else None, 'name': cards.order_name(o, SHOP_LANG)},
+            'sku': {'id': o.sku_id, 'label': cards.order_label(o, SHOP_LANG)}, 'qty': o.qty, 'price': o.price, 'total': o.total, 'currency': 'USD',
+            'pay_method': o.pay_method, 'created_at': iso(o.created_at), 'paid_at': iso(o.paid_at), 'delivered_at': iso(o.delivered_at),
+            'preorder_deadline': iso(o.deadline_at) if o.status == 'preorder' else None, 'revealed': o.revealed_at is not None}
+
+
+def shop_error(e):
+    return HTTPException(e.status, e.code)
+
+
+@router.get('/shop/products')
+def shop_products(k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    from .cards import for_sale
+    ps = for_sale(db)
+    c = cards.counts(db, [s.id for p in ps for s in p.skus])
+    return {'currency': 'USD', 'products': [shop_product_json(p, c) for p in ps]}
+
+
+class ShopOrderV1(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    sku_id: int = Field(description='An option id from GET /shop/products')
+    qty: int = Field(1, description='How many, 1 to the option\'s max_qty')
+    allow_preorder: bool = False
+    reference: str | None = None
+    dry_run: bool = False
+    max_total: int | None = Field(None, ge=0, strict=True, description='Maximum approved charge in integer USD cents')
+
+
+def shop_replay(db: DB, k: ApiKey, key, fingerprint, response):
+    old = db.execute(select(CardOrder).where(CardOrder.user_id == k.user_id, CardOrder.idempotency_key == key)).scalar_one_or_none() if key else None
+    if old is None:
+        return None
+    if old.idempotency_hash != fingerprint:
+        raise HTTPException(409, 'idempotency_conflict')
+    response.status_code = 200
+    return {'shop_order': shop_order_json(old), 'account': account_json(db, old.user)}
+
+
+@router.post('/shop/orders')
+def shop_place(body: ShopOrderV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(order_key),
+               db: DB = Depends(get_db)):
+    ref = clean_reference(body.reference)
+    s = db.get(CardSku, body.sku_id)
+    if s is None or not (s.active and s.product.active):
+        raise HTTPException(404, 'not_for_sale')
+    if not 1 <= body.qty <= max(1, s.max_qty):
+        raise HTTPException(400, 'bad_quantity')
+    total = s.price * body.qty
+    if body.dry_run:
+        idem_key(idempotency_key, required=False)
+        u = k.user
+        if billing.overdue(db, u):
+            raise HTTPException(402, 'account_overdue')
+        free = cards.free_of(db, s)
+        if free < body.qty and not (s.preorder and body.allow_preorder):
+            raise HTTPException(409, 'out_of_stock')
+        if u.balance < total:
+            raise HTTPException(402, 'insufficient_funds')
+        return {'dry_run': True, 'sku': {'id': s.id, 'label': cards.sku_label(s, SHOP_LANG)}, 'qty': body.qty, 'price': s.price, 'total': total,
+                'currency': 'USD', 'in_stock': free, 'would_be': 'delivered' if free >= body.qty else 'preorder',
+                'balance_after': u.balance - total, 'account': account_json(db, u)}
+    key = idem_key(idempotency_key)
+    billing.lock(db, k.user_id)
+    h = request_hash(kind='shop', sku=s.id, qty=body.qty, allow_preorder=body.allow_preorder, reference=ref, max_total=body.max_total)
+    cached = shop_replay(db, k, key, h, response)
+    if cached is not None:
+        return cached
+    require_max_total(body.max_total)
+    if body.max_total is not None and total > body.max_total:
+        raise HTTPException(409, 'price_changed')
+    if cards.free_of(db, s) < body.qty and not (s.preorder and body.allow_preorder):
+        raise HTTPException(409, 'out_of_stock')
+    try:
+        o, _ = cards.place(db, k.user, s, body.qty, 'balance', k.user.lang)
+    except cards.CardError as e:
+        db.rollback()
+        raise shop_error(e)
+    o.api_key_id, o.idempotency_key, o.idempotency_hash, o.reference = k.id, key, h, ref
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        cached = shop_replay(db, k, key, h, response)
+        if cached is None:
+            raise
+        return cached
+    mailer.kick()
+    response.status_code = 201
+    return {'shop_order': shop_order_json(o), 'account': account_json(db, o.user)}
+
+
+@router.get('/shop/orders')
+def shop_orders(limit: int = Query(20), starting_after: str = '', reference: str = '', status: str = '', k: ApiKey = Depends(api_key),
+                db: DB = Depends(get_db)):
+    q = select(CardOrder).where(CardOrder.user_id == k.user_id, guest.shown(CardOrder))
+    if reference:
+        q = q.where(CardOrder.reference == clean_reference(reference))
+    if status:
+        q = q.where(CardOrder.status == status)
+    if starting_after:
+        ref = db.execute(select(CardOrder.id).where(CardOrder.user_id == k.user_id, CardOrder.no == starting_after)).scalar_one_or_none()
+        if ref is None:
+            raise HTTPException(400, 'bad_request')
+        q = q.where(CardOrder.id < ref)
+    n = page(q, limit)
+    rows = db.execute(q.order_by(CardOrder.id.desc()).limit(n + 1)).scalars().all()
+    return {'data': [shop_order_json(o) for o in rows[:n]], 'has_more': len(rows) > n}
+
+
+def my_shop_order(db: DB, k: ApiKey, no, lock=False):
+    q = select(CardOrder).where(CardOrder.user_id == k.user_id, CardOrder.no == no[:32], guest.shown(CardOrder))
+    o = db.execute(q.with_for_update() if lock else q).scalar_one_or_none()
+    if not o:
+        raise HTTPException(404, 'not_found')
+    return o
+
+
+@router.get('/shop/orders/{no}')
+def shop_order(no: str, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
+    return {'shop_order': shop_order_json(my_shop_order(db, k, no))}
+
+
+@router.post('/shop/orders/{no}/reveal')
+def shop_reveal(no: str, request: Request, k: ApiKey = Depends(secret_key), db: DB = Depends(get_db)):
+    o = my_shop_order(db, k, no, lock=True)
+    try:
+        items = cards.reveal(db, o, client_ip(request))
+    except cards.CardError as e:
+        raise shop_error(e)
+    db.commit()
+    return {'no': o.no, 'items': items}
+
+
 # ---------- documentation: the AI guide and the OpenAPI spec (no key needed) ----------
 
 _docs = {}
@@ -697,7 +861,8 @@ def openapi_spec():
     from fastapi.openapi.utils import get_openapi
     from . import v1_schema as S
     spec = get_openapi(title='macyun API', version='1.0.0', routes=[r for r in router.routes if getattr(r, 'include_in_schema', True)],
-                       description='Order, renew and manage rented Mac mini and Mac Studio machines. The complete guide, written '
+                       description='Order, renew and manage rented Mac mini and Mac Studio machines, and buy Claude activation and '
+                                   'ready-made accounts from the shop. The complete guide, written '
                                    'for people and AI assistants: ' + settings.site_url + '/api/v1/llms.txt',
                        servers=[{'url': settings.site_url}])
     comps = spec.setdefault('components', {})
@@ -713,7 +878,7 @@ def openapi_spec():
         schemas[name]['properties']['ai']['items'] = {
             'type': 'object',
             'properties': {
-                'provider': {'type': 'string', 'enum': ['gpt', 'claude', 'gemini']},
+                'provider': {'type': 'string', 'enum': list(pricing.catalog()['ai'])},
                 'tier': {'type': 'integer', 'description': 'Use the tier for this provider from the catalog'},
                 'ban_protection': {'type': 'boolean', 'default': False},
             },
@@ -725,11 +890,12 @@ def openapi_spec():
         op = spec['paths'][path][method]
         op['summary'] = summary
         op['responses'] = {str(status): {'description': 'OK', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/' + model.__name__}}}}}
-        if method == 'post' and path in ('/api/v1/orders', '/api/v1/devices/{device_id}/renew'):
+        if method == 'post' and path in ('/api/v1/orders', '/api/v1/devices/{device_id}/renew', '/api/v1/shop/orders'):
+            dry = 'ShopDryRun' if path.startswith('/api/v1/shop/') else 'DryRun'
             op['x-required-unless-dry-run'] = {'header': ['Idempotency-Key'], 'body': ['max_total']}
             op['responses']['200'] = {'description': 'A repeat of an earlier request with the same Idempotency-Key, or a dry_run',
                                       'content': {'application/json': {'schema': {'oneOf': [{'$ref': '#/components/schemas/' + model.__name__},
-                                                                                            {'$ref': '#/components/schemas/DryRun'}]}}}}
+                                                                                            {'$ref': '#/components/schemas/' + dry}]}}}}
             for prm in op.get('parameters', []):
                 if prm['name'].lower() == 'idempotency-key':
                     prm['description'] = 'Required unless dry_run is true. A new UUID per purchase; the same value when retrying it.'
@@ -739,6 +905,8 @@ def openapi_spec():
             op['x-macyun-scope'] = 'hooks'
         elif path.endswith(('/reset', '/reboot')):
             op['x-macyun-scope'] = 'device'
+        elif path.endswith('/reveal'):
+            op['x-macyun-scope'] = 'secret'
         else:
             op['x-macyun-scope'] = 'order'
         for code in ('400', '401', '402', '403', '404', '405', '409', '429', '500'):

@@ -304,6 +304,8 @@ def deliver(db: DB, o: CardOrder, codes):
     o.status = 'delivered'
     o.delivered_at = t
     db.flush()
+    from . import webhooks
+    webhooks.emit(db, o.user_id, 'shop_order.delivered', webhooks.shop_order_data(o))
     mailer.send_card_delivered(o, preorder=was_pre)
     if was_pre:
         notify.card_filled(o)

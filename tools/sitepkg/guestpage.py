@@ -82,7 +82,7 @@ def status():
         .replace('@@M1@@', dd('机型', '{{d.product}}')).replace('@@M2@@', dd('处理器', '{{d.cores}}')).replace('@@M3@@', dd('内存', '{{d.mem}}'))
         .replace('@@M4@@', dd('存储', '{{d.ssd}}')).replace('@@M5@@', dd('租期', '{{d.term}}')).replace('@@M6@@', dd('AI 订阅', '{{d.ai}}'))
         .replace('@@C1@@', dd('商品', '{{d.product}}')).replace('@@C2@@', dd('规格', '{{d.label}}')).replace('@@C3@@', dd('单价 × 数量', '{{d.price}} × {{d.qty}}'))
-        .replace('@@E@@', dd('提货邮箱', '{{d.email}}')).replace('@@P@@', dd('支付方式', '{{d.pay}}'))
+        .replace('@@E@@', dd('下单邮箱', '{{d.email}}')).replace('@@P@@', dd('支付方式', '{{d.pay}}'))
         .replace('@@ROW@@', ROW.replace('#e8e8ed', '#d2d2d7')),
         footer('', [('订单状态', None)]),
     ])

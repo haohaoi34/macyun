@@ -18,7 +18,7 @@ from .views import admin, audit, back, deny, form, render, router
 KIND = {'code': '验证码', 'welcome': '注册欢迎', 'exists': '重复注册提醒', 'unpaid': '待付款提醒', 'cancelled': '订单取消',
         'delivered': '开通通知', 'preorder': '预定通知', 'renewed': '续费通知', 'late': '预定超时', 'ai_ready': 'AI 已开通',
         'swapped': '换机通知', 'ends_changed': '到期时间调整', 'expiring': '到期提醒', 'expired': '已到期', 'wipe_soon': '清除前提醒',
-        'released': '租用结束', 'autorenew': '自动续费', 'compensated': '故障补偿', 'reset': '重置完成', 'topup': '充值到账',
+        'released': '租用结束', 'autorenew': '自动续费', 'reset': '重置完成', 'topup': '充值到账',
         'refund': '退款', 'overdue': '欠费提醒', 'ticket_open': '工单已收到', 'ticket': '工单回复', 'hosting': '托管申请',
         'api_approved': 'API 通过', 'api_rejected': 'API 未通过', 'signin': '登录提醒', 'pwchange': '密码修改', 'totp': '两步验证',
         'key': 'API 密钥', 'card_preorder': '点卡预定', 'card_delivered': '点卡发货', 'card_replaced': '点卡换卡',

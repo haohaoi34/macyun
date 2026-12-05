@@ -201,3 +201,23 @@ pre.out { white-space: pre-wrap; word-break: break-all; background: var(--raise)
 @media (max-width: 1100px) { .sku-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sku-row.head { display: none; } .sku-flags { grid-column: 1 / -1; } }
 /* a card code, shown on purpose */
 .code-box { font: 500 15px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--raise); border-radius: 8px; padding: 6px 10px; user-select: all; word-break: break-all; }
+
+/* shop product form: language tabs, description preview */
+.langtabs { margin: 4px 0 18px; }
+.langtabs button { min-height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; border: 0; border-radius: 6px; background: none; color: var(--sub); font: inherit; font-size: 13px; cursor: pointer; }
+.langtabs button:hover { color: var(--ink); background: var(--hover); }
+.langtabs button.on { background: var(--raise); color: var(--ink); font-weight: 600; box-shadow: 0 1px 0 var(--line); }
+.langtabs .dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--quiet) inset; }
+.langtabs .dot.full { background: var(--good-ink); box-shadow: none; }
+.langtabs .req { font-size: 11px; font-weight: 400; color: var(--faint); }
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.label-row label { margin: 0; }
+textarea.mono-soft { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6; }
+.hint code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; background: var(--raise); padding: 1px 4px; border-radius: 4px; }
+.preview { margin-top: 10px; padding: 16px 18px; border: 1px dashed var(--line); border-radius: 10px; background: var(--raise); }
+.prose { font-size: 14px; line-height: 1.6; color: var(--ink); }
+.prose h3 { font-size: 17px; margin: 16px 0 6px; } .prose h3:first-child, .prose h4:first-child, .prose p:first-child { margin-top: 0; }
+.prose h4 { font-size: 15px; margin: 12px 0 4px; }
+.prose p { margin: 8px 0; } .prose ul, .prose ol { margin: 8px 0; padding-left: 22px; } .prose li { margin: 3px 0; }
+.count.warn { font-weight: 600; }
+.savebar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 12px 0 14px; background: linear-gradient(to top, var(--bg) 70%, transparent); }

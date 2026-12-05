@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     page.get_by_text('预定 · 72 小时内开通').first.wait_for()   # the default M6 is not in stock
     page.get_by_role('button', name=re.compile('^M4')).first.click()
     page.get_by_text('现货 · 付款后自动开通').first.wait_for()
-    page.get_by_role('button', name=re.compile('^Pro · ')).first.click()        # ChatGPT Pro, US$100 tier
+    page.get_by_role('button', name=re.compile('^Max')).first.click()            # Claude Max, US$100 tier
     page.get_by_role('button', name=re.compile('^封号包赔')).first.click()
     page.locator('#promo').fill('welcome10')
     page.get_by_role('button', name='使用', exact=True).click()

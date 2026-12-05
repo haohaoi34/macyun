@@ -2,7 +2,7 @@
 import argparse, json, os, re, sys, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from sitepkg import l10n, i18n
+from sitepkg import l10n, i18n, biz
 from sitepkg.pages import PAGES
 parser = argparse.ArgumentParser()
 parser.add_argument('--directory', default=os.path.join(os.path.dirname(HERE), 'dist'))
@@ -19,6 +19,8 @@ han = re.compile('[　-〿一-鿿＀-￯]')
 src = ''.join(l10n._read(os.path.join(l10n.DIR, n)).values() and ''.join(l10n._read(os.path.join(l10n.DIR, n)).values()) for n in ('master.tsv', 'master.legal.tsv', 'zh-CN.tsv'))
 def only_cn(lang):
     own = ''.join(l10n.strings(lang).values()) + i18n.NATIVE[lang]
+    # the business details filled into the legal pages (the governing law, the court) are written per language in biz.py
+    own += ''.join(str(biz.value(lang, k) or '') for k in biz.KEYS)
     return {c for c in src if '一' <= c <= '鿿' and c not in own}
 foreign = {'zh-tw': only_cn('zh-TW'), 'ja': only_cn('ja')}
 def visible(html):
@@ -47,6 +49,8 @@ for path, html in sorted(pages.items()):
     if len(re.findall(r'<h1[ >]', vis.split('<script')[0])) != 1:
         problems.append('%s: %d h1' % (path, len(re.findall(r'<h1[ >]', vis.split('<script')[0]))))
     canon = re.search(r'<link rel="canonical" href="([^"]+)">', html)
+    if '<!--srv:meta-->' in html and not canon:
+        continue      # the product page template: the back end writes its title, canonical and links (backend/tests/test_shop_pages.py)
     if not canon or canon.group(1) != DOMAIN + path:
         problems.append('%s: canonical is not self' % path)
     noindex = 'content="noindex, follow"' in html

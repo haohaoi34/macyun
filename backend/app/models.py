@@ -602,30 +602,6 @@ class MailSuppression(Base):
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
 
 
-class Compensation(Base):
-    """Rental time given back to a customer: automatically after their Mac was unreachable (kind outage, see sla.py),
-    or by an admin (kind manual). revoked_at: an admin took it back (the end date moved back by the same hours)."""
-    __tablename__ = 'compensations'
-    id: Mapped[int] = mapped_column(primary_key=True)
-    device_id: Mapped[int] = mapped_column(ForeignKey('devices.id'), index=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), index=True)
-    machine_id: Mapped[int | None] = mapped_column(ForeignKey('machines.id'))
-    kind: Mapped[str] = mapped_column(String(8), default='outage')          # outage | manual
-    outage_from: Mapped[datetime | None] = mapped_column(TS)
-    outage_to: Mapped[datetime | None] = mapped_column(TS)
-    minutes: Mapped[int] = mapped_column(Integer, default=0)                 # downtime that counted
-    hours: Mapped[int] = mapped_column(Integer)                             # added to the end date
-    ends_before: Mapped[datetime | None] = mapped_column(TS)
-    ends_after: Mapped[datetime | None] = mapped_column(TS)
-    note: Mapped[str | None] = mapped_column(String(200))
-    actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
-    created_at: Mapped[datetime] = mapped_column(TS, default=now)
-    revoked_at: Mapped[datetime | None] = mapped_column(TS)
-
-    device: Mapped[Device] = relationship()
-    user: Mapped[User] = relationship(foreign_keys=[user_id])
-
-
 class Invoice(Base):
     """A numbered receipt for money received: a paid order (kind order), a paid card order (kind card) or a top-up (kind
     topup). Numbers run without gaps per year (receipts.next_no). The customer's billing details are copied in when it is issued."""
@@ -702,7 +678,7 @@ class CardProduct(Base):
     Chinese and English; the eight other site languages show the English ones."""
     __tablename__ = 'card_products'
     id: Mapped[int] = mapped_column(primary_key=True)
-    slug: Mapped[str] = mapped_column(String(64), unique=True)               # in the page address: /cards/buy/?p=steam-us
+    slug: Mapped[str] = mapped_column(String(64), unique=True)               # in the page address: /<lang>/cards/steam-us/
     category: Mapped[str] = mapped_column(String(16), default=DEFAULT_CARD_PRODUCT_CATEGORY, server_default=DEFAULT_CARD_PRODUCT_CATEGORY)
     # How the shop shows it off. featured: one of the main products (the Claude memberships): shown on the home page
     # and at the top of the shop. badge: the small label on its tile, one of BADGES (the pages word it in ten languages).
@@ -723,9 +699,35 @@ class CardProduct(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default='true')
     sort: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
+    updated_at: Mapped[datetime | None] = mapped_column(TS, default=now, onupdate=now)   # the product page's date in the sitemap
 
     skus: Mapped[list['CardSku']] = relationship(back_populates='product', order_by='(CardSku.sort, CardSku.price)')
+    texts: Mapped[list['CardProductText']] = relationship(back_populates='product', cascade='all, delete-orphan')
     __table_args__ = (CheckConstraint(category.in_(CARD_PRODUCT_CATEGORIES), name='ck_card_products_category'),)
+
+
+class CardProductText(Base):
+    """What a product's page says in one of the ten site languages. Chinese (zh-CN) and English are required; a language
+    without its own text shows English (Traditional Chinese shows Simplified Chinese). name/region/intro/howto of zh-CN
+    and en are also written to the product's own columns, which orders, emails and the back office lists use."""
+    __tablename__ = 'card_product_texts'
+    __table_args__ = (UniqueConstraint('product_id', 'lang'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey('card_products.id', ondelete='CASCADE'), index=True)
+    lang: Mapped[str] = mapped_column(String(8))                            # zh-CN, zh-TW, en, ja, ko, es, fr, de, pt, ru
+    name: Mapped[str | None] = mapped_column(String(120))
+    region: Mapped[str | None] = mapped_column(String(80))                  # where it works, under the name
+    intro: Mapped[str | None] = mapped_column(Text)                         # one or two sentences under the name
+    highlights: Mapped[str | None] = mapped_column(Text)                    # selling points, one per line (up to four)
+    body: Mapped[str | None] = mapped_column(Text)                          # the full description, simple Markdown (see richtext)
+    howto: Mapped[str | None] = mapped_column(Text)                         # how to redeem, one step per line
+    notes: Mapped[str | None] = mapped_column(Text)                         # before you buy, one point per line
+    faq: Mapped[str | None] = mapped_column(Text)                           # question on one line, answer below, blank line between
+    seo_title: Mapped[str | None] = mapped_column(String(120))              # empty: made from the name
+    seo_desc: Mapped[str | None] = mapped_column(String(300))               # empty: made from the intro
+    updated_at: Mapped[datetime] = mapped_column(TS, default=now, onupdate=now)
+
+    product: Mapped['CardProduct'] = relationship(back_populates='texts')
 
 
 class CardSku(Base):
@@ -823,6 +825,13 @@ class CardOrder(Base):
     deadline_at: Mapped[datetime | None] = mapped_column(TS)                # pre-orders: delivery promised by
     alerted: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
     revealed_at: Mapped[datetime | None] = mapped_column(TS)                # first time the customer showed the codes
+    api_key_id: Mapped[int | None] = mapped_column(ForeignKey('api_keys.id'))   # bought through the API with this key
+    idempotency_key: Mapped[str | None] = mapped_column(String(64))         # API clients: retrying the same request never buys twice
+    idempotency_hash: Mapped[str | None] = mapped_column(String(64))        # sha256 of that request, so a different request with the key is refused
+    reference: Mapped[str | None] = mapped_column(String(64))               # API clients: their own id for the purchase
+
+    __table_args__ = (UniqueConstraint('user_id', 'idempotency_key', name='uq_card_orders_user_idempotency'),
+                      Index('ix_card_orders_user_reference', 'user_id', 'reference'))
 
     user: Mapped['User'] = relationship()
     sku: Mapped[CardSku] = relationship()

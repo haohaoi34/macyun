@@ -156,9 +156,9 @@ def test_discount_code_only_reduces_machine_rent(client, db):
     db.add(DiscountCode(code='OLD', kind='percent', value=50, ends_at=now() - timedelta(days=1)))
     db.add(DiscountCode(code='LONG', kind='fixed', value=100000, min_months=6))
     db.commit()
-    body = dict(M4, months=1, ai={'gpt': {'tier': 1}})
+    body = dict(M4, months=1, ai={'claude': {'tier': 2}})
     q = client.post('/api/quote', json=dict(body, code=' save20 ')).json()
-    assert q['code'] == 'SAVE20' and q['discount'] == 1998 and q['total'] == 9990 - 1998 + 10000
+    assert q['code'] == 'SAVE20' and q['discount'] == 1998 and q['total'] == 9990 - 1998 + 15000
     assert client.post('/api/quote', json=dict(body, code='STUDIO')).json()['code_error'] == 'wrong_model'
     assert client.post('/api/quote', json=dict(body, code='OLD')).json()['code_error'] == 'expired'
     assert client.post('/api/quote', json=dict(body, code='NOPE')).json()['code_error'] == 'invalid'
@@ -239,13 +239,14 @@ def test_late_payment_after_cancel_is_honoured(client, db):
 def test_renewal_extends_rental(client, db):
     signup(client, db, lang='es')
     add_machine(db)
-    no = client.post('/api/orders', json=dict(M4, months=1, ai={'gemini': {'tier': 1}})).json()['no']
+    assert client.post('/api/quote', json=dict(M4, months=1, ai={'gemini': {'tier': 1}})).json()['error'] == 'bad_ai'
+    no = client.post('/api/orders', json=dict(M4, months=1, ai={'claude': {'tier': 1}})).json()['no']
     client.post('/api/dev/pay/' + no)
     dev = client.get('/api/devices').json()['devices'][0]
     end1 = dev['ends_at']
     r = client.post('/api/devices/%d/renew' % dev['id'], json={'months': 3, 'pay_method': 'alipay', 'lang': 'es'}).json()
     o = client.get('/api/orders/' + r['no']).json()
-    assert o['kind'] == 'renew' and o['ai'][0]['provider'] == 'gemini' and o['total'] == 28472 + 1999 * 3
+    assert o['kind'] == 'renew' and o['ai'][0]['provider'] == 'claude' and o['total'] == 28472 + 3000 * 3
     client.post('/api/dev/pay/' + r['no'])
     dev2 = client.get('/api/devices').json()['devices'][0]
     assert dev2['ends_at'] > end1 and dev2['status'] == 'active'
@@ -314,7 +315,7 @@ def test_admin_pages_render(client, db):
     add_machine(db)
     db.add(DiscountCode(code='WELCOME', kind='percent', value=10))
     db.commit()
-    no = client.post('/api/orders', json=dict(M4, months=1, ai={'gpt': {'tier': 2, 'guard': True}})).json()['no']
+    no = client.post('/api/orders', json=dict(M4, months=1, ai={'claude': {'tier': 2, 'guard': True}})).json()['no']
     client.post('/api/dev/pay/' + no)
     client.post('/api/auth/logout')
     admin_login(client, db)
@@ -387,7 +388,7 @@ def test_every_language_renders_every_email(client, db):
         add_machine(db, label='M%d' % i)
     for i, lang in enumerate(T):
         signup(client, db, email='u%d@example.com' % i, lang=lang)
-        no = client.post('/api/orders', json=dict(M4, months=12, lang=lang, ai={'gpt': {'tier': 1, 'guard': True}})).json()['no']
+        no = client.post('/api/orders', json=dict(M4, months=12, lang=lang, ai={'claude': {'tier': 1, 'guard': True}})).json()['no']
         client.post('/api/dev/pay/' + no)
         r = client.post('/api/devices/%d/renew' % client.get('/api/devices').json()['devices'][0]['id'], json={'months': 1, 'lang': lang}).json()
         client.post('/api/dev/pay/' + r['no'])

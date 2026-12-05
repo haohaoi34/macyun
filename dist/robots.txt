@@ -3,5 +3,7 @@ Disallow: /api/
 Allow: /api/v1/llms.txt
 Allow: /api/v1/openapi.json
 Disallow: /admin
+Disallow: /_srv/
 
 Sitemap: https://macyun.top/sitemap.xml
+Sitemap: https://macyun.top/sitemap-cards.xml

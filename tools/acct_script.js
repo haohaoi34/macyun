@@ -168,12 +168,10 @@ class Component extends DCLogic {
       devices: [
         { id: 1, status: 'active', model: 'Mac Studio', chip: 'M5 Max', cpu: 18, gpu: 32, memory_gb: 36, storage_gb: 512,
           starts_at: '2026-11-02T10:00:00+08:00', ends_at: '2027-02-02T10:00:00+08:00', order_no: 'MB20261102007',
-          ai: [{ provider: 'claude', tier: 2, brand: 'Claude', name: 'Max', guard: true, status: 'active' },
-               { provider: 'gpt', tier: 2, brand: 'ChatGPT', name: 'Pro', split: true, official: 20000, guard: false, status: 'pending' }],
+          ai: [{ provider: 'claude', tier: 2, brand: 'Claude', name: 'Max', guard: true, status: 'active' }],
           access: { ip: '203.0.113.24', ssh_user: 'admin', ssh_password: 'sample-Pw-8f3K', uu_code: '832 541 907', uu_password: 'uu-7Qm2',
                     sunlogin_id: '1 284 556 790', sunlogin_code: 'k9x2mq' },
-          self: { reboot: null, reset: null, online: true, job: null,
-                  compensations: [{ kind: 'outage', hours: 2, minutes: 47, at: '2026-11-20T03:10:00+08:00' }] } },
+          self: { reboot: null, reset: null, online: true, job: null } },
         { id: 2, status: 'pending', model: 'Mac mini', chip: 'M6', cpu: 12, gpu: 12, memory_gb: 16, storage_gb: 256, ai: [],
           order_no: 'MB20261202001', deadline_at: '2026-12-05T09:14:00+08:00' }
       ],
@@ -195,8 +193,8 @@ class Component extends DCLogic {
     sample.invoices = [{ no: 'MY-2026-000042', kind: 'order', order_no: 'MB20261102007' }, { no: 'MY-2026-000041', kind: 'topup', topup_no: 'TU20261101552100' }];
     sample.hooks = { webhooks: [{ id: 1, url: 'https://example.com/macyun/webhook', events: ['device.ready', 'device.expiring'], all_events: false, enabled: true,
                                   last_success_at: '2026-12-03T08:14:00+08:00', last_error: null, failures_in_a_row: 0 }],
-                     events: ['order.paid', 'device.ready', 'device.renewed', 'device.expiring', 'device.expired', 'device.released', 'device.compensated',
-                              'device.reset', 'order.refunded'], limit: 5 };
+                     events: ['order.paid', 'device.ready', 'device.renewed', 'device.expiring', 'device.expired', 'device.released',
+                              'device.reset', 'order.refunded', 'shop_order.delivered'], limit: 5 };
     sample.wallet = { balance: 26410, credit_limit: 50000, available: 76410, debt: 0, due_at: null, overdue: false, grace_days: 7,
                       topup_min: 1000, topup_max: 1000000, rate: '7.20', methods: ['alipay', 'usdt'] };
     sample.txns = [
@@ -251,7 +249,7 @@ class Component extends DCLogic {
       expired: { pillBg: '#e8e8ed', pillInk: '#1d1d1f', pillDot: 'background: #86868b', pillText: L.st_expired }
     };
 
-    // Restart / reset from this page, and the outage compensation the rental got.
+    // Restart / reset from this page.
     const selfVals = (d) => {
       const ss = d.self || {}, job = ss.job, sb = !!s.sbusy[d.id];
       const running = !!job && (job.status === 'queued' || job.status === 'sent');
@@ -272,8 +270,6 @@ class Component extends DCLogic {
         rebootText: L.self_reboot, resetText: resetOpen ? L.self_reset_close : L.self_reset, resetOpen,
         resetWarn: L.reset_warn, resetGoText: sb ? L.submitting : L.reset_erase,
         selfErr: s.serr[d.id] || '', hasSelfErr: !!s.serr[d.id],
-        comps: (ss.compensations || []).map((c) => ({ text: c.kind === 'outage' ? fmt(L.comp_line, { time: day(c.at), minutes: c.minutes, hours: c.hours })
-                                                                              : fmt(L.comp_manual, { time: day(c.at), hours: c.hours }) })),
         reboot: () => {
           if (typeof confirm === 'function' && !confirm(L.reboot_confirm)) return;
           if (!live) return;
@@ -409,7 +405,7 @@ class Component extends DCLogic {
     });
     const receiptHref = (no) => '/api/invoices/' + encodeURIComponent(no) + '?lang=' + encodeURIComponent(L.lang);
     const sampleCards = [{ no: 'CD20261205001742', status: 'delivered', product: 'Claude Pro', label: L.sample_m1, qty: 2, total: 4400 },
-                         { no: 'CD20261203004417', status: 'preorder', product: 'Claude Max 5x', label: L.sample_m1, qty: 1, total: 10900 }];
+                         { no: 'CD20261203004417', status: 'preorder', product: 'Claude Max', label: L.sample_m1, qty: 1, total: 10900 }];
     const cardRows = ((live ? s.cardOrders : sampleCards) || []).map((o) => {
       const view = 'CardOrder.dc.html?no=' + encodeURIComponent(o.no);
       const act = { unpaid: L.act_pay, preorder: L.act_progress, delivered: L.card_view_codes }[o.status] || L.act_view;

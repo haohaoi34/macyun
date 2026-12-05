@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session as DB
 
 from .. import billing, guest, mailer, optlabel, ratelimit, revenue, totp, twostep
 from ..db import get_db
-from ..models import (AuditLog, BalanceTxn, CardOrder, Compensation, Device, MachineJob, MachineMetric, MachineMetricHourly, Order, Session, Ticket,
+from ..models import (AuditLog, BalanceTxn, CardOrder, Device, MachineJob, MachineMetric, MachineMetricHourly, Order, Session, Ticket,
                       TopUp, User, now)
 from ..security import check_password, client_ip, require_user, seal, unseal
 from .shop import device_json, iso, live_of
@@ -113,9 +113,6 @@ def activity(db: DB, user: User, limit=8):
                                'label': optlabel.label(c.sku_label, c.sku_label_en, user.lang), 'qty': c.qty, 'amount': c.total, 'pay': c.pay_method, 'status': c.status}))
     for tp in db.execute(select(TopUp).where(TopUp.user_id == user.id, TopUp.status == 'paid').order_by(TopUp.paid_at.desc()).limit(limit)).scalars():
         ev.append((tp.paid_at, {'type': 'topup', 'amount': tp.amount, 'pay': tp.pay_method}))
-    for c in db.execute(select(Compensation).where(Compensation.user_id == user.id, Compensation.revoked_at.is_(None))
-                        .order_by(Compensation.id.desc()).limit(limit)).scalars():
-        ev.append((c.created_at, {'type': 'compensated', 'hours': c.hours, 'minutes': c.minutes, 'device': c.device_id}))
     ids = [d for (d,) in db.execute(select(Device.id).where(Device.user_id == user.id)).all()]
     if ids:
         jobs = db.execute(select(MachineJob, Device.id).join(Device, Device.machine_id == MachineJob.machine_id)

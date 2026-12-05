@@ -42,9 +42,9 @@ EVENTS = {
     'device.expiring': '即将到期（到期前 7、3、1 天）',
     'device.expired': '已到期，远程已关闭',
     'device.released': '保留期结束，机器已收回',
-    'device.compensated': '故障补偿，到期时间已延长',
     'device.reset': '客户环境已重置，连接密码已更换',
     'order.refunded': '订单退款',
+    'shop_order.delivered': 'Claude 代开 / 成品号订单已发货（兑换内容用交易密钥读取）',
 }
 RETRY = (60, 300, 1800, 7200, 21600, 43200, 86400)
 DISABLE_AFTER = 50
@@ -225,14 +225,14 @@ def order_data(o):
     return {'order': j}
 
 
-def device_data(d, compensation=None):
+def shop_order_data(o):
+    from .api.v1 import shop_order_json
+    return {'shop_order': shop_order_json(o)}                        # never the codes: read them with a trade key
+
+
+def device_data(d):
     from .api.v1 import device_json
-    j = {'device': dict(device_json(d, False), connection=None)}      # never passwords: read them with a trade key
-    if compensation is not None:
-        j['compensation'] = {'hours': compensation.hours, 'downtime_minutes': compensation.minutes,
-                             'outage_from': compensation.outage_from.isoformat() if compensation.outage_from else None,
-                             'outage_to': compensation.outage_to.isoformat() if compensation.outage_to else None}
-    return j
+    return {'device': dict(device_json(d, False), connection=None)}      # never passwords: read them with a trade key
 
 
 def emit(db: DB, user_id, event, data):

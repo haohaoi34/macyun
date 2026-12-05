@@ -185,3 +185,56 @@ L188 Esta política se aplica al alquiler de equipos, al servicio de colocation 
 L189 7. Planes y tarjetas regalo
 L190 Los planes que se venden por separado (como los planes de Claude) y las tarjetas regalo son productos digitales que se pueden usar en cuanto se entregan, así que siguen reglas distintas a las del alquiler:
 L191 No hay reembolso cuando el producto no se puede usar por causas atribuibles a ti (por ejemplo, no es compatible con tu cuenta o has compartido el código con otra persona).
+
+# copy review (2026-12)
+L226 Después de pagar y antes de la entrega (reservas incluidas), puedes pedir el reembolso completo;
+L192 Estas condiciones describen tus derechos y obligaciones, y los nuestros, cuando utilizas los servicios de alquiler, colocation y activación de suscripciones de IA de MacYun, o compras planes, tarjetas regalo y otros productos.
+L221 Cuando esta política cambie, publicaremos la nueva versión en esta página. Si el cambio es importante, te avisaremos además por correo electrónico.
+L193 A través de este sitio web, MacYun (en adelante, «nosotros») ofrece: el alquiler mensual de equipos Mac mini y Mac Studio físicos; el servicio de colocation para Mac o PC de escritorio propiedad del cliente; la activación de suscripciones de IA añadidas a un alquiler; y la venta por separado de productos digitales, como planes y tarjetas regalo.
+L194 También puedes hacer un pedido sin cuenta, indicando solo tu correo. Después de pagar, regístrate con ese mismo correo para ver esos pedidos en tu cuenta. Para registrarte hace falta un código que enviamos a esa dirección, así que solo puede verlos quien recibe sus correos.
+L195 Los códigos de descuento solo pueden aplicarse al alquiler de la máquina, no a las suscripciones de IA ni a la garantía contra bloqueos. Solo se puede usar un código de descuento por pedido. El periodo de validez, los modelos admitidos, el plazo mínimo de alquiler y el número de usos de cada código son los que se indiquen al emitirlo.
+L196 Si un proveedor cambia sus precios, funciones o políticas y la suscripción no puede continuar, te avisaremos y te devolveremos la parte no utilizada de la suscripción y de la garantía contra bloqueos, calculada por días.
+L197 La garantía contra bloqueos es un servicio adicional de las suscripciones de IA. Puede añadirse a cada suscripción por separado al configurar, al precio que aparece en la página de pedido.
+L198 Si durante la suscripción el proveedor bloquea la cuenta de una suscripción con garantía contra bloqueos, te proporcionaremos sin coste, en un plazo de 48 horas, una cuenta nueva del mismo plan que podrás usar hasta el final del periodo contratado.
+L199 La garantía contra bloqueos solo cubre el uso normal de la cuenta para desarrollar software en este equipo. No están cubiertos los siguientes casos:
+L200 usarla para destilar modelos o para eludir las medidas de seguridad del proveedor mediante jailbreak u otros métodos;
+L201 En las suscripciones sin garantía contra bloqueos, no respondemos de las pérdidas causadas por el bloqueo de la cuenta por parte del proveedor.
+L202 11. Planes y tarjetas regalo
+L203 También vendemos por separado productos digitales, como planes y tarjetas regalo (en adelante, «productos»). Para comprarlos no hace falta alquilar ningún equipo.
+L204 Somos un vendedor independiente, no un canal de venta oficial de las marcas cuyos productos vendemos. El servicio de cada producto lo presta su marca, y debes cumplir sus condiciones de uso; las regiones, funciones y límites de uso de las cuentas los decide la marca.
+L205 Cada página de producto indica con qué cuentas funciona y cómo usarlo. Antes de comprar, comprueba que el producto es compatible con tu cuenta.
+L206 Los productos en stock se entregan en cuanto pagas. Si un producto no tiene existencias, puedes pagarlo igualmente: lo entregamos por orden de pago, como muy tarde en el plazo indicado en su página. Si para entonces no se ha entregado, puedes pedir el reembolso completo.
+L207 Los códigos solo se muestran en la página del pedido y nunca se envían por correo. Guárdalos bien: cualquier perjuicio derivado de que un código llegue a terceros corre de tu cuenta.
+L208 Podemos fijar límites de compra para los productos. Si detectamos un pedido anómalo (por ejemplo, pagado con la cuenta de pago de otra persona), podemos retener la entrega y ponernos en contacto contigo para verificarlo.
+L209 Los reembolsos se rigen por la Política de reembolsos.
+L216 datos de la cuenta: el correo con el que te registras o que indicas al comprar sin cuenta, y tu contraseña, guardada cifrada;
+L217 datos del pedido: la configuración o el producto comprado, el plazo, el importe, el método de pago y el estado del pago;
+L218 proveedores de correo electrónico: tu dirección y el contenido del mensaje cuando enviamos códigos y avisos;
+L219 verificación antibots: cuando está activada, Cloudflare trata tu dirección IP y los datos de tu navegador para distinguir a las personas de los programas automáticos;
+L220 En los ajustes de la cuenta, dentro de «Mis equipos», puedes consultar tu correo de acceso y cambiar tu contraseña. También puedes escribirnos para:
+L222 Esta política se aplica al alquiler de equipos, al servicio de colocation y a la activación de suscripciones de IA contratados en este sitio web, así como a los productos digitales que se venden por separado, como planes y tarjetas regalo.
+L223 La cuota de la garantía contra bloqueos sigue a su suscripción: si cancelas antes de que se active la suscripción, se devuelve íntegra; una vez activada, la cuota del periodo en curso no se devuelve y los meses posteriores pagados por adelantado que aún no han empezado se devuelven íntegros.
+L224 7. Planes y tarjetas regalo
+L225 Los planes, las tarjetas regalo y demás productos digitales que se venden por separado se pueden usar en cuanto se entregan, así que siguen reglas distintas a las del alquiler:
+L227 Los códigos solo se muestran en la página del pedido y nunca se envían por correo. Cuando pulsas Mostrar códigos en la página del pedido, el pedido se considera entregado y ya no admite reembolso sin causa justificada;
+L228 Si un código no funciona, escríbenos cuanto antes con el número de pedido. Si comprobamos que el problema está en el propio código, lo cambiamos o te devolvemos el importe completo;
+L229 No hay reembolso cuando el producto no se puede usar por causas atribuibles a ti (por ejemplo, no es compatible con tu cuenta o has compartido el código con otra persona).
+L210 13. Privacidad y límites de acceso
+L211 14. Reembolsos
+L212 15. Limitación de responsabilidad
+L213 16. Cambios y finalización
+L214 17. Ley aplicable y resolución de conflictos
+L215 18. Contacto
+
+# Claude-only AI add-on and the support button (2026-12)
+L230 Las suscripciones de Claude que añadas las presta Anthropic. Nosotros solo gestionamos su activación y renovación en tu nombre; no somos el proveedor de ese servicio.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+L231 Estas condiciones describen tus derechos y obligaciones, y los nuestros, cuando utilizas los servicios de alquiler, colocation y activación de suscripciones de IA de MacYun, o compras la activación de una suscripción a Claude o cuentas de Claude listas para usar.
+L232 A través de este sitio web, MacYun (en adelante, «nosotros») ofrece: el alquiler mensual de equipos Mac mini y Mac Studio físicos; el servicio de colocation para Mac o PC de escritorio propiedad del cliente; la activación de suscripciones de IA añadidas a un alquiler; y la venta por separado de la activación de suscripciones a Claude y de cuentas de Claude listas para usar.
+L233 Si un equipo no puede usarse de forma continuada durante más de [umbral de interrupción] por causas imputables a nosotros, puedes contactar con soporte y ampliaremos el plazo en el tiempo que estuvo realmente sin servicio o, si lo prefieres, te devolveremos el importe de ese periodo, calculado por días.
+L234 11. Activación y cuentas de Claude
+L235 También vendemos por separado la activación de suscripciones a Claude y cuentas de Claude listas para usar (en adelante, «productos»). Para comprarlos no hace falta alquilar ningún equipo.
+L236 Esta política se aplica al alquiler de equipos, al servicio de colocation y a la activación de suscripciones de IA contratados en este sitio web, así como a la activación de suscripciones a Claude y a las cuentas de Claude listas para usar que se venden por separado.
+L237 7. Activación y cuentas de Claude
+L238 La activación de suscripciones a Claude y las cuentas de Claude listas para usar que se venden por separado se pueden usar en cuanto se entregan, así que siguen reglas distintas a las del alquiler:

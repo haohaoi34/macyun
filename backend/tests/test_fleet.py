@@ -310,7 +310,7 @@ def test_lock_and_unlock_replace_each_other(client, db):
 def test_revenue_per_machine_month_and_mrr(client, db):
     m, token = provisioned_machine(client, db)
     signup(client, db)
-    no = client.post('/api/orders', json=dict(M4, months=3, ai={'gpt': {'tier': 1}})).json()['no']
+    no = client.post('/api/orders', json=dict(M4, months=3, ai={'claude': {'tier': 1}})).json()['no']
     client.post('/api/dev/pay/' + no)
     db.expire_all()
     o = db.execute(select(Order).where(Order.no == no)).scalar_one()

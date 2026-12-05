@@ -123,7 +123,8 @@
   min-block-size: 44px;
 }
 
-.cfg-gallery:not([data-gallery-active]) .cfg-gallery-controls {
+.cfg-gallery:not([data-gallery-active]) .cfg-gallery-controls,
+.cfg-gallery[data-gallery-single] .cfg-gallery-controls {
   visibility: hidden;
 }
 

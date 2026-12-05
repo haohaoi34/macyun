@@ -338,9 +338,9 @@
 @order.line {chip} with {cpu} and {gpu}, {mem} and {ssd}. Hosted in our Phnom Penh data center with dedicated residential broadband and a dedicated IP.
 @order.list_sep ,\s
 @order.term_line {label} · {months}
-@order.guard_title Ban protection
-@order.guard_sub For coding on this machine only. If the account is banned during your subscription, we replace it free within 48 hours with one on the same tier.
-@order.guard_name {name} with ban protection
+@order.guard_title Account guarantee
+@order.guard_sub If the provider suspends the account during your subscription, we replace it free within 48 hours with one on the same tier. For coding on this machine only.
+@order.guard_name {name} with account guarantee
 @apply.dev_desktop Desktop PC
 @apply.dev_other Other device
 @apply.from From {p}/mo
@@ -386,33 +386,33 @@
 @faq.5.q Which payment methods do you accept?
 @faq.5.a Alipay and cryptocurrency (USDT). You can also add funds first and pay from your account balance. After you choose a method, you go to its payment page; just follow the steps there.
 @faq.6.q How are AI subscriptions set up?
-@faq.6.a Pick a tier when you order, and we activate the subscription directly on the Mac you rent. You can follow its status under My Devices. The subscription is provided by the official service and is subject to its terms of use. If you added ban protection and the account is banned during your subscription, we replace it free within 48 hours with a new one on the same tier. Ban protection covers only normal coding use on this machine: signing in on other devices, distillation, jailbreaking and other policy violations, and non-coding work are not covered.
+@faq.6.a Pick a tier when you order, and we activate the subscription directly on the Mac you rent. You can follow its status under My Devices. The subscription is provided by the official service and is subject to its terms of use. If you added the account guarantee and the provider suspends the account during your subscription, we replace it free within 48 hours with a new one on the same tier. The guarantee covers only normal coding use on this machine: signing in on other devices, distillation, jailbreaking and other policy violations, and non-coding work are not covered.
 @faq.7.q What happens to my data when the rental ends?
 @faq.7.a Access stops at the end of the term and your data is kept for [retention days] days; renew within that time and everything is restored. After that, the drive is fully erased and the machine is reclaimed.
 @faq.8.q Can I get a refund?
 @faq.8.a Yes. The conditions are on the Refund Policy page. Cancelling before delivery and refunding after delivery are handled differently.
 @faq.9.q Can you host my own computer?
 @faq.9.a Yes. Ship your Mac or desktop PC to our Phnom Penh data center and it gets the same dedicated residential broadband and dedicated IP. Send a request on the Colocation page.
-@meta.home.title Mac mini Rental: Dedicated Bare Metal Cloud Macs – MacYun
-@meta.home.desc Rent a dedicated Mac mini or Mac Studio by the month: bare metal cloud Macs in Phnom Penh, Cambodia, each with gigabit broadband and a dedicated IP.
-@meta.mini.title Rent a Mac mini: Bare Metal M4, M6, M5 Pro – MacYun
-@meta.mini.desc Rent a Mac mini by the month: a physical, bare metal machine that is yours alone, not a VM. M4, M6 or M5 Pro, with broadband and a dedicated IP.
-@meta.studio.title Rent a Mac Studio: Bare Metal M5 Max, M5 Ultra – MacYun
-@meta.studio.desc Rent a dedicated, bare metal Mac Studio by the month, with up to 512GB of memory for local LLMs, rendering and big builds. Broadband and IP included.
-@meta.hosting.title Mac mini Colocation in Phnom Penh, Gigabit Line – MacYun
-@meta.hosting.desc Colocate your Mac mini, Mac Studio or desktop PC in Phnom Penh, Cambodia, with gigabit broadband and a dedicated IP. Power included, billed monthly.
+@meta.home.title Mac mini Rental & Dedicated Cloud Mac Servers – MacYun
+@meta.home.desc Rent a dedicated Mac mini or Mac Studio in the cloud, hosted in Phnom Penh, Southeast Asia: real hardware, not a VM, for iOS builds, CI/CD and 24/7 AI agents.
+@meta.mini.title Rent a Mac mini: Dedicated M4, M6 & M5 Pro Servers – MacYun
+@meta.mini.desc Rent a dedicated Mac mini server by the month: real hardware, not a VM. Choose M4, M6 or M5 Pro for Xcode builds, CI/CD or OpenClaw, with broadband and a dedicated IP.
+@meta.studio.title Rent a Mac Studio: Dedicated M5 Max & M5 Ultra – MacYun
+@meta.studio.desc Rent a dedicated Mac Studio by the month, with up to 512GB of unified memory for local LLMs, video rendering and large builds. Real hardware, broadband and a dedicated IP.
+@meta.hosting.title Mac mini Colocation & Hosting in Phnom Penh – MacYun
+@meta.hosting.desc Colocate your own Mac mini, Mac Studio or PC in our Phnom Penh data center in Southeast Asia: gigabit broadband, a dedicated IP, power and on-site care included, billed monthly.
 @meta.support.title Support: Connect to Your Cloud Mac, FAQ – MacYun
 @meta.support.desc Connect to your rented Mac mini or Mac Studio with Screen Sharing, SSH, UU Remote or Sunlogin. Answers on dedicated IPs, payment, setup and refunds.
-@meta.cfg_mini.title Build Your Mac mini Rental: Chip, Memory, SSD – MacYun
+@meta.cfg_mini.title Mac mini Rental Pricing: Choose Chip, Memory, SSD – MacYun
 @meta.cfg_mini.desc Build the Mac mini you want to rent: M4, M6 or M5 Pro, memory, storage and term, priced live as you choose. Dedicated hardware, line and IP.
-@meta.cfg_studio.title Build Your Mac Studio Rental: M5 Max or Ultra – MacYun
+@meta.cfg_studio.title Mac Studio Rental Pricing: M5 Max or M5 Ultra – MacYun
 @meta.cfg_studio.desc Build the Mac Studio you want to rent: M5 Max or M5 Ultra, cores, memory, storage and term, priced live as you choose. Dedicated hardware, line and IP.
 @meta.terms.title Terms of Service – MacYun
-@meta.terms.desc Terms for MacYun Mac mini and Mac Studio rental and device colocation: accounts, orders and payment, delivery, renewal, acceptable use and liability.
+@meta.terms.desc Terms for MacYun Mac mini and Mac Studio rental, colocation, AI subscription setup, and Claude activation and ready-to-use accounts: accounts, payment, delivery, renewal and acceptable use.
 @meta.privacy.title Privacy Policy – MacYun
 @meta.privacy.desc What information MacYun collects, how it is used and stored, what we never look at on your machine, and the rights you have over your data.
 @meta.refund.title Refund Policy – MacYun
-@meta.refund.desc When MacYun refunds rentals, AI subscriptions and colocation: cancelling before delivery, refunds after delivery, and how to apply.
+@meta.refund.desc When MacYun refunds rentals, colocation, AI subscriptions, and Claude activation and accounts: the conditions for each and how to apply.
 @title.apply Request Colocation – MacYun
 @title.pay Order Progress – MacYun
 @title.account My Devices – MacYun
@@ -555,7 +555,7 @@
 @apply.sent Request sent. We'll email you within [response time].
 @apply.sent_short Sent
 @faq.10.q How do I use a discount code?
-@faq.10.a Enter it in the order summary on the configuration page and click Apply to see the discounted total. Discount codes apply to the machine rent only, not to AI subscriptions or ban protection, and you can use one code per order.
+@faq.10.a Enter it in the order summary on the configuration page and click Apply to see the discounted total. Discount codes apply to the machine rent only, not to AI subscriptions or the account guarantee, and you can use one code per order.
 @faq.11.q Which currency do I pay in?
 @faq.11.a Prices are shown in US dollars. With Alipay you pay in Chinese yuan at the rate shown on the order page; with USDT you pay USDT worth the dollar amount; your account balance is charged in dollars. Once your order is placed, the amount doesn’t change.
 @acct.login_title Sign in
@@ -599,7 +599,7 @@
 @acct.err_too_many_tickets You have a lot of open tickets. Close the ones that are solved first.
 @acct.sample_q1 Since this morning, SSH has been slow and downloads run at about half the usual speed.
 @acct.sample_a1 Found it: an upstream link at the data center was congested this morning and is back to normal now. Could you test again? If it’s still slow, just reply to this ticket.
-@acct.sample_q2 ChatGPT Pro says my account needs to be verified when I sign in. Can you take care of it?
+@acct.sample_q2 Claude Max says my account needs to be verified when I sign in. Can you take care of it?
 @acct.sample_a2 We’ve redone the verification on your machine and it works again. We’re closing this ticket for now. Reply anytime if anything comes up.
 
 # balance, crypto payments, API (2026-12)
@@ -790,7 +790,7 @@
 @dev_order_body Choose the configuration with <mono>sku</mono>, which you can look up in <mono>GET /catalog</mono>, or send <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono> and <mono>storage_gb</mono> instead.
 @dev_f_sku Configuration ID from <mono>GET /catalog</mono>. Instead of sku, you can send model, chip, cpu_cores, gpu_cores, memory_gb and storage_gb.
 @dev_f_months Term: <mono>1</mono>, <mono>3</mono>, <mono>6</mono> or <mono>12</mono> months. Longer terms cost less per month.
-@dev_f_ai AI subscriptions, optional. Each item has <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> or <mono>gemini</mono>), <mono>tier</mono> (counting from 1) and <mono>ban_protection</mono>.
+@dev_f_ai AI subscriptions, optional. Each item has <mono>provider</mono> (currently only <mono>claude</mono>), <mono>tier</mono> (counting from 1) and <mono>ban_protection</mono> (whether to add the account guarantee).
 @dev_f_pre Whether to accept a pre-order when nothing is in stock. Defaults to <mono>false</mono>: nothing is ordered or charged, and you get <mono>409 out_of_stock</mono>.
 @dev_errors Errors come with the matching HTTP status and a JSON body: <mono>error</mono> is a code for your program to check, and <mono>message</mono> explains it in English.
 @faq.12.q Can my code set up machines automatically?
@@ -851,8 +851,6 @@
 @acct.reset_warn Resetting deletes your user account on this Mac with every file and app setting in it, and replaces it with a brand-new account. The sign-in and remote-access passwords change too. This can’t be undone, so back up anything you need first. macOS and the preinstalled apps stay.
 @acct.reset_erase Reset and delete everything
 @acct.reboot_confirm Restart this Mac now? Anything running will be closed.
-@acct.comp_line {time}: offline for about {minutes} minutes; {hours} hours added to your rental.
-@acct.comp_manual {time}: {hours} hours added to your rental.
 @acct.receipt Receipt
 @acct.bill_saved Saved. New receipts will show these details.
 @acct.err_captcha_failed The security check didn’t go through. Please try again.
@@ -888,7 +886,6 @@
 @acct.ev_device_expiring Ending soon (7, 3 and 1 days before)
 @acct.ev_device_expired A rental has ended
 @acct.ev_device_released A machine is taken back
-@acct.ev_device_compensated Outage compensated
 @acct.ev_device_reset Reset finished
 @acct.ev_order_refunded An order is refunded
 483 Restart the Mac
@@ -937,8 +934,8 @@
 @agree_cards I have read and agree to the <a Terms>Terms of Service</a> and <a Refund>Refund Policy</a>, and I confirm this item works with my account.
 @meta.cards.title Plans & Gift Cards – MacYun
 @meta.cards.desc Shop Plans & Gift Cards. In-stock items are delivered automatically after payment confirmation. Check each pre-order for its delivery deadline.
-@title.cardbuy Buy – macyun
-@title.cardorder Order Details – macyun
+@title.cardbuy Buy – MacYun
+@title.cardorder Order Details – MacYun
 @cards.loading Loading…
 @cards.load_failed The shop couldn’t be loaded. Refresh the page to try again.
 @cards.empty No items listed yet
@@ -1033,7 +1030,7 @@
 530 Qty
 
 # buying without an account (2026-12)
-@title.gorder Order Status – macyun
+@title.gorder Order Status – MacYun
 @order.err_email_unavailable This email address can’t be used to buy without an account. Use a different address, or sign in and order.
 @order.err_guest_unpaid This email address has too many unpaid orders. Pay for them first, or wait until they’re cancelled automatically.
 @order.err_signed_in You’re already signed in. Refresh the page and order again.
@@ -1066,15 +1063,15 @@
 @cards.badge_sale Deal
 @cards.badge_pick Our pick
 @cards.sample_pro Individual plan, bought by the month
-@cards.sample_max5 5× the usage of Pro
-@cards.sample_max20 20× the usage of Pro
+@cards.sample_max5 5 times Pro’s usage, per 5 hours and per week
+@cards.sample_max20 10 times Pro’s weekly usage
 @cards.sample_m1 1 month
 @cards.sample_m3 3 months
 @cards.sample_m6 6 months
 @cards.sample_m12 12 months
 537 Claude plans
 538 New
-539 Buy one on its own. No Mac rental needed.
+539 Sold on their own. No Mac rental needed.
 540 Shop
 541 Add to a Mac rental
 542 Automatic delivery for in-stock items
@@ -1110,18 +1107,18 @@
 570 Enter your email to place an order. We’ll email you when it’s delivered.
 
 # what the shop is called (2026-12)
-@shop.store.name Plans & Gift Cards
-@shop.store.title Plans & Gift Cards
-@shop.store.orders Plan and gift card orders
-@meta.shop_store.title Claude Subscription Pricing, Activation & Accounts – MacYun
-@meta.shop_store.desc Compare Claude Pro, Max, and Ultra prices, check when Claude Code limits reset, and learn about activation, renewals, and ready-to-use Claude accounts.
+@shop.store.name Claude Activation
+@shop.store.title Shop Claude activation and ready-to-use accounts.
+@shop.store.orders Claude Activation orders
+@meta.shop_store.title Buy Claude Pro, Max & Ultra: Activation & Accounts – MacYun
+@meta.shop_store.desc Get Claude Pro, Max or Ultra activated on your own account, or buy a ready-to-use Claude account. Compare official prices and Claude Code limits. Pay with USDT or Alipay.
 @shop.ai.name AI Plans
-@shop.ai.title AI Plans
+@shop.ai.title Shop AI plans.
 @shop.ai.orders AI plan orders
 @meta.shop_ai.title AI Plans – MacYun
 @meta.shop_ai.desc Shop AI Plans. In-stock items are delivered automatically after payment confirmation. Check each pre-order for its delivery deadline.
 @shop.claude.name Claude Plans
-@shop.claude.title Claude Plans
+@shop.claude.title Shop Claude plans.
 @shop.claude.orders Claude plan orders
 @meta.shop_claude.title Claude Plans – MacYun
 @meta.shop_claude.desc Shop Claude Plans. In-stock items are delivered automatically after payment confirmation. Check each pre-order for its delivery deadline.
@@ -1133,8 +1130,8 @@
 @cards_category_membership Claude subscription activation
 @cards_category_gift_card Ready-to-use Claude accounts
 @cards_category_other Other
-@cards_title Claude Subscriptions, Activation & Accounts
-@cards_subtitle Compare Claude subscription prices and Claude Code limits. Learn about activating or renewing a plan and choosing a ready-to-use Claude account.
+@cards_title Claude Pro, Max & Ultra: Activation and Ready-to-Use Accounts
+@cards_subtitle Get Claude Pro or Max activated on your own account, or buy a ready-to-use Claude account. Compare subscription prices and Claude Code limits first.
 @cards_guide_title Buying guide
 @cards_guide_plans What is the difference between Claude Pro and Max?
 @cards_guide_plans_body Pro suits everyday chat, writing, and occasional coding. If you often reach your usage limits in Claude Code, compare Max. Its five-hour and weekly allowances are both five times those of Pro.
@@ -1162,3 +1159,201 @@
 @cards_guide_activate_body Before buying Claude Pro or Max activation or a top-up for an existing account, confirm that your account is eligible. Check the plan, subscription term, and activation method.
 @cards_guide_renewal_title Claude Pro renewal
 @cards_guide_renewal_body Before renewing Claude Pro on an existing account, check whether renewal is available, when the new term starts, and whether it renews automatically.
+
+# copy review (2026-12)
+@faq.13.q Where do I find a Claude activation or account I bought on its own?
+@faq.13.a Sign in, open the order under My Devices → Order history and select Show codes. For your security, codes are never sent by email. If an item was out of stock, we deliver it in order of payment once stock arrives and email you. Ordered without an account? Sign up with the email you ordered with and the order will be there.
+588 We’ll email this address once you’ve paid. Sign up with it (or sign in if you already have an account) to view your codes. Codes are never sent by email.
+589 Codes are shown only on the order page and never sent by email. Once you select Show codes, the order counts as delivered and is no longer eligible for a no-questions-asked refund.
+594 Codes
+595 Your codes are ready.
+596 Only you can see these codes. Once you select Show codes, the order counts as delivered and is no longer eligible for a no-questions-asked refund. Not using them yet? Come back later.
+578 Add ChatGPT, Claude or Gemini when you rent a Mac.
+579 MacYun is an independent business. It is not affiliated with, endorsed by or sponsored by Apple, OpenAI, Anthropic, Google or any other brand named on this site. Product names and trademarks belong to their respective owners.
+580 Rent the Mac. Skip the upkeep.
+581 Pay monthly, quarterly, every six months or yearly. The longer the term, the lower the monthly rate.
+582 Add official ChatGPT, Claude or Gemini subscriptions when you configure your Mac, and we activate them directly on your machine. Add the account guarantee as well: if the provider suspends the account during your subscription, we replace it free.
+586 Optional. We activate subscriptions directly on your machine, one tier per provider. Once you pick a tier, you can add the account guarantee.
+587 Discount codes apply to the machine rent only, not to AI subscriptions or the account guarantee.
+597 Email for this order
+598 One account for the machines you rent or host with us, and all your orders.
+
+# shop landing page and product pages (2026-12)
+@shopfaq.1.q How soon will I get my order?
+@shopfaq.1.a Options in stock are delivered as soon as you pay, and the code is waiting on your order page. Options marked “Pre-order” are out of stock for now; they are delivered no later than the time shown on the product page, and we email you when they arrive.
+@shopfaq.2.q Where do I find my code?
+@shopfaq.2.a Sign in, open the order and click “Show codes”. For your security, codes are shown only on the order page and are never sent by email.
+@shopfaq.3.q Can I buy without an account?
+@shopfaq.3.a Yes. Enter just your email address when you order. After paying, sign up with the same address (or sign in if you already have an account) to see your order and its codes.
+@shopfaq.4.q How can I pay?
+@shopfaq.4.a With Alipay or USDT, and with your account balance when you are signed in. Each product page shows the methods it accepts. Alipay payments are converted to CNY at the rate shown on the page.
+@shopfaq.5.q Can I get a refund?
+@shopfaq.5.a Yes, in full, any time after paying and before delivery, including pre-orders still waiting for stock. Clicking “Show codes” counts as delivery; after that there are no refunds for a change of mind. If a code itself does not work, we check it and replace it or refund you in full. See the refund policy for details.
+@shopfaq.6.q What should I check before buying?
+@shopfaq.6.a Every product says where it works, such as the region or the kind of account. Make sure it matches your account: a code cannot be exchanged once shown, and a code that cannot be used because it does not match your account is not refunded.
+@shopfaq.7.q What if a pre-order is late?
+@shopfaq.7.a If it has not been delivered by the latest time shown on the product page, you can ask for a full refund or keep waiting.
+@cards.hl_label Highlights
+@cards.sample_hl1 In stock, delivered the moment you pay
+@cards.sample_hl2 One month at a time, renew when it ends
+@cards.sample_hl3 Pay with Alipay or USDT
+@cards.sample_body Claude Pro for one person, for anyone who uses Claude every day. After paying, view your code on the order page and redeem it to your own account with the steps shown there.
+@cards.sample_note1 For personal accounts only. Before redeeming, make sure you are signed in to the account you want to upgrade.
+@cards.sample_note2 Once a code is shown it counts as delivered and cannot be refunded for a change of mind.
+@cards.sample_q1 Where do I find my code?
+@cards.sample_a1 Sign in, open the order and click “Show codes”.
+@cards.sample_q2 What if it is out of stock?
+@cards.sample_a2 Pre-order it. It is delivered in order of payment when stock arrives, and we email you.
+@shop.p_title {name}, Delivered Automatically – MacYun
+@shop.p_desc {from}. In stock: delivered the moment you pay; out of stock: pre-order. Pay with Alipay or USDT, no account needed.
+583 View your codes
+584 After the delivery email arrives, sign up or sign in with the email you used to order. Your codes are on the order page.
+576 Your codes are available on the order page once payment is confirmed.
+577 Pre-order delivery
+585 Products on this page are sold by MacYun. MacYun is an independent seller, not an official sales channel of any brand. Brand names and trademarks belong to their respective owners; for example, Claude is a trademark of Anthropic. Before buying, check that the item works with your account.
+590 About this product.
+591 Before you buy.
+592 More products.
+593 See all products ›
+
+# shop landing page and product pages (2026-12)
+@nav_shop Claude Activation
+
+# partner programme page (2026-12)
+@meta.partners.title Reseller Program: Bulk Cloud Macs by API – MacYun
+@meta.partners.desc Resell Mac mini and Mac Studio in the cloud with MacYun: bulk orders on the web or by API, one balance, and a discount and credit line for long-term partners.
+599 Partners
+600 Bulk ordering on the web or by API
+601 Become a Partner
+602 Add cloud Macs to your lineup.
+603 For cloud providers, data centers, dev teams and IT service firms. Order in bulk on the web or by API, pay from one balance, and get a discount of your own as a long-term partner.
+604 Read the API Docs
+605 Applying is free. Top up only after you’re approved.
+606 You focus on your customers.
+607 The machines, the data center and the upkeep are on us.
+608 Built for partners like these.
+609 Cloud providers and data centers
+610 Add Mac mini and Mac Studio to your lineup. Set up and renew machines automatically through the API, wired into your own systems.
+611 Dev teams and studios
+612 Spin up machines for your people and projects in one go. Everything is paid from one balance, with every order and bill in one account.
+613 IT service providers
+614 Set up and manage cloud Macs for your clients. When one stops renewing, reset the machine and hand it to the next.
+615 What partners get.
+616 A discount of your own.
+617 We set a discount on your account based on your volume. Machine rent and AI subscriptions are discounted separately, and it applies automatically to web and API orders.
+618 Start now, pay later.
+619 Orders and renewals are paid from your account balance. Long-term partners can get a credit line, so machines start even when the balance runs short; you settle up by the due date.
+620 A complete API.
+621 Check stock and prices, order, renew, restart and reset, all through the API. Changes to orders and machines are pushed to your server by webhook.
+622 We run the operations.
+623 Machines stay online around the clock in our Phnom Penh data center, each with its own broadband line and dedicated IP. Recovery after a power cut, a reboot after a freeze, a replacement if hardware fails: we handle it.
+624 From application to first machine in four steps.
+625 Sign up, sign in and fill in the form on the API tab in My Devices: your company, what you’ll use it for, and how many machines you expect each month.
+626 Review and terms
+627 We review your application, email you the result, and agree your discount and payment terms based on your volume.
+628 Create keys and top up
+629 Create keys on the API tab and top up on the Balance tab. Not using the API? Order straight from the website.
+630 Start provisioning
+631 Machines in stock are set up as soon as you order. Connection details are on the order page and in the API.
+632 Can I be a partner without writing code?
+633 Yes. You can order and renew on the website too, and your discount applies there automatically. All your machines are managed in one place, under My Devices.
+634 How do I get a credit line?
+635 Ask us once we’ve worked together for a while. With a credit line, your balance can go below zero, down to minus the limit. Pay off what you owe by the date shown in your account; after that, new orders and renewals are paused, but machines in use keep running.
+636 Can I combine my discount with a discount code?
+637 No. At checkout we compare the two and apply whichever saves you more.
+638 Can I buy plans and gift cards from the shop in bulk?
+639 Yes, paying straight from your account balance; items are delivered within the time stated on each product page. Shop items can’t use the credit line and aren’t covered by your account discount.
+640 Who deals with machine problems?
+641 Hardware, power and network are on us. Open a ticket from the machine in question under My Devices and we work through tickets in order; you can also restart or reset a machine directly through the API.
+642 Want to talk first?
+643 Ask us about partnership terms, pricing and bulk orders.
+644 Best when you want to send company details and a list of what you need.
+645 Let’s grow with cloud Macs together.
+646 Partner discounts and credit lines are set case by case; what your account page shows applies.
+
+# Claude-only AI add-on and the support button (2026-12)
+648 Add Claude when you rent a Mac.
+650 Add an official Claude subscription when you configure your Mac, and we activate it directly on your machine. Add the account guarantee as well: if the provider suspends the account during your subscription, we replace it free.
+651 Optional. We activate the subscription directly on your machine. Once you pick a tier, you can add the account guarantee.
+647 Support
+649 Contact support on Telegram
+
+# partner programme page (2026-12)
+@stmt_partners You focus on your customers. <hi>The machines, the data center and the upkeep are on us.</hi>
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+652 MacYun is an independent business. It is not affiliated with, endorsed by or sponsored by Apple, Anthropic or any other brand named on this site. Product names and trademarks belong to their respective owners.
+675 No need to keep polling: when a machine is delivered, renewed, about to expire or reset, we POST the event as JSON to your server, signed. The API docs explain the format and how to check the signature.
+673 Can I buy Claude activation and accounts in bulk?
+674 Yes. Pay straight from your account balance, or have your code order through the API; items are delivered within the time stated on each product page. Shop items can’t use the credit line and aren’t covered by your account discount.
+653 Check configurations and stock, order Macs and renew them from your account balance, read connection details, and buy Claude activation and ready-to-use accounts, all from your own code. Built for CI pipelines, bulk provisioning and automated operations.
+654 Read-only keys can look up your account, configurations, orders and devices, but never see machine passwords or codes. Trade keys can also order, renew and read connection details and codes.
+655 Shop items: Claude activation and accounts, with options, prices and stock
+656 Buy a shop item, paid from the balance
+657 List shop orders
+658 One shop order
+659 Read the codes or account details
+660 Send one delivery again
+661 Buying Claude activation and accounts.
+662 Webhooks.
+663 Event
+664 Sent when
+665 A test: sent when you press “Send test” on the website or call the test endpoint.
+666 Checking the signature
+667 A real order, purchase or renewal was sent without max_total.
+668 The quantity of a shop order is out of range, or the item can’t be paid from the balance.
+669 The shop option doesn’t exist or is no longer on sale.
+670 The current total is higher than max_total, and nothing was charged. Get a new quote, have it approved, then try again.
+671 The shop order hasn’t been delivered yet, so its codes can’t be read.
+672 Over the item’s daily purchase limit per account.
+@acct.ev_shop_order_delivered A Claude activation or account order is delivered
+@dev_f_max The most you approve paying, in US cents. Required for real orders; can be left out with <mono>dry_run</mono>. If the total is higher, nothing is charged and you get <mono>409 price_changed</mono>.
+@dev_shop_body Shop items have their own endpoints under <mono>/shop/</mono>. Find the option’s <mono>id</mono> with <mono>GET /shop/products</mono>, then buy it with <mono>POST /shop/orders</mono>. As with machine orders, every purchase needs an <mono>Idempotency-Key</mono> header and <mono>max_total</mono>. Shop items are paid from the balance only, never from the credit line.
+@dev_shop_res Items in stock are delivered at once. <mono>shop_order.status</mono> in the answer is <mono>delivered</mono>, or <mono>preorder</mono> (paid, delivered when stock arrives, at which point we send the <mono>shop_order.delivered</mono> event):
+@dev_shop_reveal Once delivered, read the codes or account details with a trade key and <mono>POST /shop/orders/{no}/reveal</mono>, one entry per item. Reading them counts as delivery, exactly like “Show codes” on the order page: after that there are no refunds for a change of mind.
+@dev_sf_sku The option’s ID: <mono>skus[].id</mono> from <mono>GET /shop/products</mono>.
+@dev_sf_qty Quantity, optional. Defaults to <mono>1</mono>; at most the option’s <mono>max_qty</mono>.
+@dev_sf_pre Whether to accept a pre-order when nothing is in stock. Defaults to <mono>false</mono>: nothing is charged and you get <mono>409 out_of_stock</mono>. With <mono>true</mono> you pay now and the item is delivered within <mono>preorder_hours</mono> hours.
+@dev_sf_ref Your own ID, optional: your customer number, for example. Find the order again later with <mono>GET /shop/orders?reference=…</mono>.
+@dev_sf_dry Set to <mono>true</mono> to check without buying: price, stock and balance are all checked, but nothing is charged.
+@dev_hook_body No need to keep polling: add your server’s https address on the API tab in My Devices, or with <mono>POST /webhooks</mono> (up to 5, each with all events or just the ones you pick). When an event happens, we POST it there as JSON:
+@dev_hook_sig Check the signature before trusting the body: with the signing secret you got when adding the endpoint (<mono>whsec_…</mono>), compute HMAC-SHA256 over the value of <mono>t</mono>, a full stop and the raw request body, compare it with <mono>v1</mono> in constant time, and reject requests whose <mono>t</mono> is more than 5 minutes old.
+@dev_hook_retry Answer with any 2xx within 10 seconds. Anything else is retried after 1 min, 5 min, 30 min, 2 h, 6 h, 12 h and 24 h. An event can arrive more than once or out of order, so use <mono>Macyun-Delivery</mono> to ignore duplicates. An endpoint that fails 50 times in a row is switched off; call <mono>POST /webhooks/{id}/test</mono> to turn it back on.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@p404.title Page not found
+@p404.body This address doesn’t exist, or the page has moved.
+@p404.home Go to the home page
+@shopfaq.8.q Activation or a ready-to-use account: which should I choose?
+@shopfaq.8.a If you already have a Claude account and want to keep your chats and settings, choose activation: the plan goes on your own account. If you don’t have one yet, or want a separate new account, choose a ready-to-use account: after paying you get an account you can sign in to right away. The plan and term are on each product page.
+@minifaq.1.q How much does it cost to rent a Mac mini per month?
+@minifaq.1.a The monthly price depends on the chip, memory, storage and term, and updates live as you configure; the lowest starting price is at the top of this page. Power, broadband and a dedicated IP are included. Paying quarterly, half-yearly or yearly lowers the monthly price.
+@minifaq.2.q Is it a virtual machine or a whole Mac mini?
+@minifaq.2.a A whole physical machine. Each Mac mini is rented to one customer only and never split into VMs, so the CPU, memory and disk are all yours: a dedicated Mac server in the cloud.
+@minifaq.3.q Can I use it for iOS development and Xcode builds?
+@minifaq.3.a Yes. You get an administrator account, so you can install Xcode, Homebrew and any tools you need, and connect it to GitHub Actions, GitLab CI or Jenkins as a build and test machine for your iOS apps.
+@minifaq.4.q Can it run OpenClaw or other AI agents 24/7?
+@minifaq.4.a Yes. The machine stays on in the data center around the clock. We handle power and network, and bring it back after an outage or a freeze, so it suits always-on AI agents like OpenClaw, scheduled jobs and background services.
+@minifaq.5.q Where are the machines? Is this a Mac server in Asia?
+@minifaq.5.a In our data center in Phnom Penh, Cambodia, in Southeast Asia. Each machine has its own broadband line and dedicated IP, which suits development, testing and cross-border work that needs a network outside your country. Connection speed depends on where you are; ask us before you order if you’d like to check.
+@minifaq.6.q How do I connect to my rented Mac mini?
+@minifaq.6.a Once it’s ready, My Devices shows the IP address, SSH account and remote access details. From a Mac, use the built-in Screen Sharing or SSH in Terminal; from a Windows PC or a phone, use UU Remote or Sunlogin.
+@minifaq.7.q How soon can I use it, and what’s the shortest term?
+@minifaq.7.a Configurations in stock are set up the moment you pay; anything out of stock becomes a pre-order and is ready within 72 hours. The shortest term is one month, and you can renew any time before it ends.
+@studiofaq.1.q How much does it cost to rent a Mac Studio per month?
+@studiofaq.1.a The monthly price depends on the chip, CPU cores, memory, storage and term, and updates live as you configure; the starting price is at the top of this page. Power, broadband and a dedicated IP are included, and longer terms cost less per month.
+@studiofaq.2.q Can I run local LLMs on a rented Mac Studio?
+@studiofaq.2.a Yes. M5 Ultra goes up to 512GB of unified memory, enough to run very large open models locally with Ollama, LM Studio or MLX. M5 Max suits mid-sized models and inference services.
+@studiofaq.3.q Is it good for video rendering, 3D and large builds?
+@studiofaq.3.a Yes. The whole CPU and GPU are yours, so you can render in Final Cut Pro, DaVinci Resolve or Blender, or compile large Xcode projects. Bring your own software licenses.
+@studiofaq.4.q Where are the machines? Is this a Mac server in Asia?
+@studiofaq.4.a In our data center in Phnom Penh, Cambodia, in Southeast Asia. Each Mac Studio has its own broadband line and dedicated IP. Connection speed depends on where you are; ask us before you order if you’d like to check.
+@studiofaq.5.q Is it a dedicated physical machine, and how do I connect?
+@studiofaq.5.a It’s a whole physical machine, not a VM, and you get an administrator account. Once it’s ready, My Devices shows the connection details for Screen Sharing, SSH, UU Remote or Sunlogin.
+@meta.home.kw Mac mini rental,rent a Mac mini,cloud Mac,rent a Mac in the cloud,dedicated Mac server,Mac server in Asia,Southeast Asia Mac hosting,Mac mini hosting,Mac Studio rental,remote Mac,macOS cloud server,iOS CI/CD Mac
+@meta.mini.kw Mac mini rental,rent a Mac mini,Mac mini server,Mac mini cloud,dedicated Mac mini,Mac mini hosting,cloud Mac for iOS development,Xcode build server,OpenClaw Mac mini,Mac mini in Asia,monthly Mac mini rental
+@meta.studio.kw Mac Studio rental,rent a Mac Studio,Mac Studio server,M5 Ultra rental,cloud Mac Studio,Mac for local LLM,512GB unified memory,Mac rendering server
+@meta.hosting.kw Mac mini colocation,Mac mini hosting,Mac colocation,Mac Studio colocation,Mac server hosting,colocation in Southeast Asia,colocation Phnom Penh,Cambodia data center
+@meta.cfg_mini.kw Mac mini rental price,Mac mini rental cost,rent Mac mini monthly,Mac mini configuration
+@meta.cfg_studio.kw Mac Studio rental price,Mac Studio rental cost,M5 Ultra price
+@meta.shop_store.kw buy Claude Pro,Claude Pro subscription,buy Claude Max,Claude Ultra,Claude AI subscription,Claude account,buy Claude account,Claude Pro account,Claude Pro activation,Claude subscription price,Claude Code plan

@@ -185,3 +185,56 @@ L188 Diese Regeln gelten für Gerätemiete, Geräte-Colocation und die Einrichtu
 L189 7. Abos und Guthabenkarten
 L190 Einzeln verkaufte Abos (zum Beispiel Claude-Abos) und Guthabenkarten sind digitale Waren, die sofort nach der Lieferung nutzbar sind. Für sie gelten deshalb andere Regeln als für die Miete:
 L191 Keine Erstattung gibt es, wenn sich ein Produkt aus Gründen auf deiner Seite nicht nutzen lässt (zum Beispiel weil es nicht zu deinem Konto passt oder du den Code an andere weitergegeben hast).
+
+# copy review (2026-12)
+L226 Nach der Zahlung und vor der Lieferung (auch bei Vorbestellungen) kannst du eine volle Erstattung verlangen;
+L192 Diese Bedingungen regeln Ihre und unsere Rechte und Pflichten, wenn Sie die Miet-, Colocation- und KI-Abo-Einrichtungsdienste von MacYun nutzen oder Abos, Guthabenkarten und andere Produkte bei uns kaufen.
+L221 Bei Änderungen veröffentlichen wir die neue Fassung auf dieser Seite. Über wesentliche Änderungen informieren wir zusätzlich per E-Mail.
+L193 MacYun (nachfolgend „wir“) bietet über diese Website folgende Leistungen an: die monatliche Miete physischer Mac mini und Mac Studio, die Colocation kundeneigener Macs und Desktop-PCs, die Einrichtung von KI-Abos, die bei einer Miete hinzugebucht werden, sowie den Einzelverkauf digitaler Produkte wie Abos und Guthabenkarten.
+L194 Sie können auch ohne Konto bestellen und dabei nur Ihre E-Mail-Adresse angeben. Registrieren Sie sich nach der Zahlung mit derselben Adresse, um diese Bestellungen in Ihrem Konto zu sehen. Für die Registrierung ist ein Code nötig, den wir an diese Adresse senden; die Bestellungen kann daher nur sehen, wer E-Mails an diese Adresse empfängt.
+L195 Rabattcodes können nur auf die Gerätemiete angerechnet werden, nicht auf KI-Abos oder die Garantie bei Kontosperre. Pro Bestellung kann nur ein Rabattcode verwendet werden. Gültigkeitszeitraum, berechtigte Modelle, Mindestmietdauer und Anzahl der Nutzungen eines Codes richten sich nach den Angaben bei seiner Ausgabe.
+L196 Kann ein Abo nicht fortgeführt werden, weil ein Anbieter Preise, Funktionen oder Richtlinien ändert, informieren wir Sie und erstatten den nicht genutzten Teil des Abo-Entgelts und der Garantie bei Kontosperre, tageweise anteilig berechnet.
+L197 Die Garantie bei Kontosperre ist eine Zusatzleistung zu KI-Abos. Sie kann beim Konfigurieren für jedes Abo einzeln hinzugebucht werden; es gilt der auf der Bestellseite angezeigte Preis.
+L198 Wird das Konto eines Abos mit Garantie bei Kontosperre während der Abolaufzeit vom Anbieter gesperrt, stellen wir Ihnen innerhalb von 48 Stunden kostenlos ein neues Konto derselben Stufe bereit, das bis zum Ende der ursprünglichen Laufzeit genutzt werden kann.
+L199 Die Garantie bei Kontosperre gilt nur für die normale Nutzung des Kontos zur Softwareentwicklung auf diesem Gerät. Nicht von der Garantie erfasst sind:
+L200 die Nutzung zur Modell-Destillation oder das Umgehen der Sicherheitsvorkehrungen des Anbieters, etwa durch Jailbreaks;
+L201 Bei Abos ohne Garantie bei Kontosperre haften wir nicht für Schäden, die durch eine Sperrung des Kontos durch den Anbieter entstehen.
+L202 11. Abos und Guthabenkarten
+L203 Wir verkaufen außerdem digitale Produkte wie Abos und Guthabenkarten einzeln (nachfolgend „Produkte“). Für den Kauf müssen Sie kein Gerät mieten.
+L204 Wir sind ein unabhängiger Händler und kein offizieller Vertriebskanal der Marken, deren Produkte wir verkaufen. Die Leistung hinter jedem Produkt erbringt die jeweilige Marke; deren Nutzungsbedingungen sind einzuhalten. Regionen, Funktionen und Nutzungsgrenzen der Konten legt die Marke fest.
+L205 Auf jeder Produktseite steht, mit welchen Konten das Produkt funktioniert und wie es verwendet wird. Prüfen Sie vor dem Kauf, ob das Produkt zu Ihrem Konto passt.
+L206 Vorrätige Produkte werden direkt nach der Zahlung geliefert. Nicht vorrätige Produkte können Sie trotzdem bezahlen: Wir liefern in der Reihenfolge der Zahlungen, spätestens bis zu der auf der Produktseite genannten Frist. Ist bis dahin nicht geliefert, können Sie eine volle Erstattung verlangen.
+L207 Codes erscheinen nur auf der Bestellseite und werden nie per E-Mail verschickt. Bewahren Sie sie sorgfältig auf; für Schäden, die entstehen, weil ein Code an Dritte gelangt, haften Sie selbst.
+L208 Wir können Kaufgrenzen für Produkte festlegen. Stellen wir eine auffällige Bestellung fest (zum Beispiel mit dem Zahlungskonto einer anderen Person), können wir die Lieferung zurückhalten und uns zur Prüfung bei Ihnen melden.
+L209 Erstattungen richten sich nach den Erstattungsregeln.
+L216 Kontodaten: die bei der Registrierung oder beim Kauf ohne Konto angegebene E-Mail-Adresse und Ihr verschlüsselt gespeichertes Passwort;
+L217 Bestelldaten: gekaufte Konfiguration oder gekauftes Produkt, Laufzeit, Betrag, Zahlungsart und Zahlungsstatus;
+L218 E-Mail-Dienstleister: Ihre E-Mail-Adresse und der Inhalt der Nachricht, wenn wir Codes und Benachrichtigungen versenden;
+L219 Bot-Prüfung: Ist die Prüfung aktiviert, verarbeitet Cloudflare Ihre IP-Adresse und Browserdaten, um Menschen von automatisierten Programmen zu unterscheiden;
+L220 Ihre Anmelde-E-Mail-Adresse können Sie in den Kontoeinstellungen unter „Meine Geräte“ einsehen und Ihr Passwort dort ändern. Außerdem können Sie uns kontaktieren, um:
+L222 Diese Regeln gelten für Gerätemiete, Geräte-Colocation und die Einrichtung von KI-Abos, die über diese Website gebucht wurden, sowie für einzeln verkaufte digitale Produkte wie Abos und Guthabenkarten.
+L223 Das Entgelt für die Garantie bei Kontosperre folgt dem jeweiligen Abo: Bei Stornierung vor der Aktivierung des Abos wird es vollständig erstattet; nach der Aktivierung wird das Entgelt für den laufenden Zeitraum nicht erstattet, im Voraus bezahlte, noch nicht begonnene Folgemonate erstatten wir vollständig.
+L224 7. Abos und Guthabenkarten
+L225 Einzeln verkaufte Abos, Guthabenkarten und andere digitale Produkte sind sofort nach der Lieferung nutzbar. Für sie gelten deshalb andere Regeln als für die Miete:
+L227 Die Codes erscheinen nur auf der Bestellseite und werden nie per E-Mail verschickt. Sobald du auf der Bestellseite auf „Codes anzeigen“ klickst, gilt die Bestellung als geliefert und kann nicht mehr ohne triftigen Grund erstattet werden;
+L228 Funktioniert ein Code nicht, melde dich bitte so schnell wie möglich mit deiner Bestellnummer. Stellt sich heraus, dass der Code selbst fehlerhaft ist, ersetzen wir ihn oder erstatten den vollen Betrag;
+L229 Keine Erstattung gibt es, wenn sich ein Produkt aus Gründen auf deiner Seite nicht nutzen lässt (zum Beispiel weil es nicht zu deinem Konto passt oder du den Code an andere weitergegeben hast).
+L210 13. Privatsphäre und Datengrenzen
+L211 14. Erstattungen
+L212 15. Haftungsbeschränkung
+L213 16. Änderungen und Beendigung
+L214 17. Anwendbares Recht und Streitbeilegung
+L215 18. Kontakt
+
+# Claude-only AI add-on and the support button (2026-12)
+L230 Hinzugebuchte Claude-Abos werden von Anthropic bereitgestellt. Wir übernehmen lediglich die Aktivierung und Verlängerung in Ihrem Auftrag und sind nicht Anbieter dieses Dienstes.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+L231 Diese Bedingungen regeln Ihre und unsere Rechte und Pflichten, wenn Sie die Miet-, Colocation- und KI-Abo-Einrichtungsdienste von MacYun nutzen oder bei uns eine Claude-Abo-Aktivierung oder einsatzbereite Claude-Konten kaufen.
+L232 MacYun (nachfolgend „wir“) bietet über diese Website folgende Leistungen an: die monatliche Miete physischer Mac mini und Mac Studio, die Colocation kundeneigener Macs und Desktop-PCs, die Einrichtung von KI-Abos, die bei einer Miete hinzugebucht werden, sowie den Einzelverkauf von Claude-Abo-Aktivierungen und einsatzbereiten Claude-Konten.
+L233 Ist ein Gerät aus von uns zu vertretenden Gründen länger als [Ausfallschwelle] am Stück nicht nutzbar, können Sie sich an den Support wenden: Wir verlängern die Laufzeit um die tatsächliche Ausfallzeit oder erstatten auf Wunsch das Entgelt für diesen Zeitraum, tageweise berechnet.
+L234 11. Claude-Aktivierung und Claude-Konten
+L235 Wir verkaufen außerdem Claude-Abo-Aktivierungen und einsatzbereite Claude-Konten einzeln (nachfolgend „Produkte“). Für den Kauf müssen Sie kein Gerät mieten.
+L236 Diese Regeln gelten für Gerätemiete, Geräte-Colocation und die Einrichtung von KI-Abos, die über diese Website gebucht wurden, sowie für einzeln verkaufte Claude-Abo-Aktivierungen und einsatzbereite Claude-Konten.
+L237 7. Claude-Aktivierung und Claude-Konten
+L238 Einzeln verkaufte Claude-Abo-Aktivierungen und einsatzbereite Claude-Konten sind sofort nach der Lieferung nutzbar. Für sie gelten deshalb andere Regeln als für die Miete:

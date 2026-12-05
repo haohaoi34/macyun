@@ -137,7 +137,15 @@ html.gn-me-open .gn-me-menu{display:block}
 .gn .gn-me-menu a:hover,.gn-me-menu button:hover{background:#f5f5f7;text-decoration:none}
 .gn-me-menu .gn-out{margin-top:4px;border-top:1px solid #e8e8ed;border-radius:0 0 8px 8px;color:#0066cc}
 @media(max-width:833px){@@ME1@@}
-@@ME2@@'''
+@@ME2@@
+.cs-fab{position:fixed;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));right:max(20px,env(safe-area-inset-right));z-index:19;display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 24px 0 20px;border-radius:980px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.14);color:#1d1d1f;font-size:17px;font-weight:600;line-height:1;white-space:nowrap;opacity:1;transition:box-shadow .2s,transform .3s cubic-bezier(.4,0,.6,1)}
+html.bb-on .cs-fab{transform:translateY(calc(-1 * var(--cs-bb,64px) - 4px))}
+.cs-fab svg{flex:none;color:#0071e3}
+.cs-fab:hover{text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 10px 32px rgba(0,0,0,.2)}
+@media(max-width:833px){.cs-fab{height:52px;padding:0 20px 0 17px;font-size:16px}}
+.cs-fab:focus-visible{outline:2px solid #0071e3;outline-offset:3px}
+html.gn-open .cs-fab{display:none}
+@media print{.cs-fab{display:none}}'''
 CSS = (CSS.replace('@@FOLD1@@', _NAV_FOLD.replace('{H}', 'html')).replace('@@FOLD2@@', _NAV_FOLD.replace('{H}', 'html.gn-fold'))
        .replace('@@ME1@@', _NAV_ME.replace('{H}', 'html')).replace('@@ME2@@', _NAV_ME.replace('{H}', 'html.gn-fold')))
 
@@ -161,6 +169,7 @@ ICONS = {
     'spark': '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
     'rack': '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16M7.5 6h.01M7.5 12h.01M7.5 18h.01M11 6h5.5M11 12h5.5M11 18h5.5"/>',
     'image': '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-4.5 3.5 3 2.5-2 3 3.5"/>',
+    'send': '<path d="M21 3 3 10.4l7.3 2.9L13.6 21z"/><path d="m21 3-10.7 10.3"/>',
 }
 
 
@@ -192,8 +201,8 @@ def nav():
 <a href="MacMini.dc.html">Mac mini</a>
 <a href="MacStudio.dc.html">Mac Studio</a>
 <a href="Hosting.dc.html">@@HOSTING@@</a>
-<a href="Cards.dc.html"><!--k:shop_name--><span class="gn-new">新</span></a>
-<a href="Support.dc.html">@@SUPPORT@@</a>
+<a href="Cards.dc.html"><!--k:nav_shop--><span class="gn-new">新</span></a>
+<a href="Partners.dc.html">代理合作</a>
 </div>
 <div class="gn-acct">
 <a class="gn-dev" href="Account.dc.html">@@DEVICES@@</a>
@@ -220,7 +229,20 @@ def nav():
         .replace('@@BRAND_LINK@@', brand_link('Main.dc.html')) \
         .replace('@@HOSTING@@', t['nav_hosting']).replace('@@SUPPORT@@', t['nav_support']).replace('@@DEVICES@@', t['nav_devices']) \
         .replace('@@LOGIN@@', t['nav_login']).replace('@@LANGLABEL@@', t['nav_lang_label']) \
-        .replace('@@GLOBE@@', icon('lang', 15, 'currentColor', '1.6')).replace('@@DOWN@@', icon('down', 12, 'currentColor', '2'))
+        .replace('@@GLOBE@@', icon('lang', 15, 'currentColor', '1.6')).replace('@@DOWN@@', icon('down', 12, 'currentColor', '2')) \
+        + support_button()
+
+
+def support_button():
+    """The support button that floats at the bottom right of every page (on the configurator it rises above the bar
+    with the price and 继续 while that bar shows): it opens the support Telegram from site.config.json
+    (business.telegram). No username, no button."""
+    from . import biz
+    name = str(biz.config().get('telegram') or '').strip().lstrip('@')
+    if not re.fullmatch(r'[A-Za-z0-9_]{4,32}', name):
+        return ''
+    return ('\n<a class="cs-fab" href="https://t.me/%s" target="_blank" rel="noopener" aria-label="在 Telegram 上联系客服">%s<span>客服</span></a>'
+            % (name, icon('send', 22, 'currentColor', '1.8')))
 
 
 NAV = nav()
@@ -228,7 +250,7 @@ NAV = nav()
 
 def local_nav(title, note, cta, href):
     """Second bar on product pages: the product's name, its starting price and one action that opens another page."""
-    return '''<nav aria-label="本页导航" style="position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,0.88); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,0.12)">
+    return '''<nav class="ln" aria-label="本页导航" style="position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,0.88); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,0.12)">
 <div style="@@W@@; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px">
 <p style="font-size: 21px; font-weight: 600; line-height: 1.19">@@TITLE@@</p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-size: 13px">
@@ -263,9 +285,9 @@ def footer(note='', crumbs=None):
 @@NOTE@@@@CRUMBS@@<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 26px 24px">
 <div style="@@COL@@"><p style="@@HEAD@@">@@RENT@@</p><a href="MacMini.dc.html">Mac mini</a><a href="MacStudio.dc.html">Mac Studio</a><a href="Order.dc.html">@@CONF@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@HOST@@</p><a href="Hosting.dc.html">@@HOSTING@@</a><a href="HostingApply.dc.html">@@APPLY@@</a></div>
-<div style="@@COL@@"><p style="@@HEAD@@"><!--k:shop_name--></p><a href="Cards.dc.html">全部商品</a><a href="Account.dc.html?tab=orders#cards">我的订单</a></div>
+<div style="@@COL@@"><p style="@@HEAD@@"><!--k:nav_shop--></p><a href="Cards.dc.html">全部商品</a><a href="Account.dc.html?tab=orders#cards">我的订单</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@ACCOUNT@@</p><a href="Account.dc.html">@@DEVICES@@</a><a href="Login.dc.html">@@LOGIN@@</a><a href="Register.dc.html">@@REGISTER@@</a></div>
-<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a>@@FOOTER_SUPPORT_EMAIL@@<a href="Developers.dc.html">API 文档</a></div>
+<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a><a href="Developers.dc.html">API 文档</a><a href="Partners.dc.html">代理合作</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@LEGAL@@</p><a href="Terms.dc.html">@@TERMS@@</a><a href="Privacy.dc.html">@@PRIVACY@@</a><a href="Refund.dc.html">@@REFUND@@</a></div>
 </div>
 <p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">@@DISCLAIMER@@</p>
@@ -311,6 +333,42 @@ def thumb(kind, tone='grey'):
     bg = '#f5f5f7' if tone == 'grey' else '#fff'
     return ('<div aria-hidden="true" style="flex: none; width: 64px; height: 64px; border-radius: 16px; background: %s; display: flex; '
             'align-items: center; justify-content: center">%s</div>') % (bg, icon(kind, 30, '#1d1d1f', '1.2'))
+
+
+def faq_block(title='常见问题。', bg='#fff'):
+    """Questions and answers that open one at a time. Every answer is in the page's HTML (closed ones are hidden), so
+    search engines read all of them. Values: faqs [{q, a, id, open ('true'/'false'), closed, turn, toggle}]."""
+    return """<section aria-labelledby="faq-h" style="background: @@BG@@; padding: 104px 0">
+<div style="@@W@@">
+<h2 id="faq-h" style="@@H2@@">@@TITLE@@</h2>
+<div style="margin-top: 40px; max-width: 820px; border-top: 1px solid #d2d2d7">
+<sc-for list="{{faqs}}" as="f" hint-placeholder-count="6">
+<div style="border-bottom: 1px solid #d2d2d7">
+<h3 style="margin: 0; font-size: inherit"><button type="button" aria-expanded="{{f.open}}" aria-controls="{{f.id}}" onClick="{{f.toggle}}" style="width: 100%; min-height: 76px; padding: 20px 0; background: none; border: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; text-align: left; font-size: 21px; font-weight: 600; line-height: 1.19; color: #1d1d1f">
+<span>{{f.q}}</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none; transition: transform .25s; transform: {{f.turn}}"><path d="m5 9 7 7 7-7"/></svg>
+</button></h3>
+<div id="{{f.id}}" hidden="{{f.closed}}"><p style="padding: 0 48px 28px 0; @@BODY@@">{{f.a}}</p></div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>""".replace('@@BG@@', bg).replace('@@W@@', W).replace('@@H2@@', H2).replace('@@TITLE@@', title).replace('@@BODY@@', BODY)
+
+
+def faq_script(prefix):
+    """The page script for faq_block: the named questions <prefix>.N.q / .a (see /*PRE:…*/), the first one open."""
+    return '''class Component extends DCLogic {
+  state = { open: 0 };
+  renderVals() {
+    /*PRE:%s*/
+    const open = (this.state || {}).open;
+    const faqs = L.%ss.map((f, i) => ({ q: f.q, a: f.a, id: 'faq-' + (i + 1), open: open === i ? 'true' : 'false', closed: open !== i,
+                                   turn: open === i ? 'rotate(180deg)' : 'none', toggle: () => this.setState({ open: open === i ? -1 : i }) }));
+    return { faqs };
+  }
+}
+''' % (prefix, prefix)
 
 
 def page(title, body, script='', props='', height=900):
@@ -411,10 +469,10 @@ def steps_section(title, steps, bg='#f5f5f7', card='#fff'):
     return '''<section style="background: %s; padding: 104px 0">
 <div style="%s">
 <h2 style="%s">%s</h2>
-<ol style="margin-top: 52px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%%), 1fr)); gap: 20px">
+<ol style="margin-top: 52px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(%s, 100%%), 1fr)); gap: 20px">
 %s</ol>
 </div>
-</section>''' % (bg, W, H2, title, cards)
+</section>''' % (bg, W, H2, title, '380px' if len(steps) == 4 else '260px', cards)   # four steps: two by two, never three and one
 
 
 def cta_section(title, sub, primary, primary_href, secondary='咨询客服', secondary_href='Support.dc.html', bg='#fff'):

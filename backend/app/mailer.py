@@ -364,7 +364,7 @@ def _cn_spec(o):
 
 def notify_admin_paid(order):
     db = object_session(order)
-    ai = '、'.join('%s %s%s' % (a['brand'], a['name'], '（含包赔）' if a['guard'] else '') for a in order.ai) or '无'
+    ai = '、'.join('%s %s%s' % (a['brand'], a['name'], '（含账号保障）' if a['guard'] else '') for a in order.ai) or '无'
     state = '已自动开通' if order.status == 'delivered' else '无现货，已转预定，需在 %s 前开通' % datetime_('zh-CN', order.deadline_at)
     _admin(db, '新订单 %s · %s' % (order.no, '已自动开通' if order.status == 'delivered' else '预定，待开通'),
            '订单 %s 已付款 %s。\n配置：%s，%d 个月\nAI 订阅：%s\n客户：%s，联系方式：%s\n状态：%s' % (
@@ -414,8 +414,7 @@ OPTIONAL = ('expiry', 'signin', 'service')
 
 
 def wants(user, key):
-    """expiry: reminders before a rental ends · signin: sign-in from a new network · service: renewals that went through
-    and outage compensation."""
+    """expiry: reminders before a rental ends · signin: sign-in from a new network · service: renewals that went through."""
     return bool((getattr(user, 'notify', None) or {}).get(key, True))
 
 
@@ -493,20 +492,6 @@ def send_autorenew(db, device, order=None, failed_reason=None, amount=0):
     else:
         _customer_mail(db, user, lang, 'autorenew_fail_subject', 'autorenew_fail_body', 'autorenew',
                        reason=T[lang]['reason_' + (failed_reason if failed_reason in ('funds', 'overdue') else 'other')], **kw)
-
-
-def send_compensated(db, device, comp):
-    """Rental time added after an outage (or by an admin)."""
-    user = device.user
-    if not wants(user, 'service'):
-        return
-    lang = lang_of(user.lang)
-    kw = dict(spec=_spec_of(lang, device), hours=comp.hours, until=datetime_(lang, device.ends_at), link=link(lang, 'account/'), note='')
-    if comp.kind == 'outage' and comp.outage_from and comp.outage_to:
-        _customer_mail(db, user, lang, 'comp_subject', 'comp_body', 'compensated', pref='service', start=datetime_(lang, comp.outage_from),
-                       end=datetime_(lang, comp.outage_to), minutes=comp.minutes, **kw)
-    else:
-        _customer_mail(db, user, lang, 'comp_subject', 'comp_manual_body', 'compensated', pref='service', **kw)
 
 
 def send_reset_done(db, device):

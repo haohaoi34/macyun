@@ -212,10 +212,11 @@ def term_multiplier(months):
 
 
 def ai_items(selection):
-    """selection: {'gpt': {'tier': 1, 'guard': True}, ...}; tier counts from 1 as in the configurator."""
+    """selection: {'claude': {'tier': 1, 'guard': True}}; tier counts from 1 as in the configurator. A provider that
+    is not in the price list is an error (bad_ai) when a tier is chosen for it."""
     cat = catalog()['ai']
     items = []
-    for prov in ('gpt', 'claude', 'gemini'):
+    for prov in list(cat) + sorted(str(k) for k in (selection or {}) if k not in cat):
         s = (selection or {}).get(prov) or {}
         if not isinstance(s, dict):
             raise PriceError('bad_ai')

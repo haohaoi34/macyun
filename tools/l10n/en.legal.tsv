@@ -185,3 +185,56 @@ L188 This policy applies to device rental, device colocation and AI subscription
 L189 7. Plans and gift cards
 L190 Plans sold on their own (such as Claude plans) and gift cards are digital goods that can be used as soon as they are delivered, so they follow different rules from rentals:
 L191 No refund is given when an item cannot be used for reasons on your side (for example, it does not work with your account, or the code was shared with someone else).
+
+# copy review (2026-12)
+L226 After payment and before delivery (pre-orders included), you can ask for a full refund;
+L192 These terms set out your rights and responsibilities, and ours, when you use MacYun's rental, colocation and AI subscription setup services, or buy plans, gift cards and other goods from us.
+L221 When this policy changes, we publish the new version on this page. For significant changes we also notify you by email.
+L193 Through this website, MacYun ("we", "us") provides: monthly rental of physical Mac mini and Mac Studio machines; colocation of Macs and desktop PCs that customers own; setup of AI subscriptions added to a rental order; and digital goods sold on their own, such as plans and gift cards.
+L194 You can also order without an account, using just your email address. After payment, sign up with the same address to see those orders in your account. Signing up requires a code sent to that address, so only someone who receives its email can see them.
+L195 Discount codes reduce the machine rent only and cannot be applied to AI subscriptions or the account guarantee. One discount code can be used per order. The validity period, eligible models, minimum term and number of uses of each code are as stated when the code is issued.
+L196 If a provider changes its prices, features or policies so that a subscription cannot continue, we will notify you and refund the unused part of the subscription fee and of any account guarantee fee, prorated by day.
+L197 The account guarantee is an add-on to an AI subscription. It can be added to each subscription separately when configuring, at the price shown on the order page.
+L198 If a subscription with the account guarantee has its account suspended by the provider during the subscription period, we will replace it free of charge within 48 hours with a new account on the same tier, usable until the original period ends.
+L199 The account guarantee covers only normal use of the account for software development on this machine. The following are not covered:
+L200 using it for model distillation, or bypassing the provider’s safety measures by jailbreaking or similar means;
+L201 For subscriptions without the account guarantee, we are not liable for losses caused by the provider suspending the account.
+L202 11. Plans and gift cards
+L203 We also sell digital goods on their own, such as plans and gift cards ("products"). You do not need to rent a machine to buy them.
+L204 We are an independent seller, not an official sales channel of the brands whose products we sell. The service behind each product is provided by its brand, and you must comply with that brand's terms of use; account regions, features and usage limits are decided by the brand.
+L205 Each product page states what the product works with and how to use it. Before buying, check that the product matches your account.
+L206 Products in stock are delivered as soon as you pay. If a product is out of stock, you can still pay for it; we deliver in order of payment, no later than the time stated on the product page. If it has not been delivered by then, you can ask for a full refund.
+L207 Codes are shown only on the order page and never sent by email. Keep them safe: you bear any loss caused by a code being disclosed to others.
+L208 We may set purchase limits for products. If we detect an unusual order (for example, one paid with someone else's payment account), we may hold delivery and contact you to verify it.
+L209 Refunds are handled under the Refund Policy.
+L216 Account information: the email address you sign up with or give when buying without an account, and an encrypted form of your password;
+L217 Order information: the configuration or product bought, term, amount, payment method and payment status;
+L218 Email service providers: your email address and the content of the message when we send codes and notifications;
+L219 Bot check: when the human verification check is on, Cloudflare processes your IP address and browser information to tell people from automated programs;
+L220 You can see your sign-in email address and change your password in the account settings under My Devices. You can also contact us to:
+L222 This policy applies to device rental, device colocation and AI subscription setup bought on this website, and to digital goods sold on their own, such as plans and gift cards.
+L223 The account guarantee fee follows its subscription: if you cancel before the subscription is activated, it is refunded in full; after activation, the fee for the current period is not refundable, and later months paid in advance that have not started are refunded in full.
+L224 7. Plans and gift cards
+L225 Plans, gift cards and other digital goods sold on their own can be used as soon as they are delivered, so they follow different rules from rentals:
+L227 Codes are shown only on the order page and never sent by email. Once you select Show codes on the order page, the order counts as delivered and is no longer eligible for a no-questions-asked refund;
+L228 If a code does not work, contact us as soon as possible with your order number. If we confirm the problem lies with the code itself, we replace it or refund you in full;
+L229 No refund is given when an item cannot be used for reasons on your side (for example, it does not work with your account, or the code was shared with someone else).
+L210 13. Privacy and boundaries
+L211 14. Refunds
+L212 15. Limitation of liability
+L213 16. Changes and termination
+L214 17. Governing law and disputes
+L215 18. Contact us
+
+# Claude-only AI add-on and the support button (2026-12)
+L230 Claude subscriptions added to an order are provided by Anthropic. We only arrange activation and renewal on your behalf; we are not the provider of that service.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+L231 These terms set out your rights and responsibilities, and ours, when you use MacYun's rental, colocation and AI subscription setup services, or buy Claude subscription activation or ready-to-use Claude accounts from us.
+L232 Through this website, MacYun ("we", "us") provides: monthly rental of physical Mac mini and Mac Studio machines; colocation of Macs and desktop PCs that customers own; setup of AI subscriptions added to a rental order; and, sold on their own, Claude subscription activation and ready-to-use Claude accounts.
+L233 If a device is continuously unavailable for more than [outage threshold] for reasons within our control, you can contact support and we will extend your term by the time it was actually unavailable or, if you prefer, refund the fees for that period, calculated per day.
+L234 11. Claude activation and accounts
+L235 We also sell Claude subscription activation and ready-to-use Claude accounts on their own ("products"). You do not need to rent a machine to buy them.
+L236 This policy applies to device rental, device colocation and AI subscription setup bought on this website, and to Claude subscription activation and ready-to-use Claude accounts sold on their own.
+L237 7. Claude activation and accounts
+L238 Claude subscription activation and ready-to-use Claude accounts sold on their own can be used as soon as they are delivered, so they follow different rules from rentals:

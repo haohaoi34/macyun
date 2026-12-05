@@ -16,16 +16,6 @@
   </div>
   <div class="hint">Cloudflare 暂时连不上时会放行（频率限制照常有效），并发 Telegram 安全提醒，不会把所有客户都挡在外面。</div>
 
-  <h2 style="margin-top: 26px">故障自动补偿</h2>
-  <p class="sub" style="margin-top: -6px">装了代理、正在出租的 Mac 离线超过设定时间，恢复联系后自动给客户延长到期时间，并发邮件告诉客户（API 客户同时收到 Webhook）。客户自己点重启 / 重置造成的离线不算。在设备页可以查看和撤销。</p>
-  <div class="field"><label class="check"><input type="checkbox" name="sla_on" {{ 'checked' if v.sla_on == '1' }}> 开启自动补偿</label></div>
-  <div class="row">
-    <div class="field"><label for="sla_min_minutes">离线超过多少分钟才补偿</label><input id="sla_min_minutes" name="sla_min_minutes" type="number" min="5" max="1440" value="{{ v.sla_min_minutes }}"></div>
-    <div class="field"><label for="sla_factor">补偿倍数</label><input id="sla_factor" name="sla_factor" type="text" inputmode="decimal" value="{{ v.sla_factor }}">
-      <div class="hint">离线时长 × 倍数，向上取整到小时。默认 2：离线 45 分钟补 2 小时。</div></div>
-    <div class="field"><label for="sla_cap_hours">每个租用 30 天内最多补偿（小时）</label><input id="sla_cap_hours" name="sla_cap_hours" type="number" min="1" max="2160" value="{{ v.sla_cap_hours }}"></div>
-  </div>
-
   <h2 style="margin-top: 26px">收据上的公司信息</h2>
   <p class="sub" style="margin-top: -6px">每笔付款（订单、充值）都会自动生成连续编号的收据（MY-年份-编号），客户在「我的设备 → 订单」里打开、打印或保存为 PDF，10 种语言。收据开出时会把下面的信息一起存下来，之后修改不影响已开出的收据。</p>
   <div class="row">

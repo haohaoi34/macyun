@@ -39,14 +39,14 @@ def shop_band():
     from .cards import tiles
     fact = '<li><p style="font-size: 17px; font-weight: 600; line-height: 1.24">%s</p><p style="margin-top: 4px; font-size: 14px; line-height: 1.43; color: #6e6e73; text-wrap: balance">%s</p></li>'
     facts = ''.join(fact % f for f in [
-        ('现货自动发卡', '付款确认后，可在订单页查看卡密。'),
-        ('预售发货时间', '最晚发货时间以商品页为准。'),
+        ('现货自动发卡', '付款确认后，可在订单页查看兑换码。'),
+        ('预定发货时间', '最晚发货时间以商品页为准。'),
         ('邮箱下单', '填写邮箱即可下单，发货后会收到邮件通知。'),
     ])
     return '''<section aria-labelledby="shop-h" style="background: #fff; color: #1d1d1f; padding: 60px 0 64px; text-align: center">
 <div style="%s">
 <p class="new-tag" style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #b64400">新</p>
-<h2 id="shop-h" style="margin-top: 4px; font-size: clamp(40px, 4.6vw, 56px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.07"><!--k:shop_name--></h2>
+<h2 id="shop-h" style="margin-top: 4px; font-size: clamp(40px, 4.6vw, 56px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.07"><!--k:nav_shop--></h2>
 <div style="%s">
 <a class="btn" href="Cards.dc.html">选购</a>
 </div>
@@ -71,7 +71,7 @@ def home():
 <div style="%s"><dt style="color: #6e6e73">%s</dt><dd style="font-weight: 600; text-align: right">%s</dd></div>
 <div style="%s; border-bottom: 1px solid #d2d2d7"><dt style="color: #6e6e73">%s</dt><dd style="font-weight: 600; text-align: right">%s</dd></div>
 </dl>''' % (row, t['net_k1'], t['net_v1'], row, t['net_k2'], t['net_v2'], row, t['net_k3'], t['net_v3'])
-    ai = '<ul style="list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px">%s</ul>' % chips(['ChatGPT', 'Claude', 'Gemini'])
+    ai = '<ul style="list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px">%s</ul>' % chips(['Claude'])
     kw = dict(more=t['more'], hint=t['ph_hint'])
     intro = '''<section style="padding: 30px 0 28px; text-align: center">
 <div style="%s">
@@ -110,7 +110,7 @@ SERVICE_TILES = [
     ('bolt', '电费、网络，全含。', '月租就是全部费用。机器全天在线，供电和宽带都不用你操心。'),
     ('key', '完整的管理员权限。', '拿到的是管理员账户。系统设置、开发环境、要装的软件，全部由你决定。'),
     ('wrench', '有人替你运维。', '断电恢复、死机重启、硬件故障换机，都由我们处理。'),
-    ('calendar', '租期灵活。', '月付、季付、年付都可以。租得越久，折合月价越低。'),
+    ('calendar', '租期灵活。', '月付、季付、半年付、年付都可以。租得越久，折合月价越低。'),
 ]
 
 
@@ -123,7 +123,7 @@ def services_section():
 ''' % (TILE, icon(i), t, BODY, d) for i, t, d in SERVICE_TILES)
     return '''<section style="background: #f5f5f7; padding: 104px 0">
 <div style="%s">
-<h2 data-heading-phrases style="%s">租下的，是一整套省心。</h2>
+<h2 data-heading-phrases style="%s">租下 Mac，维护交给我们。</h2>
 <div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%%), 1fr)); gap: 20px">
 %s</div>
 </div>
@@ -137,14 +137,14 @@ def ai_section(order_href):
 <div style="flex: 1 1 420px">
 <p style="font-size: 21px; font-weight: 600; line-height: 1.19; color: #6e6e73">加购服务</p>
 <h2 style="margin-top: 8px; %s">AI 订阅，一起开通。</h2>
-<p style="margin-top: 14px; max-width: 520px; %s">选配时可以加购 ChatGPT、Claude、Gemini 的官方订阅，由我们直接在你的机器上开通。担心账号被封，还可以加购封号包赔。</p>
+<p style="margin-top: 14px; max-width: 520px; %s">选配时可以加购 Claude 官方订阅，由我们直接在你的机器上开通。再加购账号保障，订阅期内账号被服务商停用，我们免费换一个新的。</p>
 <p style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 21px"><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">去选配 ›</a></p>
 </div>
 <ul aria-label="可加购的 AI 订阅" style="flex: 0 1 auto; list-style: none; display: flex; flex-wrap: wrap; gap: 10px">
-<li style="%s">ChatGPT</li><li style="%s">Claude</li><li style="%s">Gemini</li>
+<li style="%s">Claude</li>
 </ul>
 </div>
-</section>''' % (W, H2, LEAD, order_href, chip, chip, chip)
+</section>''' % (W, H2, LEAD, order_href, chip)
 
 
 RENT_STEPS = [
@@ -154,7 +154,7 @@ RENT_STEPS = [
 ]
 
 
-def product(title, name, eyebrow, tagline, sub, price, order_href, hero_label, statement, cards_title, cards_sub, cards, subject='机器'):
+def product(title, name, eyebrow, tagline, sub, price, order_href, hero_label, statement, cards_title, cards_sub, cards, subject='机器', faq=''):
     hero = '''<section style="padding: 72px 0 0; text-align: center">
 <div style="%s">
 <h1><span style="display: block; font-size: 24px; font-weight: 600; line-height: 1.17">%s</span>
@@ -187,10 +187,12 @@ def product(title, name, eyebrow, tagline, sub, price, order_href, hero_label, s
         local_nav(name, '%s/月起' % price, '租用', order_href),
         hero, stmt, network_section(subject), config, services_section(), ai_section(order_href),
         steps_section('三步，用上你的 %s。' % name, RENT_STEPS),
+        faq_block('常见问题。', '#fff') if faq else '',
         cta_section('现在就配一台 %s。' % name, '%s/月起，一个月起租。' % price, '租用', order_href),
         footer('价格为月租，含电费与网络；可选配置与价格以下单页显示为准。带宽规格与交付时效见服务条款。', [(name, None)]),
     ])
-    return page(title, reveal(body), height=6100)
+    # faq: the prefix of the page's own questions (minifaq, studiofaq), written for what people search for
+    return page(title, reveal(body), faq_script(faq) if faq else '', height=7000 if faq else 6100)
 
 
 HI = '<span style="color: #f5f5f7">%s</span>'
@@ -204,7 +206,7 @@ def mac_mini():
     ]
     stmt = '<!--k:stmt_mini-->'
     return product('Mac mini', 'Mac mini', 'Mac mini 租赁', '一整台，按月租。', '独享的裸金属 Mac mini：一整台物理机只归你用，不是虚拟机。配独享家庭宽带和独立 IP，芯片、内存、存储都由你定。', src(model_from('Mac mini')), 'Order.dc.html',
-                   'Mac mini 主视觉', stmt, '三款芯片，逐项自选。', '先选芯片，再按需要调整内存和存储。', cards)
+                   'Mac mini 主视觉', stmt, '三款芯片，逐项自选。', '先选芯片，再按需要调整内存和存储。', cards, faq='minifaq')
 
 
 def mac_studio():
@@ -214,7 +216,7 @@ def mac_studio():
     ]
     stmt = '<!--k:stmt_studio-->'
     return product('Mac Studio', 'Mac Studio', 'Mac Studio 租赁', '专业级算力，随租随用。', '独享的裸金属 Mac Studio：M5 Max 或 M5 Ultra 芯片，一整台物理机只归你用。配独享家庭宽带和独立 IP，内存和存储逐项自选。', src(model_from('Mac Studio')), 'OrderStudio.dc.html',
-                   'Mac Studio 主视觉', stmt, '两款芯片，逐项自选。', '先选芯片，再按需要调整处理器核心、内存和存储。', cards)
+                   'Mac Studio 主视觉', stmt, '两款芯片，逐项自选。', '先选芯片，再按需要调整处理器核心、内存和存储。', cards, faq='studiofaq')
 
 
 def hosting():
@@ -285,6 +287,107 @@ def hosting():
     return page('设备托管', reveal(body), height=5200)
 
 
+APPLY = 'Account.dc.html?tab=api'          # the API application form: approved accounts are the partners
+
+
+def partners():
+    """/partners/: the reseller programme for cloud providers, data centres, studios and IT service firms. Everything it
+    promises is what the back office and API v1 already do: a per-account discount on rent and AI subscriptions, the
+    balance with an optional credit line, API ordering and webhooks, and our own operations. Applying is the API
+    application in the account page."""
+    hero = '''<section style="padding: 72px 0 96px; text-align: center">
+<div style="%s">
+<h1><span style="display: block; font-size: 24px; font-weight: 600; line-height: 1.17">代理合作</span>
+<span style="display: block; margin-top: 10px; font-size: clamp(44px, 6.2vw, 88px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.06; text-wrap: balance">把 Mac 云机，加进你的生意。</span></h1>
+<p style="max-width: 760px; margin: 20px auto 0; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.33; text-wrap: balance">适合云服务商、IDC、开发团队和技术服务商。网页或 API 批量开通，余额统一结算，长期合作享专属折扣。</p>
+<div style="%s">
+<a class="btn" href="%s">申请合作</a>
+<a class="btn2" href="Developers.dc.html">阅读 API 文档</a>
+</div>
+<p style="margin-top: 16px; font-size: 14px; line-height: 1.43; color: #6e6e73">申请免费，审核通过后再充值使用。</p>
+</div>
+</section>''' % (W, PILLS.replace('22px', '28px', 1), APPLY)
+    stmt = '''<section style="background: #000; padding: 128px 0">
+<div style="%s">
+<p style="max-width: 980px; font-size: clamp(28px, 3.4vw, 48px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: #86868b; text-wrap: pretty"><!--k:stmt_partners--></p>
+</div>
+</section>''' % W
+    who = [('rack', '云服务商与 IDC', '把 Mac mini 和 Mac Studio 加进你的产品线。用 API 自动开通和续费，接进你自己的系统。'),
+           ('terminal', '开发团队与工作室', '给团队成员和项目批量开机器。统一用余额付款，订单和账单都在一个账户里。'),
+           ('chat', '技术服务商', '替客户开通和管理 Mac 云机。客户不再续租时，重置机器就能交给下一位客户。')]
+    whos = '''<section style="padding: 104px 0">
+<div style="%s">
+<h2 style="%s">适合这些合作伙伴。</h2>
+<div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%%), 1fr)); gap: 20px">
+%s</div>
+</div>
+</section>''' % (W, H2, ''.join('''<div style="%s">
+%s
+<h3 style="margin-top: 30px; font-size: 24px; font-weight: 600; line-height: 1.17">%s</h3>
+<p style="margin-top: 10px; %s">%s</p>
+</div>
+''' % (TILE.replace('#fff', '#f5f5f7'), icon(i), t, BODY, d) for i, t, d in who))
+    gets = [('spark', '专属折扣。', '按合作量给你的账户单独设置折扣。机器月租和 AI 订阅分开计算，网页和 API 下单都自动生效。'),
+            ('calendar', '先开机，后付款。', '下单和续费从账户余额扣款。长期合作可以开通欠费额度，余额不够也能先开通，在期限内补齐即可。'),
+            ('terminal', '完整的 API。', '查询库存和价格、下单开通、续费、重启和重置，都能用 API 完成。订单和机器的状态变化，通过 Webhook 推送到你的服务器。'),
+            ('wrench', '运维交给我们。', '机器在金边机房全天在线，每台都有独享宽带和独立 IP。断电恢复、死机重启、硬件故障换机，都由我们处理。')]
+    benefits = '''<section style="background: #f5f5f7; padding: 104px 0">
+<div style="%s">
+<h2 style="%s">合作伙伴能得到什么。</h2>
+<div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%%), 1fr)); gap: 20px">
+%s</div>
+</div>
+</section>''' % (W, H2, ''.join('''<div style="%s">
+%s
+<h3 style="margin-top: 30px; font-size: 24px; font-weight: 600; line-height: 1.17">%s</h3>
+<p style="margin-top: 10px; %s">%s</p>
+</div>
+''' % (TILE, icon(i), t, BODY, d) for i, t, d in gets))
+    steps = [('提交申请', '注册并登录，在「我的设备」的 API 页面填写公司、用途和预计每月开通量。'),
+             ('审核与沟通', '我们审核后发邮件通知你，并按合作量和你确认折扣与结算方式。'),
+             ('创建密钥并充值', '在 API 页面创建密钥，在「余额」页面充值。不接 API，也可以直接在网页下单。'),
+             ('开始开通', '有现货的机器下单后立即开通，连接信息在订单页和 API 里都能取到。')]
+    qa = [('不会写程序，也能做代理吗？', '可以。网页上同样能下单和续费，专属折扣在网页下单时也自动生效。所有机器都在「我的设备」里统一管理。'),
+          ('欠费额度怎么开通？', '合作一段时间后联系我们申请。开通后，余额可以扣到负数，最低到负的额度。欠费要在账户页显示的期限内补齐；逾期后暂停新的下单和续费，正在使用的机器不受影响。'),
+          ('专属折扣能和折扣码一起用吗？', '不叠加。下单时系统比较两者，按优惠更多的那个计算。'),
+          ('Claude 代开和成品号也能批量买吗？', '可以。用账户余额直接购买，也可以通过 API 自动下单，付款后按商品页写明的时间发货。商店商品不能用欠费额度，也不参与账户的专属折扣。'),
+          ('机器出了问题，谁来处理？', '硬件、电源和网络都由我们负责。在「我的设备」里对应的机器下提交工单，我们按顺序处理；也可以用 API 直接重启或重置机器。')]
+    faq = '''<section style="background: #f5f5f7; padding: 104px 0">
+<div style="%s">
+<h2 style="%s">常见问题。</h2>
+<div style="margin-top: 40px; max-width: 820px; border-top: 1px solid #d2d2d7">
+%s</div>
+<div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%%), 1fr)); gap: 20px">
+<div style="%s">
+%s
+<h3 style="margin-top: 24px; font-size: 24px; font-weight: 600; line-height: 1.17">想先聊聊？</h3>
+<p style="margin-top: 10px; %s">合作方式、报价和批量开通，直接找我们。</p>
+<p style="margin-top: 14px; font-size: 17px; font-weight: 600">[微信 / Telegram 账号]</p>
+</div>
+<div style="%s">
+%s
+<h3 style="margin-top: 24px; font-size: 24px; font-weight: 600; line-height: 1.17">发邮件</h3>
+<p style="margin-top: 10px; %s">适合附上公司资料和需求清单。</p>
+<p style="margin-top: 14px; font-size: 17px; font-weight: 600">[客服邮箱]</p>
+</div>
+</div>
+</div>
+</section>''' % (W, H2, ''.join('''<div style="padding: 28px 0; border-bottom: 1px solid #d2d2d7">
+<h3 style="font-size: 21px; font-weight: 600; line-height: 1.19">%s</h3>
+<p style="margin-top: 10px; %s">%s</p>
+</div>
+''' % (q, BODY, a) for q, a in qa), TILE.replace('44px 40px', '36px 32px'), icon('chat'), BODY,
+        TILE.replace('44px 40px', '36px 32px'), icon('mail'), BODY)
+    body = '\n\n'.join([
+        NAV, local_nav('代理合作', '网页或 API 批量开通', '申请合作', APPLY),
+        hero, stmt, whos, benefits,
+        steps_section('从申请到开通，四步。', steps, bg='#fff', card='#f5f5f7'),
+        faq,
+        cta_section('一起把 Mac 云机做起来。', '申请免费，审核通过后再充值使用。', '申请合作', APPLY, '阅读 API 文档', 'Developers.dc.html'),
+        footer('专属折扣与欠费额度按合作情况单独设置，以账户页显示为准。', [('代理合作', None)]),
+    ])
+    return page('代理合作', reveal(body), height=5200)
+
 def support():
     guide = lambda ic, title, steps: '''<article style="background: #f5f5f7; border-radius: 18px; padding: 32px; box-sizing: border-box">
 %s
@@ -304,24 +407,7 @@ def support():
         guide('terminal', 'SSH 终端', ['打开终端，Windows 用 PowerShell。', '<!--k:ssh_step-->', '输入密码登录。配置密钥后可以免密。']),
         guide('devices', 'UU 远程与向日葵', ['在你的电脑或手机上安装 UU 远程或向日葵。', '输入「我的设备」里的设备代码（向日葵叫识别码）和连接密码。', '连接后即可操作桌面，Windows 电脑和手机都能用，不需要另一台 Mac。']),
     ]))
-    faq = '''<section style="padding: 104px 0">
-<div style="%s">
-<h2 style="%s">常见问题。</h2>
-<div style="margin-top: 40px; max-width: 820px; border-top: 1px solid #d2d2d7">
-<sc-for list="{{faqs}}" as="f" hint-placeholder-count="9">
-<div style="border-bottom: 1px solid #d2d2d7">
-<button type="button" aria-expanded="{{f.open}}" onClick="{{f.toggle}}" style="width: 100%%; min-height: 76px; padding: 20px 0; background: none; border: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; text-align: left; font-size: 21px; font-weight: 600; line-height: 1.19">
-<span>{{f.q}}</span>
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none; transition: transform .25s; transform: {{f.turn}}"><path d="m5 9 7 7 7-7"/></svg>
-</button>
-<sc-if value="{{f.open}}" hint-placeholder-val="{{ true }}">
-<p style="padding: 0 48px 28px 0; %s">{{f.a}}</p>
-</sc-if>
-</div>
-</sc-for>
-</div>
-</div>
-</section>''' % (W, H2, BODY)
+    faq = faq_block('常见问题。', '#fff')     # every answer in the HTML, the closed ones hidden
     contact = lambda ic, title, text, link: '''<div style="%s">
 %s
 <h3 style="margin-top: 24px; font-size: 24px; font-weight: 600; line-height: 1.17">%s</h3>
@@ -346,22 +432,7 @@ def support():
         page_head('技术支持', '有问题，来这里。', '连接方法、网络说明和常见问题。'),
         guides, network_section('机器'), faq, contacts, footer('', [('技术支持', None)]),
     ])
-    script = '''class Component extends DCLogic {
-  state = { open: 0 };
-  renderVals() {
-    /*PRE:faq*/
-    const open = (this.state || {}).open;
-    const faqs = L.faqs.map((f, i) => ({
-      ...f,
-      open: open === i,
-      turn: open === i ? 'rotate(180deg)' : 'none',
-      toggle: () => this.setState({ open: open === i ? -1 : i })
-    }));
-    return { faqs };
-  }
-}
-'''
-    return page('技术支持', reveal(body), script, height=3600)
+    return page('技术支持', reveal(body), faq_script('faq'), height=3600)
 
 
 def language():

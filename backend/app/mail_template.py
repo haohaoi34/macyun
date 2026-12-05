@@ -30,7 +30,7 @@ ACTION_ROUTES = (
 )
 ACTION_KINDS = {
     'exists': (0,), 'signin': (0,), 'pwchange': (0,), 'delivered': (1,), 'renewed': (1,),
-    'autorenew': (1,), 'compensated': (1,), 'reset': (1,), 'expiring': (1,), 'expired': (1,),
+    'autorenew': (1,), 'reset': (1,), 'expiring': (1,), 'expired': (1,),
     'preorder': (2,), 'late': (2,), 'refund': (2, 3), 'topup': (3,), 'overdue': (3,),
     'key': (4,), 'ticket': (5,), 'api_approved': (4, 6), 'api_rejected': (7,),
 }

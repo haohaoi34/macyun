@@ -338,9 +338,9 @@
 @order.line {chip}，{cpu}、{gpu}，{mem}，{ssd}。放在柬埔寨金邊機房，附獨享家用寬頻和獨立 IP。
 @order.list_sep 、
 @order.term_line {label} · {months}
-@order.guard_title 停權包賠
-@order.guard_sub 限本機寫程式使用。訂閱期間被停權，48 小時內免費補同方案新帳號。
-@order.guard_name {name}（含停權包賠）
+@order.guard_title 帳號保障
+@order.guard_sub 訂閱期間帳號被服務商停用，48 小時內免費換一個同方案的新帳號。僅限在這台機器上寫程式使用。
+@order.guard_name {name}（含帳號保障）
 @apply.dev_desktop 桌上型電腦
 @apply.dev_other 其他設備
 @apply.from {p}/月起
@@ -386,7 +386,7 @@
 @faq.5.q 有哪些付款方式？
 @faq.5.a 目前支援支付寶和加密貨幣（USDT），也可以先儲值，再用帳號餘額付款。選好付款方式後會前往對應的付款頁面，依頁面指示完成付款即可。
 @faq.6.q AI 訂閱是怎麼開通的？
-@faq.6.a 下單時選好方案，訂閱會由我們直接在你租用的機器上開通，進度可以在「我的設備」查看。訂閱由各家官方服務提供，使用時須遵守其使用條款。加購停權包賠的訂閱，若在訂閱期間被停權，我們會在 48 小時內免費補一個同方案的新帳號。包賠僅保障在本機上寫程式的正常使用，在其他裝置上登入、蒸餾、越獄（破甲）等違規用法，以及非程式碼工作，都不在包賠範圍內。
+@faq.6.a 下單時選好方案，訂閱會由我們直接在你租用的機器上開通，進度可以在「我的設備」查看。訂閱由各家官方服務提供，使用時須遵守其使用條款。加購帳號保障的訂閱，若在訂閱期間帳號被服務商停用，我們會在 48 小時內免費換一個同方案的新帳號。帳號保障僅保障在本機上寫程式的正常使用：在其他裝置上登入、蒸餾、越獄等違規用法，以及與寫程式無關的使用，都不在保障範圍內。
 @faq.7.q 到期後資料會怎麼處理？
 @faq.7.a 到期後機器會停止連線，資料保留 [保留天數] 天，期間內續約即可恢復。超過期限後，整顆硬碟會被清除，機器回收。
 @faq.8.q 可以退款嗎？
@@ -408,11 +408,11 @@
 @meta.cfg_studio.title 自訂規格 Mac Studio：M5 Max 或 M5 Ultra – MacYun
 @meta.cfg_studio.desc 逐項選好你要租的 Mac Studio：M5 Max 或 M5 Ultra 晶片、處理器核心、記憶體、儲存空間和租期，月租即時顯示。獨享實體機，獨享家用寬頻，獨立 IP。
 @meta.terms.title 服務條款 – MacYun
-@meta.terms.desc MacYun 的 Mac mini、Mac Studio 租用與主機代管服務條款：帳號、訂單與付款、開通交付、續約到期、使用規範與責任。
+@meta.terms.desc MacYun 服務條款：Mac mini 與 Mac Studio 租用、主機代管、AI 訂閱代辦開通，以及 Claude 代開與成品帳號的購買規則，包括帳號、付款、交付、續約與使用規範。
 @meta.privacy.title 隱私權政策 – MacYun
 @meta.privacy.desc MacYun 隱私權政策：我們蒐集哪些資訊、如何使用與保存，以及你對自己的資料擁有哪些權利。
 @meta.refund.title 退款規則 – MacYun
-@meta.refund.desc MacYun 退款規則：交付前取消、交付後退款、AI 訂閱和主機代管各自的退款條件與辦理方式。
+@meta.refund.desc MacYun 退款規則：設備租用、主機代管、AI 訂閱，以及 Claude 代開與成品帳號各自的退款條件與辦理方式。
 @title.apply 申請代管 – MacYun
 @title.pay 訂單進度 – MacYun
 @title.account 我的設備 – MacYun
@@ -555,7 +555,7 @@
 @apply.sent 申請已送出，我們會在 [回覆時間] 內寄信與你聯絡。
 @apply.sent_short 已送出
 @faq.10.q 折扣碼怎麼用？
-@faq.10.a 在下單頁的訂單摘要填入折扣碼，按「使用」就能看到折扣後的金額。折扣碼只折抵機器租金，不折抵 AI 訂閱和停權包賠，每筆訂單只能用一組。
+@faq.10.a 在下單頁的訂單摘要填入折扣碼，按「使用」就能看到折扣後的金額。折扣碼只折抵機器租金，不折抵 AI 訂閱和帳號保障，每筆訂單只能用一組。
 @faq.11.q 付款用什麼貨幣結算？
 @faq.11.a 網站價格以美元標示。用支付寶付款時，依下單頁顯示的匯率換算成人民幣收款；用 USDT 付款時，依美元金額支付等值的 USDT；帳號餘額也以美元扣款。下單後金額就不會再變動。
 @acct.login_title 登入
@@ -599,7 +599,7 @@
 @acct.err_too_many_tickets 你還有很多未關閉的工單，請先關閉已經解決的。
 @acct.sample_q1 從今天早上開始，SSH 連線很慢，下載速度大概只有平常的一半。
 @acct.sample_a1 找到原因了：機房上游線路今天早上有一段壅塞，現在已經恢復。麻煩你再測一次，如果還是很慢，直接回覆這張工單。
-@acct.sample_q2 ChatGPT Pro 登入時顯示帳號需要驗證，可以幫忙處理嗎？
+@acct.sample_q2 Claude Max 登入時顯示帳號需要驗證，可以幫忙處理嗎？
 @acct.sample_a2 已經在你的機器上重新完成驗證，現在可以正常使用了。這張工單我們先關閉，有問題隨時回覆。
 
 # balance, crypto payments, API (2026-12)
@@ -790,7 +790,7 @@
 @dev_order_body 用 <mono>sku</mono> 指定規格，可以在 <mono>GET /catalog</mono> 查到；也可以分別傳 <mono>model</mono>、<mono>chip</mono>、<mono>cpu_cores</mono>、<mono>gpu_cores</mono>、<mono>memory_gb</mono> 和 <mono>storage_gb</mono>。
 @dev_f_sku 規格編號，來自 <mono>GET /catalog</mono>。也可以不傳 sku，改傳 model、chip、cpu_cores、gpu_cores、memory_gb 和 storage_gb。
 @dev_f_months 租期：<mono>1</mono>、<mono>3</mono>、<mono>6</mono> 或 <mono>12</mono> 個月，租得越久折扣越多。
-@dev_f_ai AI 訂閱，選填。每一項寫 <mono>provider</mono>（<mono>gpt</mono>、<mono>claude</mono> 或 <mono>gemini</mono>）、<mono>tier</mono>（方案，從 1 開始）和 <mono>ban_protection</mono>（是否加購停權包賠）。
+@dev_f_ai AI 訂閱，選填。每一項寫 <mono>provider</mono>（目前只有 <mono>claude</mono>）、<mono>tier</mono>（方案，從 1 開始）和 <mono>ban_protection</mono>（是否加購帳號保障）。
 @dev_f_pre 沒有現貨時是否接受預訂，預設 <mono>false</mono>：這時不下單、不扣款，回傳 <mono>409 out_of_stock</mono>。
 @dev_errors 發生錯誤時，會回傳對應的 HTTP 狀態碼和一個 JSON：<mono>error</mono> 是給程式判斷用的錯誤代碼，<mono>message</mono> 是英文說明。
 @faq.12.q 可以用程式自動開通機器嗎？
@@ -851,8 +851,6 @@
 @acct.reset_warn 重設會刪除這台 Mac 上你的使用者帳號，以及其中所有的檔案與 App 設定，換成一個全新的帳號；登入密碼和遠端連線密碼都會更換。刪除後無法復原，請先備份需要的檔案。macOS 和預先安裝的軟體會保留。
 @acct.reset_erase 確認重設並刪除所有資料
 @acct.reboot_confirm 現在重新啟動這台 Mac？正在執行的程式會被關閉。
-@acct.comp_line {time}：離線約 {minutes} 分鐘，已補償 {hours} 小時租期。
-@acct.comp_manual {time}：已為你延長 {hours} 小時租期。
 @acct.receipt 收據
 @acct.bill_saved 開立資訊已儲存，之後開立的收據會使用新的資訊。
 @acct.err_captcha_failed 人機驗證沒有通過，請再試一次。
@@ -888,7 +886,6 @@
 @acct.ev_device_expiring 即將到期（7、3、1 天前）
 @acct.ev_device_expired 已到期
 @acct.ev_device_released 機器已收回
-@acct.ev_device_compensated 故障補償
 @acct.ev_device_reset 重設完成
 @acct.ev_order_refunded 訂單退款
 483 重新啟動這台 Mac
@@ -937,8 +934,8 @@
 @agree_cards 我已閱讀並同意<a Terms>服務條款</a>和<a Refund>退款規則</a>，並確認商品的適用範圍與我的帳戶一致。
 @meta.cards.title 會員與點數卡 – MacYun
 @meta.cards.desc 選購會員與點數卡。現貨在付款確認後自動出貨，預售商品會標明最晚出貨時間。
-@title.cardbuy 購買 – macyun
-@title.cardorder 訂單詳情 – macyun
+@title.cardbuy 購買 – MacYun
+@title.cardorder 訂單詳情 – MacYun
 @cards.loading 正在載入…
 @cards.load_failed 暫時無法載入商品，請重新整理頁面再試。
 @cards.empty 暫無上架商品
@@ -990,8 +987,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region 僅限美國區帳號
+@cards.sample_region_eu 僅限歐元區帳號
 @cards.sample_intro Claude Pro 個人會員，按月購買。
 @cards.sample_how1 付款後，在訂單頁面查看序號。
 @cards.sample_how2 依訂單頁面上的說明完成開通。
@@ -1033,7 +1030,7 @@
 530 張數
 
 # buying without an account (2026-12)
-@title.gorder 訂單狀態 – macyun
+@title.gorder 訂單狀態 – MacYun
 @order.err_email_unavailable 這個信箱不能用來免註冊購買。請換一個信箱，或登入後再下單。
 @order.err_guest_unpaid 這個信箱有太多尚未付款的訂單。請先付款，或等它們逾時自動取消後再下單。
 @order.err_signed_in 你已經登入了，請重新整理頁面後再下單。
@@ -1046,9 +1043,9 @@
 @gorder.gsub_pending 請在 {time} 前完成付款，逾時訂單會自動取消。付款後我們會寄信到 {email}。
 @gorder.gsub_pre_mac 這個規格目前缺貨，最晚 {time} 前開通，開通後會寄信到 {email}。現在就可以用這個信箱註冊。
 @gorder.gsub_pre_card {item} 目前缺貨，最晚 {time} 前出貨，出貨後會寄信到 {email}。現在就可以用這個信箱註冊。
-@gorder.gstep_claim 註冊並取貨
+@gorder.gstep_claim 註冊後查看
 @gorder.gstate_claim 用 {email} 註冊或登入
-@gorder.gfoot 註冊時會寄驗證碼到這個信箱，所以只有收得到這個信箱的人才能取貨。信箱填錯了？請聯絡客服。
+@gorder.gfoot 註冊時會寄驗證碼到這個信箱，所以只有收得到這個信箱的人才能查看訂單。信箱填錯了？請聯絡客服。
 @gorder.gfoot_mac 租期從開通時開始計算，建議盡快註冊。
 @gorder.act_register 用這個信箱註冊
 @gorder.act_signup 註冊帳號
@@ -1066,8 +1063,8 @@
 @cards.badge_sale 優惠
 @cards.badge_pick 推薦
 @cards.sample_pro 個人會員，按月購買
-@cards.sample_max5 用量是 Pro 的 5 倍
-@cards.sample_max20 用量是 Pro 的 20 倍
+@cards.sample_max5 5 小時和每週用量都是 Pro 的 5 倍
+@cards.sample_max20 每週用量是 Pro 的 10 倍
 @cards.sample_m1 1 個月
 @cards.sample_m3 3 個月
 @cards.sample_m6 6 個月
@@ -1110,18 +1107,18 @@
 570 填寫電子郵件即可下單，出貨後會收到通知。
 
 # what the shop is called (2026-12)
-@shop.store.name 會員與點數卡
-@shop.store.title 會員與點數卡
-@shop.store.orders 會員與點數卡訂單
+@shop.store.name Claude 代開
+@shop.store.title 選購 Claude 代開與成品帳號。
+@shop.store.orders Claude 代開訂單
 @meta.shop_store.title Claude 訂閱價格、Claude 代開與成品帳號選購 – MacYun
 @meta.shop_store.desc 比較 Claude Pro、Max 和 Ultra 的官方訂閱價格與用量，了解 Claude Code 方案、額度查詢和重設時間，以及 Claude 代開、續訂與成品帳號選購。
 @shop.ai.name AI 會員
-@shop.ai.title AI 會員
+@shop.ai.title 選購 AI 會員。
 @shop.ai.orders AI 會員訂單
 @meta.shop_ai.title AI 會員 – MacYun
 @meta.shop_ai.desc 選購AI 會員。現貨在付款確認後自動出貨，預售商品會標明最晚出貨時間。
 @shop.claude.name Claude 會員
-@shop.claude.title Claude 會員
+@shop.claude.title 選購 Claude 會員。
 @shop.claude.orders Claude 會員訂單
 @meta.shop_claude.title Claude 會員 – MacYun
 @meta.shop_claude.desc 選購Claude 會員。現貨在付款確認後自動出貨，預售商品會標明最晚出貨時間。
@@ -1162,3 +1159,201 @@
 @cards_guide_activate_body 若已有 Claude 帳號，選購 Claude Pro 或 Max 代開、代儲前，請先確認帳號是否適用，並核對方案、訂閱期間和開通方式。
 @cards_guide_renewal_title Claude Pro 續訂
 @cards_guide_renewal_body 為既有帳號的 Claude Pro 續訂前，請確認是否支援續訂、新一期從何時開始，以及是否會自動續訂。
+
+# copy review (2026-12)
+@faq.13.q 單獨購買的 Claude 代開和成品帳號，要在哪裡查看？
+@faq.13.a 登入後在「我的設備」的「訂單紀錄」裡打開這筆訂單，點「顯示序號」查看。為了安全，序號不會透過電子郵件寄送。缺貨的商品，到貨後依付款先後出貨，並寄信通知你。沒註冊時下的訂單，用下單信箱註冊後就能看到。
+588 付款後我們會寄信到這個信箱，用它註冊（已有帳號直接登入）就能查看序號。序號不會透過電子郵件寄送。
+589 序號只顯示在訂單頁面，不會透過電子郵件寄送。點「顯示序號」即視為已交付，之後不接受無理由退款。
+594 序號
+595 序號已經準備好了。
+596 序號只顯示給你本人。點「顯示序號」即視為已交付，之後不接受無理由退款；還不打算使用的話，可以晚點再來看。
+578 ChatGPT、Claude、Gemini，租 Mac 時一起開通。
+579 MacYun 是獨立經營的商家，與 Apple、OpenAI、Anthropic、Google 以及本站提到的其他品牌皆無關聯，也未經其認可或贊助。文中的產品名稱與商標屬於各自的所有人。
+580 租下 Mac，維護交給我們。
+581 月繳、季繳、半年繳、年繳都可以。租得越久，平均月費越低。
+582 選配時可以加購 ChatGPT、Claude、Gemini 的官方訂閱，由我們直接在你的機器上開通。再加購帳號保障，訂閱期間帳號被服務商停用，我們免費換一個新的。
+586 可選。訂閱由我們直接在你的機器上開通，每家可選一個方案；選好方案後，還可以加購帳號保障。
+587 折扣碼只折抵機器租金，不折抵 AI 訂閱和帳號保障。
+597 下單信箱
+598 一個帳號，管理你租用和代管的設備，以及所有訂單。
+
+# shop landing page and product pages (2026-12)
+@shopfaq.1.q 多久會出貨？
+@shopfaq.1.a 有現貨的規格，付款後立即出貨，在訂單頁面就能查看序號。顯示「預訂」的規格暫時缺貨，最晚在商品頁寫明的時間內出貨；到貨後我們會寄信提醒你。
+@shopfaq.2.q 序號在哪裡查看？
+@shopfaq.2.a 登入後打開訂單頁面，點「顯示序號」。為了安全，序號只顯示在訂單頁面，不會透過電子郵件寄送。
+@shopfaq.3.q 沒有帳號可以買嗎？
+@shopfaq.3.a 可以。下單時只要填電子郵件，付款後用同一個信箱註冊（已有帳號直接登入），就能查看訂單和序號。
+@shopfaq.4.q 支援哪些付款方式？
+@shopfaq.4.a 支付寶和 USDT，登入後還可以用帳戶餘額；每個商品可用的方式以商品頁為準。用支付寶付款時，依頁面顯示的匯率換算成人民幣。
+@shopfaq.5.q 可以退款嗎？
+@shopfaq.5.a 付款後、出貨前（包括等待到貨的預訂訂單），可以申請全額退款。點「顯示序號」即視為已交付，之後不支援無理由退款；序號本身有問題的，經確認後為你更換或全額退款。詳見退款規則。
+@shopfaq.6.q 購買前要注意什麼？
+@shopfaq.6.a 每個商品都寫明適用範圍，例如適用的地區或帳號類型。請先確認與你的帳號相符：序號顯示後無法更換，因適用範圍不符而無法使用的，恕不退款。
+@shopfaq.7.q 預訂的商品超過時間還沒出貨怎麼辦？
+@shopfaq.7.a 超過商品頁寫明的最晚出貨時間仍未出貨的，你可以申請全額退款，也可以繼續等待。
+@cards.hl_label 商品亮點
+@cards.sample_hl1 有現貨，付款後立即出貨
+@cards.sample_hl2 按月購買，到期可續費
+@cards.sample_hl3 支援支付寶和 USDT
+@cards.sample_body Claude Pro 個人會員，適合每天都會用到 Claude 的人。付款後在訂單頁面查看序號，依照訂單頁面上的步驟兌換到你自己的帳號。
+@cards.sample_note1 僅限個人帳號使用，兌換前請確認登入的是要開通的帳號。
+@cards.sample_note2 序號顯示後視為已交付，不支援無理由退款。
+@cards.sample_q1 序號在哪裡查看？
+@cards.sample_a1 登入後打開訂單頁面，點「顯示序號」。
+@cards.sample_q2 沒有現貨怎麼辦？
+@cards.sample_a2 可以先預訂，到貨後依付款先後出貨，並寄信提醒你。
+@shop.p_title {name}：付款後自動出貨 – MacYun
+@shop.p_desc {from}。有現貨的付款後立即出貨，缺貨可以先預訂。支援支付寶和 USDT，不用註冊也能買。
+583 查看序號
+584 收到出貨通知後，用下單時填寫的電子郵件註冊或登入，即可在訂單頁面查看序號。
+576 付款確認後，可在訂單頁面查看序號。
+577 預訂出貨時間
+585 本頁商品由 MacYun 銷售。MacYun 是獨立商家，不是任何品牌的官方銷售通路；品牌名稱和商標歸各自所有者所有，例如 Claude 是 Anthropic 的商標。購買前請確認商品的適用範圍與你的帳戶一致。
+590 商品介紹。
+591 購買須知。
+592 更多商品。
+593 查看所有商品 ›
+
+# shop landing page and product pages (2026-12)
+@nav_shop Claude 代開
+
+# partner programme page (2026-12)
+@meta.partners.title 代理合作：Mac 雲端主機批次開通、API 串接與專屬折扣 – MacYun
+@meta.partners.desc 適合雲端服務商、IDC 業者、開發團隊和資訊服務商。透過網頁或 API 批次開通 Mac mini 和 Mac Studio，餘額統一結算，長期合作享專屬折扣與信用額度。
+599 代理合作
+600 網頁或 API 批次開通
+601 申請合作
+602 把 Mac 雲端主機，加進你的生意。
+603 適合雲端服務商、IDC 業者、開發團隊和資訊服務商。用網頁或 API 批次開通，餘額統一結算，長期合作享專屬折扣。
+604 閱讀 API 文件
+605 申請免費，審核通過後再儲值使用。
+606 你專心服務客戶。
+607 機器、機房和維運，交給我們。
+608 適合這些合作夥伴。
+609 雲端服務商與 IDC 業者
+610 把 Mac mini 和 Mac Studio 加進你的產品線。用 API 自動開通和續約，串接你自己的系統。
+611 開發團隊與工作室
+612 為團隊成員和專案批次開機器。統一用餘額付款，訂單和帳單都在同一個帳號裡。
+613 資訊服務商
+614 替客戶開通和管理 Mac 雲端主機。客戶不再續租時，重置機器就能交給下一位客戶。
+615 合作夥伴能得到什麼。
+616 專屬折扣。
+617 依合作量為你的帳號單獨設定折扣。機器月租和 AI 訂閱分開計算，網頁和 API 下單都會自動套用。
+618 先開機，後付款。
+619 下單和續約從帳號餘額扣款。長期合作可以開通信用額度，餘額不夠也能先開通，在期限內補齊即可。
+620 完整的 API。
+621 查詢庫存和價格、下單開通、續約、重開機和重置，都能用 API 完成。訂單和機器的狀態變化，會透過 Webhook 推送到你的伺服器。
+622 維運交給我們。
+623 機器在金邊機房全天在線，每台都有獨享寬頻和獨立 IP。斷電復原、當機重開、硬體故障換機，都交給我們。
+624 從申請到開通，四個步驟。
+625 註冊並登入，在「我的設備」的 API 頁面填寫公司、用途和預計每月開通量。
+626 審核與溝通
+627 我們審核後寄信通知你，並依合作量和你確認折扣與結算方式。
+628 建立金鑰並儲值
+629 在 API 頁面建立金鑰，在「餘額」頁面儲值。不串接 API，也可以直接在網頁下單。
+630 開始開通
+631 有現貨的機器下單後立即開通，連線資訊在訂單頁和 API 裡都拿得到。
+632 不會寫程式，也能做代理嗎？
+633 可以。網頁上一樣能下單和續約，專屬折扣在網頁下單時也會自動套用。所有機器都在「我的設備」裡統一管理。
+634 信用額度怎麼開通？
+635 合作一段時間後聯絡我們申請。開通後，餘額可以扣到負數，最低到負的額度。欠款要在帳號頁顯示的期限內補齊；逾期後會暫停新的下單和續約，正在使用的機器不受影響。
+636 專屬折扣能和折扣碼一起用嗎？
+637 不會疊加。下單時系統會比較兩者，以優惠較多的那個計算。
+638 商店裡的會員和禮品卡也能大量購買嗎？
+639 可以用帳號餘額直接購買，付款後依商品頁寫明的時間出貨。商店商品不能使用信用額度，也不適用帳號的專屬折扣。
+640 機器出了問題，誰來處理？
+641 硬體、電源和網路都由我們負責。在「我的設備」裡對應的機器底下提交工單，我們會依序處理；也可以用 API 直接重開機或重置機器。
+642 想先聊聊？
+643 合作方式、報價和批次開通，直接找我們。
+644 適合附上公司資料和需求清單。
+645 一起把 Mac 雲端主機做起來。
+646 專屬折扣與信用額度依合作情況個別設定，以帳號頁顯示為準。
+
+# Claude-only AI add-on and the support button (2026-12)
+648 Claude 官方訂閱，租 Mac 時一起開通。
+650 選配時可以加購 Claude 官方訂閱，由我們直接在你的機器上開通。再加購帳號保障，訂閱期間帳號被服務商停用，我們免費換一個新的。
+651 可選。訂閱由我們直接在你的機器上開通；選好方案後，還可以加購帳號保障。
+647 客服
+649 在 Telegram 上聯絡客服
+
+# partner programme page (2026-12)
+@stmt_partners 你專心服務客戶。<hi>機器、機房和維運，交給我們。</hi>
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+652 MacYun 是獨立經營的商家，與 Apple、Anthropic 以及本站提到的其他品牌皆無關聯，也未經其認可或贊助。文中的產品名稱與商標屬於各自的所有人。
+675 不必反覆查詢：機器開通、續約、即將到期、重設完成等事件發生時，我們會把 JSON 推送到你伺服器的網址，每個請求都附有簽章。格式與驗證方式請見 API 文件。
+673 Claude 代開和成品帳號也能大量購買嗎？
+674 可以。用帳號餘額直接購買，也可以透過 API 自動下單，付款後依商品頁寫明的時間出貨。商店商品不能使用信用額度，也不適用帳號的專屬折扣。
+653 用程式查詢規格和庫存、從帳號餘額下單開通 Mac、續約並讀取連線資訊，也能購買 Claude 代開和成品帳號。適合 CI 流程、大量開通和自動化維運。
+654 唯讀金鑰可以查詢帳號、規格、訂單和設備，但看不到機器密碼和序號；交易金鑰還能下單、續約，並讀取連線資訊和序號。
+655 商店商品：Claude 代開和成品帳號的規格、價格和庫存
+656 購買商店商品，從餘額扣款
+657 商店訂單列表
+658 單一商店訂單
+659 讀取序號或帳號資訊
+660 重新傳送一次推送
+661 購買 Claude 代開和成品帳號。
+662 Webhook 推送。
+663 事件
+664 推送時機
+665 測試推送：在網站上按「傳送測試」，或呼叫測試介面時發出。
+666 驗證簽章
+667 實際下單、購買或續約時沒有帶 max_total。
+668 商店訂單的數量超出範圍，或這個商品不能用餘額支付。
+669 這個商店規格不存在，或已經下架。
+670 目前的總價高於 max_total，沒有扣款。請重新報價、確認後再試。
+671 商店訂單還沒出貨，暫時無法讀取序號。
+672 超過了這個商品每個帳號每天的購買上限。
+@acct.ev_shop_order_delivered Claude 代開或成品帳號訂單已出貨
+@dev_f_max 願意支付的最高金額，單位為美分。實際下單時必填，<mono>dry_run</mono> 時可以不帶。實際總價高於它時不扣款，回傳 <mono>409 price_changed</mono>。
+@dev_shop_body 商店商品有獨立的介面，都在 <mono>/shop/</mono> 下。先用 <mono>GET /shop/products</mono> 找到規格的 <mono>id</mono>，再用 <mono>POST /shop/orders</mono> 購買。和下單開通一樣，購買時要帶 <mono>Idempotency-Key</mono> 標頭和 <mono>max_total</mono>。商店商品只能用帳號餘額支付，不能使用信用額度。
+@dev_shop_res 有現貨時立即出貨。回應裡的 <mono>shop_order.status</mono> 是 <mono>delivered</mono>（已出貨）或 <mono>preorder</mono>（已付款，到貨後出貨，屆時會推送 <mono>shop_order.delivered</mono> 事件）：
+@dev_shop_reveal 出貨後，用交易金鑰呼叫 <mono>POST /shop/orders/{no}/reveal</mono> 讀取序號或帳號資訊，每件商品一筆。讀取即視為已交付，和在網站訂單頁按「顯示序號」一樣，之後不支援無理由退款。
+@dev_sf_sku 規格編號，來自 <mono>GET /shop/products</mono> 裡的 <mono>skus[].id</mono>。
+@dev_sf_qty 數量，選填，預設 <mono>1</mono>，最多為該規格的 <mono>max_qty</mono>。
+@dev_sf_pre 沒有現貨時是否接受預訂，預設 <mono>false</mono>：這時不扣款，回傳 <mono>409 out_of_stock</mono>。設為 <mono>true</mono> 時先扣款，最晚在 <mono>preorder_hours</mono> 小時內出貨。
+@dev_sf_ref 你自己的編號，選填，例如你的客戶編號。之後可以用 <mono>GET /shop/orders?reference=…</mono> 找到這筆訂單。
+@dev_sf_dry 設為 <mono>true</mono> 時只檢查、不購買：價格、庫存和餘額都照常檢查，但不扣款。
+@dev_hook_body 不必反覆查詢狀態：在網站「我的設備」的 API 頁面，或用 <mono>POST /webhooks</mono> 新增你伺服器的 https 網址（最多 5 個，可以只訂閱部分事件）。事件發生時，我們會以 JSON 推送過去：
+@dev_hook_sig 處理請求之前先驗證簽章：用新增網址時拿到的簽章金鑰（<mono>whsec_…</mono>），對 <mono>t</mono> 的值、一個英文句點和原始請求內容計算 HMAC-SHA256，與 <mono>v1</mono> 做常數時間比較，並拒絕 <mono>t</mono> 已超過 5 分鐘的請求。
+@dev_hook_retry 10 秒內回傳任何 2xx 狀態碼即視為送達，否則我們會在 1 分鐘、5 分鐘、30 分鐘、2 小時、6 小時、12 小時和 24 小時後重試。同一個事件可能送達不只一次，也可能亂序，請用 <mono>Macyun-Delivery</mono> 去除重複。連續失敗 50 次的網址會被停用，呼叫 <mono>POST /webhooks/{id}/test</mono> 即可重新啟用。
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@p404.title 找不到這個頁面
+@p404.body 這個網址不存在，或頁面已經移到別處。
+@p404.home 回到首頁
+@shopfaq.8.q Claude 代開和成品帳號，該選哪一個？
+@shopfaq.8.a 已經有自己的 Claude 帳號、想保留對話紀錄和設定，就選代開，會員直接開在你的帳號上。還沒有帳號，或想另外用一個新帳號，就選成品帳號，付款後直接拿到可以登入使用的帳號。方案和期限以商品頁為準。
+@minifaq.1.q Mac mini 租用一個月多少錢？
+@minifaq.1.a 月租依晶片、記憶體、儲存空間和租期計算，選配時即時顯示價格，最低配置的起價寫在本頁頂部。電費、專屬寬頻和獨立 IP 都含在月租裡；季繳、半年繳、年繳折合月價更低。
+@minifaq.2.q 租到的是虛擬機，還是一整台 Mac mini？
+@minifaq.2.a 是一整台實體機。每台 Mac mini 只租給一位使用者，不做虛擬化，處理器、記憶體和硬碟都由你獨享，可以當成專屬的雲端 Mac 或 Mac 雲端主機使用。
+@minifaq.3.q 可以拿來做 iOS 開發、Xcode 編譯和上架嗎？
+@minifaq.3.a 可以。你拿到的是管理員帳號，可以自行安裝 Xcode、Homebrew 和各種開發工具，也可以接上 GitHub Actions、GitLab CI 或 Jenkins，當成 iOS 自動建置和測試的主機。
+@minifaq.4.q 可以 24 小時不關機跑 OpenClaw 這類 AI 代理嗎？
+@minifaq.4.a 可以。機器放在機房全天開機，供電和網路由我們負責，停電或當機後也會幫你恢復。適合長期執行 OpenClaw 等 AI 代理、排程工作和各種背景服務。
+@minifaq.5.q 機房在哪裡？算海外的 Mac 嗎？
+@minifaq.5.a 機器都在柬埔寨金邊的機房，屬於東南亞的海外雲端 Mac。每台單獨接一條家用寬頻，配獨立 IP，適合需要海外網路環境的開發、測試和跨境業務。從你所在地連線的速度依網路而異，下單前可以先詢問客服。
+@minifaq.6.q 租用的 Mac mini 怎麼遠端連線？
+@minifaq.6.a 開通後在「我的設備」查看 IP 位址、SSH 帳號和遠端連線資訊。Mac 上用系統內建的螢幕共享或終端機 SSH 即可；Windows 電腦和手機可以用 UU 遠程或向日葵連線。
+@minifaq.7.q 下單後多久可以用？最短租多久？
+@minifaq.7.a 有現貨的配置，付款後系統立即開通；暫時沒有現貨的會轉為預訂，72 小時內開通。最短租一個月，到期前隨時可以續約。
+@studiofaq.1.q Mac Studio 租用一個月多少錢？
+@studiofaq.1.a 月租依晶片、處理器核心、記憶體、儲存空間和租期計算，選配時即時顯示價格，起價寫在本頁頂部。電費、專屬寬頻和獨立 IP 都已包含；租期越長，折合月價越低。
+@studiofaq.2.q 可以用 Mac Studio 跑本地大型語言模型嗎？
+@studiofaq.2.a 可以。M5 Ultra 最高可選 512GB 統一記憶體，能用 Ollama、LM Studio 或 MLX 在本地執行參數量很大的開源模型；M5 Max 適合中等規模的模型和推論服務。
+@studiofaq.3.q 適合影片算圖、3D 和大型專案編譯嗎？
+@studiofaq.3.a 適合。整台機器的處理器和圖形處理器都只歸你用，可以安裝 Final Cut Pro、DaVinci Resolve、Blender 等軟體算圖，也能編譯大型 Xcode 專案。軟體授權需自備。
+@studiofaq.4.q 機房在哪裡？算海外的 Mac 嗎？
+@studiofaq.4.a 機器都在柬埔寨金邊的機房，屬於東南亞的海外雲端 Mac。每台 Mac Studio 單獨接一條家用寬頻，配獨立 IP。從你所在地連線的速度依網路而異，下單前可以先詢問客服。
+@studiofaq.5.q 租到的是獨享實體機嗎？怎麼連線？
+@studiofaq.5.a 是一整台獨享的實體機，不是虛擬機，你拿到的是管理員帳號。開通後在「我的設備」查看連線資訊，可以用螢幕共享、SSH、UU 遠程或向日葵連線。
+@meta.home.kw Mac mini 租用,雲端 Mac,Mac 雲端主機,海外 Mac,東南亞 Mac 主機,Mac 伺服器租用,Mac mini 租賃,Mac Studio 租用,遠端 Mac,Mac mini 主機代管,Claude 代開
+@meta.mini.kw Mac mini 租用,Mac mini 租賃,租 Mac mini,雲端 Mac mini,Mac mini 雲端主機,海外 Mac mini,Mac 伺服器租用,iOS 開發 Mac 租用,Xcode 建置主機,OpenClaw Mac mini
+@meta.studio.kw Mac Studio 租用,Mac Studio 租賃,租 Mac Studio,M5 Ultra 租用,雲端 Mac,本地大型語言模型,Mac 算圖主機
+@meta.hosting.kw Mac mini 主機代管,Mac 主機代管,伺服器代管,電腦代管,Mac Studio 代管,海外主機代管,東南亞主機代管
+@meta.cfg_mini.kw Mac mini 租用價格,Mac mini 月租,Mac mini 租用多少錢
+@meta.cfg_studio.kw Mac Studio 租用價格,Mac Studio 月租
+@meta.shop_store.kw Claude 代開,Claude 會員,Claude 會員代開,Claude Pro 代開,Claude Max 代開,Claude 訂閱,Claude 成品帳號,Claude 帳號購買,Claude Pro 續訂,Claude 訂閱價格

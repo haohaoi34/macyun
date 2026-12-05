@@ -98,36 +98,6 @@
   {% endif %}
 </div>
 
-<div class="card">
-  <h2>故障补偿</h2>
-  <p class="sub" style="margin-top: -6px">机器离线超过设定时间、恢复后会自动补偿（规则在「运营设置」）。客户自己重启或重置造成的离线不补偿。</p>
-  {% if comps %}
-  <table>
-    <tr><th>时间</th><th>类型</th><th>离线</th><th>补偿</th><th>到期时间</th><th></th></tr>
-    {% for c in comps %}
-    <tr{% if c.revoked_at %} style="opacity: .5"{% endif %}>
-      <td>{{ c.created_at|dt }}</td>
-      <td>{{ '自动（离线）' if c.kind == 'outage' else '手动' }}{% if c.note %}<div class="sub">{{ c.note }}</div>{% endif %}</td>
-      <td>{% if c.outage_from %}{{ c.outage_from|dt('%m-%d %H:%M') }} – {{ c.outage_to|dt('%m-%d %H:%M') }}<div class="sub">{{ c.minutes }} 分钟</div>{% else %}—{% endif %}</td>
-      <td>+{{ c.hours }} 小时</td>
-      <td>{{ c.ends_before|dt }} → {{ c.ends_after|dt }}</td>
-      <td style="text-align: right">{% if c.revoked_at %}<span class="sub">{{ c.revoked_at|dt }} 已撤销</span>{% else %}
-        <form class="inline" method="post" action="/admin/devices/{{ d.id }}/compensation" data-confirm="撤销后到期时间往回调 {{ c.hours }} 小时（不会早于现在），不会通知客户。确定？"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="revoke"><input type="hidden" name="cid" value="{{ c.id }}"><button class="btn ghost small" type="submit">撤销</button></form>{% endif %}</td>
-    </tr>
-    {% endfor %}
-  </table>
-  {% else %}<div class="empty">还没有补偿记录。</div>{% endif %}
-  {% if d.status in ('active', 'expired') %}
-  <form method="post" action="/admin/devices/{{ d.id }}/compensation" class="bar" style="margin-top: 14px">
-    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="give">
-    <label for="comp_hours" style="margin: 0">手动补偿</label>
-    <input id="comp_hours" name="hours" type="number" min="1" max="2160" required style="width: 110px" placeholder="小时">
-    <input name="note" type="text" maxlength="200" placeholder="原因（只在后台显示）" style="max-width: 320px">
-    <button class="btn ghost small" type="submit">补偿并通知客户</button>
-  </form>
-  {% endif %}
-</div>
-
 {% if renewals %}
 <div class="card">
   <h2>相关订单</h2>

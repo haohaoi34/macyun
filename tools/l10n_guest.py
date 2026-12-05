@@ -69,7 +69,7 @@ SEG = {
 NAMED = {
     'zh-CN': {
         'login_hint': '已有账户？<a Login>登录</a>后下单，还能用账户余额付款。没有账户也能直接购买，或者先<a Register>注册</a>。',
-        'title.gorder': '订单状态 – macyun',
+        'title.gorder': '订单状态 – MacYun',
         'order.err_email_unavailable': '这个邮箱不能用来免注册购买。请换一个邮箱，或者登录后再下单。',
         'order.err_guest_unpaid': '这个邮箱下没付款的订单太多了。请先把它们付完，或者等它们超时自动取消后再下单。',
         'order.err_signed_in': '你已经登录了，请刷新页面后再下单。',
@@ -92,7 +92,7 @@ NAMED = {
     },
     'zh-TW': {
         'login_hint': '已有帳號？<a Login>登入</a>後下單，還能用帳號餘額付款。沒有帳號也能直接購買，或先<a Register>註冊</a>。',
-        'title.gorder': '訂單狀態 – macyun',
+        'title.gorder': '訂單狀態 – MacYun',
         'order.err_email_unavailable': '這個信箱不能用來免註冊購買。請換一個信箱，或登入後再下單。',
         'order.err_guest_unpaid': '這個信箱有太多尚未付款的訂單。請先付款，或等它們逾時自動取消後再下單。',
         'order.err_signed_in': '你已經登入了，請重新整理頁面後再下單。',
@@ -115,7 +115,7 @@ NAMED = {
     },
     'en': {
         'login_hint': 'Have an account? <a Login>Sign in</a> before you order and you can pay from your balance too. No account? Buy right away, or <a Register>create one</a> first.',
-        'title.gorder': 'Order Status – macyun',
+        'title.gorder': 'Order Status – MacYun',
         'order.err_email_unavailable': 'This email address can’t be used to buy without an account. Use a different address, or sign in and order.',
         'order.err_guest_unpaid': 'This email address has too many unpaid orders. Pay for them first, or wait until they’re cancelled automatically.',
         'order.err_signed_in': 'You’re already signed in. Refresh the page and order again.',
@@ -138,7 +138,7 @@ NAMED = {
     },
     'ja': {
         'login_hint': 'アカウントをお持ちの方は<a Login>ログイン</a>してからご注文いただくと、残高でもお支払いいただけます。アカウントがなくてもそのままご購入いただけます。先に<a Register>会員登録</a>することもできます。',
-        'title.gorder': 'ご注文の状況 – macyun',
+        'title.gorder': 'ご注文の状況 – MacYun',
         'order.err_email_unavailable': 'このメールアドレスはアカウントなしのご購入にはご利用いただけません。別のメールアドレスをお使いいただくか、ログインしてからご注文ください。',
         'order.err_guest_unpaid': 'このメールアドレスには未払いのご注文が多すぎます。先にお支払いいただくか、自動でキャンセルされるまでお待ちください。',
         'order.err_signed_in': 'すでにログインしています。ページを再読み込みしてから、もう一度ご注文ください。',
@@ -161,7 +161,7 @@ NAMED = {
     },
     'ko': {
         'login_hint': '계정이 있으신가요? <a Login>로그인</a>한 뒤 주문하시면 잔액으로도 결제하실 수 있습니다. 계정이 없어도 바로 구매하실 수 있으며, 먼저 <a Register>회원가입</a>하셔도 됩니다.',
-        'title.gorder': '주문 상태 – macyun',
+        'title.gorder': '주문 상태 – MacYun',
         'order.err_email_unavailable': '이 이메일로는 회원가입 없이 구매하실 수 없습니다. 다른 이메일을 사용하시거나 로그인한 뒤 주문해 주세요.',
         'order.err_guest_unpaid': '이 이메일로 결제하지 않은 주문이 너무 많습니다. 먼저 결제하시거나, 자동으로 취소된 뒤 다시 주문해 주세요.',
         'order.err_signed_in': '이미 로그인되어 있습니다. 페이지를 새로고침한 뒤 다시 주문해 주세요.',
@@ -184,7 +184,7 @@ NAMED = {
     },
     'es': {
         'login_hint': '¿Tienes cuenta? <a Login>Inicia sesión</a> antes de pedir y podrás pagar también con tu saldo. ¿No tienes cuenta? Compra directamente o <a Register>crea una</a> primero.',
-        'title.gorder': 'Estado del pedido – macyun',
+        'title.gorder': 'Estado del pedido – MacYun',
         'order.err_email_unavailable': 'Este correo no se puede usar para comprar sin cuenta. Usa otro correo o inicia sesión y haz el pedido.',
         'order.err_guest_unpaid': 'Este correo tiene demasiados pedidos sin pagar. Págalos primero o espera a que se cancelen automáticamente.',
         'order.err_signed_in': 'Ya has iniciado sesión. Recarga la página y vuelve a hacer el pedido.',
@@ -207,7 +207,7 @@ NAMED = {
     },
     'pt': {
         'login_hint': 'Já tem conta? <a Login>Entre</a> antes de pedir e você também pode pagar com o seu saldo. Não tem conta? Compre agora mesmo ou <a Register>crie uma</a> antes.',
-        'title.gorder': 'Status do pedido – macyun',
+        'title.gorder': 'Status do pedido – MacYun',
         'order.err_email_unavailable': 'Este e-mail não pode ser usado para comprar sem conta. Use outro e-mail ou entre na sua conta e faça o pedido.',
         'order.err_guest_unpaid': 'Este e-mail tem muitos pedidos sem pagamento. Pague-os primeiro ou espere até que sejam cancelados automaticamente.',
         'order.err_signed_in': 'Você já entrou na sua conta. Atualize a página e faça o pedido de novo.',
@@ -230,7 +230,7 @@ NAMED = {
     },
     'fr': {
         'login_hint': 'Vous avez un compte ? <a Login>Connectez-vous</a> avant de commander pour pouvoir aussi payer avec votre solde. Pas de compte ? Achetez directement, ou <a Register>créez-en un</a> d’abord.',
-        'title.gorder': 'Suivi de commande – macyun',
+        'title.gorder': 'Suivi de commande – MacYun',
         'order.err_email_unavailable': 'Cette adresse e-mail ne peut pas servir à acheter sans compte. Utilisez une autre adresse, ou connectez-vous pour commander.',
         'order.err_guest_unpaid': 'Cette adresse e-mail a trop de commandes non payées. Réglez-les d’abord, ou attendez qu’elles soient annulées automatiquement.',
         'order.err_signed_in': 'Vous êtes déjà connecté. Actualisez la page, puis commandez à nouveau.',
@@ -253,7 +253,7 @@ NAMED = {
     },
     'de': {
         'login_hint': 'Du hast ein Konto? <a Login>Melde dich an</a>, bevor du bestellst, dann kannst du auch mit deinem Guthaben bezahlen. Kein Konto? Kauf einfach direkt oder <a Register>erstelle zuerst eins</a>.',
-        'title.gorder': 'Bestellstatus – macyun',
+        'title.gorder': 'Bestellstatus – MacYun',
         'order.err_email_unavailable': 'Mit dieser E-Mail-Adresse kannst du nicht ohne Konto kaufen. Nimm eine andere Adresse oder melde dich an und bestelle dann.',
         'order.err_guest_unpaid': 'Unter dieser E-Mail-Adresse sind zu viele Bestellungen noch nicht bezahlt. Bezahl sie zuerst oder warte, bis sie automatisch storniert werden.',
         'order.err_signed_in': 'Du bist schon angemeldet. Lade die Seite neu und bestelle noch einmal.',
@@ -276,7 +276,7 @@ NAMED = {
     },
     'ru': {
         'login_hint': 'Уже есть аккаунт? <a Login>Войдите</a> перед заказом — тогда можно платить и с баланса. Нет аккаунта? Покупайте сразу или сначала <a Register>зарегистрируйтесь</a>.',
-        'title.gorder': 'Статус заказа – macyun',
+        'title.gorder': 'Статус заказа – MacYun',
         'order.err_email_unavailable': 'С этим адресом нельзя покупать без аккаунта. Укажите другой адрес или войдите и оформите заказ.',
         'order.err_guest_unpaid': 'На этот адрес оформлено слишком много неоплаченных заказов. Сначала оплатите их или дождитесь, пока они отменятся автоматически.',
         'order.err_signed_in': 'Вы уже вошли в аккаунт. Обновите страницу и оформите заказ ещё раз.',

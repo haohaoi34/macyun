@@ -89,9 +89,9 @@ def test_discount_cannot_be_stretched_with_unpaid_orders(client, db):
 
 def test_order_totals_cannot_be_tampered_with(client, db):
     signup(client, db)
-    r = client.post('/api/orders', json=dict(M4, months=1, total=1, rent=1, discount=999999, ai={'gpt': {'tier': 1, 'price': 0}}))
+    r = client.post('/api/orders', json=dict(M4, months=1, total=1, rent=1, discount=999999, ai={'claude': {'tier': 2, 'price': 0}}))
     o = client.get('/api/orders/' + r.json()['no']).json()
-    assert o['total'] == 9990 + 10000 and o['discount'] == 0
+    assert o['total'] == 9990 + 15000 and o['discount'] == 0
     assert client.post('/api/orders', json=dict(M4, months=2)).json()['error'] == 'bad_term'
     assert client.post('/api/orders', json=dict(M4, memory_gb=999)).json()['error'] == 'bad_memory'
 

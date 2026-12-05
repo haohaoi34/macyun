@@ -1,10 +1,14 @@
 class Component extends DCLogic {
-  state = { product: null, missing: false, value: null, qty: 1, pay: null, me: null, wallet: null, rate: null, busy: false, err: '' };
-  // Live site: the product comes from ?p=, its face values, stock and payment methods from the back end.
+  // The live site serves this page with the product already in it (page data, from /cards/<slug>/); otherwise the
+  // product comes from the address (/cards/<slug>/ or ?p=) and is asked for.
+  state = { product: ((MacyunRT.pageData && MacyunRT.pageData()) || {}).product || null, missing: false, value: null, qty: 1, pay: null,
+            me: null, wallet: null, rate: null, busy: false, err: '', open: 0 };
   didMount() {
     if (!this.props.live) return;
     const api = MacyunRT.api;
-    this.slug = new URLSearchParams(location.search).get('p') || '';
+    const at = location.pathname.match(/\/cards\/([a-z0-9][a-z0-9-]*)\/?$/);
+    const have = this.state.product;
+    this.slug = (have && have.slug) || (at && at[1] !== 'buy' ? at[1] : '') || new URLSearchParams(location.search).get('p') || '';
     let saved = null;
     try { saved = JSON.parse(sessionStorage.getItem('mb_card') || 'null'); sessionStorage.removeItem('mb_card'); } catch (e) {}
     if (saved && saved.slug === this.slug) {
@@ -14,7 +18,8 @@ class Component extends DCLogic {
       this.refill = saved;                      // the email and contact fields appear once we know the visitor is signed out
     }
     if (!this.slug) { this.setState({ missing: true }); return; }
-    Promise.all([api('GET', '/api/cards/products/' + encodeURIComponent(this.slug) + '?lang=' + encodeURIComponent(document.documentElement.lang)),
+    Promise.all([have ? Promise.resolve({ ok: true, data: have })
+                      : api('GET', '/api/cards/products/' + encodeURIComponent(this.slug) + '?lang=' + encodeURIComponent(document.documentElement.lang)),
                  api('GET', '/api/config'), api('GET', '/api/me')]).then(([p, cf, me]) => {
       if (!p.ok) { this.setState({ missing: true }); return; }
       this.setState({ product: p.data, rate: cf.ok ? cf.data.rate : null, dev: cf.ok && !!cf.data.dev, me: me.ok ? me.data : false });
@@ -23,7 +28,7 @@ class Component extends DCLogic {
         MacyunRT.captchaWarm();                 // buying without an account goes through the bot check (when it is on)
         setTimeout(() => { const f = this.refill || {}; [['gmail', f.gmail], ['gim', f.gim]].forEach(([id, v]) => { const n = document.getElementById(id); if (n && v) n.value = v; }); }, 0);
       }
-      try { document.title = p.data.name + ' – macyun'; } catch (e) {}
+      if (!have) { try { document.title = p.data.name + ' – MacYun'; } catch (e) {} }
     });
   }
   renderVals() {
@@ -34,6 +39,10 @@ class Component extends DCLogic {
     const usd = (c) => money(c / 100);
     const sample = {
       slug: 'claude-pro', brand: 'Claude', name: 'Claude Pro', region: L.sample_pro, intro: L.sample_intro, howto: [L.sample_how1, L.sample_how2, L.sample_how3],
+      highlights: [L.sample_hl1, L.sample_hl2, L.sample_hl3], body_html: '<p>' + L.sample_body + '</p>', notes: [L.sample_note1, L.sample_note2],
+      faq: [{ q: L.sample_q1, a: L.sample_a1 }, { q: L.sample_q2, a: L.sample_a2 }],
+      related: [{ slug: 'claude-max', brand: 'Claude', name: 'Claude Max', region: L.sample_max5, from: 10900, state: 'in', badge: 'pick' },
+                { slug: 'claude-ultra', brand: 'Claude', name: 'Claude Ultra', region: L.sample_max20, from: 21500, state: 'pre', badge: '' }],
       methods: ['balance', 'alipay', 'usdt'],
       skus: [{ id: 1, label: L.sample_m1, price: 2200, max_qty: 10, state: this.props.stock === 'pre' ? 'pre' : 'in', left: null, ship_hours: 72 },
              { id: 2, label: L.sample_m3, price: 6400, max_qty: 10, state: 'in', left: 3, ship_hours: 72 },
@@ -44,8 +53,23 @@ class Component extends DCLogic {
     if (!p) {
       return { ready: false, waiting: true, wait: s.missing ? L.p_not_found : L.loading, back: s.missing ? L.back_all : '',
                brand: L.eyebrow, title: s.missing ? L.p_title_missing : L.p_title_loading, hasRegion: false, hasIntro: false, hasHowto: false,
-               values: [], pays: [], howto: [], sum: {} };
+               hasHighlights: false, hasBody: false, hasNotes: false, hasFaq: false, hasRelated: false,
+               values: [], pays: [], howto: [], highlights: [], notes: [], faqs: [], related: [], sum: {} };
     }
+    // What the page says about the product (the back end writes the same values into the page it serves: shop_pages.py).
+    const href = (slug) => (live ? 'Cards.dc.html' + encodeURIComponent(slug) + '/' : 'CardBuy.dc.html?p=' + encodeURIComponent(slug));
+    const open = s.open;
+    const about = {
+      brand: p.brand, title: p.name, region: p.region || '', hasRegion: !!p.region, intro: p.intro || '', hasIntro: !!p.intro,
+      hlLabel: L.hl_label, highlights: (p.highlights || []).map((t) => ({ text: t })), hasHighlights: !!(p.highlights && p.highlights.length),
+      body: p.body_html || '', hasBody: !!p.body_html,
+      howto: (p.howto || []).map((t, i) => ({ n: String(i + 1).padStart(2, '0'), text: t })), hasHowto: !!(p.howto && p.howto.length),
+      notes: (p.notes || []).map((t) => ({ text: t })), hasNotes: !!(p.notes && p.notes.length),
+      faqs: (p.faq || []).map((f, i) => ({ q: f.q, a: f.a, id: 'faq-' + (i + 1), open: open === i ? 'true' : 'false', closed: open !== i,
+                                           turn: open === i ? 'rotate(180deg)' : 'none', toggle: () => this.setState({ open: open === i ? -1 : i }) })),
+      hasFaq: !!(p.faq && p.faq.length),
+      related: (p.related || []).map((q) => MacyunRT.shopTile(L, q, href(q.slug), money, fmt)), hasRelated: !!(p.related && p.related.length)
+    };
     const sellable = p.skus.filter((k) => k.state !== 'out');
     const pick = p.skus.find((k) => k.id === s.value && k.state !== 'out') || sellable[0] || p.skus[0];
     const maxQty = Math.max(1, Math.min(pick.max_qty, pick.state === 'in' && pick.left ? Math.max(pick.left, 1) : pick.max_qty));
@@ -118,9 +142,7 @@ class Component extends DCLogic {
       });
     };
     return {
-      ready: true, waiting: false,
-      brand: p.brand, title: p.name, region: p.region || '', hasRegion: !!p.region, intro: p.intro || '', hasIntro: !!p.intro,
-      howto: (p.howto || []).map((t, i) => ({ n: String(i + 1).padStart(2, '0'), text: t })), hasHowto: !!(p.howto && p.howto.length),
+      ready: true, waiting: false, ...about,
       values: p.skus.map((k) => mk({ title: k.label, sub: stockText(k), price: usd(k.price), on: k.id === pick.id, off: k.state === 'out',
                                       pick: () => this.setState({ value: k.id, err: '' }) })),
       qty, lessOff: qty <= 1, moreOff: qty >= maxQty,

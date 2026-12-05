@@ -33,7 +33,6 @@ CATALOG = [
     ('released', '租用结束、机器回收', 'released_subject', 'released_body', 'released', {'link': ''}),
     ('autorenew', '自动续费成功（可退订）', 'autorenew_subject', 'autorenew_body', 'autorenew', {'pref': 'service'}),
     ('autorenew_fail', '自动续费失败', 'autorenew_fail_subject', 'autorenew_fail_body', 'autorenew', {}),
-    ('compensated', '故障补偿（可退订）', 'comp_subject', 'comp_body', 'compensated', {'pref': 'service'}),
     ('reset', '机器重置完成', 'reset_subject', 'reset_body', 'reset', {}),
     # money
     ('topup', '充值到账', 'topup_subject', 'topup_body', 'topup', {'link': 'balance'}),
@@ -92,7 +91,7 @@ def values(lang):
                 amount=usd(lang, 10900), time=datetime_(lang, n), ip='203.0.113.24', agent='Chrome 131 · macOS 15.2', name='ci-runner',
                 scope=t['scope_trade'], ips='203.0.113.0/24', balance=usd(lang, 25000), reason=t['reason_funds'], note='',
                 keep=date(lang, n + timedelta(days=37)), start=datetime_(lang, n - timedelta(hours=2)), end=datetime_(lang, n - timedelta(minutes=83)),
-                minutes=37, docs=link(lang, 'developers/'), due=date(lang, n + timedelta(days=3)), ended='', names='ChatGPT Plus',
+                minutes=37, docs=link(lang, 'developers/'), due=date(lang, n + timedelta(days=3)), ended='', names='Claude Pro',
                 old=datetime_(lang, n + timedelta(days=20)), qty=3, code='482913',
                 item='Claude Pro %s × 2' % ('1 个月' if lang == 'zh-CN' else '1 month'))
 

@@ -8,7 +8,8 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DB
 
-from .. import cards, mailer
+from .. import cards, mailer, richtext, shoptext
+from ..config import settings
 from ..db import get_db
 from ..models import (CARD_PRODUCT_CATEGORIES, DEFAULT_CARD_PRODUCT_CATEGORY, AuditLog, CardBatch, CardCode, CardOrder,
                       CardProduct, CardSku, User, now)
@@ -62,39 +63,58 @@ def _stats(db):
 def card_products(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
     ps = db.execute(select(CardProduct).order_by(CardProduct.sort, CardProduct.brand, CardProduct.id)).scalars().all()
     c = cards.counts(db)
-    return render(request, 'cards.html', nav='cards', tab='products', products=ps, c=c, stats=_stats(db), free=cards.free, BADGES=cards.BADGES)
+    return render(request, 'cards.html', nav='cards', tab='products', products=ps, c=c, stats=_stats(db), free=cards.free, BADGES=cards.BADGES,
+                  filled=shoptext.filled, site_url=settings.site_url)
 
 
 def _product_form(f, p=None):
-    """Checks the product form. Returns (values, error)."""
-    v = {k: (f.get(k) or '').strip() for k in ('slug', 'brand', 'name', 'name_en', 'region', 'region_en', 'intro', 'intro_en', 'howto', 'howto_en')}
-    v['slug'] = v['slug'].lower()
+    """Checks the product form. Returns (values, texts by language, error)."""
+    v = {'slug': (f.get('slug') or '').strip().lower(), 'brand': (f.get('brand') or '').strip()[:60]}
     if not SLUG.match(v['slug']):
-        return None, '网址标识只能用小写字母、数字和 -，例如 steam-us'
-    if not (v['brand'] and v['name'] and v['name_en']):
-        return None, '请填写品牌、中文名称和英文名称'
+        return None, None, '网址标识只能用小写字母、数字和 -，例如 claude-pro'
+    if v['slug'] in RESERVED:
+        return None, None, '网址标识不能用 %s，它是网站自己的页面地址' % v['slug']
+    if not v['brand']:
+        return None, None, '请填写品牌'
+    texts, err = shoptext.read_form(f)
+    if err:
+        return None, None, err
     v['category'] = f.get('category', p.category if p is not None else DEFAULT_CARD_PRODUCT_CATEGORY)
     if v['category'] not in CARD_PRODUCT_CATEGORIES:
-        return None, '请选择有效的商品分类'
+        return None, None, '请选择有效的商品分类'
     lim = cents(f.get('daily_limit'), 0)
     new = cents(f.get('new_user_limit'), 0)
     if lim is None or new is None:
-        return None, '限额请填美元金额，例如 200，不限就留空'
+        return None, None, '限额请填美元金额，例如 200，不限就留空'
     v['featured'] = bool(f.get('featured'))
     v['badge'] = f.get('badge') if f.get('badge') in dict(cards.BADGES) else None
     v.update(daily_limit=lim, new_user_limit=new, sort=whole(f.get('sort'), 0, -1000, 1000) or 0,
              pay_methods=','.join(m for m, _ in METHODS if f.get('pm_' + m)) or None, active=bool(f.get('active')))
     if v['pay_methods'] and len(v['pay_methods'].split(',')) == len(METHODS):
         v['pay_methods'] = None                                   # all of them: follow the shop's settings
-    for k in ('region', 'region_en', 'intro', 'intro_en', 'howto', 'howto_en'):
-        v[k] = v[k][:4000] or None
-    v['region'], v['region_en'] = (v['region'] or '')[:80] or None, (v['region_en'] or '')[:80] or None
-    return v, None
+    return v, texts, None
+
+
+# Language tabs of the product form: code, tab label, and example placeholders.
+LANG_TABS = (('zh-CN', '简体中文'), ('zh-TW', '繁體中文'), ('en', 'English'), ('ja', '日本語'), ('ko', '한국어'), ('es', 'Español'),
+             ('fr', 'Français'), ('de', 'Deutsch'), ('pt', 'Português'), ('ru', 'Русский'))
+PH = {'zh-CN': ('Steam 钱包充值卡（美区）', '仅限美国区账户'), 'zh-TW': ('Steam 錢包儲值卡（美國區）', '僅限美國區帳號'),
+      'en': ('Steam Wallet Card (US)', 'US accounts only'), 'ja': ('Steam ウォレットコード（米国）', '米国アカウント専用'),
+      'ko': ('Steam 월렛 코드(미국)', '미국 계정 전용'), 'es': ('Tarjeta Steam Wallet (EE. UU.)', 'Solo cuentas de EE. UU.'),
+      'fr': ('Carte Steam Wallet (États-Unis)', 'Comptes américains uniquement'), 'de': ('Steam-Guthabenkarte (USA)', 'Nur für US-Konten'),
+      'pt': ('Cartão Steam Wallet (EUA)', 'Somente contas dos EUA'), 'ru': ('Карта пополнения Steam (США)', 'Только для аккаунтов США')}
+RESERVED = {'buy', 'order', 'new', 'all', 'search', 'brand', 'cart', 'checkout', 'feed', 'sitemap'}
+
+
+def _ctx(p=None):
+    return dict(nav='cards', p=p, METHODS=METHODS, BADGES=cards.BADGES, LANGS=LANG_TABS, REQUIRED=shoptext.REQUIRED,
+                PH={k: {'name': a, 'region': b} for k, (a, b) in PH.items()}, texts=shoptext.by_lang(p) if p else {},
+                site_url=settings.site_url, free=cards.free)
 
 
 @router.get('/cards/new', response_class=HTMLResponse)
 def card_product_new(request: Request, me: User = Depends(admin)):
-    return render(request, 'card_product.html', nav='cards', p=None, METHODS=METHODS, c={}, free=cards.free, BADGES=cards.BADGES)
+    return render(request, 'card_product.html', c={}, **_ctx())
 
 
 @router.post('/cards/new')
@@ -102,17 +122,25 @@ async def card_product_create(request: Request, db: DB = Depends(get_db), me: Us
     f = await form(request)
     if deny(me, 'money'):
         return back('/admin/cards/new', err=deny(me, 'money'))
-    v, err = _product_form(f)
+    v, texts, err = _product_form(f)
     if err:
         return back('/admin/cards/new', err=err)
     if db.execute(select(CardProduct.id).where(CardProduct.slug == v['slug'])).first():
         return back('/admin/cards/new', err='网址标识 %s 已经被别的商品用了' % v['slug'])
     p = CardProduct(**v)
+    shoptext.write(db, p, texts)
     db.add(p)
     db.flush()
     audit(db, request, 'card_product', 'card:%d' % p.id, '新建 %s' % p.name)
     db.commit()
-    return back('/admin/cards/%d' % p.id, ok='已创建商品。接下来添加规格，再导入卡密')
+    return back('/admin/cards/%d' % p.id, ok='已创建商品。接下来添加规格，再导入兑换码')
+
+
+@router.post('/cards/preview', response_class=HTMLResponse)
+async def card_text_preview(request: Request, me: User = Depends(admin)):
+    """The back office preview of a product description: the same HTML the product page shows."""
+    f = await form(request)
+    return HTMLResponse(richtext.render(f.get('text') or '') or '<p class="sub">（空）</p>', headers={'Cache-Control': 'no-store'})
 
 
 @router.get('/cards/{pid:int}', response_class=HTMLResponse)
@@ -120,8 +148,7 @@ def card_product_page(pid: int, request: Request, db: DB = Depends(get_db), me: 
     p = db.get(CardProduct, pid)
     if p is None:
         return back('/admin/cards', err='没有这个商品')
-    return render(request, 'card_product.html', nav='cards', p=p, METHODS=METHODS, c=cards.counts(db, [s.id for s in p.skus]), free=cards.free,
-                  BADGES=cards.BADGES)
+    return render(request, 'card_product.html', c=cards.counts(db, [s.id for s in p.skus]), **_ctx(p))
 
 
 @router.post('/cards/{pid:int}')
@@ -135,13 +162,15 @@ async def card_product_save(pid: int, request: Request, db: DB = Depends(get_db)
         return back(url, err=deny(me, 'money'))
     action = f.get('action')
     if action == 'product':
-        v, err = _product_form(f, p)
+        v, texts, err = _product_form(f, p)
         if err:
             return back(url, err=err)
         if db.execute(select(CardProduct.id).where(CardProduct.slug == v['slug'], CardProduct.id != p.id)).first():
             return back(url, err='网址标识 %s 已经被别的商品用了' % v['slug'])
         for k, val in v.items():
             setattr(p, k, val)
+        shoptext.write(db, p, texts)
+        p.updated_at = now()
         audit(db, request, 'card_product', 'card:%d' % p.id, '修改 %s' % p.name)
         db.commit()
         return back(url, ok='已保存')

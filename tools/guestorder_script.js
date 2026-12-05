@@ -115,7 +115,7 @@ class Component extends DCLogic {
       isMac: !card, isCard: card,
       showClaim: st === 'preorder' || st === 'delivered',
       showPay: st === 'unpaid', showCancel: st === 'unpaid' && live, showDev: st === 'unpaid' && live && !!s.dev,
-      showAgain: st === 'cancelled', againHref: card ? 'CardBuy.dc.html?p=' + encodeURIComponent(o.slug || '') : 'Order.dc.html',
+      showAgain: st === 'cancelled', againHref: card ? (o.slug ? 'Cards.dc.html' + encodeURIComponent(o.slug) + '/' : 'Cards.dc.html') : 'Order.dc.html',
       registerHref, loginHref, registerText: L.act_register, loginText: L.act_login,
       // The sign-up and sign-in forms start with the address the order was placed with.
       remember: () => { try { sessionStorage.setItem('mb_email', o.email); } catch (e) {} },

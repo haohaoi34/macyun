@@ -408,11 +408,11 @@
 @meta.cfg_studio.title Mac Studio 맞춤 구성: M5 Max 또는 M5 Ultra – MacYun
 @meta.cfg_studio.desc 임대할 Mac Studio를 직접 구성하세요. M5 Max 또는 M5 Ultra, 코어, 메모리, 저장 장치, 기간을 고르면 월 요금이 바로 표시됩니다.
 @meta.terms.title 이용약관 – MacYun
-@meta.terms.desc MacYun Mac mini·Mac Studio 임대 및 기기 코로케이션 서비스 이용약관: 계정, 주문과 결제, 개통과 전달, 연장과 만료, 이용 수칙, 책임.
+@meta.terms.desc MacYun 이용약관: Mac mini·Mac Studio 임대, 기기 코로케이션, AI 구독 개통 대행, Claude 개통 대행·설정 완료 계정 구매에 관한 계정, 결제, 전달, 연장, 이용 수칙.
 @meta.privacy.title 개인정보 처리방침 – MacYun
 @meta.privacy.desc MacYun 개인정보 처리방침: 수집하는 정보, 이용 및 보관 방법, 고객 기기에서 하지 않는 일, 그리고 내 정보에 대한 권리.
 @meta.refund.title 환불 규정 – MacYun
-@meta.refund.desc MacYun 환불 규정: 전달 전 취소, 전달 후 환불, AI 구독과 코로케이션 각각의 환불 조건과 신청 방법.
+@meta.refund.desc MacYun 환불 규정: 기기 임대, 코로케이션, AI 구독, Claude 개통 대행·설정 완료 계정 각각의 환불 조건과 신청 방법.
 @title.apply 코로케이션 신청 – MacYun
 @title.pay 주문 진행 상황 – MacYun
 @title.account 내 기기 – MacYun
@@ -599,7 +599,7 @@
 @acct.err_too_many_tickets 종료되지 않은 티켓이 너무 많습니다. 해결된 티켓부터 종료해 주세요.
 @acct.sample_q1 오늘 오전부터 SSH 접속이 느리고, 다운로드 속도가 평소의 절반 정도밖에 나오지 않습니다.
 @acct.sample_a1 원인을 확인했습니다. 오늘 오전 데이터센터 상위 회선에 일시적인 혼잡이 있었고, 지금은 정상으로 돌아왔습니다. 번거로우시겠지만 다시 한번 확인해 주세요. 여전히 느리면 이 티켓에 바로 답장해 주세요.
-@acct.sample_q2 ChatGPT Pro에 로그인하면 계정 인증이 필요하다고 나옵니다. 처리해 주실 수 있나요?
+@acct.sample_q2 Claude Max에 로그인하면 계정 인증이 필요하다고 나옵니다. 처리해 주실 수 있나요?
 @acct.sample_a2 고객님 기기에서 인증을 다시 완료했고, 이제 정상적으로 사용할 수 있습니다. 이 티켓은 일단 종료하겠습니다. 문제가 있으면 언제든 답장해 주세요.
 
 # balance, crypto payments, API (2026-12)
@@ -790,7 +790,7 @@
 @dev_order_body 구성은 <mono>GET /catalog</mono>에서 확인할 수 있는 <mono>sku</mono>로 지정합니다. <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono>, <mono>storage_gb</mono>를 따로 보내도 됩니다.
 @dev_f_sku <mono>GET /catalog</mono>에서 받은 구성 ID. sku 대신 model, chip, cpu_cores, gpu_cores, memory_gb, storage_gb를 보내도 됩니다.
 @dev_f_months 임대 기간: <mono>1</mono>, <mono>3</mono>, <mono>6</mono>, <mono>12</mono>개월. 길수록 월 요금이 저렴해집니다.
-@dev_f_ai AI 구독(선택). 항목마다 <mono>provider</mono>(<mono>gpt</mono>, <mono>claude</mono>, <mono>gemini</mono>), <mono>tier</mono>(요금제, 1부터), <mono>ban_protection</mono>(계정 정지 보상 여부)를 넣습니다.
+@dev_f_ai AI 구독(선택). 항목마다 <mono>provider</mono>(현재는 <mono>claude</mono>만), <mono>tier</mono>(요금제, 1부터), <mono>ban_protection</mono>(계정 정지 보상 여부)를 넣습니다.
 @dev_f_pre 재고가 없을 때 예약 주문을 받을지 정합니다. 기본값은 <mono>false</mono>로, 주문하지도 차감하지도 않고 <mono>409 out_of_stock</mono>을 돌려줍니다.
 @dev_errors 오류가 나면 해당 HTTP 상태 코드와 JSON을 돌려줍니다. <mono>error</mono>는 프로그램이 판단하는 데 쓰는 오류 코드이고, <mono>message</mono>는 영어 설명입니다.
 @faq.12.q 프로그램으로 기기를 자동 개통할 수 있나요?
@@ -851,8 +851,6 @@
 @acct.reset_warn 초기화하면 이 Mac의 사용자 계정과 그 안의 모든 파일, 앱 설정이 삭제되고 새 계정으로 바뀝니다. 로그인 비밀번호와 원격 접속 비밀번호도 바뀝니다. 되돌릴 수 없으니 필요한 파일은 먼저 백업해 주세요. macOS와 기본 설치된 앱은 그대로 남습니다.
 @acct.reset_erase 모두 삭제하고 초기화
 @acct.reboot_confirm 지금 이 Mac을 재시작할까요? 실행 중인 프로그램은 종료됩니다.
-@acct.comp_line {time}: 약 {minutes}분 동안 접속이 끊겨 이용 기간을 {hours}시간 연장했습니다.
-@acct.comp_manual {time}: 이용 기간을 {hours}시간 연장했습니다.
 @acct.receipt 영수증
 @acct.bill_saved 저장했습니다. 앞으로 발행되는 영수증에 반영됩니다.
 @acct.err_captcha_failed 보안 확인을 통과하지 못했습니다. 다시 시도해 주세요.
@@ -888,7 +886,6 @@
 @acct.ev_device_expiring 종료 임박(7·3·1일 전)
 @acct.ev_device_expired 기간 종료
 @acct.ev_device_released 기기 회수
-@acct.ev_device_compensated 장애 보상
 @acct.ev_device_reset 초기화 완료
 @acct.ev_order_refunded 주문 환불
 483 Mac 재시작
@@ -937,8 +934,8 @@
 @agree_cards <a Terms>이용약관</a>과 <a Refund>환불 규정</a>을 읽고 동의하며, 상품의 사용 조건이 제 계정과 맞는지 확인했습니다.
 @meta.cards.title 구독·기프트 카드 – MacYun
 @meta.cards.desc 구독·기프트 카드 구매. 재고 상품은 결제 확인 후 자동으로 발송됩니다. 예약 상품의 최종 발송 기한은 상품 페이지에서 확인할 수 있습니다.
-@title.cardbuy 구매 – macyun
-@title.cardorder 주문 상세 – macyun
+@title.cardbuy 구매 – MacYun
+@title.cardorder 주문 상세 – MacYun
 @cards.loading 불러오는 중…
 @cards.load_failed 상품을 불러오지 못했습니다. 페이지를 새로고침해 주세요.
 @cards.empty 현재 등록된 상품이 없습니다
@@ -990,8 +987,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region 미국 계정 전용
+@cards.sample_region_eu 유로존 계정 전용
 @cards.sample_intro Claude Pro 개인용 구독입니다. 월 단위로 구매할 수 있습니다.
 @cards.sample_how1 결제 후 주문 페이지에서 코드를 확인하세요.
 @cards.sample_how2 주문 페이지의 안내에 따라 이용을 시작하세요.
@@ -1033,7 +1030,7 @@
 530 장수
 
 # buying without an account (2026-12)
-@title.gorder 주문 상태 – macyun
+@title.gorder 주문 상태 – MacYun
 @order.err_email_unavailable 이 이메일로는 회원가입 없이 구매하실 수 없습니다. 다른 이메일을 사용하시거나 로그인한 뒤 주문해 주세요.
 @order.err_guest_unpaid 이 이메일로 결제하지 않은 주문이 너무 많습니다. 먼저 결제하시거나, 자동으로 취소된 뒤 다시 주문해 주세요.
 @order.err_signed_in 이미 로그인되어 있습니다. 페이지를 새로고침한 뒤 다시 주문해 주세요.
@@ -1066,8 +1063,8 @@
 @cards.badge_sale 특가
 @cards.badge_pick 추천
 @cards.sample_pro 개인용 구독, 월 단위 구매
-@cards.sample_max5 Pro의 5배 사용량
-@cards.sample_max20 Pro의 20배 사용량
+@cards.sample_max5 5시간·주간 사용량 모두 Pro의 5배
+@cards.sample_max20 주간 사용량이 Pro의 10배
 @cards.sample_m1 1개월
 @cards.sample_m3 3개월
 @cards.sample_m6 6개월
@@ -1110,18 +1107,18 @@
 570 이메일 주소만 입력하면 주문할 수 있습니다. 발송되면 이메일로 알려 드립니다.
 
 # what the shop is called (2026-12)
-@shop.store.name 구독·기프트 카드
-@shop.store.title 구독·기프트 카드
-@shop.store.orders 구독·기프트 카드 주문
-@meta.shop_store.title Claude 구독 요금·개통 대행·설정 완료 계정 | MacYun
+@shop.store.name Claude 개통 대행
+@shop.store.title Claude 개통 대행과 설정 완료 계정을 구매하세요.
+@shop.store.orders Claude 개통 대행 주문
+@meta.shop_store.title Claude 구독 요금·개통 대행·설정 완료 계정 – MacYun
 @meta.shop_store.desc Claude Pro, Max, Ultra의 공식 구독 요금과 Claude Code 사용 한도를 비교하세요. Claude 구독 개통 대행, Pro 갱신, 설정 완료 계정 구매 전 확인할 사항을 안내합니다.
 @shop.ai.name AI 구독
-@shop.ai.title AI 구독
+@shop.ai.title AI 구독을 구매하세요.
 @shop.ai.orders AI 구독 주문
 @meta.shop_ai.title AI 구독 – MacYun
 @meta.shop_ai.desc AI 구독 구매. 재고 상품은 결제 확인 후 자동으로 발송됩니다. 예약 상품의 최종 발송 기한은 상품 페이지에서 확인할 수 있습니다.
 @shop.claude.name Claude 구독
-@shop.claude.title Claude 구독
+@shop.claude.title Claude 구독을 구매하세요.
 @shop.claude.orders Claude 구독 주문
 @meta.shop_claude.title Claude 구독 – MacYun
 @meta.shop_claude.desc Claude 구독 구매. 재고 상품은 결제 확인 후 자동으로 발송됩니다. 예약 상품의 최종 발송 기한은 상품 페이지에서 확인할 수 있습니다.
@@ -1162,3 +1159,194 @@
 @cards_guide_activate_body 기존 Claude 계정에 Pro 또는 Max를 개통하거나 구독을 추가하려는 경우, 주문 전에 계정이 대상인지, 원하는 요금제와 기간을 선택할 수 있는지, 어떤 방식으로 개통되는지 확인하세요.
 @cards_guide_renewal_title Claude Pro 구독 갱신
 @cards_guide_renewal_body Claude Pro를 갱신하기 전에 새 구독 기간의 시작일과 길이, 자동 갱신 여부를 확인하세요.
+
+# copy review (2026-12)
+@faq.13.q 따로 구매한 Claude 개통 대행이나 계정은 어디에서 확인하나요?
+@faq.13.a 로그인한 뒤 ‘내 기기’의 ‘주문 내역’에서 주문을 열고 ‘코드 보기’를 누르세요. 안전을 위해 코드는 메일로 보내 드리지 않습니다. 재고가 없던 상품은 입고되면 결제 순서대로 발송하고 메일로 알려 드립니다. 회원가입 없이 주문하셨다면 주문할 때 쓴 이메일로 가입하시면 주문이 표시됩니다.
+588 결제가 끝나면 이 이메일로 안내해 드립니다. 이 이메일로 가입(계정이 있으면 로그인)하시면 코드를 확인하실 수 있습니다. 코드는 이메일로 보내 드리지 않습니다.
+589 코드는 주문 페이지에만 표시되며 메일로 보내 드리지 않습니다. ‘코드 보기’를 누르면 발송이 완료된 것으로 보며, 이후에는 단순 변심에 의한 환불이 되지 않습니다.
+594 코드
+595 코드가 준비되었습니다.
+596 코드는 본인에게만 표시됩니다. ‘코드 보기’를 누르면 발송이 완료된 것으로 보며, 이후에는 단순 변심에 의한 환불이 되지 않습니다. 아직 사용하지 않으실 거라면 나중에 확인하셔도 됩니다.
+578 ChatGPT, Claude, Gemini를 Mac 임대와 함께 개통하세요.
+579 macyun은 독립적으로 운영되는 사업자입니다. Apple, OpenAI, Anthropic, Google 및 이 사이트에 언급된 다른 브랜드와 제휴 관계가 없으며, 이들의 승인이나 후원을 받지 않았습니다. 본문에 언급된 제품명과 상표는 각 소유자의 자산입니다.
+580 Mac은 빌리기만 하세요. 관리는 저희가 맡겠습니다.
+581 월간, 3개월, 6개월, 연간 결제 모두 가능합니다. 오래 임대할수록 월 요금이 낮아집니다.
+582 구성을 고를 때 ChatGPT, Claude, Gemini 공식 구독을 추가할 수 있으며, 구독은 저희가 고객님의 기기에서 직접 개통해 드립니다. 계정 정지가 걱정된다면 계정 정지 보상도 추가할 수 있습니다.
+586 선택 사항입니다. 구독은 저희가 고객님의 기기에서 직접 개통하며, 서비스마다 요금제를 하나씩 고를 수 있습니다. 요금제를 고르면 계정 정지 보상도 추가할 수 있습니다.
+587 할인 코드는 기기 임대료에만 적용되며 AI 구독과 계정 정지 보상에는 적용되지 않습니다.
+597 주문 이메일
+598 계정 하나로 임대한 기기와 맡긴 기기, 모든 주문을 관리하세요.
+
+# shop landing page and product pages (2026-12)
+@shopfaq.1.q 얼마나 빨리 받을 수 있나요?
+@shopfaq.1.a 재고가 있는 옵션은 결제 즉시 발송되며, 주문 페이지에서 바로 코드를 확인할 수 있습니다. ‘예약 주문’으로 표시된 옵션은 지금 재고가 없으며, 상품 페이지에 적힌 시간 안에 발송됩니다. 입고되면 메일로 알려 드립니다.
+@shopfaq.2.q 코드는 어디에서 확인하나요?
+@shopfaq.2.a 로그인한 뒤 주문 페이지를 열고 ‘코드 보기’를 누르세요. 안전을 위해 코드는 주문 페이지에만 표시되며 메일로 보내지 않습니다.
+@shopfaq.3.q 회원가입 없이 살 수 있나요?
+@shopfaq.3.a 네. 주문할 때 이메일만 입력하면 됩니다. 결제 후 같은 이메일로 가입하면(이미 계정이 있으면 로그인) 주문과 코드를 확인할 수 있습니다.
+@shopfaq.4.q 어떤 결제 수단을 쓸 수 있나요?
+@shopfaq.4.a Alipay와 USDT로 결제할 수 있고, 로그인하면 계정 잔액도 쓸 수 있습니다. 상품마다 쓸 수 있는 수단은 상품 페이지에서 확인하세요. Alipay로 결제하면 페이지에 표시된 환율로 위안화로 환산됩니다.
+@shopfaq.5.q 환불할 수 있나요?
+@shopfaq.5.a 결제 후 발송 전(입고를 기다리는 예약 주문 포함)에는 전액 환불을 신청할 수 있습니다. ‘코드 보기’를 누르면 발송이 완료된 것으로 보며, 이후 단순 변심에 의한 환불은 되지 않습니다. 코드 자체에 문제가 있으면 확인 후 교환하거나 전액 환불해 드립니다. 자세한 내용은 환불 정책을 확인하세요.
+@shopfaq.6.q 구매 전에 무엇을 확인해야 하나요?
+@shopfaq.6.a 모든 상품에 사용 지역이나 계정 유형 같은 사용 범위를 적어 두었습니다. 내 계정과 맞는지 먼저 확인하세요. 표시된 코드는 교환할 수 없으며, 사용 범위가 맞지 않아 쓸 수 없는 경우에는 환불되지 않습니다.
+@shopfaq.7.q 예약 주문한 상품이 늦어지면 어떻게 하나요?
+@shopfaq.7.a 상품 페이지에 적힌 최대 발송 시간이 지나도 발송되지 않으면 전액 환불을 신청하거나 계속 기다릴 수 있습니다.
+@cards.hl_label 주요 특징
+@cards.sample_hl1 재고 있음, 결제 즉시 발송
+@cards.sample_hl2 1개월 단위 구매, 만료 후 연장 가능
+@cards.sample_hl3 Alipay와 USDT 결제 지원
+@cards.sample_body 개인용 Claude Pro 구독입니다. Claude를 매일 쓰는 분께 알맞습니다. 결제 후 주문 페이지에서 코드를 확인하고, 안내된 순서대로 내 계정에서 사용하세요.
+@cards.sample_note1 개인 계정 전용입니다. 사용하기 전에 업그레이드할 계정으로 로그인했는지 확인하세요.
+@cards.sample_note2 코드를 표시하면 발송이 완료된 것으로 보며, 단순 변심에 의한 환불은 되지 않습니다.
+@cards.sample_q1 코드는 어디에서 확인하나요?
+@cards.sample_a1 로그인한 뒤 주문 페이지를 열고 ‘코드 보기’를 누르세요.
+@cards.sample_q2 재고가 없으면 어떻게 하나요?
+@cards.sample_a2 예약 주문할 수 있습니다. 입고되면 결제 순서대로 발송하고 메일로 알려 드립니다.
+@shop.p_title {name} | 결제 후 자동 발송 – MacYun
+@shop.p_desc {from}. 재고가 있으면 결제 즉시 발송, 재고가 없으면 예약 주문. Alipay와 USDT 결제, 회원가입 없이 구매할 수 있습니다.
+583 코드 확인
+584 발송 안내를 받은 후 주문에 사용한 이메일로 가입하거나 로그인해 주문 페이지에서 코드를 확인하세요.
+576 결제가 확인되면 주문 페이지에서 코드를 확인할 수 있습니다.
+577 예약 상품 발송 일정
+585 이 페이지의 상품은 macyun이 판매합니다. macyun은 독립 판매자이며 어떤 브랜드의 공식 판매 채널도 아닙니다. 브랜드명과 상표는 각 소유자에게 있습니다(예: Claude는 Anthropic의 상표입니다). 구매 전에 상품의 사용 조건이 계정과 맞는지 확인해 주세요.
+590 상품 소개.
+591 구매 전 확인하세요.
+592 다른 상품.
+593 전체 상품 보기 ›
+
+# shop landing page and product pages (2026-12)
+@nav_shop Claude 개통 대행
+
+# partner programme page (2026-12)
+@meta.partners.title 파트너 모집: 클라우드 Mac API 대량 개통 – MacYun
+@meta.partners.desc 클라우드 사업자, IDC, 개발팀을 위한 MacYun 파트너 프로그램. Mac mini와 Mac Studio를 웹이나 API로 대량 개통하고 잔액으로 정산하세요. 장기 파트너에게는 전용 할인과 후불 한도를 드립니다.
+599 파트너
+600 웹이나 API로 대량 개통
+601 파트너 신청
+602 클라우드 Mac을 비즈니스에 더하세요.
+603 클라우드 사업자, IDC, 개발팀, IT 서비스 기업을 위한 프로그램입니다. 웹이나 API로 대량 개통하고 잔액으로 한 번에 정산하며, 장기 파트너에게는 전용 할인을 드립니다.
+604 API 문서 보기
+605 신청은 무료이며, 승인 후에 충전해 이용하시면 됩니다.
+606 고객에게만 집중하세요.
+607 기기, 데이터센터, 운영은 저희가 맡겠습니다.
+608 이런 파트너에게 맞습니다.
+609 클라우드 사업자와 IDC
+610 Mac mini와 Mac Studio를 상품 라인업에 추가하세요. API로 개통과 연장을 자동화해 자체 시스템에 연동할 수 있습니다.
+611 개발팀과 스튜디오
+612 팀원과 프로젝트에 필요한 기기를 한 번에 개통하세요. 결제는 잔액 하나로, 주문과 청구 내역은 한 계정에서 관리합니다.
+613 IT 서비스 기업
+614 고객을 대신해 클라우드 Mac을 개통하고 관리하세요. 고객이 연장하지 않으면 기기를 초기화해 다음 고객에게 넘길 수 있습니다.
+615 파트너 혜택.
+616 전용 할인.
+617 거래량에 따라 계정별로 할인을 설정해 드립니다. 기기 월 요금과 AI 구독은 따로 계산되며, 웹과 API 주문 모두에 자동 적용됩니다.
+618 먼저 개통, 결제는 나중에.
+619 주문과 연장 요금은 계정 잔액에서 차감됩니다. 장기 파트너는 후불 한도를 받을 수 있어 잔액이 부족해도 먼저 개통하고 기한 안에 정산하면 됩니다.
+620 완전한 API.
+621 재고와 가격 조회, 주문과 개통, 연장, 재시동, 초기화까지 모두 API로 처리할 수 있습니다. 주문과 기기의 상태 변화는 웹훅으로 귀사 서버에 전달됩니다.
+622 운영은 저희가.
+623 기기는 프놈펜 데이터센터에서 24시간 가동되며, 기기마다 전용 회선과 고정 IP가 있습니다. 정전 후 복구, 멈춤 시 재시동, 하드웨어 고장 시 기기 교체까지 저희가 처리합니다.
+624 신청부터 개통까지, 네 단계.
+625 가입 후 로그인해 ‘내 기기’의 API 탭에서 회사명, 사용 목적, 월 예상 개통 대수를 입력하세요.
+626 검토와 협의
+627 검토 후 결과를 이메일로 알려 드리고, 거래량에 따라 할인과 정산 방식을 협의합니다.
+628 키 발급과 충전
+629 API 탭에서 키를 발급하고 ‘잔액’ 탭에서 충전하세요. API를 쓰지 않아도 웹에서 바로 주문할 수 있습니다.
+630 개통 시작
+631 재고가 있는 기기는 주문 즉시 개통되며, 접속 정보는 주문 페이지와 API에서 모두 확인할 수 있습니다.
+632 개발을 못 해도 파트너가 될 수 있나요?
+633 네. 웹에서도 주문과 연장을 할 수 있고, 전용 할인도 웹 주문에 자동 적용됩니다. 모든 기기는 ‘내 기기’에서 한곳에 관리합니다.
+634 후불 한도는 어떻게 받나요?
+635 일정 기간 거래한 뒤 문의해 주세요. 후불 한도가 생기면 한도 안에서 잔액이 마이너스가 되어도 주문할 수 있습니다. 미납 금액은 계정 페이지에 표시된 기한까지 정산해야 하며, 기한이 지나면 새 주문과 연장이 중지됩니다. 사용 중인 기기에는 영향이 없습니다.
+636 전용 할인과 할인 코드를 같이 쓸 수 있나요?
+637 중복 적용되지 않습니다. 주문할 때 둘을 비교해 할인이 더 큰 쪽을 적용합니다.
+638 스토어의 구독과 기프트 카드도 대량으로 구매할 수 있나요?
+639 계정 잔액으로 바로 구매할 수 있으며, 결제 후 각 상품 페이지에 적힌 기간 안에 발송됩니다. 스토어 상품에는 후불 한도와 전용 할인이 적용되지 않습니다.
+640 기기에 문제가 생기면 누가 처리하나요?
+641 하드웨어, 전원, 네트워크는 저희가 책임집니다. ‘내 기기’의 해당 기기에서 티켓을 접수하시면 순서대로 처리하며, API로 기기를 바로 재시동하거나 초기화할 수도 있습니다.
+642 먼저 상담하고 싶으신가요?
+643 제휴 방식, 견적, 대량 개통은 바로 문의해 주세요.
+644 회사 소개와 요구 사항 목록을 첨부할 때 적합합니다.
+645 클라우드 Mac, 함께 키워 나가겠습니다.
+646 전용 할인과 후불 한도는 거래 상황에 따라 개별 설정되며, 계정 페이지에 표시된 내용이 적용됩니다.
+
+# Claude-only AI add-on and the support button (2026-12)
+648 Claude를 Mac 임대와 함께 개통하세요.
+650 구성을 고를 때 Claude 공식 구독을 추가할 수 있으며, 구독은 저희가 고객님의 기기에서 직접 개통해 드립니다. 계정 정지 보상도 추가하면 구독 기간 중 서비스 제공사가 계정을 정지해도 새 계정으로 무료 교체해 드립니다.
+651 선택 사항입니다. 구독은 저희가 고객님의 기기에서 직접 개통하며, 요금제를 고르면 계정 정지 보상도 추가할 수 있습니다.
+647 고객센터
+649 텔레그램으로 고객센터에 문의하기
+
+# partner programme page (2026-12)
+@stmt_partners 고객에게만 집중하세요. <hi>기기, 데이터센터, 운영은 저희가 맡겠습니다.</hi>
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+652 macyun은 독립적으로 운영되는 사업자입니다. Apple, Anthropic 및 이 사이트에 언급된 다른 브랜드와 제휴 관계가 없으며, 이들의 승인이나 후원을 받지 않았습니다. 본문에 언급된 제품명과 상표는 각 소유자의 자산입니다.
+675 계속 조회할 필요가 없습니다. 기기 개통, 연장, 종료 임박, 초기화 완료 같은 이벤트가 생기면 서명된 JSON을 고객님 서버로 보내 드립니다. 형식과 서명 확인 방법은 API 문서를 참고하세요.
+673 Claude 개통 대행과 계정도 대량으로 구매할 수 있나요?
+674 네. 계정 잔액으로 바로 구매하거나 API로 자동 주문할 수 있으며, 결제 후 각 상품 페이지에 적힌 기간 안에 발송됩니다. 스토어 상품에는 후불 한도와 전용 할인이 적용되지 않습니다.
+653 구성과 재고 조회, 계정 잔액으로 Mac 주문·개통과 연장, 접속 정보 확인은 물론 Claude 개통 대행과 설정 완료 계정 구매까지 직접 만든 프로그램으로 처리할 수 있습니다. CI 파이프라인, 대량 개통, 운영 자동화에 알맞습니다.
+654 읽기 전용 키는 계정, 구성, 주문, 기기를 조회할 수 있지만 기기 비밀번호와 코드는 볼 수 없습니다. 거래용 키는 여기에 더해 주문, 연장, 접속 정보와 코드 확인까지 할 수 있습니다.
+655 스토어 상품: Claude 개통 대행과 설정 완료 계정의 옵션, 가격, 재고
+656 스토어 상품 구매(잔액에서 차감)
+657 스토어 주문 목록
+658 스토어 주문 한 건
+659 코드 또는 계정 정보 확인
+660 전송 한 건을 다시 보내기
+661 Claude 개통 대행과 계정 구매.
+662 Webhook.
+663 이벤트
+664 전송 시점
+665 테스트용. 웹사이트에서 ‘테스트 전송’을 누르거나 테스트 엔드포인트를 호출하면 전송됩니다.
+666 서명 확인
+667 실제 주문, 구매, 연장 요청에 max_total이 없습니다.
+668 스토어 주문 수량이 범위를 벗어났거나, 이 상품은 잔액으로 결제할 수 없습니다.
+669 이 스토어 옵션이 없거나 판매가 종료되었습니다.
+670 현재 총액이 max_total보다 높아 차감하지 않았습니다. 다시 견적을 받고 승인한 뒤 재시도하세요.
+671 스토어 주문이 아직 발송되지 않아 코드를 확인할 수 없습니다.
+672 이 상품의 계정당 하루 구매 한도를 넘었습니다.
+@acct.ev_shop_order_delivered Claude 개통 대행·계정 주문 발송 완료
+@dev_f_max 결제를 승인한 최대 금액(미국 센트 단위). 실제 주문에는 반드시 넣어야 하며 <mono>dry_run</mono>일 때는 생략할 수 있습니다. 총액이 이보다 높으면 차감하지 않고 <mono>409 price_changed</mono>를 돌려줍니다.
+@dev_shop_body 스토어 상품은 <mono>/shop/</mono> 아래에 전용 엔드포인트가 있습니다. <mono>GET /shop/products</mono>로 옵션의 <mono>id</mono>를 찾은 뒤 <mono>POST /shop/orders</mono>로 구매하세요. 기기 주문과 마찬가지로 구매할 때마다 <mono>Idempotency-Key</mono> 헤더와 <mono>max_total</mono>이 필요합니다. 스토어 상품은 잔액으로만 결제할 수 있으며 후불 한도는 쓸 수 없습니다.
+@dev_shop_res 재고가 있으면 바로 발송됩니다. 응답의 <mono>shop_order.status</mono>는 <mono>delivered</mono>(발송 완료) 또는 <mono>preorder</mono>(결제 완료, 입고되면 발송하며 그때 <mono>shop_order.delivered</mono> 이벤트를 보냄)입니다.
+@dev_shop_reveal 발송 후 거래용 키로 <mono>POST /shop/orders/{no}/reveal</mono>를 호출하면 코드나 계정 정보를 상품 하나당 한 건씩 받을 수 있습니다. 받는 순간 주문 페이지에서 ‘코드 보기’를 누른 것과 같이 전달된 것으로 보며, 이후에는 단순 변심에 따른 환불이 되지 않습니다.
+@dev_sf_sku 옵션 ID. <mono>GET /shop/products</mono>의 <mono>skus[].id</mono>입니다.
+@dev_sf_qty 수량(선택). 기본값은 <mono>1</mono>이며 최대는 해당 옵션의 <mono>max_qty</mono>입니다.
+@dev_sf_pre 재고가 없을 때 예약 주문을 받을지 정합니다. 기본값은 <mono>false</mono>로, 차감하지 않고 <mono>409 out_of_stock</mono>을 돌려줍니다. <mono>true</mono>로 보내면 먼저 차감하고 <mono>preorder_hours</mono>시간 안에 발송합니다.
+@dev_sf_ref 직접 붙이는 번호(선택). 고객 번호 등. 나중에 <mono>GET /shop/orders?reference=…</mono>로 이 주문을 찾을 수 있습니다.
+@dev_sf_dry <mono>true</mono>로 보내면 구매하지 않고 확인만 합니다. 가격, 재고, 잔액을 모두 확인하지만 차감하지 않습니다.
+@dev_hook_body 상태를 계속 조회할 필요가 없습니다. 웹사이트 ‘내 기기’의 API 탭이나 <mono>POST /webhooks</mono>로 고객님 서버의 https 주소를 추가하세요(최대 5개, 일부 이벤트만 구독 가능). 이벤트가 생기면 JSON으로 보내 드립니다.
+@dev_hook_sig 본문을 처리하기 전에 서명을 확인하세요. 엔드포인트를 추가할 때 받은 서명 시크릿(<mono>whsec_…</mono>)으로 <mono>t</mono> 값, 마침표 하나, 원본 요청 본문을 이어 붙인 값의 HMAC-SHA256을 계산해 <mono>v1</mono>과 상수 시간으로 비교하고, <mono>t</mono>가 5분보다 오래된 요청은 거부하세요.
+@dev_hook_retry 10초 안에 아무 2xx 상태 코드나 돌려주면 전달된 것으로 봅니다. 그렇지 않으면 1분, 5분, 30분, 2시간, 6시간, 12시간, 24시간 뒤에 다시 보냅니다. 같은 이벤트가 두 번 이상 오거나 순서가 바뀔 수 있으니 <mono>Macyun-Delivery</mono>로 중복을 걸러 주세요. 50번 연속 실패한 엔드포인트는 꺼지며, <mono>POST /webhooks/{id}/test</mono>를 호출하면 다시 켜집니다.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@p404.title 페이지를 찾을 수 없습니다
+@p404.body 이 주소의 페이지가 없거나 다른 곳으로 옮겨졌습니다.
+@p404.home 홈으로 가기
+@shopfaq.8.q 개통 대행과 설정 완료 계정 중 무엇을 골라야 하나요?
+@shopfaq.8.a 이미 Claude 계정이 있고 대화 기록과 설정을 그대로 쓰고 싶다면 개통 대행을 선택하세요. 요금제가 고객님 계정에 바로 개통됩니다. 계정이 없거나 새 계정을 따로 쓰고 싶다면 설정 완료 계정을 선택하세요. 결제 후 바로 로그인해 쓸 수 있는 계정을 받습니다. 요금제와 기간은 상품 페이지에서 확인하세요.
+@minifaq.1.q Mac mini 임대료는 한 달에 얼마인가요?
+@minifaq.1.a 월 요금은 칩, 메모리, 저장 장치, 임대 기간에 따라 정해지며 구성을 고르는 즉시 표시됩니다. 가장 낮은 시작 가격은 이 페이지 상단에 있습니다. 전기 요금, 전용 회선, 고정 IP가 월 요금에 포함되며, 분기·반기·연 단위로 결제하면 월 환산 요금이 낮아집니다.
+@minifaq.2.q 가상 머신인가요, Mac mini 한 대 전체인가요?
+@minifaq.2.a 한 대 전체를 쓰는 물리 서버입니다. Mac mini 한 대는 고객 한 명에게만 임대하고 가상화하지 않으므로 CPU, 메모리, 디스크를 모두 단독으로 씁니다. 클라우드에 있는 전용 Mac 서버처럼 쓰면 됩니다.
+@minifaq.3.q iOS 개발과 Xcode 빌드에 쓸 수 있나요?
+@minifaq.3.a 네. 관리자 계정을 드리므로 Xcode, Homebrew 등 필요한 도구를 자유롭게 설치할 수 있습니다. GitHub Actions, GitLab CI, Jenkins에 연결해 iOS 앱 빌드·테스트 머신으로도 쓸 수 있습니다.
+@minifaq.4.q OpenClaw 같은 AI 에이전트를 24시간 돌릴 수 있나요?
+@minifaq.4.a 네. 기기는 데이터센터에서 24시간 켜져 있습니다. 전원과 네트워크는 저희가 관리하고, 정전이나 멈춤이 생기면 복구해 드립니다. OpenClaw 같은 상시 실행 AI 에이전트, 예약 작업, 백그라운드 서비스에 알맞습니다.
+@minifaq.5.q 기기는 어디에 있나요?
+@minifaq.5.a 캄보디아 프놈펜, 즉 동남아시아에 있는 데이터센터에 있습니다. 한 대마다 전용 회선과 고정 IP가 있어 해외 네트워크 환경이 필요한 개발, 테스트, 해외 비즈니스에 알맞습니다. 접속 속도는 지역과 네트워크에 따라 다르니 주문 전에 고객센터에 문의해 주세요.
+@minifaq.6.q 임대한 Mac mini에는 어떻게 접속하나요?
+@minifaq.6.a 개통 후 ‘내 기기’에서 IP 주소, SSH 계정, 원격 접속 정보를 확인할 수 있습니다. Mac에서는 기본 제공되는 화면 공유나 터미널의 SSH로, Windows PC나 휴대폰에서는 UU Remote나 Sunlogin으로 접속하세요.
+@minifaq.7.q 주문 후 언제부터 쓸 수 있고, 최소 임대 기간은 얼마인가요?
+@minifaq.7.a 재고가 있는 구성은 결제 즉시 개통됩니다. 재고가 없으면 예약 주문으로 바뀌며 72시간 안에 개통됩니다. 최소 임대 기간은 1개월이며, 만료 전 언제든 연장할 수 있습니다.
+@studiofaq.1.q Mac Studio 임대료는 한 달에 얼마인가요?
+@studiofaq.1.a 월 요금은 칩, CPU 코어, 메모리, 저장 장치, 임대 기간에 따라 정해지며 구성을 고르는 즉시 표시됩니다. 시작 가격은 이 페이지 상단에 있습니다. 전기 요금, 전용 회선, 고정 IP가 포함되며, 기간이 길수록 월 환산 요금이 낮아집니다.
+@studiofaq.2.q Mac Studio에서 로컬 LLM을 돌릴 수 있나요?
+@studiofaq.2.a 네. M5 Ultra는 최대 512GB 통합 메모리를 선택할 수 있어 Ollama, LM Studio, MLX로 매우 큰 오픈 모델도 로컬에서 실행할 수 있습니다. M5 Max는 중간 규모의 모델과 추론 서비스에 알맞습니다.
+@studiofaq.3.q 영상 렌더링, 3D, 대규모 빌드에 적합한가요?
+@studiofaq.3.a 적합합니다. CPU와 GPU 전체를 단독으로 쓰므로 Final Cut Pro, DaVinci Resolve, Blender로 렌더링하거나 대규모 Xcode 프로젝트를 빌드할 수 있습니다. 소프트웨어 라이선스는 직접 준비해 주세요.
+@studiofaq.4.q 기기는 어디에 있나요?
+@studiofaq.4.a 캄보디아 프놈펜, 즉 동남아시아에 있는 데이터센터에 있습니다. Mac Studio마다 전용 회선과 고정 IP가 있습니다. 접속 속도는 지역과 네트워크에 따라 다르니 주문 전에 고객센터에 문의해 주세요.
+@studiofaq.5.q 단독 물리 서버인가요? 어떻게 접속하나요?
+@studiofaq.5.a 가상 머신이 아닌 한 대 전체의 물리 서버이며, 관리자 계정을 드립니다. 개통 후 ‘내 기기’에서 접속 정보를 확인하고 화면 공유, SSH, UU Remote, Sunlogin으로 접속하세요.

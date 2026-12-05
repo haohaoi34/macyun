@@ -288,32 +288,10 @@
     }
   ],
   "ai_markup": {
-    "gpt": 1,
-    "claude": 1.5,
-    "gemini": 1
+    "claude": 1.5
   },
   "ai_guarantee_extra": 0.5,
   "ai": {
-    "gpt": [
-      [
-        "ChatGPT",
-        "Pro",
-        100,
-        true
-      ],
-      [
-        "ChatGPT",
-        "Pro",
-        200,
-        true
-      ],
-      [
-        "ChatGPT",
-        "Pro",
-        500,
-        true
-      ]
-    ],
     "claude": [
       [
         "Claude",
@@ -329,23 +307,6 @@
         "Claude",
         "Ultra",
         200
-      ]
-    ],
-    "gemini": [
-      [
-        "Google",
-        "AI Pro",
-        19.99
-      ],
-      [
-        "Google",
-        "AI Ultra 5x",
-        99.99
-      ],
-      [
-        "Google",
-        "AI Ultra 20x",
-        199.99
       ]
     ]
   },

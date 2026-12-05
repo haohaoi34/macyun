@@ -182,3 +182,21 @@
   window.addEventListener('pageshow', function () { html.classList.remove('gn-me-open'); paint(); });
   document.addEventListener('mb:paint', paint);
 })();
+
+/* The support button floats at the bottom right. Where the configurator's bottom bar slides in (html.bb-on), the
+   button moves up by the bar's height, measured here because the bar's height changes with the screen width. */
+(function () {
+  var queued = false;
+  function measure() {
+    queued = false;
+    var bar = document.querySelector('.bb');
+    if (bar) document.documentElement.style.setProperty('--cs-bb', bar.offsetHeight + 'px');
+  }
+  function queue() {
+    if (!queued) { queued = true; window.requestAnimationFrame(measure); }
+  }
+  window.addEventListener('resize', queue);
+  window.addEventListener('load', queue);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', queue);
+  else queue();
+})();

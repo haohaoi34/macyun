@@ -11,7 +11,7 @@
     {% set skus = p.skus %}
     {% for s in skus or [None] %}
     <tr>
-      {% if loop.first %}<td rowspan="{{ skus|length or 1 }}"><a href="/admin/cards/{{ p.id }}"><b>{{ p.name }}</b></a>{% if p.featured %} <span class="pill blue" title="显示在首页的会员与点卡板块">首页主推</span>{% endif %}{% if p.badge %} <span class="pill orange">{{ dict(BADGES).get(p.badge, p.badge) }}</span>{% endif %}<div class="sub">{{ p.brand }} · {{ CARD_CATEGORIES[p.category] }}{% if p.region %} · {{ p.region }}{% endif %}{% if not p.active %} · <span class="bad">已下架</span>{% endif %}</div></td>{% endif %}
+      {% if loop.first %}<td rowspan="{{ skus|length or 1 }}"><a href="/admin/cards/{{ p.id }}"><b>{{ p.name }}</b></a>{% if p.featured %} <span class="pill blue" title="显示在首页的会员与点卡板块">首页主推</span>{% endif %}{% if p.badge %} <span class="pill orange">{{ dict(BADGES).get(p.badge, p.badge) }}</span>{% endif %}<div class="sub">{{ p.brand }} · {{ CARD_CATEGORIES[p.category] }}{% if p.region %} · {{ p.region }}{% endif %}{% if not p.active %} · <span class="bad">已下架</span>{% endif %}</div>{% set n = filled(p)|length %}<div class="sub">商品页文字 <span class="{{ 'good' if n == 10 else 'warn' }}">{{ n }}/10 种语言</span>{% if p.active %} · <a href="{{ site_url }}/zh-cn/cards/{{ p.slug }}/" target="_blank" rel="noopener">查看商品页 ↗</a>{% endif %}</div></td>{% endif %}
       {% if s %}{% set k = c.get(s.id, {}) %}
       <td class="nw">{{ s.label }}{% if not s.active %} <span class="sub">（停售）</span>{% endif %}</td>
       <td class="n num">{{ s.price|usd }}</td>

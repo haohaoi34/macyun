@@ -42,12 +42,6 @@ DEFAULTS = {
     'turnstile_on': '0',
     'turnstile_site_key': '',
     'turnstile_secret': '',         # stored encrypted
-    # Outage compensation (sla.py): a rented Mac offline at least sla_min_minutes gets sla_factor times the downtime
-    # added to the rental, rounded up to whole hours, at most sla_cap_hours per rental in 30 days.
-    'sla_on': '1',
-    'sla_min_minutes': '30',
-    'sla_factor': '2',
-    'sla_cap_hours': '168',
     # Receipts (receipts.py): our details printed on every receipt
     'invoice_company': '',
     'invoice_address': '',

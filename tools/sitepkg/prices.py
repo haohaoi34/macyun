@@ -27,6 +27,11 @@ def script_data():
     return {'mac': mac, 'ai': ai, 'terms': _P['terms']}
 
 
+def ai_providers():
+    """The AI subscriptions sold with a machine, in the order of tools/prices.json ('ai')."""
+    return list(_P['ai'])
+
+
 def _times(c, factor):
     """c US cents times factor, rounded half up to the cent (19.99 x 1.5 = 29.99)."""
     from decimal import Decimal, ROUND_HALF_UP

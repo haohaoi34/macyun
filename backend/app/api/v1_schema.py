@@ -37,7 +37,7 @@ class Spec(_M):
 
 
 class AiItem(_M):
-    provider: Literal['gpt', 'claude', 'gemini']
+    provider: str = Field(description='"claude"; the providers on sale are listed in GET /catalog')
     tier: int = Field(description='1 = the first tier listed in GET /catalog for this provider')
     name: str
     ban_protection: bool
@@ -149,7 +149,7 @@ class Term(_M):
 
 
 class CatalogAi(_M):
-    provider: Literal['gpt', 'claude', 'gemini']
+    provider: str = Field(description='"claude"')
     tier: int
     name: str
     monthly: int = Field(description='US cents per month')
@@ -248,6 +248,92 @@ class TestSent(_M):
     event_id: str
 
 
+class ShopSku(_M):
+    id: int = Field(description='Send this as sku_id to buy this option')
+    label: str = Field(description='The option, e.g. "1 month"')
+    price: int = Field(description='US cents each')
+    max_qty: int = Field(description='The most one order may contain')
+    state: Literal['in', 'pre', 'out'] = Field(description='in: delivered at once · pre: sold as a pre-order (allow_preorder) · out: not for sale now')
+    in_stock: int = Field(description='Items free right now')
+    preorder_hours: int | None = Field(description='Pre-orders are delivered within this many hours; null when the option takes no pre-orders')
+
+
+class ShopProduct(_M):
+    slug: str
+    category: Literal['activation', 'account', 'other'] = Field(description='activation: Claude activated on your own account · '
+                                                                             'account: a ready-made account')
+    brand: str
+    name: str
+    region: str | None = Field(description='Who or where it is for, e.g. "Personal plan"')
+    skus: list[ShopSku]
+
+
+class ShopCatalog(_M):
+    currency: Literal['USD']
+    products: list[ShopProduct]
+
+
+class ShopOrderProduct(_M):
+    slug: str | None
+    name: str
+
+
+class ShopOrderSku(_M):
+    id: int
+    label: str
+
+
+class ShopOrder(_M):
+    no: str = Field(description='Shop order number, e.g. CD20261205123456')
+    reference: str | None = Field(description='Your own id, as you sent it')
+    status: Literal['delivered', 'preorder', 'refunded', 'unpaid', 'cancelled'] = Field(
+        description='delivered: read the items with POST /shop/orders/{no}/reveal · preorder: paid, waiting for stock')
+    product: ShopOrderProduct
+    sku: ShopOrderSku
+    qty: int
+    price: int = Field(description='US cents each')
+    total: int = Field(description='Charged from the balance, US cents')
+    currency: Literal['USD']
+    pay_method: Literal['balance', 'alipay', 'usdt', 'wxpay', 'manual'] = Field(description='Always balance for orders placed through the API')
+    created_at: str | None
+    paid_at: str | None
+    delivered_at: str | None
+    preorder_deadline: str | None = Field(description='Pre-orders: delivered by this time')
+    revealed: bool = Field(description='true once the items were shown (on the website or through the API)')
+
+
+class ShopOrderResult(_M):
+    shop_order: ShopOrder
+    account: Account
+
+
+class ShopOrderDetail(_M):
+    shop_order: ShopOrder
+
+
+class ShopOrderList(_M):
+    data: list[ShopOrder]
+    has_more: bool = Field(description='true: ask again with starting_after = the last order\'s "no"')
+
+
+class ShopDryRun(_M):
+    dry_run: Literal[True]
+    sku: ShopOrderSku
+    qty: int
+    price: int
+    total: int
+    currency: Literal['USD']
+    in_stock: int
+    would_be: Literal['delivered', 'preorder'] = Field(description='What the real request would give')
+    balance_after: int = Field(description='The balance after the real request, US cents')
+    account: Account
+
+
+class ShopItems(_M):
+    no: str
+    items: list[str] = Field(description='What was bought, one entry per item: an activation code or the account details, as text')
+
+
 # (method, path) -> (status, model, summary)
 RESPONSES = {
     ('get', '/api/v1/account'): (200, Account, 'Balance, credit line and debt'),
@@ -268,6 +354,12 @@ RESPONSES = {
     ('post', '/api/v1/webhooks/{hid}/test'): (200, TestSent, 'Send a ping event to an endpoint'),
     ('get', '/api/v1/webhooks/{hid}/deliveries'): (200, DeliveryList, 'The last 50 deliveries to an endpoint'),
     ('post', '/api/v1/webhooks/{hid}/deliveries/{event_id}/replay'): (200, Delivery, 'Replay a failed delivery with its original ID'),
+    ('get', '/api/v1/shop/products'): (200, ShopCatalog, 'Claude activation and accounts for sale, with options, prices and stock'),
+    ('post', '/api/v1/shop/orders'): (201, ShopOrderResult, 'Buy from the shop, paid from the balance (or check it with dry_run)'),
+    ('get', '/api/v1/shop/orders'): (200, ShopOrderList, 'List shop orders, newest first'),
+    ('get', '/api/v1/shop/orders/{no}'): (200, ShopOrderDetail, 'One shop order'),
+    ('post', '/api/v1/shop/orders/{no}/reveal'): (200, ShopItems, 'Show what a delivered shop order contains (counts as delivery)'),
 }
 MODELS = [Account, Catalog, Quote, OrderResult, OrderDetail, OrderList, Device, DeviceList, TxnList, DryRun, Error, DeviceAction, Webhook,
-          WebhookCreated, WebhookList, DeliveryList, Ok, TestSent]
+          WebhookCreated, WebhookList, DeliveryList, Ok, TestSent, ShopCatalog, ShopOrderResult, ShopOrderDetail, ShopOrderList, ShopDryRun,
+          ShopItems]

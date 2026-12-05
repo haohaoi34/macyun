@@ -1,5 +1,5 @@
-"""Back office: 运营设置 (bot check, outage compensation, receipts, stock warnings, monitoring and log shipping), 价格
-(the price editor), 库存预测 and spare machines, 报表导出 (CSV), Webhook, receipts, and compensation on a rental.
+"""Back office: 运营设置 (bot check, receipts, stock warnings, monitoring and log shipping), 价格
+(the price editor), 库存预测 and spare machines, 报表导出 (CSV), Webhook and receipts.
 Registered on the same /admin router as views.py."""
 import copy
 import csv
@@ -13,16 +13,16 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
-from .. import monitor, pricing, receipts, revenue, sla, stock, store, webhooks
+from .. import monitor, pricing, receipts, revenue, stock, store, webhooks
 from ..db import get_db
-from ..models import (AuditLog, BalanceTxn, CardOrder, Compensation, Device, FinancialApproval, Invoice, Machine, Order, TopUp, User, Webhook,
+from ..models import (AuditLog, BalanceTxn, CardOrder, Device, FinancialApproval, Invoice, Machine, Order, TopUp, User, Webhook,
                       WebhookDelivery, now)
 from .views import CST, PAY_METHOD, _dt, _speclabel, _usd, admin, alarm, audit, back, deny, form, render, require_area, router, step_up
 
 
 # ---------- 运营设置 ----------
 
-OPS_KEYS = ('turnstile_on', 'turnstile_site_key', 'sla_on', 'sla_min_minutes', 'sla_factor', 'sla_cap_hours', 'invoice_company',
+OPS_KEYS = ('turnstile_on', 'turnstile_site_key', 'invoice_company',
             'invoice_address', 'invoice_tax_id', 'invoice_email', 'invoice_note', 'stock_alert_days', 'log_ship_on', 'log_ship_url')
 
 
@@ -58,7 +58,7 @@ async def ops_save(request: Request, db: DB = Depends(get_db), me: User = Depend
         monitor._conf['at'] = 0.0
         n = monitor.ship_once()
         return back('/admin/ops', ok='已发送 %d 条日志' % n) if n else back('/admin/ops', err='日志没有发出去：请确认已开启、地址和令牌正确')
-    ints = {'sla_min_minutes': (5, 1440), 'sla_cap_hours': (1, 2160), 'stock_alert_days': (1, 90)}
+    ints = {'stock_alert_days': (1, 90)}
     vals = {}
     for k, (lo, hi) in ints.items():
         try:
@@ -66,13 +66,7 @@ async def ops_save(request: Request, db: DB = Depends(get_db), me: User = Depend
             assert lo <= n <= hi
             vals[k] = str(n)
         except (ValueError, AssertionError):
-            return back('/admin/ops', err='数字超出范围：%s 要在 %d 到 %d 之间' % ({'sla_min_minutes': '最短离线分钟', 'sla_cap_hours': '补偿上限小时',
-                                                                       'stock_alert_days': '库存预警天数'}[k], lo, hi))
-    try:
-        factor = Decimal(f.get('sla_factor') or '')
-        assert Decimal('0.5') <= factor <= Decimal('10')
-    except (InvalidOperation, AssertionError):
-        return back('/admin/ops', err='补偿倍数请填 0.5 到 10 之间的数字')
+            return back('/admin/ops', err='数字超出范围：%s 要在 %d 到 %d 之间' % ({'stock_alert_days': '库存预警天数'}[k], lo, hi))
     site_key = (f.get('turnstile_site_key') or '').strip()
     if len(site_key) > 100 or any(c.isspace() for c in site_key):
         return back('/admin/ops', err='Turnstile 站点密钥格式不对')
@@ -81,14 +75,12 @@ async def ops_save(request: Request, db: DB = Depends(get_db), me: User = Depend
             return back('/admin/ops', err='监控和日志的地址需要以 https:// 开头')
     if f.get('turnstile_on') and not (site_key and (f.get('turnstile_secret') or store.get(db, 'turnstile_secret'))):
         return back('/admin/ops', err='开启人机验证前，请先填好站点密钥（Site Key）和密钥（Secret Key）')
-    before = {k: store.get(db, k) for k in ('turnstile_on', 'sla_on', 'log_ship_on', 'log_ship_url')}
+    before = {k: store.get(db, k) for k in ('turnstile_on', 'log_ship_on', 'log_ship_url')}
     store.put(db, 'turnstile_on', '1' if f.get('turnstile_on') else '0')
     store.put(db, 'turnstile_site_key', site_key)
     store.put(db, 'turnstile_secret', f.get('turnstile_secret'))            # empty keeps the stored one
-    store.put(db, 'sla_on', '1' if f.get('sla_on') else '0')
     for k, v in vals.items():
         store.put(db, k, v)
-    store.put(db, 'sla_factor', str(factor.normalize()))
     for k, n in (('invoice_company', 160), ('invoice_tax_id', 64), ('invoice_email', 254), ('invoice_address', 500), ('invoice_note', 500)):
         store.put(db, k, (f.get(k) or '').replace('\r\n', '\n')[:n])
     if f.get('heartbeat_url_clear'):
@@ -102,11 +94,10 @@ async def ops_save(request: Request, db: DB = Depends(get_db), me: User = Depend
     store.put(db, 'log_ship_url', (f.get('log_ship_url') or '').strip())
     store.put(db, 'log_ship_token', f.get('log_ship_token'))
     monitor._conf['at'] = 0.0
-    audit(db, request, 'ops_settings', None, 'turnstile=%s sla=%s/%s/%s/%s ship=%s' % (
-        store.get(db, 'turnstile_on'), store.get(db, 'sla_on'), vals['sla_min_minutes'], factor, vals['sla_cap_hours'], store.get(db, 'log_ship_on')))
+    audit(db, request, 'ops_settings', None, 'turnstile=%s ship=%s' % (store.get(db, 'turnstile_on'), store.get(db, 'log_ship_on')))
     changed = [k for k, v in before.items() if store.get(db, k) != v]
     if changed:
-        names = {'turnstile_on': '人机验证开关', 'sla_on': '故障补偿开关', 'log_ship_on': '日志外送开关', 'log_ship_url': '日志外送地址'}
+        names = {'turnstile_on': '人机验证开关', 'log_ship_on': '日志外送开关', 'log_ship_url': '日志外送地址'}
         alarm(db, request, '<b>修改了运营设置</b>\n改动：%s' % '、'.join(names[k] for k in changed))
     db.commit()
     return back('/admin/ops', ok='运营设置已保存')
@@ -273,37 +264,6 @@ async def machine_spare(mid: int, request: Request, db: DB = Depends(get_db), me
     return back(nxt, ok='%s 已%s' % (m.label, '设为备用机，不再卖给新订单' if m.spare else '恢复为现货，可以卖给新订单'))
 
 
-# ---------- compensation on a rental ----------
-
-@router.post('/devices/{did:int}/compensation')
-async def device_compensation(did: int, request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
-    f = await form(request)
-    url = '/admin/devices/%d' % did
-    bad = deny(me, 'money')                  # rental time is money
-    if bad:
-        return back(url, err=bad)
-    if f.get('action') == 'revoke':
-        c = db.execute(select(Compensation).where(Compensation.id == int(f.get('cid') or 0), Compensation.device_id == did)
-                       .with_for_update()).scalar_one_or_none()
-        if not c or not sla.revoke(db, c, me.id):
-            return back(url, err='这条补偿不存在或已经撤销')
-        db.commit()
-        return back(url, ok='已撤销补偿，到期时间往回调了 %d 小时' % c.hours)
-    d = db.execute(select(Device).where(Device.id == did).with_for_update()).scalar_one_or_none()
-    if not d or d.status not in ('active', 'expired'):
-        return back(url, err='只有使用中或刚到期的设备可以补偿')
-    try:
-        hours = int(f.get('hours') or '')
-        assert 1 <= hours <= 2160
-    except (ValueError, AssertionError):
-        return back(url, err='补偿小时数请填 1 到 2160 之间的整数')
-    sla.give(db, d, hours, 'manual', note=f.get('note'), actor_id=me.id)
-    db.commit()
-    from .. import mailer
-    mailer.kick()
-    return back(url, ok='已补偿 %d 小时，已发邮件通知客户' % hours)
-
-
 # ---------- receipts ----------
 
 @router.get('/invoices/{no}', response_class=HTMLResponse)
@@ -367,7 +327,6 @@ REPORTS = {
     'users': ('客户', '客户列表：注册时间、余额、欠费额度、累计消费、在租设备、API 权限、开票抬头（包含个人信息，导出会通知管理员）'),
     'devices': ('租用设备', '每个租用：客户、配置、机器、起止时间、自动续费'),
     'machines': ('机器', '机器库存：配置、状态、备用机、代理、采购成本（人民币）、累计净收入（美元）'),
-    'compensations': ('故障补偿', '自动和手动补偿：离线时间、补偿小时、是否撤销'),
 }
 
 
@@ -568,12 +527,6 @@ def report_csv(kind: str, request: Request, since: str = '', until: str = '', db
             rows.append([m.id, m.label, m.serial or '', _spec(m), m.status, 'yes' if m.spare else '', m.agent_version or '',
                          _dt(m.agent_seen_at) if m.agent_seen_at else '', '%.2f' % (m.cost_cny / 100) if m.cost_cny else '',
                          _dt(m.purchased_at, '%Y-%m-%d') if m.purchased_at else '', _money(rev.get('total', 0))])
-    elif kind == 'compensations':
-        header = ['time', 'email', 'device_id', 'machine', 'kind', 'outage_from', 'outage_to', 'downtime_minutes', 'hours', 'revoked_at', 'note']
-        for c in db.execute(select(Compensation).where(Compensation.created_at >= t0, Compensation.created_at < t1).order_by(Compensation.id)).scalars():
-            m = db.get(Machine, c.machine_id) if c.machine_id else None
-            rows.append([_dt(c.created_at), c.user.email, c.device_id, m.label if m else '', c.kind, _dt(c.outage_from) if c.outage_from else '',
-                         _dt(c.outage_to) if c.outage_to else '', c.minutes, c.hours, _dt(c.revoked_at) if c.revoked_at else '', c.note or ''])
     audit(db, request, 'report_export', kind, '%s ~ %s, %d 行' % (since or '最早', until or '今天', len(rows)))
     db.commit()
     return _csv(kind, header, rows)

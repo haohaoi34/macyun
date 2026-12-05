@@ -247,8 +247,8 @@ ACTIONS = {'guest_moved': '改提货邮箱', 'guest_claimed': '免注册的邮�
            'agent_register': '代理登记', 'agent_spec': '代理识别出配置', 'agent_ip': '代理上报的公网地址变了', 'agent_listed': '初始化完成自动上架', 'machine_job': '下发机器任务',
            'machine_unbind': '解除代理绑定', 'fleet_settings': '修改代理设置', 'fleet_key': '更换登记密钥', 'job_cancel': '取消机器任务',
            'user_discount': '修改客户专属折扣', 'admin_role': '修改后台角色', 'give_machine': '后台直接分配机器', 'auto_renewed': '自动续费', 'auto_renew_on': '客户开启自动续费',
-           'auto_renew_off': '客户关闭自动续费', 'sla_compensated': '故障自动补偿', 'compensation_manual': '手动补偿时长',
-           'compensation_revoke': '撤销补偿', 'customer_reboot': '客户自助重启', 'customer_reset': '客户自助重置', 'machine_spare': '设置备用机',
+           'auto_renew_off': '客户关闭自动续费',
+           'customer_reboot': '客户自助重启', 'customer_reset': '客户自助重置', 'machine_spare': '设置备用机',
            'prices_edit': '修改价格', 'prices_reset': '价格恢复为文件', 'ops_settings': '修改运营设置', 'report_export': '导出报表',
            'webhook_create': '客户添加 Webhook', 'webhook_delete': '删除 Webhook', 'webhook_disabled': 'Webhook 连续失败被停用',
            'webhook_disable': '后台停用 Webhook', 'webhook_enable': '后台启用 Webhook', 'screen_ips': '修改大屏账号的地址',
@@ -971,13 +971,11 @@ def device_detail(did: int, request: Request, db: DB = Depends(get_db), me: User
                                             Machine.cpu == d.cpu, Machine.gpu == d.gpu, Machine.memory_gb == d.memory_gb,
                                             Machine.storage_gb == d.storage_gb)).scalars().all()
     renewals = db.execute(select(Order).where(Order.device_id == d.id).order_by(Order.id.desc())).scalars().all()
-    from ..models import Compensation
-    comps = db.execute(select(Compensation).where(Compensation.device_id == d.id).order_by(Compensation.id.desc()).limit(50)).scalars().all()
     swap = sorted(swap, key=lambda m: (not m.spare, m.id))          # spares first: they are there for this
     from .. import console
     from ..api.shop import live_of
     role = role_of(me)
-    return render(request, 'device.html', nav='devices', d=d, swap=swap, renewals=renewals, comps=comps,
+    return render(request, 'device.html', nav='devices', d=d, swap=swap, renewals=renewals,
                   events=console.device_timeline(db, d, financial=role in AREAS['money'], audit=role == 'owner'), live=live_of(d))
 
 

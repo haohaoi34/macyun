@@ -111,7 +111,7 @@ class Component extends DCLogic {
       amountLabel: paid ? L.amount_paid : L.amount_due,
       showPay: st === 'unpaid' && o.pay_method !== 'balance', showCancel: st === 'unpaid' && live,
       showDev: st === 'unpaid' && live && !!s.dev, showAgain: (st === 'cancelled' || st === 'delivered' || st === 'refunded') && !!o.slug,
-      againHref: 'CardBuy.dc.html?p=' + encodeURIComponent(o.slug || ''),
+      againHref: (o.slug ? 'Cards.dc.html' + encodeURIComponent(o.slug) + '/' : 'Cards.dc.html'),
       busy: !!s.busy, err: s.err, hasErr: !!s.err,
       payText: L.act_pay_now, devText: L.dev_pay, cancelText: L.act_cancel,
       payNow: () => { if (!live) return; this.act('/api/cards/orders/' + encodeURIComponent(no) + '/pay', (d) => { if (d.pay_url) location.href = d.pay_url; else this.setState({ busy: false, err: L.err_pay_unavailable }); }); },

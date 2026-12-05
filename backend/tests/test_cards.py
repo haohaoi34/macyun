@@ -56,7 +56,8 @@ def test_catalog_shows_stock_state_and_language(client, db):
     stock(db, s, 'AAAA-1111', 'AAAA-2222')
     r = client.get('/api/cards?lang=zh-Hans').json()['products']
     assert r == [{'slug': 'steam-us', 'category': 'other', 'brand': 'Steam', 'name': 'Steam 钱包充值卡（美区）', 'region': '仅限美国区账户', 'intro': '',
-                  'from': 1090, 'state': 'in', 'featured': False, 'badge': None}]
+                  'from': 1090, 'to': r[0]['to'], 'state': 'in', 'featured': False, 'badge': None}]
+    assert r[0]['to'] >= 1090
     d = client.get('/api/cards/products/steam-us?lang=ja').json()
     assert d['category'] == 'other'
     assert d['name'] == 'Steam Wallet Card (US)' and d['howto'] == ['Sign in', 'Redeem']

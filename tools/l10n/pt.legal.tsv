@@ -185,3 +185,56 @@ L188 Esta política vale para o aluguel de equipamentos, o colocation de equipam
 L189 7. Planos e gift cards
 L190 Os planos vendidos à parte (como os planos do Claude) e os gift cards são produtos digitais que podem ser usados assim que são entregues, por isso seguem regras diferentes das do aluguel:
 L191 Não há reembolso quando o produto não pode ser usado por motivo seu (por exemplo, ele não é compatível com a sua conta ou o código foi passado para outra pessoa).
+
+# copy review (2026-12)
+L226 Depois do pagamento e antes da entrega (reservas incluídas), você pode pedir o reembolso integral;
+L192 Estes termos descrevem os seus direitos e deveres, e os nossos, quando você usa os serviços de aluguel, colocation e ativação de assinaturas de IA da MacYun, ou compra planos, gift cards e outros produtos.
+L221 Quando esta política mudar, publicaremos a nova versão nesta página. Em caso de alteração relevante, avisaremos também por e-mail.
+L193 Por meio deste site, a MacYun (“nós”) oferece: o aluguel mensal de equipamentos Mac mini e Mac Studio físicos; o colocation de Macs ou PCs de mesa pertencentes ao cliente; a ativação de assinaturas de IA incluídas em um aluguel; e a venda avulsa de produtos digitais, como planos e gift cards.
+L194 Também é possível fazer pedidos sem conta, informando apenas o e-mail. Depois do pagamento, cadastre-se com o mesmo e-mail para ver esses pedidos na sua conta. O cadastro exige um código enviado a esse endereço, por isso só quem recebe os e-mails dele pode ver os pedidos.
+L195 Os cupons de desconto só podem ser usados no aluguel da máquina, não nas assinaturas de IA nem na garantia contra suspensão. Cada pedido aceita apenas um cupom. A validade, os modelos aceitos, o prazo mínimo de aluguel e o número de usos de cada cupom são os informados na sua emissão.
+L196 Se um fornecedor alterar preços, recursos ou políticas de modo que a assinatura não possa continuar, avisaremos você e devolveremos a parte não utilizada da assinatura e da garantia contra suspensão, calculada proporcionalmente aos dias restantes.
+L197 A garantia contra suspensão é um serviço adicional das assinaturas de IA. Ela pode ser incluída em cada assinatura separadamente na configuração, pelo preço exibido na página do pedido.
+L198 Se, durante a assinatura, o fornecedor suspender a conta de uma assinatura com garantia contra suspensão, forneceremos sem custo, em até 48 horas, uma nova conta do mesmo plano, que pode ser usada até o fim do período contratado.
+L199 A garantia contra suspensão cobre apenas o uso normal da conta para desenvolvimento de software neste equipamento. Não estão cobertos os seguintes casos:
+L200 usá-la para destilação de modelos ou para contornar as medidas de segurança do fornecedor por meio de jailbreak ou métodos semelhantes;
+L201 Nas assinaturas sem garantia contra suspensão, não respondemos por perdas causadas pela suspensão da conta pelo fornecedor.
+L202 11. Planos e gift cards
+L203 Também vendemos à parte produtos digitais, como planos e gift cards (“produtos”). Para comprá-los, não é preciso alugar nenhum equipamento.
+L204 Somos uma vendedora independente, não um canal de vendas oficial das marcas cujos produtos vendemos. O serviço de cada produto é prestado pela respectiva marca, e você deve cumprir os termos de uso dela; regiões, recursos e limites de uso das contas são definidos pela marca.
+L205 Cada página de produto informa com quais contas ele funciona e como usá-lo. Antes de comprar, confira se o produto é compatível com a sua conta.
+L206 Produtos em estoque são entregues assim que você paga. Se um produto estiver sem estoque, você pode pagar mesmo assim: entregamos por ordem de pagamento, no máximo até o prazo informado na página do produto. Se a entrega não acontecer até lá, você pode pedir o reembolso integral.
+L207 Os códigos aparecem só na página do pedido e nunca são enviados por e-mail. Guarde-os com cuidado: qualquer prejuízo causado pela divulgação de um código a terceiros é de sua responsabilidade.
+L208 Podemos definir limites de compra para os produtos. Se identificarmos um pedido fora do normal (por exemplo, pago com a conta de pagamento de outra pessoa), podemos segurar a entrega e entrar em contato com você para confirmar.
+L209 Os reembolsos seguem a Política de Reembolso.
+L216 dados da conta: o e-mail de cadastro ou o informado em compras sem conta, e a sua senha, armazenada de forma criptografada;
+L217 dados do pedido: configuração ou produto comprado, prazo, valor, forma de pagamento e situação do pagamento;
+L218 provedores de e-mail: o seu endereço e o conteúdo da mensagem quando enviamos códigos e avisos;
+L219 verificação anti-robô: quando está ativada, a Cloudflare trata o seu endereço IP e os dados do navegador para distinguir pessoas de programas automáticos;
+L220 Nos ajustes da conta, em “Meus dispositivos”, você pode consultar o e-mail de acesso e alterar a senha. Também pode falar conosco para:
+L222 Esta política vale para o aluguel de equipamentos, o colocation de equipamentos e a ativação de assinaturas de IA contratados neste site, e também para os produtos digitais vendidos à parte, como planos e gift cards.
+L223 O valor da garantia contra suspensão acompanha a respectiva assinatura: se você cancelar antes da ativação da assinatura, o reembolso é integral; depois da ativação, o valor do período em curso não é devolvido, e os meses seguintes pagos antecipadamente e ainda não iniciados são devolvidos integralmente.
+L224 7. Planos e gift cards
+L225 Planos, gift cards e outros produtos digitais vendidos à parte podem ser usados assim que são entregues, por isso seguem regras diferentes das do aluguel:
+L227 Os códigos aparecem só na página do pedido e nunca são enviados por e-mail. Ao clicar em Mostrar códigos na página do pedido, o pedido conta como entregue e não pode mais ser reembolsado sem motivo justificado;
+L228 Se um código não funcionar, fale com a gente o quanto antes informando o número do pedido. Se confirmarmos que o problema é do próprio código, trocamos o código ou devolvemos o valor integral;
+L229 Não há reembolso quando o produto não pode ser usado por motivo seu (por exemplo, ele não é compatível com a sua conta ou o código foi passado para outra pessoa).
+L210 13. Privacidade e limites de acesso
+L211 14. Reembolsos
+L212 15. Limitação de responsabilidade
+L213 16. Alterações e encerramento
+L214 17. Lei aplicável e solução de conflitos
+L215 18. Fale conosco
+
+# Claude-only AI add-on and the support button (2026-12)
+L230 As assinaturas do Claude incluídas no pedido são fornecidas pela Anthropic. Nós apenas cuidamos da ativação e da renovação em seu nome; não somos o fornecedor desse serviço.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+L231 Estes termos descrevem os seus direitos e deveres, e os nossos, quando você usa os serviços de aluguel, colocation e ativação de assinaturas de IA da MacYun, ou compra a ativação de uma assinatura do Claude ou contas do Claude prontas para uso.
+L232 Por meio deste site, a MacYun (“nós”) oferece: o aluguel mensal de equipamentos Mac mini e Mac Studio físicos; o colocation de Macs ou PCs de mesa pertencentes ao cliente; a ativação de assinaturas de IA incluídas em um aluguel; e a venda avulsa da ativação de assinaturas do Claude e de contas do Claude prontas para uso.
+L233 Se um equipamento ficar indisponível de forma contínua por mais de [limite de interrupção] por motivo atribuível a nós, você pode falar com o suporte: estendemos o prazo pelo tempo real de indisponibilidade ou, se preferir, devolvemos o valor desse período, calculado por dia.
+L234 11. Ativação e contas do Claude
+L235 Também vendemos à parte a ativação de assinaturas do Claude e contas do Claude prontas para uso (“produtos”). Para comprá-los, não é preciso alugar nenhum equipamento.
+L236 Esta política vale para o aluguel de equipamentos, o colocation de equipamentos e a ativação de assinaturas de IA contratados neste site, e também para a ativação de assinaturas do Claude e as contas do Claude prontas para uso vendidas à parte.
+L237 7. Ativação e contas do Claude
+L238 A ativação de assinaturas do Claude e as contas do Claude prontas para uso vendidas à parte podem ser usadas assim que são entregues, por isso seguem regras diferentes das do aluguel:

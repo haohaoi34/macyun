@@ -77,6 +77,32 @@
 		file_server
 	}
 
+	# The shop's landing page and product pages come from the back end with the products already in them
+	# (backend/app/shop_pages.py): /<lang>/cards/, /<lang>/cards/<product>/ and the old /<lang>/cards/buy/?p=… (moved).
+	# The order page /<lang>/cards/order/ stays a static page.
+	@shoppages {
+		path_regexp ^/(zh-cn|zh-tw|en|ja|ko|es|fr|de|pt|ru)/cards/([a-z0-9][a-z0-9-]*/?)?$
+		not {
+			path_regexp ^/[a-z-]+/cards/order/
+		}
+	}
+	handle @shoppages {
+		reverse_proxy app:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle /sitemap-cards.xml {
+		reverse_proxy app:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	# what the back end reads to serve the shop pages; not for visitors
+	handle /_srv/* {
+		respond 404
+	}
+
 	handle /admin* {
 		request_body {
 			max_size 256KB
@@ -104,8 +130,21 @@
 			default en
 		}
 		@home path /
-		header @home Vary Accept-Language
+		header @home Vary "Accept-Language, User-Agent"
 		header @home Cache-Control "private, no-store"
+		# Crawlers send no Accept-Language. Baidu, Sogou, 360, Shenma and Toutiao search Chinese, so their crawlers get
+		# the Chinese site; Yandex gets the Russian one. Everyone else (Googlebot and Bingbot included) gets English, the
+		# x-default of the hreflang links; they find the other languages through those links and the sitemap.
+		@cn_crawler {
+			path /
+			header_regexp User-Agent (?i)(Baiduspider|Sogou|360Spider|HaosouSpider|YisouSpider|Bytespider)
+		}
+		redir @cn_crawler /zh-cn/ 302
+		@yandex_crawler {
+			path /
+			header_regexp User-Agent (?i)Yandex
+		}
+		redir @yandex_crawler /ru/ 302
 		redir @home /{home_lang}/ 302
 		@developers path /developers /developers/
 		redir @developers /en/developers/ 308
@@ -134,6 +173,26 @@
 	}
 
 	handle_errors {
+		# the back end is down or restarting: the shop pages fall back to the static landing page of the build
+		@shopdown {
+			expression `{err.status_code} in [502, 503, 504]`
+			path_regexp shopdown ^/(zh-cn|zh-tw|en|ja|ko|es|fr|de|pt|ru)/cards/
+		}
+		handle @shopdown {
+			root * /srv/dist
+			rewrite * /{re.shopdown.1}/cards/index.html
+			file_server
+		}
+		# a missing page under /<language>/ answers in that language; anything else in English
+		@missing_lang {
+			expression {err.status_code} == 404
+			path_regexp missing_lang ^/(zh-cn|zh-tw|en|ja|ko|es|fr|de|pt|ru)/
+		}
+		handle @missing_lang {
+			root * /srv/dist
+			rewrite * /{re.missing_lang.1}/404.html
+			file_server
+		}
 		@missing expression {err.status_code} == 404
 		handle @missing {
 			root * /srv/dist

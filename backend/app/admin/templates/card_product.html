@@ -3,35 +3,20 @@
 {% block main %}
 <div class="top"><div><a href="/admin/cards">← 点卡</a><h1 style="margin-top: 6px">{{ p.name if p else '新建点卡商品' }}</h1></div>
   {% if p %}<a class="btn ghost" href="/admin/cards/stock">导入卡密</a>{% endif %}</div>
-<form method="post" class="card" action="{{ '/admin/cards/%d' % p.id if p else '/admin/cards/new' }}">
+<form method="post" action="{{ '/admin/cards/%d' % p.id if p else '/admin/cards/new' }}" class="product-form">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="product">
+<div class="card">
   <h2>商品信息</h2>
-  <p class="sub" style="margin-top: -6px">简体中文页面显示中文，其他 9 种语言的页面显示英文。规格（会员的时长，例如「1 个月」；充值卡的面值，例如 $10）在下面单独添加。</p>
+  <p class="sub" style="margin-top: -6px">规格（会员的时长，例如「1 个月」；充值卡的面值，例如 $10）在下面单独添加。商品页的名称、说明等文字在「商品页内容」里按语言填写。</p>
   <div class="row">
     <div class="field"><label for="brand">品牌</label><input type="text" id="brand" name="brand" required maxlength="60" value="{{ p.brand if p else '' }}" placeholder="例如 Steam"><div class="hint">显示在商品卡片的左上角，例如 Claude。</div></div>
-    <div class="field"><label for="slug">网址标识</label><input type="text" id="slug" name="slug" class="mono" required maxlength="64" pattern="[a-z0-9][a-z0-9-]*" value="{{ p.slug if p else '' }}" placeholder="steam-us"><div class="hint">小写字母、数字和 -，出现在商品页地址里。</div></div>
+    <div class="field"><label for="slug">网址标识</label><input type="text" id="slug" name="slug" class="mono" required maxlength="64" pattern="[a-z0-9][a-z0-9-]*" value="{{ p.slug if p else '' }}" placeholder="claude-pro"><div class="hint">小写字母、数字和 -。商品页地址是 /语言/cards/网址标识/，上线后尽量不要再改，改了旧链接会失效。</div></div>
     <div class="field"><label for="category">商品分类</label>
       {% set category = p.category if p else DEFAULT_CARD_CATEGORY %}
       <select id="category" name="category" required>
         {% for key, label in CARD_CATEGORIES.items() %}<option value="{{ key }}" {{ 'selected' if key == category }}>{{ label }}</option>{% endfor %}
       </select>
     </div>
-  </div>
-  <div class="row">
-    <div class="field"><label for="name">中文名称</label><input type="text" id="name" name="name" required maxlength="120" value="{{ p.name if p else '' }}" placeholder="Steam 钱包充值卡（美区）"></div>
-    <div class="field"><label for="name_en">英文名称</label><input type="text" id="name_en" name="name_en" required maxlength="120" value="{{ p.name_en if p else '' }}" placeholder="Steam Wallet Card (US)"></div>
-  </div>
-  <div class="row">
-    <div class="field"><label for="region">适用地区（中文）</label><input type="text" id="region" name="region" maxlength="80" value="{{ p.region or '' if p else '' }}" placeholder="仅限美国区账户"></div>
-    <div class="field"><label for="region_en">适用地区（英文）</label><input type="text" id="region_en" name="region_en" maxlength="80" value="{{ p.region_en or '' if p else '' }}" placeholder="US accounts only"></div>
-  </div>
-  <div class="row">
-    <div class="field"><label for="intro">简介（中文）</label><textarea id="intro" name="intro" rows="3" maxlength="4000">{{ p.intro or '' if p else '' }}</textarea></div>
-    <div class="field"><label for="intro_en">简介（英文）</label><textarea id="intro_en" name="intro_en" rows="3" maxlength="4000">{{ p.intro_en or '' if p else '' }}</textarea></div>
-  </div>
-  <div class="row">
-    <div class="field"><label for="howto">使用方法（中文）</label><textarea id="howto" name="howto" rows="4" maxlength="4000" placeholder="每行一步">{{ p.howto or '' if p else '' }}</textarea><div class="hint">每行一步，商品页会按顺序编号显示。</div></div>
-    <div class="field"><label for="howto_en">使用方法（英文）</label><textarea id="howto_en" name="howto_en" rows="4" maxlength="4000" placeholder="One step per line">{{ p.howto_en or '' if p else '' }}</textarea></div>
   </div>
   <div class="row">
     <div class="field"><label>可用的付款方式</label>
@@ -42,8 +27,8 @@
     <div class="field"><label for="new_user_limit">注册不满 3 天的账户限额（美元）</label><input type="text" id="new_user_limit" name="new_user_limit" inputmode="decimal" value="{{ '%.2f'|format(p.new_user_limit / 100) if p and p.new_user_limit else '' }}" placeholder="同上"><div class="hint">防止新注册的账户用盗来的支付方式刷卡。</div></div>
   </div>
   <div class="row">
-    <div class="field"><label>首页主推</label><label class="check"><input type="checkbox" name="featured" {{ 'checked' if p and p.featured }}> 显示在首页的会员与点卡板块，并排在商店页最前面</label>
-      <div class="hint">首页最多显示 3 个主推商品，按排序取前 3 个；商店页按品牌分区，有主推商品的品牌排在前面。</div></div>
+    <div class="field"><label>首页主推</label><label class="check"><input type="checkbox" name="featured" {{ 'checked' if p and p.featured }}> 显示在首页的商店板块，并排在商店页最前面</label>
+      <div class="hint">首页最多显示 3 个主推商品，按排序取前 3 个；商店页里，同一分类的主推商品排在前面。</div></div>
     <div class="field"><label for="badge">角标</label>
       <select id="badge" name="badge"><option value="">不显示</option>{% for k, v in BADGES %}<option value="{{ k }}" {{ 'selected' if p and p.badge == k }}>{{ v }}</option>{% endfor %}</select>
       <div class="hint">显示在商品卡片上的小标签，10 种语言自动对应。</div></div>
@@ -52,7 +37,46 @@
     <div class="field"><label for="sort">排序</label><input id="sort" name="sort" type="number" value="{{ p.sort if p else 0 }}"><div class="hint">数字小的排在前面。</div></div>
     <div class="field"><label>上架</label><label class="check"><input type="checkbox" name="active" {{ 'checked' if not p or p.active }}> 在网站上显示并可以购买</label></div>
   </div>
-  <button class="btn" type="submit">{{ '保存' if p else '创建商品' }}</button>
+</div>
+
+<div class="card" id="content">
+  <h2>商品页内容</h2>
+  <p class="sub" style="margin-top: -6px">每种语言单独填写。简体中文和英文必填；其他语言没填的部分显示英文（繁体中文没填时显示简体中文）。标签上的圆点表示这种语言已经有自己的名称。</p>
+  {% set T = texts or {} %}
+  <div class="tabs langtabs" role="tablist" data-langtabs>
+    {% for code, label in LANGS %}{% set t = T.get(code) %}
+    <button type="button" role="tab" id="tab-{{ code }}" aria-controls="panel-{{ code }}" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tab="{{ code }}" class="{{ 'on' if loop.first }}">
+      <span class="dot {{ 'full' if t and t.name }}" aria-hidden="true"></span>{{ label }}{% if code in REQUIRED %}<span class="req">必填</span>{% endif %}</button>
+    {% endfor %}
+  </div>
+  {% for code, label in LANGS %}{% set t = T.get(code) %}{% set f = 't_' ~ code ~ '_' %}
+  <div class="langpanel" role="tabpanel" id="panel-{{ code }}" aria-labelledby="tab-{{ code }}" data-panel="{{ code }}" {{ '' if loop.first else 'hidden' }} lang="{{ code }}">
+    <div class="row">
+      <div class="field"><label for="{{ f }}name">名称{% if code in REQUIRED %}（必填）{% endif %}</label><input type="text" id="{{ f }}name" name="{{ f }}name" maxlength="120" value="{{ t.name or '' if t else '' }}" {{ 'required' if code in REQUIRED }} data-name placeholder="{{ PH[code].name }}"></div>
+      <div class="field"><label for="{{ f }}region">适用范围</label><input type="text" id="{{ f }}region" name="{{ f }}region" maxlength="80" value="{{ t.region or '' if t else '' }}" placeholder="{{ PH[code].region }}"><div class="hint">显示在名称下面，例如适用的地区或账户类型。</div></div>
+    </div>
+    <div class="field"><label for="{{ f }}intro">一句话简介</label><textarea id="{{ f }}intro" name="{{ f }}intro" rows="2" maxlength="600">{{ t.intro or '' if t else '' }}</textarea><div class="hint">显示在商品名称下面。没填「搜索结果描述」时，也用作搜索结果里的描述。</div></div>
+    <div class="field"><label for="{{ f }}highlights">卖点</label><textarea id="{{ f }}highlights" name="{{ f }}highlights" rows="4" maxlength="2000" placeholder="每行一条，最多 4 条">{{ t.highlights or '' if t else '' }}</textarea><div class="hint">每行一条，最多 4 条，显示在购买区上方。每条一句话，例如「付款后立即发货」。</div></div>
+    <div class="field">
+      <div class="label-row"><label for="{{ f }}body">详细说明</label><button type="button" class="btn ghost small" data-preview="{{ f }}body">预览</button></div>
+      <textarea id="{{ f }}body" name="{{ f }}body" rows="12" maxlength="20000" class="mono-soft">{{ t.body or '' if t else '' }}</textarea>
+      <div class="hint">显示在购买区下面。支持简单格式：<code>## 小标题</code>、<code>- 列表</code>、<code>1. 编号列表</code>、<code>**加粗**</code>、<code>[文字](https://链接)</code>；空一行分段。不支持网页代码，输入的代码会原样显示成文字。</div>
+      <div class="preview prose" data-preview-out="{{ f }}body" hidden></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="{{ f }}howto">使用方法</label><textarea id="{{ f }}howto" name="{{ f }}howto" rows="5" maxlength="4000" placeholder="每行一步">{{ t.howto or '' if t else '' }}</textarea><div class="hint">每行一步，商品页按顺序编号显示。</div></div>
+      <div class="field"><label for="{{ f }}notes">购买须知</label><textarea id="{{ f }}notes" name="{{ f }}notes" rows="5" maxlength="4000" placeholder="每行一条">{{ t.notes or '' if t else '' }}</textarea><div class="hint">每行一条，例如适用地区、账户要求、不能退款的情况。</div></div>
+    </div>
+    <div class="field"><label for="{{ f }}faq">常见问题</label><textarea id="{{ f }}faq" name="{{ f }}faq" rows="7" maxlength="8000" placeholder="问题写一行&#10;答案写在下一行&#10;&#10;（空一行）下一个问题">{{ t.faq or '' if t else '' }}</textarea><div class="hint">问题写一行，答案写在下一行，问题之间空一行。最多 12 个。</div></div>
+    <div class="row">
+      <div class="field"><label for="{{ f }}seo_title">搜索结果标题</label><input type="text" id="{{ f }}seo_title" name="{{ f }}seo_title" maxlength="120" value="{{ t.seo_title or '' if t else '' }}" data-count="{{ 30 if code in ('zh-CN', 'zh-TW', 'ja', 'ko') else 60 }}" placeholder="不填自动生成"><div class="hint">不填时自动生成，例如「名称：付款后自动发货」。<span class="count" data-count-for="{{ f }}seo_title"></span></div></div>
+      <div class="field"><label for="{{ f }}seo_desc">搜索结果描述</label><textarea id="{{ f }}seo_desc" name="{{ f }}seo_desc" rows="2" maxlength="300" data-count="{{ 80 if code in ('zh-CN', 'zh-TW', 'ja', 'ko') else 155 }}" placeholder="不填自动生成">{{ t.seo_desc or '' if t else '' }}</textarea><div class="hint">不填时用一句话简介和价格自动生成。<span class="count" data-count-for="{{ f }}seo_desc"></span></div></div>
+    </div>
+    {% if p and p.active %}<p class="hint"><a href="{{ site_url }}/{{ code.lower() }}/cards/{{ p.slug }}/" target="_blank" rel="noopener">在网站上查看这个语言的商品页 ↗</a></p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+<div class="savebar"><button class="btn" type="submit">{{ '保存' if p else '创建商品' }}</button><span class="hint">保存后网站上的商品页立即更新。</span></div>
 </form>
 
 {% if p %}

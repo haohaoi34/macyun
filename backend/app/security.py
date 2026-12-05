@@ -1,6 +1,7 @@
 """Passwords, sessions, CSRF and encryption of machine credentials."""
 import base64
 import hashlib
+import ipaddress
 import hmac
 import secrets
 from datetime import timedelta
@@ -132,9 +133,21 @@ def clear_admin_cookie(response):
     response.delete_cookie(ADMIN_COOKIE, path='/', secure=settings.cookie_secure, httponly=True, samesite='strict')
 
 
+def _from_proxy(peer):
+    """True when the connection comes from our own reverse proxy (Caddy in the same Docker network: a private or
+    loopback address) or from the test client: only then is X-Forwarded-For believed. Anybody reaching the app
+    directly from the internet cannot pose as another address this way."""
+    try:
+        a = ipaddress.ip_address(peer)
+    except ValueError:
+        return True                                   # not an address at all: the test client, a Unix socket
+    return a.is_private or a.is_loopback
+
+
 def client_ip(request: Request):
+    peer = request.client.host if request.client else ''
     fwd = request.headers.get('x-forwarded-for')
-    return (fwd.split(',')[0].strip() if fwd else (request.client.host if request.client else ''))[:64]
+    return (fwd.split(',')[0].strip() if fwd and _from_proxy(peer) else peer)[:64]
 
 
 def current_user(request: Request, db: DB = Depends(get_db)):

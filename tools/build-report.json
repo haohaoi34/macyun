@@ -1,12 +1,7 @@
 {
  "domain": "https://macyun.top",
  "domain_is_placeholder": false,
- "business_missing": [
-  "公司名称 company_name",
-  "数据存储地区 data_region",
-  "条款生效日期 effective_date",
-  "适用法律与管辖 jurisdiction"
- ],
+ "business_missing": [],
  "unknown_labels": {},
  "photos_missing": [],
  "preview": false

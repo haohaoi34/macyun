@@ -51,9 +51,9 @@
 @order.line {chip}，{cpu}、{gpu}，{mem}，{ssd}。托管在柬埔寨金边机房，配独享家庭宽带和独立 IP。
 @order.list_sep 、
 @order.term_line {label} · {months}
-@order.guard_title 封号包赔
-@order.guard_sub 限本机写代码使用。订阅期内被封，48 小时内免费补同档位新号。
-@order.guard_name {name}（含封号包赔）
+@order.guard_title 账号保障
+@order.guard_sub 订阅期内账号被服务商停用，48 小时内免费换一个同档位的新账号。仅限在这台机器上写代码使用。
+@order.guard_name {name}（含账号保障）
 @apply.dev_desktop 台式电脑
 @apply.dev_other 其他设备
 @apply.from {p}/月起
@@ -99,33 +99,33 @@
 @faq.5.q 支持哪些付款方式？
 @faq.5.a 支持支付宝和加密货币（USDT），也可以先充值，再用账户余额付款。选好付款方式后会跳转到对应的付款页面，按页面提示完成付款即可。
 @faq.6.q AI 订阅是怎么开通的？
-@faq.6.a 下单时选好档位，订阅由我们直接在你租用的机器上开通，开通进度可以在「我的设备」里查看。订阅由对应的官方服务提供，使用时需遵守其用户条款。选了封号包赔的订阅，在订阅期内被封的，我们 48 小时内免费补一个同档位的新号。包赔只保障在本机上写代码的正常使用，在其他设备上登录、蒸馏、越狱（破甲）等违规用法，以及非代码工作，都不在包赔范围内。
+@faq.6.a 下单时选好档位，订阅由我们直接在你租用的机器上开通，开通进度可以在「我的设备」里查看。订阅由对应的官方服务提供，使用时需遵守其用户条款。加购了账号保障的订阅，在订阅期内账号被服务商停用的，我们 48 小时内免费换一个同档位的新账号。账号保障只保障在本机上写代码的正常使用：在其他设备上登录、蒸馏、越狱等违规用法，以及与写代码无关的使用，都不在保障范围内。
 @faq.7.q 到期后数据怎么处理？
 @faq.7.a 到期后机器会停止访问，数据保留 [保留天数] 天，期间续费即可恢复。超过期限后整盘抹除并回收。
 @faq.8.q 可以退款吗？
 @faq.8.a 可以，具体条件见「退款规则」页面。交付前取消与交付后退款的处理方式不同。
 @faq.9.q 可以托管我自己的电脑吗？
 @faq.9.a 可以。Mac 和台式电脑都能寄到金边机房托管，同样配独享家庭宽带和独立 IP，在「设备托管」页面提交申请即可。
-@meta.home.title 独享裸金属 Mac mini 租赁，云 Mac 物理机 – MacYun
-@meta.home.desc MacYun 提供 Mac mini 租赁与 Mac Studio 租赁：柬埔寨金边机房里的独享物理机，不是虚拟机。每台云 Mac 配独享家庭宽带和独立 IP，按月付费，可当作 Mac 云服务器使用。
-@meta.mini.title Mac mini 租赁：独享裸金属物理机，M4 / M6 / M5 Pro – MacYun
-@meta.mini.desc 按月租用独享 Mac mini：裸金属物理机，不是虚拟机。M4、M6、M5 Pro 芯片可选，内存和存储自选。每台云 Mac 配独享家庭宽带和独立 IP，电费与网络全含。
-@meta.studio.title Mac Studio 租赁：独享裸金属，M5 Max / M5 Ultra – MacYun
-@meta.studio.desc 按月租用独享 Mac Studio：裸金属物理机，最高 512GB 统一内存，适合本地大模型、渲染和大型项目构建。每台配独享家庭宽带和独立 IP，柬埔寨金边机房。
-@meta.hosting.title Mac mini 托管：柬埔寨金边机房，千兆宽带 – MacYun
-@meta.hosting.desc 把自己的 Mac mini、Mac Studio 或台式电脑托管到柬埔寨金边机房。每台设备配独享家庭宽带和独立 IP，电费全含，有人看护，按月付费。
+@meta.home.title Mac mini 租用、海外云 Mac 服务器：独享物理机按月租 – MacYun
+@meta.home.desc Mac mini、Mac Studio 按月租用：东南亚柬埔寨机房里的整台独享物理机，不是虚拟机，可当海外云 Mac、苹果云主机，用于 iOS 开发、Xcode 打包、7×24 小时跑 AI 智能体。每台配独享宽带和独立 IP。另有 Claude 代充与成品号。
+@meta.mini.title Mac mini 租用：独享物理机云服务器，M4 / M6 / M5 Pro – MacYun
+@meta.mini.desc 按月租用独享 Mac mini：整台物理机，不是虚拟机，放在东南亚柬埔寨金边机房。M4、M6、M5 Pro 芯片和内存、存储自选，可做 iOS 开发和 Xcode 构建机，也能 7×24 小时运行 OpenClaw 等 AI 智能体。独享宽带和独立 IP，电费网络全含。
+@meta.studio.title Mac Studio 租用：M5 Max / M5 Ultra 独享物理机 – MacYun
+@meta.studio.desc 按月租用独享 Mac Studio：整台物理机，最高 512GB 统一内存，适合本地部署大模型、视频渲染、3D 和大型项目编译。M5 Max、M5 Ultra 可选，每台配独享宽带和独立 IP，东南亚柬埔寨金边机房。
+@meta.hosting.title Mac mini 托管、Mac 服务器托管：金边机房，千兆宽带 – MacYun
+@meta.hosting.desc 把自己的 Mac mini、Mac Studio 或台式电脑托管到东南亚柬埔寨金边机房，像服务器托管一样有人看护、全天在线。每台设备配独享家庭宽带和独立 IP，电费全含，按月付费。
 @meta.support.title 技术支持：云 Mac 连接方法与常见问题 – MacYun
 @meta.support.desc 用屏幕共享、SSH、UU 远程或向日葵连接你租用的 Mac mini 和 Mac Studio。这里还有独立 IP、付款、开通、退款和设备托管的常见问题。
-@meta.cfg_mini.title 自选配置 Mac mini：芯片、内存、存储逐项选 – MacYun
+@meta.cfg_mini.title Mac mini 租用价格：芯片、内存、存储自选，月租实时算 – MacYun
 @meta.cfg_mini.desc 逐项选配你要租的 Mac mini：M4、M6 或 M5 Pro 芯片，再选内存、存储和租期，月租实时显示。独享物理机，独享千兆宽带，独立 IP。
-@meta.cfg_studio.title 自选配置 Mac Studio：M5 Max 或 M5 Ultra – MacYun
+@meta.cfg_studio.title Mac Studio 租用价格：M5 Max 或 M5 Ultra 自选配置 – MacYun
 @meta.cfg_studio.desc 逐项选配你要租的 Mac Studio：M5 Max 或 M5 Ultra 芯片、处理器核心、内存、存储和租期，月租实时显示。独享物理机，独享千兆宽带，独立 IP。
 @meta.terms.title 服务条款 – MacYun
-@meta.terms.desc MacYun 的 Mac mini、Mac Studio 租用与设备托管服务条款：账户、订单与付款、开通交付、续费到期、使用规范与责任。
+@meta.terms.desc MacYun 服务条款：Mac mini 与 Mac Studio 租用、设备托管、AI 订阅代开通，以及 Claude 代开与成品号的购买规则，包括账户、付款、交付、续费和使用规范。
 @meta.privacy.title 隐私政策 – MacYun
 @meta.privacy.desc MacYun 隐私政策：我们收集哪些信息、怎么使用和保存，以及你对自己的数据拥有的权利。
 @meta.refund.title 退款规则 – MacYun
-@meta.refund.desc MacYun 退款规则：交付前取消、交付后退款、AI 订阅和设备托管各自的退款条件与办理方式。
+@meta.refund.desc MacYun 退款规则：设备租用、设备托管、AI 订阅，以及 Claude 代开与成品号各自的退款条件与办理方式。
 @title.apply 申请托管 – MacYun
 @title.pay 订单进度 – MacYun
 @title.account 我的设备 – MacYun
@@ -247,7 +247,7 @@
 @apply.sent 申请已提交，我们会在 [响应时间] 内通过邮件联系你。
 @apply.sent_short 已提交
 @faq.10.q 折扣码怎么用？
-@faq.10.a 在下单页的订单摘要里填写折扣码，点「使用」就能看到优惠后的金额。折扣码只抵扣机器租金，不抵扣 AI 订阅和封号包赔，每个订单只能用一个。
+@faq.10.a 在下单页的订单摘要里填写折扣码，点「使用」就能看到优惠后的金额。折扣码只抵扣机器租金，不抵扣 AI 订阅和账号保障，每个订单只能用一个。
 @faq.11.q 付款用什么货币结算？
 @faq.11.a 网站价格以美元标示。用支付宝付款时，按下单页显示的汇率换算成人民币收取；用 USDT 付款时，按美元金额支付等值的 USDT；账户余额也按美元扣款。下单后金额就不再变动。
 
@@ -287,7 +287,7 @@
 @acct.err_too_many_tickets 你还有很多未关闭的工单，请先关闭已经解决的。
 @acct.sample_q1 从今天上午开始，SSH 连接很慢，下载速度只有平时的一半左右。
 @acct.sample_a1 查到原因了：机房上游线路今天上午有一段拥堵，现在已经恢复。麻烦你再测一下，如果还是慢，直接回复这个工单。
-@acct.sample_q2 ChatGPT Pro 登录时提示账户需要验证，能帮忙处理一下吗？
+@acct.sample_q2 Claude Max 登录时提示账户需要验证，能帮忙处理一下吗？
 @acct.sample_a2 已经在你的机器上重新完成验证，现在可以正常使用了。这个工单我们先关闭，有问题随时回复。
 
 # balance, crypto payments, API (2026-12)
@@ -369,7 +369,7 @@
 @dev_order_body 用 <mono>sku</mono> 指定配置，可以在 <mono>GET /catalog</mono> 里查到。也可以分别传 <mono>model</mono>、<mono>chip</mono>、<mono>cpu_cores</mono>、<mono>gpu_cores</mono>、<mono>memory_gb</mono> 和 <mono>storage_gb</mono>。
 @dev_f_sku 配置编号，来自 <mono>GET /catalog</mono>。也可以不传 sku，改传 model、chip、cpu_cores、gpu_cores、memory_gb 和 storage_gb。
 @dev_f_months 租期：<mono>1</mono>、<mono>3</mono>、<mono>6</mono> 或 <mono>12</mono> 个月，租得越久折扣越多。
-@dev_f_ai AI 订阅，选填。每一项写 <mono>provider</mono>（<mono>gpt</mono>、<mono>claude</mono> 或 <mono>gemini</mono>）、<mono>tier</mono>（档位，从 1 开始）和 <mono>ban_protection</mono>（是否加封号包赔）。
+@dev_f_ai AI 订阅，选填。每一项写 <mono>provider</mono>（目前只有 <mono>claude</mono>）、<mono>tier</mono>（档位，从 1 开始）和 <mono>ban_protection</mono>（是否加购账号保障）。
 @dev_f_pre 没有现货时是否接受预定，默认 <mono>false</mono>：这时不下单、不扣款，返回 <mono>409 out_of_stock</mono>。
 @dev_errors 出错时返回对应的 HTTP 状态码和一个 JSON：<mono>error</mono> 是给程序判断用的错误码，<mono>message</mono> 是英文说明。
 
@@ -417,8 +417,6 @@
 @acct.reset_warn 重置会删除这台 Mac 上你的用户账户，以及里面的全部文件和应用设置，换成一个全新的账户；登录密码和远程连接密码都会更换。删除后无法恢复，请先备份需要的文件。macOS 和预装的软件会保留。
 @acct.reset_erase 确认重置并删除全部数据
 @acct.reboot_confirm 现在重启这台 Mac？正在运行的程序会被关闭。
-@acct.comp_line {time}：离线约 {minutes} 分钟，已补偿 {hours} 小时租期。
-@acct.comp_manual {time}：已为你延长 {hours} 小时租期。
 @acct.receipt 收据
 @acct.bill_saved 开票信息已保存，之后开出的收据会使用新的信息。
 @acct.err_captcha_failed 人机验证没有通过，请重试。
@@ -454,7 +452,6 @@
 @acct.ev_device_expiring 即将到期（7、3、1 天前）
 @acct.ev_device_expired 已到期
 @acct.ev_device_released 机器已收回
-@acct.ev_device_compensated 故障补偿
 @acct.ev_device_reset 重置完成
 @acct.ev_order_refunded 订单退款
 @photo_crop 已裁切
@@ -488,14 +485,14 @@
 @agree_cards 我已阅读并同意<a Terms>服务条款</a>和<a Refund>退款规则</a>，并确认商品的适用范围与我的账户一致。
 @meta.cards.title 会员与点卡 – MacYun
 @meta.cards.desc 选购会员与点卡。现货在付款确认后自动发卡，预售商品会标明最晚发货时间。
-@title.cardbuy 购买 – macyun
-@title.cardorder 订单详情 – macyun
+@title.cardbuy 购买 – MacYun
+@title.cardorder 订单详情 – MacYun
 @cards.loading 正在载入…
 @cards.load_failed 暂时无法载入商品，请刷新页面再试。
 @cards.empty 暂无上架商品
 @cards.from {p} 起
 @cards.st_in 现货
-@cards.st_pre 预售
+@cards.st_pre 预定
 @cards.st_out 售罄
 @cards.cta_buy 选购 ›
 @cards.cta_view 查看 ›
@@ -506,7 +503,7 @@
 @cards.sample_region 仅限美国区账户
 @cards.sample_region_eu 仅限欧元区账户
 @cards.sample_intro Claude Pro 个人会员，按月购买。
-@cards.sample_how1 付款后，在订单页查看卡密。
+@cards.sample_how1 付款后，在订单页查看兑换码。
 @cards.sample_how2 按订单页上的说明完成开通。
 @cards.sample_how3 遇到问题，带上订单号联系客服。
 @cards.eyebrow Claude 会员
@@ -518,9 +515,9 @@
 @cards.balance_signin 登录后可用
 @cards.left_n 现货，仅剩 {n} 份
 @cards.st_in_long 现货，付款后立即发货
-@cards.st_pre_long 预售，最晚 {h} 小时内发货
+@cards.st_pre_long 预定，最晚 {h} 小时内发货
 @cards.ship_now 付款后立即发货
-@cards.ship_pre 预售，最晚 {h} 小时内发货
+@cards.ship_pre 预定，最晚 {h} 小时内发货
 @cards.qty_hint 每单最多 {n} 份。
 @cards.submitting 正在提交…
 @cards.submit_login 登录后购买
@@ -531,25 +528,25 @@
 @cards.err_out_of_stock 这个规格刚刚卖完了，请换一个规格。
 @cards.err_not_delivered 这个订单还没有发货。
 @cards.step_ship 发货
-@cards.step_view 查看卡密
+@cards.step_view 查看兑换码
 @cards.state_wait 预定中，最晚 {time} 前发货
 @cards.state_ready 可以查看了
 @cards.state_shown 已查看
 @cards.title_sent 你的订单已经发货。
-@cards.sub_sent 卡密已经准备好，可以在下面查看。
-@cards.sub_shown 卡密在下面，请尽快使用。
+@cards.sub_sent 兑换码已经准备好，可以在下面查看。
+@cards.sub_shown 兑换码在下面，请尽快使用。
 @cards.title_wait 付款成功，已为你预定。
 @cards.sub_wait {item} 暂时没有现货，最晚 {time} 前发货。到货后我们会发邮件提醒你回来查看。
 @cards.foot_wait 发货前可以随时联系客服申请全额退款。
 @cards.sub_card_refunded 款项已经退回，退款去向见我们发给你的邮件。
 @cards.copy_all 全部复制
 @cards.download 下载为文本文件
-@cards.codes_note 如果卡密无法使用，请联系客服并提供订单号。
-@cards.reveal 显示卡密
-@cards.card_view_codes 查看卡密
+@cards.codes_note 如果兑换码无法使用，请联系客服并提供订单号。
+@cards.reveal 显示兑换码
+@cards.card_view_codes 查看兑换码
 
 # buying without an account (2026-12)
-@title.gorder 订单状态 – macyun
+@title.gorder 订单状态 – MacYun
 @order.err_email_unavailable 这个邮箱不能用来免注册购买。请换一个邮箱，或者登录后再下单。
 @order.err_guest_unpaid 这个邮箱下没付款的订单太多了。请先把它们付完，或者等它们超时自动取消后再下单。
 @order.err_signed_in 你已经登录了，请刷新页面后再下单。
@@ -558,13 +555,13 @@
 @gorder.gtitle_mac 付款成功，Mac 已经开通。
 @gorder.gtitle_card 付款成功，已经发货。
 @gorder.gsub_mac 用 {email} 注册（已有账户直接登录），就能在「我的设备」里查看连接信息。
-@gorder.gsub_card 用 {email} 注册（已有账户直接登录），就能在订单页查看卡密。
+@gorder.gsub_card 用 {email} 注册（已有账户直接登录），就能在订单页查看兑换码。
 @gorder.gsub_pending 请在 {time} 前完成付款，超时订单会自动取消。付款后我们会发邮件到 {email}。
 @gorder.gsub_pre_mac 这台配置暂时没有现货，最晚 {time} 前开通，开通后会发邮件到 {email}。现在就可以用这个邮箱注册。
 @gorder.gsub_pre_card {item} 暂时没有现货，最晚 {time} 前发货，发货后会发邮件到 {email}。现在就可以用这个邮箱注册。
-@gorder.gstep_claim 注册并提货
+@gorder.gstep_claim 注册后查看
 @gorder.gstate_claim 用 {email} 注册或登录
-@gorder.gfoot 注册时会给这个邮箱发验证码，所以只有收得到这个邮箱的人才能提货。邮箱填错了？请联系客服。
+@gorder.gfoot 注册时会给这个邮箱发验证码，所以只有收得到这个邮箱的人才能查看订单。邮箱填错了？请联系客服。
 @gorder.gfoot_mac 租期从开通时开始计算，建议尽快注册。
 @gorder.act_register 用这个邮箱注册
 @gorder.act_signup 注册账户
@@ -576,34 +573,34 @@
 @cards.badge_sale 特惠
 @cards.badge_pick 推荐
 @cards.sample_pro 个人会员，按月购买
-@cards.sample_max5 用量是 Pro 的 5 倍
-@cards.sample_max20 用量是 Pro 的 20 倍
+@cards.sample_max5 5 小时和每周用量都是 Pro 的 5 倍
+@cards.sample_max20 每周用量是 Pro 的 10 倍
 @cards.sample_m1 1 个月
 @cards.sample_m3 3 个月
 @cards.sample_m6 6 个月
 @cards.sample_m12 12 个月
 
 # what the shop is called (2026-12)
-@shop.store.name 会员与点卡
-@shop.store.title 会员与点卡
-@shop.store.orders 会员与点卡订单
-@meta.shop_store.title Claude 订阅价格、Claude 代开与成品号选购 – MacYun
-@meta.shop_store.desc 对比 Claude Pro、Max 和 Ultra 的官方订阅价格与用量，了解 Claude Code 套餐、额度查看和重置，以及 Claude 代开、续费与成品号选购。
+@shop.store.name Claude 代开
+@shop.store.title 选购 Claude 代开与成品号。
+@shop.store.orders Claude 代开订单
+@meta.shop_store.title Claude 代充与成品号：Pro / Max / Ultra 会员代开 – MacYun
+@meta.shop_store.desc Claude 代充、Claude 会员代开与成品号：为你的 Claude 账号开通或续费 Pro、Max、Ultra，或直接买可用的成品号，支持支付宝和 USDT。页面还对比官方订阅价格和 Claude Code 用量，讲清额度怎么查、何时重置。
 @shop.ai.name AI 会员
-@shop.ai.title AI 会员
+@shop.ai.title 选购 AI 会员。
 @shop.ai.orders AI 会员订单
 @meta.shop_ai.title AI 会员 – MacYun
 @meta.shop_ai.desc 选购 AI 会员。现货在付款确认后自动发卡，预售商品会标明最晚发货时间。
 @shop.claude.name Claude 会员
-@shop.claude.title Claude 会员
+@shop.claude.title 选购 Claude 会员。
 @shop.claude.orders Claude 会员订单
 @meta.shop_claude.title Claude 会员 – MacYun
 @meta.shop_claude.desc 选购 Claude 会员。现货在付款确认后自动发卡，预售商品会标明最晚发货时间。
 @cards_category_membership Claude 代开
 @cards_category_gift_card Claude 成品号
 @cards_category_other 其他
-@cards_title Claude 订阅、代开与成品号
-@cards_subtitle 对比 Claude 会员价格与 Claude Code 用量，了解已有账号代开、续费和成品号选购。
+@cards_title Claude 代充、会员代开与成品号
+@cards_subtitle 为已有 Claude 账号代充 Pro、Max 会员，或直接选购成品号；先对比各档价格和 Claude Code 用量。
 @cards_guide_title 选购指南
 @cards_guide_plans Claude Pro 和 Max 有什么区别？
 @cards_guide_plans_body 平时用 Claude 聊天、写作或偶尔写代码，可以先看 Pro。如果经常用 Claude Code 且容易达到用量上限，可比较 Max，其 5 小时时段和每周额度均为 Pro 的 5 倍。
@@ -627,7 +624,103 @@
 @cards_guide_limits_title Claude Code 额度怎么查，多久重置？
 @cards_guide_limits_body 在 Claude 网页打开「设置 → 用量」可查看已用比例和重置时间，也可在 Claude Code 终端运行 /status 查看用量。Pro 和 Max 同时有滚动 5 小时时段和每周额度，具体重置时间以账号用量页为准。
 @cards_guide_limits_link 打开 Claude 用量设置
-@cards_guide_activate_title Claude 代开和代充
-@cards_guide_activate_body 已有 Claude 账号时，选购 Claude Pro 或 Max 代开、代充前，先确认账号是否适用，并核对套餐、订阅期限和开通方式。
-@cards_guide_renewal_title Claude Pro 续费
+@cards_guide_activate_title Claude Pro / Max 会员代开、代充
+@cards_guide_activate_body 已有 Claude 账号、想开通或充值 Pro、Max 会员时，选代开（也叫代充）：会员开在你自己的账号上，聊天记录和设置都保留。下单前先确认账号是否适用，并核对套餐、订阅期限和开通方式。
+@cards_guide_renewal_title Claude Pro / Max 会员续费
 @cards_guide_renewal_body 为已有账号的 Claude Pro 订阅续费前，确认是否支持续费、新一期从哪天起算，以及是否自动续订。
+
+# copy review (2026-12)
+@faq.13.q 单独购买的 Claude 代开和成品号，在哪里查看？
+@faq.13.a 登录后在「我的设备」的「订单记录」里打开这笔订单，点「显示兑换码」查看。为了安全，兑换码不会通过邮件发送。没有现货的商品，到货后按付款先后发货，并发邮件通知你。没注册时下的单，用下单邮箱注册后就能看到。
+
+# shop landing page and product pages (2026-12)
+@shopfaq.1.q 多久能发货？
+@shopfaq.1.a 有现货的规格，付款后立即发货，在订单页就能查看兑换码。显示「预定」的规格暂时没货，最晚在商品页写明的时间内发货；到货后我们发邮件提醒你。
+@shopfaq.2.q 兑换码在哪里查看？
+@shopfaq.2.a 登录后打开订单页，点「显示兑换码」。为了安全，兑换码只显示在订单页，不会通过邮件发送。
+@shopfaq.3.q 没有账户可以买吗？
+@shopfaq.3.a 可以。下单时只填邮箱，付款后用同一个邮箱注册（已有账户直接登录），就能查看订单和兑换码。
+@shopfaq.4.q 支持哪些付款方式？
+@shopfaq.4.a 支付宝和 USDT，登录后还可以用账户余额；每个商品可用的方式以商品页为准。用支付宝付款时，按页面显示的汇率换算成人民币。
+@shopfaq.5.q 可以退款吗？
+@shopfaq.5.a 付款后、发货前（包括等待到货的预定订单），可以申请全额退款。点「显示兑换码」即视为已交付，之后不支持无理由退款；兑换码本身有问题的，核实后为你更换或全额退款。详见退款规则。
+@shopfaq.6.q 买之前要注意什么？
+@shopfaq.6.a 每个商品都写明适用范围，例如适用的地区或账户类型。请先确认与你的账户相符：兑换码显示后无法更换，因适用范围不符而无法使用的，不予退款。
+@shopfaq.7.q 预定的商品超时没发货怎么办？
+@shopfaq.7.a 超过商品页写明的最晚发货时间仍未发货的，你可以申请全额退款，也可以继续等待。
+@cards.hl_label 商品亮点
+@cards.sample_hl1 有现货，付款后立即发货
+@cards.sample_hl2 按月购买，期满可续费
+@cards.sample_hl3 支持支付宝和 USDT
+@cards.sample_body Claude Pro 个人会员，适合每天都会用到 Claude 的个人。付款后在订单页查看兑换码，按订单页上的步骤兑换到你自己的账户。
+@cards.sample_note1 仅限个人账户使用，兑换前请确认登录的是要开通的账户。
+@cards.sample_note2 兑换码显示后视为已交付，不支持无理由退款。
+@cards.sample_q1 兑换码在哪里查看？
+@cards.sample_a1 登录后打开订单页，点「显示兑换码」。
+@cards.sample_q2 没有现货怎么办？
+@cards.sample_a2 可以先预定，到货后按付款先后发货，并发邮件提醒你。
+@shop.p_title {name}：付款后自动发货 – MacYun
+@shop.p_desc {from}。有现货的付款后立即发货，没货可以先预定。支持支付宝和 USDT，不用注册也能买。
+
+# shop landing page and product pages (2026-12)
+@nav_shop Claude 代开
+
+# partner programme page (2026-12)
+@meta.partners.title 代理合作：Mac 云机批量开通、API 接入与专属折扣 – MacYun
+@meta.partners.desc 适合云服务商、IDC、开发团队和技术服务商。通过网页或 API 批量开通 Mac mini 和 Mac Studio，余额统一结算，长期合作享专属折扣和欠费额度。
+
+# partner programme page (2026-12)
+@stmt_partners 你专心服务客户。<hi>机器、机房和运维，交给我们。</hi>
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@acct.ev_shop_order_delivered Claude 代开或成品号订单已发货
+@dev_f_max 愿意支付的最高金额，单位美分。真实下单必须带，<mono>dry_run</mono> 时可以不带。实际总价高于它时不扣款，返回 <mono>409 price_changed</mono>。
+@dev_shop_body 商店商品有单独的接口，都在 <mono>/shop/</mono> 下。先用 <mono>GET /shop/products</mono> 找到规格的 <mono>id</mono>，再用 <mono>POST /shop/orders</mono> 购买。和下单开通一样，购买要带 <mono>Idempotency-Key</mono> 头和 <mono>max_total</mono>。商店商品只能用账户余额支付，不能用欠费额度。
+@dev_shop_res 有现货时立即发货。响应里的 <mono>shop_order.status</mono> 是 <mono>delivered</mono>（已发货）或 <mono>preorder</mono>（已付款，到货后发货，届时推送 <mono>shop_order.delivered</mono> 事件）：
+@dev_shop_reveal 发货后，用交易密钥调用 <mono>POST /shop/orders/{no}/reveal</mono> 读取兑换码或账号信息，每件商品一条。读取即视为已交付，和在网站订单页点「显示兑换码」一样，之后不支持无理由退款。
+@dev_sf_sku 规格编号，来自 <mono>GET /shop/products</mono> 里的 <mono>skus[].id</mono>。
+@dev_sf_qty 数量，选填，默认 <mono>1</mono>，最多为该规格的 <mono>max_qty</mono>。
+@dev_sf_pre 没有现货时是否接受预定，默认 <mono>false</mono>：这时不扣款，返回 <mono>409 out_of_stock</mono>。设为 <mono>true</mono> 时先扣款，最晚在 <mono>preorder_hours</mono> 小时内发货。
+@dev_sf_ref 你自己的编号，选填，比如你的客户编号。之后可以用 <mono>GET /shop/orders?reference=…</mono> 找到这个订单。
+@dev_sf_dry 设为 <mono>true</mono> 时只检查、不购买：价格、库存和余额都照常检查，但不扣款。
+@dev_hook_body 不用反复查询状态：在网站「我的设备」的 API 页面，或者用 <mono>POST /webhooks</mono> 添加你服务器的 https 地址（最多 5 个，可以只订阅部分事件）。事件发生时，我们把它以 JSON 推送过去：
+@dev_hook_sig 处理请求之前先校验签名：用添加地址时拿到的签名密钥（<mono>whsec_…</mono>），对 <mono>t</mono> 的值、一个英文句点和原始请求体计算 HMAC-SHA256，与 <mono>v1</mono> 做常量时间比较，并拒绝 <mono>t</mono> 已超过 5 分钟的请求。
+@dev_hook_retry 10 秒内返回任意 2xx 状态码即视为送达，否则我们会在 1 分钟、5 分钟、30 分钟、2 小时、6 小时、12 小时和 24 小时后重试。同一个事件可能送达不止一次，也可能乱序，请用 <mono>Macyun-Delivery</mono> 去重。连续失败 50 次的地址会被停用，调用 <mono>POST /webhooks/{id}/test</mono> 可以重新启用。
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@p404.title 找不到这个页面
+@p404.body 这个地址不存在，或者页面已经移到别处。
+@p404.home 返回首页
+@shopfaq.8.q Claude 代充和成品号，该选哪个？
+@shopfaq.8.a 已经有自己的 Claude 账号、想保留聊天记录和设置，选代开（代充），会员直接开在你的账号上。还没有账号，或者想另外用一个新账号，选成品号，付款后直接拿到可以登录使用的账号。套餐和时长以商品页为准。
+@minifaq.1.q Mac mini 租用多少钱一个月？
+@minifaq.1.a 月租按芯片、内存、存储和租期计算，选配时价格实时显示，最低配置的起步价写在本页顶部。电费、独享宽带和独立 IP 都包含在月租里；季付、半年付、年付折合月价更低。
+@minifaq.2.q 租到的是虚拟机，还是一整台 Mac mini？
+@minifaq.2.a 是一整台物理机。每台 Mac mini 只租给一位用户，不做虚拟化，处理器、内存和硬盘都归你独占，可以当作独享的云 Mac、Mac 云服务器或苹果云主机来用。
+@minifaq.3.q 能用来做 iOS 开发、Xcode 编译和打包上架吗？
+@minifaq.3.a 可以。你拿到的是管理员账户，可以自己安装 Xcode、Homebrew 和各种开发工具，也可以把它接入 GitHub Actions、GitLab CI 或 Jenkins，当作 iOS 自动构建和测试的机器。
+@minifaq.4.q 能 7×24 小时运行 OpenClaw 这类 AI 智能体吗？
+@minifaq.4.a 可以。机器放在机房里全天开机，供电和网络由我们负责，断电或死机后也会帮你恢复。适合长期运行 OpenClaw 等 AI 智能体、定时任务和各种后台服务。
+@minifaq.5.q 机房在哪里？算海外 Mac 吗？
+@minifaq.5.a 机器都在柬埔寨金边的机房，属于东南亚的海外云 Mac。每台单独接一条家庭宽带，配独立 IP，适合需要海外网络环境的开发、测试和跨境业务。从你所在地连接的速度因网络而异，下单前可以先咨询客服。
+@minifaq.6.q 租用的 Mac mini 怎么远程连接？
+@minifaq.6.a 开通后在「我的设备」里查看 IP 地址、SSH 账号和远程连接信息。Mac 上用系统自带的屏幕共享或终端 SSH 即可；Windows 电脑和手机可以用 UU 远程或向日葵连接。
+@minifaq.7.q 下单后多久能用，最短租多久？
+@minifaq.7.a 有现货的配置，付款后系统立即开通；暂时没有现货的转为预定，72 小时内开通。最短租一个月，到期前随时可以续费。
+@studiofaq.1.q Mac Studio 租用多少钱一个月？
+@studiofaq.1.a 月租按芯片、处理器核心、内存、存储和租期计算，选配时价格实时显示，起步价写在本页顶部。电费、独享宽带和独立 IP 都已包含；租期越长，折合月价越低。
+@studiofaq.2.q 能用 Mac Studio 跑本地大模型吗？
+@studiofaq.2.a 可以。M5 Ultra 最高可选 512GB 统一内存，能用 Ollama、LM Studio 或 MLX 在本地运行参数量很大的开源模型；M5 Max 适合中等规模的模型和推理服务。
+@studiofaq.3.q 适合视频渲染、3D 和大型项目编译吗？
+@studiofaq.3.a 适合。整台机器的处理器和图形处理器都只归你用，可以安装 Final Cut Pro、DaVinci Resolve、Blender 等软件做渲染，也能编译大型 Xcode 项目。软件授权需要你自备。
+@studiofaq.4.q 机房在哪里？算海外 Mac 吗？
+@studiofaq.4.a 机器都在柬埔寨金边的机房，属于东南亚的海外云 Mac。每台 Mac Studio 单独接一条家庭宽带，配独立 IP。从你所在地连接的速度因网络而异，下单前可以先咨询客服。
+@studiofaq.5.q 租到的是独享物理机吗，怎么连接？
+@studiofaq.5.a 是一整台独享的物理机，不是虚拟机，你拿到的是管理员账户。开通后在「我的设备」里查看连接信息，可以用屏幕共享、SSH、UU 远程或向日葵连接。
+@meta.home.kw Mac mini 租用,云 Mac,Mac 云服务器,海外 Mac,海外云 Mac,东南亚 Mac 服务器,苹果云主机,Mac 服务器租用,Mac mini 租赁,Mac Studio 租用,远程 Mac,Mac mini 托管,Claude 代充
+@meta.mini.kw Mac mini 租用,Mac mini 租赁,租 Mac mini,云 Mac mini,Mac mini 云服务器,海外 Mac mini,东南亚 Mac mini,苹果云主机,Mac 服务器租用,iOS 开发 Mac 租用,Xcode 云构建,OpenClaw Mac mini,Mac mini 月租
+@meta.studio.kw Mac Studio 租用,Mac Studio 租赁,租 Mac Studio,M5 Ultra 租用,云 Mac,海外 Mac Studio,苹果云主机,本地大模型服务器,大模型 Mac 租用,512GB 统一内存,Mac 渲染服务器
+@meta.hosting.kw Mac mini 托管,Mac 托管,Mac 服务器托管,服务器托管,电脑托管,Mac Studio 托管,海外服务器托管,东南亚服务器托管,柬埔寨服务器托管,金边机房
+@meta.cfg_mini.kw Mac mini 租用价格,Mac mini 月租,Mac mini 租用多少钱,Mac mini 配置,云 Mac 价格
+@meta.cfg_studio.kw Mac Studio 租用价格,Mac Studio 月租,Mac Studio 租用多少钱,M5 Ultra 价格
+@meta.shop_store.kw Claude 代充,Claude 代开,Claude 会员,Claude 会员代开,Claude Pro 代充,Claude Max 代充,Claude Ultra,Claude 充值,Claude 订阅,Claude 成品号,Claude 账号购买,Claude Pro 账号,Claude Code 会员,Claude 订阅价格

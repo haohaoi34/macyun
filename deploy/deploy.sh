@@ -55,7 +55,8 @@ fi
 release="$(date -u +%Y%m%dT%H%M%SZ)-$(git -C .. rev-parse --short HEAD 2>/dev/null || echo local)-$$"
 mkdir -p "releases/$release"
 static="$PWD/releases/$release/static"
-python3 ../tools/site_build.py --output "$static"
+mkdir -p state
+python3 ../tools/site_build.py --output "$static" --state state/site-build.json
 python3 preflight.py --directory "$static"
 python3 ../tools/site_check.py --directory "$static"
 cp Caddyfile "releases/$release/Caddyfile"
@@ -103,6 +104,9 @@ if [ -n "$previous" ]; then printf '%s\n' "$previous" > releases/previous; fi
 printf '%s\n' "$release" > releases/current.tmp
 mv releases/current.tmp releases/current
 echo "已发布 $release。"
+# remember what this release published (sitemap dates), then tell the search engines which pages changed
+cp "$static/_srv/build-state.json" state/site-build.json
+python3 ../tools/push_urls.py --file "$static/_srv/changed-urls.txt" --env .env || true
 if ! compose exec -T app python -m app.cli admins; then
   echo '请运行 docker compose exec app python -m app.cli create-admin 邮箱，然后在后台设置两步验证。'
 fi

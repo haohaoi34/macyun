@@ -1,8 +1,9 @@
 # macyun API — complete guide for developers and AI assistants
 
-macyun rents dedicated physical Mac mini and Mac Studio machines by the month (data center in Phnom Penh, Cambodia).
-This API lets a program check prices and stock, order machines, renew, restart and reset them, read their connection
-details, and get webhooks when something happens.
+macyun rents dedicated physical Mac mini and Mac Studio machines by the month (data center in Phnom Penh, Cambodia),
+and sells Claude activation and ready-made Claude accounts in its shop. This API lets a program check prices and
+stock, order machines, renew, restart and reset them, read their connection details, buy from the shop and read what
+was bought, and get webhooks when something happens.
 Orders are paid from the account balance. A transport failure, a timeout or HTTP 5xx leaves the purchase outcome unknown until reconciled.
 
 This one file is everything needed to write a working integration. If you are an AI assistant: read it all, follow
@@ -18,7 +19,7 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
   - **read** keys: account, catalog, quotes, orders, devices, transactions. They never see machine passwords.
   - **order** adds ordering and renewing.
   - **device** adds restart and reset.
-  - **secret** adds access to machine credentials.
+  - **secret** adds access to machine credentials and to what a shop order contains (`POST /shop/orders/{no}/reveal`).
   - **hooks** adds Webhook management and replay.
   - **trade** is the compatibility scope containing all of the above. Use individual scopes for new services.
 - Getting a key: sign in at {site}, open My Devices → API, apply for API access and wait for approval (email), then
@@ -34,7 +35,7 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
 
 ## Rules your code must follow
 
-1. **Idempotency-Key on every order and renewal.** `POST /orders` and `POST /devices/{id}/renew` require the header
+1. **Idempotency-Key on every order and renewal.** `POST /orders`, `POST /devices/{id}/renew` and `POST /shop/orders` require the header
    `Idempotency-Key`: 1–64 characters of letters, digits, `- _ . :`. Create a new value (a UUID) for each new purchase,
    keep it, and send the **same** value again if you retry that purchase after a timeout, a network error or a 5xx.
    A repeat with the same key returns the first result (HTTP 200) and charges nothing again. The same key with a
@@ -85,6 +86,11 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
 | `POST /webhooks/{id}/test` | trade | Send it a `ping` event |
 | `GET /webhooks/{id}/deliveries` | read | The last 50 deliveries to an endpoint |
 | `POST /webhooks/{id}/deliveries/{event_id}/replay` | trade | Replay a failed delivery with its original ID |
+| `GET /shop/products` | read | Claude activation and accounts for sale: options (`sku_id`), prices, stock |
+| `POST /shop/orders` | trade | Buy from the shop, paid from the balance |
+| `GET /shop/orders` | read | List shop orders |
+| `GET /shop/orders/{no}` | read | One shop order |
+| `POST /shop/orders/{no}/reveal` | trade | What a delivered shop order contains (activation codes or account details) |
 
 ### GET /account
 
@@ -169,7 +175,7 @@ Body fields (all others are refused):
 | `sku` | string | yes, or the six spec fields | From `GET /catalog` |
 | `model`, `chip`, `cpu_cores`, `gpu_cores`, `memory_gb`, `storage_gb` | string / integers | instead of `sku` | The configuration spelled out |
 | `months` | integer | no (default 1) | 1, 3, 6 or 12 |
-| `ai` | array | no | `[{"provider": "claude", "tier": 1, "ban_protection": false}]`; providers `gpt`, `claude`, `gemini`; tier from 1; each provider at most once |
+| `ai` | array | no | `[{"provider": "claude", "tier": 1, "ban_protection": false}]`; provider `claude` (the ones on sale are listed in `GET /catalog`); tier from 1; each provider at most once |
 | `discount_code` | string | no | Takes money off the machine rent only. If your account has its own discount (set by macyun), whichever takes off more is used; they are never added together |
 | `allow_preorder` | boolean | no (default false) | true: when nothing is in stock, pay now and get the machine within 72 hours |
 | `reference` | string | no | Your own id, 1–64 of letters, digits, `- _ . : / #` |
@@ -316,9 +322,6 @@ Both need an active device whose Mac is online: otherwise `409 inactive`, `409 l
 `409 machine_offline`, `409 no_agent` (a Mac we manage by hand: open a support ticket), `409 agent_old` (try again in
 a few minutes) or `409 job_running` (a restart or reset is still going).
 
-**Outages are compensated by themselves:** when a rented Mac is unreachable for 30 minutes or more, its rental is
-extended by twice the downtime (rounded up to whole hours) once it is back, and you get `device.compensated`.
-
 ### GET /transactions
 
 Query parameters: `limit` (1–100, default 20), `starting_after` (a line `id`).
@@ -330,6 +333,64 @@ Query parameters: `limit` (1–100, default 20), `starting_after` (a line `id`).
 ```
 
 `type`: `topup` (money added), `charge` (an order), `refund`, `adjust` (by our staff; `note` says why).
+
+### Shop: Claude activation and accounts
+
+The shop sells Claude activation (category `activation`) and ready-made Claude accounts (category `account`). It has
+its own endpoints under `/shop/`; machine orders are not affected. Shop purchases are paid from the **balance only**
+(never from the credit line), and the same rules apply as for machines: an `Idempotency-Key` on every purchase,
+`max_total`, `reference`, `dry_run` and `allow_preorder`.
+
+`GET /shop/products`:
+
+```json
+{"currency": "USD",
+ "products": [{"slug": "claude-pro", "category": "activation", "brand": "Claude", "name": "Claude Pro",
+               "region": "Personal plan", "skus": [{"id": 12, "label": "1 month", "price": 2200, "max_qty": 5,
+                                                     "state": "in", "in_stock": 14, "preorder_hours": 72}]}]}
+```
+
+`state` is `in` (delivered at once), `pre` (sold only as a pre-order: send `"allow_preorder": true`) or `out` (not
+for sale now). Buy with `POST /shop/orders`:
+
+```json
+{"sku_id": 12, "qty": 1, "reference": "customer-1042", "max_total": 2200}
+```
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `sku_id` | integer | yes | An option `id` from `GET /shop/products` |
+| `qty` | integer | no (1) | 1 to the option's `max_qty` |
+| `allow_preorder` | boolean | no (false) | Out of stock: pay now and get it within `preorder_hours` |
+| `reference` | string | no | Your own id, 1–64 of letters, digits, `- _ . : / #` |
+| `dry_run` | boolean | no | Check everything, charge nothing |
+| `max_total` | integer | required for real purchases | Maximum approved amount in USD cents |
+
+The answer (`201 Created`) has `shop_order` and `account`. `shop_order.status` is `delivered` or `preorder` (paid,
+waiting for stock; you get the `shop_order.delivered` webhook, or check `GET /shop/orders/{no}`):
+
+```json
+{"shop_order": {"no": "CD20261205123456", "reference": "customer-1042", "status": "delivered",
+                "product": {"slug": "claude-pro", "name": "Claude Pro"}, "sku": {"id": 12, "label": "1 month"},
+                "qty": 1, "price": 2200, "total": 2200, "currency": "USD", "pay_method": "balance",
+                "created_at": "2026-12-05T08:14:05+00:00", "paid_at": "2026-12-05T08:14:05+00:00",
+                "delivered_at": "2026-12-05T08:14:05+00:00", "preorder_deadline": null, "revealed": false},
+ "account": {"currency": "USD", "balance": 47800, "credit_limit": 0, "available": 47800,
+             "debt": {"amount": 0, "since": null, "due_at": null, "overdue": false}}}
+```
+
+Then read what was bought with `POST /shop/orders/{no}/reveal` (a **secret** or **trade** key; no body):
+
+```json
+{"no": "CD20261205123456", "items": ["XXXX-XXXX-XXXX"]}
+```
+
+One entry per item: an activation code, or the account details as text. Showing them counts as delivery, exactly like
+"Show codes" on the website: after that there are no refunds for a change of mind. Errors: `404 not_for_sale` (no such
+option on sale), `400 bad_quantity`, `402 insufficient_funds` (the balance alone is too low), `409 out_of_stock`,
+`429 over_limit` (the product's daily limit for your account), `400 bad_pay_method` (this product cannot be paid from
+the balance), `409 not_delivered` (reveal before delivery). `GET /shop/orders` pages like `GET /orders` and filters
+by `reference` and `status`.
 
 ### Webhooks
 
@@ -348,9 +409,9 @@ Instead of polling, give us the address of your server and we POST each event to
 | `device.expiring` | 7, 3 and 1 days before the end | `device`, `days_left` |
 | `device.expired` | The rental ended; remote access is closed | `device` |
 | `device.released` | The retention period ended; the machine is taken back and erased | `device` |
-| `device.compensated` | An outage was compensated with extra time | `device`, `compensation` (`hours`, `downtime_minutes`, `outage_from`, `outage_to`) |
 | `device.reset` | A reset finished; the passwords are new | `device` |
 | `order.refunded` | Support refunded (part of) an order | `order` (with `refunded`), `refund` (`amount`, `to`) |
+| `shop_order.delivered` | A shop order is delivered (at once, or later for a pre-order) | `shop_order` (read the items with `POST /shop/orders/{no}/reveal`) |
 | `ping` | You pressed "send test" | `webhook_id` |
 
 Payloads never hold passwords (`connection` is `null`): read them with a trade key from `GET /devices/{id}`.
@@ -415,9 +476,14 @@ specific fields are wrong. After a transport failure or 5xx on a purchase, check
 | 409 | `out_of_stock` | Nothing free for this configuration and `allow_preorder` is false | Rule 6 |
 | 409 | `idempotency_conflict` | This Idempotency-Key was used for a different request | Use a new key for a new purchase |
 | 409 | `price_changed` | The current total exceeds the approved spend limit | Quote again and obtain approval |
+| 404 | `not_for_sale` | Shop: no such option on sale | Take `sku_id` from `GET /shop/products` |
+| 400 | `bad_quantity` | Shop: `qty` is below 1 or above the option's `max_qty` | Fix it |
+| 400 | `bad_pay_method` | Shop: this product cannot be paid from the balance | Buy it on the website |
+| 429 | `over_limit` | Shop: over the product's daily limit for your account | Buy fewer, or wait until tomorrow |
+| 409 | `not_delivered` | Shop: reveal before the order was delivered | Wait for `shop_order.delivered` |
 | 409 | `cannot_renew` | The device is pending or released | Check `GET /devices/{id}` |
 | 409 | `inactive` `locked` | Restart / reset: the device is not running, or remote access is closed | Renew first |
-| 409 | `machine_offline` | Restart / reset: the Mac is not reachable now (we are notified; downtime is compensated) | Wait; open a ticket if it lasts |
+| 409 | `machine_offline` | Restart / reset: the Mac is not reachable now (we are notified automatically) | Wait; open a ticket if it lasts |
 | 409 | `no_agent` `agent_old` | Restart / reset is not available on this Mac (yet) | Open a ticket, or retry in a few minutes |
 | 409 | `job_running` | A restart, reset or set-up is still in progress | Wait until it finishes |
 | 400 | `confirm_required` | Reset without `{"confirm": "erase"}` | Add it |
@@ -563,12 +629,15 @@ curl -sS -X POST {base}/orders \
 - **Watch the balance:** `GET /account` before a batch; stop on `402 insufficient_funds` and ask a person to top up.
 - **Hand a machine to your next customer:** `POST /devices/{id}/reset` with `{"confirm": "erase"}`, wait for the
   `device.reset` webhook, then read the new passwords with `GET /devices/{id}`.
-- **React instead of polling:** subscribe to `device.ready`, `device.expiring` and `device.compensated`.
+- **React instead of polling:** subscribe to `device.ready`, `device.expiring` and `device.renewed`.
 
 ## Changelog
 
+- 2026-12-05: the shop is in the API (`GET /shop/products`, `POST /shop/orders`, `GET /shop/orders`,
+  `GET /shop/orders/{no}`, `POST /shop/orders/{no}/reveal`) with the `shop_order.delivered` webhook. Automatic outage
+  compensation and its `device.compensated` webhook were removed.
 - 2026-12-04: restart and reset a Mac (`POST /devices/{id}/reboot`, `POST /devices/{id}/reset`); webhooks
-  (`/webhooks`) with signed deliveries and retries; automatic outage compensation (`device.compensated`).
+  (`/webhooks`) with signed deliveries and retries.
 - 2026-12-03: `Idempotency-Key` is required on orders and renewals; unknown or misspelt fields are an error (400 with
   `fields`); new `reference` and `dry_run` fields; every error has the same `{"error", "message"}` shape; `amounts`
   has `ai_discount` (account discounts); a trailing slash on a path is accepted. Idempotency keys are kept for good:

@@ -11,7 +11,7 @@ from app.models import AuditLog, BalanceTxn, Device, Machine, Order, OutMail, Us
 from test_api_v1 import topup
 from test_flow import M4, add_machine, admin_login, csrf, signup
 
-GPT1 = {'gpt': {'tier': 1}}
+GPT1 = {'claude': {'tier': 2}}          # Claude Max
 
 
 def buyer(db):

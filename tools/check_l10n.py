@@ -29,6 +29,8 @@ for lang in (sys.argv[1:] or i18n.CODES[1:]):
         d.update(l10n._read(os.path.join(l10n.DIR, lang + '.legal.tsv'))); want.update(legal)
     problems = []
     for k, zh in want.items():
+        if k not in d and re.match(r'@meta\.\w+\.kw$', k):
+            continue        # a search keyword list is optional: only the languages we wrote one for have it
         if k not in d:
             problems.append('missing %s  %s' % (k, zh[:30])); continue
         a, b = set(marks(zh, False)), set(marks(d[k], False))

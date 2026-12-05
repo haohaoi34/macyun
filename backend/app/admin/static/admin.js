@@ -204,6 +204,45 @@
     tick();
   }
 
+  /* ---------- language tabs of the shop product form: [data-langtabs] buttons switch [data-panel] blocks ---------- */
+  $$('[data-langtabs]').forEach(function (bar) {
+    var form = bar.closest('form') || document;
+    function show(code) {
+      $$('[data-tab]', bar).forEach(function (b) { var on = b.getAttribute('data-tab') === code; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      $$('[data-panel]', form).forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== code; });
+    }
+    bar.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) show(b.getAttribute('data-tab')); });
+    // the dot on a tab follows its name field; a required name left empty opens its tab when the form is sent
+    $$('[data-panel]', form).forEach(function (p) {
+      var name = $('[data-name]', p), dot = $('[data-tab="' + p.getAttribute('data-panel') + '"] .dot', bar);
+      if (name && dot) name.addEventListener('input', function () { dot.classList.toggle('full', !!name.value.trim()); });
+      if (name) name.addEventListener('invalid', function () { show(p.getAttribute('data-panel')); });
+    });
+  });
+
+  /* ---------- character counts: <input data-count="60"> and <span class="count" data-count-for="id"> ---------- */
+  $$('[data-count]').forEach(function (el) {
+    var out = $('[data-count-for="' + el.id + '"]'), max = parseInt(el.getAttribute('data-count'), 10);
+    if (!out) return;
+    function upd() { var n = el.value.length; out.textContent = n ? ' 现在 ' + n + ' 字，建议不超过 ' + max + ' 字。' : ''; out.className = 'count' + (n > max ? ' warn' : ''); }
+    el.addEventListener('input', upd); upd();
+  });
+
+  /* ---------- description preview: <button data-preview="field id"> shows the page's rendering below the box ---------- */
+  $$('[data-preview]').forEach(function (btn) {
+    var id = btn.getAttribute('data-preview'), box = document.getElementById(id), out = $('[data-preview-out="' + id + '"]');
+    if (!box || !out) return;
+    btn.addEventListener('click', function () {
+      if (!out.hidden && btn.getAttribute('aria-pressed') === 'true') { out.hidden = true; btn.setAttribute('aria-pressed', 'false'); btn.textContent = '预览'; return; }
+      var csrf = $('input[name=csrf]', btn.closest('form'));
+      var body = new URLSearchParams(); body.set('csrf', csrf ? csrf.value : ''); body.set('text', box.value);
+      fetch('/admin/cards/preview', { method: 'POST', credentials: 'same-origin', body: body }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+        out.innerHTML = html || '<p class="sub">预览失败，请稍后再试。</p>';   // the server's own rendering: escaped text and a few safe tags
+        out.hidden = false; btn.setAttribute('aria-pressed', 'true'); btn.textContent = '收起预览';
+      });
+    });
+  });
+
   /* charts.js draws [data-chart] blocks once ECharts is there */
   window.MB = { $: $, $$: $$, esc: esc };
 })();

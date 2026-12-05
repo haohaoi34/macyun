@@ -66,7 +66,10 @@ class Component extends DCLogic {
       full: t.split ? fmt(L.tier_full, { name: t.brand + ' ' + t.name, usd: num(t.official / 100) }) : t.brand + ' ' + t.name,
       official: t.official, add: t.price, guard: t.guard
     });
-    const aiData = ['gpt', 'claude', 'gemini'].map((key) => ({ key, tiers: P.ai[key].map(tier) }));
+    // The providers in the price list the page was built with: it has a block for each of them.
+    const AI_PROPS = { gpt: ['aiGpt', 'gGpt'], claude: ['aiClaude', 'gClaude'], gemini: ['aiGemini', 'gGemini'] };
+    const aiKeys = /*AI_KEYS*/null ?? Object.keys(P.ai);
+    const aiData = aiKeys.filter((key) => P.ai[key]).map((key) => ({ key, tiers: P.ai[key].map(tier) }));
     const termLabel = { 1: L.term1, 3: L.term3, 6: L.term6, 12: L.term12 };
     const termData = P.terms.map((t) => ({
       label: termLabel[t[0]],
@@ -270,12 +273,8 @@ class Component extends DCLogic {
         on: ssdIdx === i,
         pick: () => this.setState({ ...keep, ssd: i })
       })),
-      aiGpt: aiList(0),
-      aiClaude: aiList(1),
-      aiGemini: aiList(2),
-      gGpt: guardOf(0),
-      gClaude: guardOf(1),
-      gGemini: guardOf(2),
+      // aiClaude / gClaude and so on: the tiers and the ban protection of each provider on sale
+      ...Object.fromEntries(aiData.flatMap((p, n) => [[AI_PROPS[p.key][0], aiList(n)], [AI_PROPS[p.key][1], guardOf(n)]])),
       terms: termData.map((t, i) => mk({
         title: t.label,
         sub: t.tag ? fmt(L.term_sub, { months: months(t.months), tag: t.tag }) : months(t.months),

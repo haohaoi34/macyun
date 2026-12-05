@@ -5,9 +5,9 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
-from sqlalchemy.orm import Session as DB
+from sqlalchemy.orm import Session as DB, selectinload
 
-from .. import cards, guest, mailer, payments, ratelimit
+from .. import cards, guest, mailer, payments, ratelimit, shoptext
 from ..config import settings
 from ..db import get_db
 from ..models import CardOrder, CardProduct, CardSku, User
@@ -24,12 +24,6 @@ def _err(e: cards.CardError):
     return HTTPException(e.status, e.code)
 
 
-def _text(p, field, lang):
-    """A product text in the customer's language: Chinese for zh-CN, English for every other language."""
-    zh, en = getattr(p, field), getattr(p, field + '_en')
-    return (zh or en or '') if lang == 'zh-CN' else (en or zh or '')
-
-
 def _lang(code):
     return mailer.lang_of(code)
 
@@ -42,30 +36,53 @@ def sku_json(db, s: CardSku, c, lang):
 
 
 def product_json(db, p: CardProduct, lang, c, full=False):
+    """A product as the shop shows it in `lang`. full: everything its own page needs (options with stock, payment
+    methods, selling points, the description as HTML, steps, notes, questions and answers)."""
     skus = [s for s in p.skus if s.active]
     rows = [sku_json(db, s, c.get(s.id), lang) for s in skus]
     states = {r['state'] for r in rows}
-    j = {'slug': p.slug, 'category': p.category, 'brand': p.brand, 'name': cards.product_name(p, lang), 'region': _text(p, 'region', lang),
-         'intro': _text(p, 'intro', lang), 'from': min((r['price'] for r in rows), default=None),
+    texts = shoptext.by_lang(p)
+    g = lambda f: shoptext.get(p, f, lang, texts)
+    j = {'slug': p.slug, 'category': p.category, 'brand': p.brand, 'name': g('name'), 'region': g('region'),
+         'intro': g('intro'), 'from': min((r['price'] for r in rows), default=None),
+         'to': max((r['price'] for r in rows), default=None),
          'state': 'in' if 'in' in states else 'pre' if 'pre' in states else 'out',
          'featured': bool(p.featured), 'badge': p.badge if p.badge in dict(cards.BADGES) else None}
     if full:
-        j.update(howto=[x.strip() for x in _text(p, 'howto', lang).splitlines() if x.strip()], skus=rows,
-                 methods=cards.methods(db, p))
+        t = shoptext.content(p, lang)
+        j.update(howto=t['howto'], highlights=t['highlights'], body_html=t['body_html'], notes=t['notes'], faq=t['faq'],
+                 skus=rows, methods=cards.methods(db, p))
     return j
 
 
-def _for_sale(db):
-    """Products on sale, the featured ones (the main products, shown on the home page) first."""
-    return db.execute(select(CardProduct).where(CardProduct.active.is_(True))
-                      .order_by(CardProduct.featured.desc(), CardProduct.sort, CardProduct.brand, CardProduct.id)).scalars().all()
+def for_sale(db):
+    """Products on sale (with at least one option on sale), the featured ones (the main products) first."""
+    ps = db.execute(select(CardProduct).where(CardProduct.active.is_(True)).options(selectinload(CardProduct.texts), selectinload(CardProduct.skus))
+                    .order_by(CardProduct.featured.desc(), CardProduct.sort, CardProduct.brand, CardProduct.id)).scalars().all()
+    return [p for p in ps if any(s.active for s in p.skus)]
+
+
+def related(db, p: CardProduct, lang, limit=3):
+    """Other products of the same brand, then the featured ones, for the end of a product page."""
+    others = [q for q in for_sale(db) if q.id != p.id]
+    pick = [q for q in others if q.brand == p.brand] + [q for q in others if q.brand != p.brand and q.featured]
+    pick = pick[:limit]
+    c = cards.counts(db, [s.id for q in pick for s in q.skus])
+    return [product_json(db, q, lang, c) for q in pick]
+
+
+def find(db, slug):
+    """A product on sale by its address, or None."""
+    p = db.execute(select(CardProduct).where(CardProduct.slug == slug[:64], CardProduct.active.is_(True))
+                   .options(selectinload(CardProduct.texts), selectinload(CardProduct.skus))).scalar_one_or_none()
+    return p if p is not None and any(s.active for s in p.skus) else None
 
 
 @router.get('')
 def catalog(lang: str = 'en', featured: int = 0, db: DB = Depends(get_db)):
     """The shop. featured=1: only the main products, for the home page."""
     lang = _lang(lang)
-    ps = [p for p in _for_sale(db) if any(s.active for s in p.skus) and (p.featured or not featured)]
+    ps = [p for p in for_sale(db) if p.featured or not featured]
     c = cards.counts(db, [s.id for p in ps for s in p.skus])
     return {'products': [product_json(db, p, lang, c) for p in ps]}
 
@@ -73,10 +90,12 @@ def catalog(lang: str = 'en', featured: int = 0, db: DB = Depends(get_db)):
 @router.get('/products/{slug}')
 def product(slug: str, lang: str = 'en', db: DB = Depends(get_db)):
     lang = _lang(lang)
-    p = db.execute(select(CardProduct).where(CardProduct.slug == slug[:64], CardProduct.active.is_(True))).scalar_one_or_none()
-    if p is None or not any(s.active for s in p.skus):
+    p = find(db, slug)
+    if p is None:
         raise HTTPException(404, 'not_found')
-    return product_json(db, p, lang, cards.counts(db, [s.id for s in p.skus]), full=True)
+    j = product_json(db, p, lang, cards.counts(db, [s.id for s in p.skus]), full=True)
+    j['related'] = related(db, p, lang)
+    return j
 
 
 def order_json(o: CardOrder, lang=None):

@@ -58,6 +58,7 @@ services:
       AGENT_PACKAGES_DIR: /srv/agent-packages
     volumes:
       - ./agent-packages:/srv/agent-packages:ro           # installers for the Mac agent (UU 远程, 向日葵 ...)
+      - ${MACYUN_STATIC_DIR:-../dist}:/srv/dist:ro         # the release's built website: the shop pages are served from it (app/shop_pages.py)
     depends_on:
       db:
         condition: service_healthy

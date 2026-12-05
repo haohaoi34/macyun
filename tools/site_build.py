@@ -15,6 +15,8 @@ DOMAIN = CFG['domain'].rstrip('/')
 parser = argparse.ArgumentParser()
 parser.add_argument('--preview', action='store_true')
 parser.add_argument('--output', help='Build into a new directory, leaving the live site untouched.')
+parser.add_argument('--state', help='What the last published build looked like (page fingerprints and their dates), for '
+                    'the sitemap dates and the list of changed pages. Default: tools/.build-state.json')
 args = parser.parse_args()
 REL = args.preview
 OUT = os.path.abspath(args.output or os.path.join(os.path.dirname(HERE), 'preview' if REL else 'dist'))
@@ -25,6 +27,8 @@ META = {p[0]: (p[4], p[5]) for p in PAGES}          # name -> (indexable, key)
 GALLERY_PAGES = {'Order', 'OrderStudio'}
 GALLERY_FILES = ('configurator-gallery.css', 'configurator-gallery.js')
 ICON_DIR = os.path.join(HERE, 'web', 'icons')
+VERIFY_DIR = os.path.join(HERE, 'web', 'verify')     # search engine ownership files (Baidu, Google, Yandex, Bing), copied to the root
+STATE = args.state or os.path.join(HERE, '.build-state.json')
 BRAND_MARK = 'brand-mark.png'
 
 
@@ -212,8 +216,9 @@ def photos(tpl, cur, lang):
 
 
 
-def share_image(path):
-    """The picture shown when a page is shared (og:image), 1200×630: the site icon, the name and the two products on a quiet gradient."""
+def share_image(path, line='Mac mini  ·  Mac Studio', fonts=None):
+    """The picture shown when a page is shared (og:image), 1200×630: the site icon, the name and a line under it (the two
+    machines; the shop pages use web/icons/og-claude.png, made with line='Claude Pro  ·  Max  ·  Ultra') on a quiet gradient."""
     from PIL import Image, ImageDraw, ImageFont
 
     def font(names, size):
@@ -223,8 +228,8 @@ def share_image(path):
             except OSError:
                 pass
         return ImageFont.load_default(size=size)
-    big = font(['InterDisplay-SemiBold.otf', '/System/Library/Fonts/SFNS.ttf', 'HelveticaNeue.ttc', 'arialbd.ttf', 'DejaVuSans-Bold.ttf'], 124)
-    small = font(['Inter-Regular.otf', '/System/Library/Fonts/SFNS.ttf', 'HelveticaNeue.ttc', 'arial.ttf', 'DejaVuSans.ttf'], 42)
+    big = font((fonts or {}).get('big', []) + ['InterDisplay-SemiBold.otf', '/System/Library/Fonts/SFNS.ttf', 'HelveticaNeue.ttc', 'arialbd.ttf', 'DejaVuSans-Bold.ttf'], 124)
+    small = font((fonts or {}).get('small', []) + ['Inter-Regular.otf', '/System/Library/Fonts/SFNS.ttf', 'HelveticaNeue.ttc', 'arial.ttf', 'DejaVuSans.ttf'], 42)
     S = 2                                                # drawn at twice the size, then reduced, for smooth edges
     img = Image.new('RGB', (1200 * S, 630 * S), '#ffffff')
     d = ImageDraw.Draw(img)
@@ -238,7 +243,7 @@ def share_image(path):
     img = img.resize((1200, 630), Image.LANCZOS)
     d = ImageDraw.Draw(img)
     d.text((600, 338), CFG['brand'], font=big, fill='#1d1d1f', anchor='mm')
-    d.text((600, 446), 'Mac mini  ·  Mac Studio', font=small, fill='#6e6e73', anchor='mm')
+    d.text((600, 446), line, font=small, fill='#6e6e73', anchor='mm')
     img.save(path, optimize=True)
 
 
@@ -258,6 +263,17 @@ html:lang(ja) body{font-family:"SF Pro JP","Hiragino Sans","Hiragino Kaku Gothic
 html:lang(ko) body{font-family:"SF Pro KR","Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,"Malgun Gothic","Helvetica Neue",Arial,sans-serif;word-break:keep-all}
 html:lang(en) body,html:lang(es) body,html:lang(fr) body,html:lang(de) body,html:lang(pt) body,html:lang(ru) body{font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}
 html:lang(de) h1,html:lang(de) h2,html:lang(ru) h1,html:lang(ru) h2{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+.prose{font-size:17px;line-height:1.53;color:#1d1d1f;overflow-wrap:break-word}
+.prose>:first-child{margin-top:0!important}
+.prose h3{margin:44px 0 0;font-size:24px;font-weight:600;line-height:1.17;letter-spacing:-.005em}
+.prose h4{margin:30px 0 0;font-size:19px;font-weight:600;line-height:1.21}
+.prose p{margin:14px 0 0}
+.prose ul,.prose ol{margin:14px 0 0;padding-left:1.4em}
+.prose ul{list-style:disc}.prose ol{list-style:decimal}
+.prose li{margin:8px 0 0;padding-left:.2em}
+.prose li::marker{color:#86868b}
+.prose strong{font-weight:600}
+.prose a{color:#0066cc}
 @media(max-width:600px){section[style*="padding: 104px 0"],section[style*="padding: 128px 0"]{padding-top:64px!important;padding-bottom:64px!important}}
 @media(max-width:600px){.cfg-price{text-align:left!important}
 [style*="border-radius: 18px; padding: 32px"]{padding:22px!important}
@@ -298,6 +314,8 @@ def structured(lang, name, cur, desc, body):
             o['contactPoint'] = {'@type': 'ContactPoint', 'contactType': 'customer support', 'email': email,
                                  'availableLanguage': [i18n.HREFLANG[c] for c in LANGS]}
         out.append(o)
+        out.append({'@context': 'https://schema.org', '@type': 'WebSite', 'name': CFG['brand'], 'url': DOMAIN + cur,
+                    'inLanguage': i18n.HREFLANG[lang], 'publisher': org})
     if name in ('MacMini', 'MacStudio'):
         k = 'mini' if name == 'MacMini' else 'studio'
         model = 'Mac mini' if name == 'MacMini' else 'Mac Studio'
@@ -307,15 +325,41 @@ def structured(lang, name, cur, desc, body):
             p['image'] = [DOMAIN + u for u in CFG['images'][k]]
         elif PHOTO_URLS.get(model.lower().replace(' ', '-') + '-hero'):
             p['image'] = [DOMAIN + PHOTO_URLS[model.lower().replace(' ', '-') + '-hero']]
+        # the monthly rent, from the cheapest to the dearest configuration; ordering is on the configurator page
+        p['brand'] = {'@type': 'Brand', 'name': 'Apple'}
+        p['offers'] = {'@type': 'AggregateOffer', 'priceCurrency': 'USD',
+                       'lowPrice': '%.2f' % (prices.model_from(model) / 100), 'highPrice': '%.2f' % (prices.model_max(model) / 100),
+                       'url': DOMAIN + path_of(lang, 'Order' if name == 'MacMini' else 'OrderStudio'), 'seller': org}
         out.append(p)
     if name == 'Hosting':
         out.append({'@context': 'https://schema.org', '@type': 'Service', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body),
                     'description': desc, 'provider': org, 'url': DOMAIN + cur})
+    if name in FAQS:      # the page's questions, as shown on it (Bing and Yandex use them; Google keeps FAQ results for a few sites)
+        qa = l10n.strings_for(lang, FAQS[name])[FAQS[name] + 's']
+        out.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': i18n.HREFLANG[lang],
+                    'mainEntity': [{'@type': 'Question', 'name': f['q'], 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', f['a'])}}
+                                   for f in qa]})
     if name != 'Main':
         c = crumbs(body, cur)
         if c:
             out.append(c)
     return out
+
+
+# page -> its questions' prefix. Not the shop's landing page: its product pages carry their own FAQPage (shop_pages.py)
+FAQS = {'MacMini': 'minifaq', 'MacStudio': 'studiofaq', 'Support': 'faq'}
+
+
+def content_language(lang):
+    """zh-CN, zh-TW, en-US, ja-JP …: the language and region of the page, from its Open Graph locale."""
+    return i18n.OG[lang].replace('_', '-')
+
+
+def og_image(name):
+    """The shared picture of a page: the shop pages have their own (the Claude plans), the rest the site's."""
+    if name in ('Cards', 'CardBuy') and os.path.exists(os.path.join(ICON_DIR, 'og-claude.png')):
+        return '/assets/og-claude.png'
+    return CFG['og_image']
 
 
 def head(lang, name, cur, body):
@@ -326,10 +370,18 @@ def head(lang, name, cur, body):
     desc = l10n.key(lang, 'meta.%s.desc' % key) if index else ''
     e = lambda t: H.escape(t, quote=True)
     h = ['<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', '<title>%s</title>' % e(title),
+         # Baidu and Bing go by the content language, not hreflang; Baidu also wants to know the page is responsive
+         '<meta http-equiv="content-language" content="%s">' % content_language(lang),
+         '<meta name="applicable-device" content="pc,mobile">', '<meta http-equiv="Cache-Control" content="no-transform">',
          '<meta name="theme-color" content="#ffffff">', '<meta name="format-detection" content="telephone=no">',
          icon_links(cur), '<link rel="manifest" href="%s">' % asset('site.webmanifest', cur)]
     if desc:
         h.append('<meta name="description" content="%s">' % e(desc))
+    # Baidu and Yandex still read a short keyword list (Google ignores it). Only the languages that have one get one:
+    # never another language's words.
+    kw = l10n.strings(lang).get('@meta.%s.kw' % key) if index else None
+    if kw:
+        h.append('<meta name="keywords" content="%s">' % e(kw))
     h.append('<link rel="canonical" href="%s">' % (DOMAIN + cur))
     if index:
         for c in LANGS:
@@ -338,7 +390,7 @@ def head(lang, name, cur, body):
         h.append('<link rel="alternate" hreflang="x-default" href="%s">' % (DOMAIN + path_of(XDEF, name)))
         h += ['<meta property="og:type" content="website">', '<meta property="og:site_name" content="%s">' % e(CFG['brand']),
               '<meta property="og:title" content="%s">' % e(title), '<meta property="og:description" content="%s">' % e(desc),
-              '<meta property="og:url" content="%s">' % (DOMAIN + cur), '<meta property="og:image" content="%s">' % (DOMAIN + CFG['og_image']),
+              '<meta property="og:url" content="%s">' % (DOMAIN + cur), '<meta property="og:image" content="%s">' % (DOMAIN + og_image(name)),
               '<meta property="og:locale" content="%s">' % i18n.OG[lang],
               '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
               '<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:title" content="%s">' % e(title),
@@ -428,8 +480,39 @@ def document(lang, name, cur, body, tpl, script, props, dynamic):
     if not REL:
         hd = hd.replace('<meta name="viewport"', csp(inline, name in CAPTCHA_PAGES) + '\n<meta name="viewport"', 1)
     skip = '<a class="skip-content" href="#main">%s</a>\n' % H.escape(l10n.key(lang, 'ui.skip_content'))
-    return '<!doctype html>\n<html lang="%s" dir="ltr" data-lang="%s" data-langs="%s" data-route="%s">\n<head>\n%s\n</head>\n<body>\n%s%s<div id="app">\n%s\n</div>\n%s\n</body>\n</html>\n' % (
-        i18n.HREFLANG[lang], DIRS[lang], have, PATH[name], hd, skip, fallback, body, '\n'.join(tail))
+    app = '<div id="app">\n%s\n</div>' % body
+    if name in SERVED and not REL:
+        # The live site serves these two pages from the back end (backend/app/shop_pages.py), which puts the products
+        # where the markers are: the page body, the page data for the script, and (product page) title and description.
+        # The page's template (the same one the page script mounts) goes to /_srv/shop.json for the back end.
+        app = '<div id="app"><!--srv:app-->\n%s\n<!--/srv:app--></div>\n<!--srv:data-->' % body
+        SRV_TPL[(lang, name)] = tpl
+        if name == 'CardBuy':
+            hd = re.sub(r'<title>[^<]*</title>\n?|<meta name="description"[^>]*>\n?|<link rel="canonical"[^>]*>\n?|<meta name="robots"[^>]*>\n?', '', hd)
+        hd += '\n<!--srv:meta-->'
+    return '<!doctype html>\n<html lang="%s" dir="ltr" data-lang="%s" data-langs="%s" data-route="%s">\n<head>\n%s\n</head>\n<body>\n%s%s%s\n%s\n</body>\n</html>\n' % (
+        i18n.HREFLANG[lang], DIRS[lang], have, PATH[name], hd, skip, fallback, app, '\n'.join(tail))
+
+
+SERVED = ('Cards', 'CardBuy')     # the shop pages the back end fills in
+SRV_TPL = {}                      # (language, page): its template, for the back end
+
+
+def shop_export():
+    """dist/_srv/shop.json: what the back end needs to serve the shop pages in every language (their strings, the
+    search title and description patterns, names for breadcrumbs, the site's address). The page templates themselves
+    are SRV_TPL."""
+    out = {'domain': DOMAIN, 'brand': CFG['brand'], 'xdef': XDEF, 'og_image': DOMAIN + CFG['og_image'], 'og_image_shop': DOMAIN + og_image('Cards'), 'shop': l10n.SHOP, 'langs': {}}
+    for lang in LANGS:
+        L = l10n.strings_for(lang, 'cards,shopfaq')
+        out['langs'][lang] = {
+            'dir': DIRS[lang], 'hreflang': i18n.HREFLANG[lang], 'og': i18n.OG[lang], 'L': L,
+            'landing': path_of(lang, 'Cards') + 'index.html', 'product': path_of(lang, 'CardBuy') + 'index.html',
+            'cards_path': path_of(lang, 'Cards'), 'home': path_of(lang, 'Main'),
+            'shop_name': l10n.key(lang, 'shop.%s.name' % l10n.SHOP), 'p_title': l10n.key(lang, 'shop.p_title'),
+            'p_desc': l10n.key(lang, 'shop.p_desc'), 'nospace': lang in l10n.NOSPACE, 'brand': CFG['brand'],
+            'tpl': {'landing': SRV_TPL[(lang, 'Cards')], 'product': SRV_TPL[(lang, 'CardBuy')]}}
+    write('/_srv/shop.json', json.dumps(out, ensure_ascii=False, indent=1))
 
 
 def landmark(tpl):
@@ -463,12 +546,14 @@ def chooser():
   if (!/^[a-z0-9\\/-]*$/.test(want)) return;
   for (var i = 0; i < links.length; i++) {
     var dir = links[i].getAttribute('data-dir');
-    if (avail[dir] && avail[dir].indexOf(want) >= 0) {
-      var state = MacyunRT.languageState(location.search, '', want, function (path) { return avail[dir].indexOf(path) >= 0; }, dir);
+    // a product page of the shop (/cards/<slug>/) is made by the back end for every language that has the shop
+    var ok = avail[dir] && (avail[dir].indexOf(want) >= 0 || (%s && /^cards\\/[a-z0-9][a-z0-9-]*\\/$/.test(want) && avail[dir].indexOf('cards/') >= 0));
+    if (ok) {
+      var state = MacyunRT.languageState(location.search, '', want, function (path) { return avail[dir].indexOf(path) >= 0 || /^cards\\/[a-z0-9-]+\\/$/.test(path); }, dir);
       links[i].href = links[i].getAttribute('href').replace(/index\\.html$/, '') + want + %s + state;
     }
   }
-})();''' % (json.dumps(avail), json.dumps('index.html' if REL else ''))
+})();''' % (json.dumps(avail), 'false' if REL else 'true', json.dumps('index.html' if REL else ''))
     body = '''<nav aria-label="Main" style="background: rgba(251,251,253,0.8); border-bottom: 1px solid rgba(0,0,0,0.08)">
 <div style="%s; display: flex; align-items: center; min-height: 44px">%s</div>
 </nav>
@@ -481,6 +566,37 @@ def chooser():
     write(cur + 'index.html', '<!doctype html>\n<html lang="en" dir="ltr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
           '<title>Choose your language – %s</title>\n<meta name="robots" content="noindex, follow">\n<link rel="canonical" href="%s">\n<link rel="stylesheet" href="%s">\n%s\n</head>\n<body>\n%s\n<script src="%s"></script>\n<script>%s</script>\n</body>\n</html>\n'
           % (CFG['brand'], DOMAIN + cur, asset('site.css', cur), icon_links(cur) + ('' if REL else '\n' + csp([js])), body, asset('site.js', cur), js))
+
+
+def fingerprint(path):
+    """What a reader of the page sees (text, links, images), without the asset hashes that change with every build."""
+    h = open(os.path.join(OUT, path.lstrip('/') + 'index.html'), encoding='utf-8').read()
+    h = re.sub(r'<script\b.*?</script>|<style\b.*?</style>|<meta http-equiv="Content-Security-Policy"[^>]*>', '', h, flags=re.S)
+    h = re.sub(r'(?:\.[0-9a-f]{10}(?=[.-])|[?&]v=[0-9a-f]{10}|-[0-9a-f]{10}-)', '', h)
+    return hashlib.sha256(re.sub(r'\s+', ' ', h).encode('utf-8')).hexdigest()[:16]
+
+
+def dates(pages):
+    """The sitemap date of each page: the day its content last changed, compared with the last published build
+    (STATE). The new state and the list of changed addresses (for tools/push_urls.py) go to /_srv/."""
+    try:
+        old = json.load(open(STATE, encoding='utf-8'))
+    except (OSError, ValueError):
+        old = {}
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    new, changed, out = {}, [], []
+    for url, path in pages:
+        fp = fingerprint(path)
+        if url in old and old[url][0] == fp:
+            new[url] = old[url]
+        else:
+            new[url] = [fp, today]
+            changed.append(url)
+        out.append((url, new[url][1]))
+    if not REL:
+        write('/_srv/build-state.json', json.dumps(new, indent=0, sort_keys=True))
+        write('/_srv/changed-urls.txt', ''.join(u + '\n' for u in changed))
+    return out
 
 
 def extras(bundles):
@@ -513,13 +629,39 @@ def extras(bundles):
                '<h1 style="font-size: 40px; font-weight: 600; line-height: 1.1">Page not found</h1>\n<p style="margin-top: 14px; font-size: 21px; line-height: 1.38; color: #6e6e73">The page you are looking for does not exist or has moved.</p>\n'
                '<p style="margin-top: 32px; font-size: 17px; line-height: 2">%s</p>\n</main>\n</body>\n</html>\n' % (CFG['brand'], asset('site.css', '/'), common.W, links))
     write('/404.html', page404.replace('@@HEAD@@', icon_links('/') + ('' if REL else '\n' + csp([]))))
-    urls = []
+    for c in LANGS:      # the same page in each language, for a missing address under /<language>/ (deploy/Caddyfile)
+        cur = '/%s/' % DIRS[c]
+        others = ' · '.join('<a href="%s" lang="%s" hreflang="%s">%s</a>' % (link('/%s/' % DIRS[o], cur), i18n.HREFLANG[o], i18n.HREFLANG[o], i18n.NATIVE[o]) for o in LANGS if o != c)
+        e = lambda t: H.escape(t, quote=False)
+        local404 = ('<!doctype html>\n<html lang="%s">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+                    '<title>%s – %s</title>\n<meta name="robots" content="noindex">\n@@HEAD@@\n<link rel="stylesheet" href="%s">\n</head>\n<body>\n'
+                    '<main style="%s; padding-top: 104px; padding-bottom: 104px; text-align: center">\n<h1 style="font-size: 40px; font-weight: 600; line-height: 1.1">%s</h1>\n'
+                    '<p style="margin-top: 14px; font-size: 21px; line-height: 1.38; color: #6e6e73">%s</p>\n'
+                    '<p style="margin-top: 32px; font-size: 17px"><a href="%s" style="color: #0066cc">%s</a></p>\n'
+                    '<p style="margin-top: 24px; font-size: 14px; line-height: 2; color: #6e6e73">%s</p>\n</main>\n</body>\n</html>\n') % (
+            i18n.HREFLANG[c], e(l10n.key(c, 'p404.title')), CFG['brand'], asset('site.css', cur), common.W, e(l10n.key(c, 'p404.title')),
+            e(l10n.key(c, 'p404.body')), link(path_of(c, 'Main'), cur), e(l10n.key(c, 'p404.home')), others)
+        write(cur + '404.html', local404.replace('@@HEAD@@', icon_links(cur) + ('' if REL else '\n' + csp([]))))
+    pages = []
     for name, _, _, path, index, _, _ in PAGES:
         if index:
-            urls += ['  <url><loc>%s%s</loc></url>' % (DOMAIN, path_of(c, name)) for c in LANGS if exists(c, name)]
+            pages += [(DOMAIN + path_of(c, name), path_of(c, name)) for c in LANGS if exists(c, name)]
+    urls = ['  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (url, day) for url, day in dates(pages)]
     if not REL:
         write('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % '\n'.join(urls))
-        write('/robots.txt', 'User-agent: *\nDisallow: /api/\nAllow: /api/v1/llms.txt\nAllow: /api/v1/openapi.json\nDisallow: /admin\n\nSitemap: %s/sitemap.xml\n' % DOMAIN)
+        # Clean-param: Yandex folds addresses that differ only by these parameters into one (other engines ignore the line)
+        write('/robots.txt', 'User-agent: *\nDisallow: /api/\nAllow: /api/v1/llms.txt\nAllow: /api/v1/openapi.json\nDisallow: /admin\nDisallow: /_srv/\n'
+              'Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&ysclid&gclid&fbclid&from&ref\n\n'
+              'Sitemap: %s/sitemap.xml\nSitemap: %s/sitemap-cards.xml\n' % (DOMAIN, DOMAIN))
+        key = (CFG.get('indexnow_key') or '').strip()
+        if key:      # IndexNow (Bing, Yandex and others): the key file proves we own the site; tools/push_urls.py sends the addresses
+            if not re.fullmatch(r'[A-Za-z0-9-]{8,128}', key):
+                raise SystemExit('site.config.json indexnow_key: 8–128 letters, digits or -')
+            write('/%s.txt' % key, key)
+        if os.path.isdir(VERIFY_DIR):
+            for f in sorted(os.listdir(VERIFY_DIR)):
+                if f != 'README.md' and os.path.isfile(os.path.join(VERIFY_DIR, f)):
+                    shutil.copyfile(os.path.join(VERIFY_DIR, f), os.path.join(OUT, f))
         write('/_redirects', '/  /%s/  301\n' % DIRS[XDEF])
         # RFC 9116: where to report a security problem. Expires must be within a year; every deploy rebuilds it.
         mail = (CFG.get('business', {}).get('support_email') or '').strip()
@@ -614,6 +756,8 @@ def main():
     for jid, (lang, name, cur, tpl, script, props, dynamic) in meta.items():
         write(cur + 'index.html', document(lang, name, cur, rendered[jid], tpl, script, props, dynamic))
     chooser()
+    if not REL:
+        shop_export()
     n = extras(bundles)
     if l10n.MISSING:
         raise SystemExit('MISSING STRINGS: ' + repr({k: sorted(v)[:12] for k, v in l10n.MISSING.items()}))
@@ -639,4 +783,6 @@ if __name__ == '__main__':
                 os.replace(previous, destination)
             raise
         OUT = destination
+    if not REL and not args.output:      # a local build remembers itself; a deploy keeps its own state (deploy/deploy.sh)
+        shutil.copyfile(os.path.join(OUT, '_srv', 'build-state.json'), STATE)
     report()

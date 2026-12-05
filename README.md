@@ -75,13 +75,29 @@ cp deploy/.env.example deploy/.env          # 按文件里的说明填写，SECR
 chmod 600 deploy/.env
 #    分别生成 POSTGRES_APP_PASSWORD 和 POSTGRES_MIGRATOR_PASSWORD，已有库保留 POSTGRES_PASSWORD。
 #    备份公钥 BACKUP_AGE_RECIPIENT 和异地存储 BACKUP_S3_* 也在这里填（见下面「备份与恢复」）
-#    tools/site.config.json 的 business 里填公司名称、客服邮箱、微信 / Telegram、条款生效日期、适用法律、数据存储地区
+#    tools/site.config.json 的 business 里填公司名称、客服邮箱、微信 / Telegram、适用法律、数据存储地区
 
 # 3. 放实拍照片（强烈建议上线前放好），文件名见 tools/photos/README.md
 
 # 4. 隔离生成并检查静态站，备份已有数据库，运行迁移，验证新版本就绪。
 sh deploy/deploy.sh
 ```
+
+### 上线前清单（代码之外，要你在各个控制台里做的）
+
+1. **公司信息**：`tools/site.config.json` → `business` 已填 MacYun LLC、香港、数据存储地区香港。请对照香港公司注册证书确认英文全名（香港有限公司通常以「Limited」结尾），把客服邮箱、微信 / Telegram、带宽写实。
+2. **Cloudflare**：域名接入 Cloudflare，`macyun.top` 和 `www` 开代理（橙色云朵）；SSL 选 Full (strict)；开 WAF 托管规则；加限速规则（例如 `/api/` 每 IP 每分钟 300 次、`/login`、`/register`、`/api/auth/` 每 IP 每分钟 20 次）；开 Bot Fight Mode。服务器防火墙 80/443 只放行 [Cloudflare IP 段](https://www.cloudflare.com/ips/)。
+3. **Turnstile 人机验证**：Cloudflare → Turnstile 建一个 Managed 小组件，把 Site Key / Secret Key 填进后台「运营设置」并打开。
+4. **后台只许公司 IP**：`deploy/.env` 里设 `ADMIN_ALLOW_IPS=你的固定 IP`（多个用逗号），其他 IP 打开 `/admin/` 一律 404。
+5. **邮件不进垃圾箱**：按下面「邮件」一节配好 SPF、DKIM、DMARC，用 mail-tester.com 测到 9 分以上再上线。
+6. **搜索引擎**（四个平台都要做，见下面「搜索引擎收录」）：
+   - **Google Search Console**、**Bing Webmaster Tools**：验证 `macyun.top`（选「网域」，加一条 DNS TXT），提交 `https://macyun.top/sitemap.xml` 和 `https://macyun.top/sitemap-cards.xml`。Bing 可以直接从 Google 导入。
+   - **百度搜索资源平台**（ziyuan.baidu.com）：添加 `https://macyun.top`，用 DNS（CNAME）或文件验证；在「普通收录 → API 提交」拿到 token，写进 `deploy/.env` 的 `BAIDU_PUSH_TOKEN`；在「sitemap」里提交两个站点地图。
+   - **Yandex Webmaster**（webmaster.yandex.com）：添加网站，用 DNS TXT 或文件验证，提交两个站点地图；「Региональность」（地区）可不设。
+   - 上线一周后看各平台的「索引 / 收录」和「增强功能 → 商品」有没有报错。
+7. **外部监控**：见「运营设置、价格、库存、报表、监控」里的「外部监控」，HTTP 监控和心跳都要建。
+8. **数据库迁移**：这一版有两个新迁移：`0021`（删除掉线补偿记录表）和 `0022`（商店订单的 API 字段）。`deploy.sh` 会自动先备份再迁移。
+9. **商店商品**：后台「点卡」里把 Claude 商品建好、补货；以前建过的 Steam / Apple 等礼品卡商品请下架。各语言的商品文字可以用 `python -m app.cli shop-texts` 补齐。
 
 运行 `sh deploy/deploy.sh` 发布文案、价格或配置更新。`sh deploy/deploy.sh rollback` 可在数据库版本相同时切回上一套应用、静态文件和 Caddy 配置。首次发布后按脚本提示创建管理员。升级、回滚和灾难恢复详见 [生产发布与数据库恢复](deploy/OPERATIONS.md)。
 
@@ -124,12 +140,12 @@ USDT 付款的订单退款按美元金额退。
 - **退款**：订单页面可以退全部或一部分，可以分多次退。退到客户余额（立即到账）或原路退回（先在支付宝或钱包里退，再填退款交易号）。部分退款（例如故障补偿）不影响租用；勾选「结束租用」才回收机器，续费订单则扣回这次续的月数。全额退完会自动结束。客户会收到退款邮件。
 - **自动续费**：客户在「我的设备」打开后，到期前 2 天从余额续 1 个月；余额不够会发邮件提醒客户，Telegram 也会提醒你。后台设备页面也能开关。
 
-## 客户自助、故障补偿、收据、Webhook
+## 客户自助、收据、Webhook
 
 - **自助重启与重置**支持已经部署代理的设备。重置需要验证账户密码，会删除客户账户与主目录，并生成新的连接凭据。跨客户交付前按机群流程完成整盘擦除和人工审核。每台设备最多每小时重启 5 次、每天重置 2 次。开放 API 提供 `POST /api/v1/devices/{id}/reboot` 和 `/reset`。首次启用前在备用机上验证重启和重置，由 MDM 升级生产代理。
-- **故障自动补偿**：出租中的 Mac 离线超过 30 分钟，恢复联系后自动按离线时长 × 2（向上取整到小时）延长到期时间，每个租用 30 天内最多补 168 小时；客户收到邮件，API 客户收到 `device.compensated`。客户自己点重启 / 重置造成的离线不算。设备页面可以看补偿记录、撤销、手动补偿。参数在「运营设置」。
+- **掉线**：不再自动补偿（2026-12 删除了这个功能，迁移 0021 删掉了补偿记录表）。条款写的是：因我方原因连续无法使用超过「故障阈值」（默认 2 小时）的，客户联系客服后按实际时长顺延或按天退款。顺延在后台设备页「调整到期时间」里做，退款走正常退款流程。客户自己点重启 / 重置后的一段时间（重启 15 分钟、重置 2 小时）机器离线不会触发离线告警。
 - **收据**：每笔用钱支付的订单和每笔充值，付款时自动开一张连续编号的收据（MY-年份-六位数字，同一年内不跳号）。客户在「订单记录」和「余额」里点「收据」打开，10 种语言，可以打印或保存为 PDF；在「账户设置 → 开票信息」填抬头和税号，之后开出的收据会带上。我们的公司名、地址、税号在「运营设置」填。中文收据注明「不是增值税发票」。
-- **Webhook**：开通了 API 的客户可以在「我的设备 → API」或通过 API 添加最多 5 个 https 地址，订单付款、机器开通、续费、即将到期、到期、回收、故障补偿、重置完成、退款时推送 JSON，带 HMAC-SHA256 签名，失败自动重试 7 次（最长 24 小时），连续失败 50 次自动停用。不允许内网、本机地址（防 SSRF）。后台「Webhook」页面能看所有地址和未送达的记录。
+- **Webhook**：开通了 API 的客户可以在「我的设备 → API」或通过 API 添加最多 5 个 https 地址，订单付款、机器开通、续费、即将到期、到期、回收、重置完成、退款、Claude 代开 / 成品号订单发货时推送 JSON，带 HMAC-SHA256 签名，失败自动重试 7 次（最长 24 小时），连续失败 50 次自动停用。不允许内网、本机地址（防 SSRF）。后台「Webhook」页面能看所有地址和未送达的记录。
 
 ## 运营设置、价格、库存、报表、监控
 
@@ -160,12 +176,12 @@ USDT 付款的订单退款按美元金额退。
 
 客户可以在「账户设置」开启两步验证（验证器 App + 10 个恢复码，恢复码只存哈希）。开启后登录和找回密码都要再输一次验证码，没带手机时可以用恢复码。客户丢了手机和恢复码时，客服在后台用户页核实身份后关闭（必须写明怎么核实的），客户会收到邮件。客户登录后，网站每个页面右上角显示账户菜单而不是「登录」；客户可以在账户设置里看到登录中的设备并让它们退出，也能关掉到期提醒、新设备登录提醒和服务通知这三类可选邮件（付款、安全类邮件总会发送）。
 
-## 点卡（会员与点卡商店，自动发卡，以预售为主）
+## 点卡（前台叫「Claude 代开」，自动发卡，以预定为主）
 
-网站顶部导航有单独的商店入口（`/cards/`，带「新」角标），卖不用租 Mac 也能单独买的数字商品：Claude 等 AI 会员、游戏和应用商店充值卡……后台建什么就卖什么。用账户余额、支付宝或 USDT 付款，付款后自动发卡。
+网站顶部导航有单独的商店入口（`/cards/`，带「新」角标），只卖 Claude：Claude 会员代开（分类 membership）和 Claude 成品号（分类 gift_card，前台显示「Claude 成品号」）。**不卖礼品卡**。没有商品的分类整块不显示。用账户余额、支付宝或 USDT 付款，付款后自动发卡；开通了 API 的客户也能用 `POST /api/v1/shop/orders` 下单、`POST /api/v1/shop/orders/{no}/reveal` 取兑换码（交易密钥），发货时推送 `shop_order.delivered`。
 
 **商店在网站上叫什么**：`tools/site.config.json` 的 `"shop"` 三选一，10 种语言都已写好，改完重新生成网站：
-- `store`（默认）：「会员与点卡」，什么商品都适用；
+- `store`（默认，现在用的）：「Claude 代开」，页面标题是「Claude 订阅价格、Claude 代开与成品号选购」；
 - `ai`：「AI 会员」，只卖 Claude、ChatGPT、Gemini 这类时用（首页板块会多一个「租 Mac 时一起开通」按钮）；
 - `claude`：「Claude 会员」，只卖 Claude 时用。
 
@@ -173,14 +189,18 @@ USDT 付款的订单退款按美元金额退。
 
 **前台怎么展示**
 - 首页（Mac Studio 下面）有一整块商店板块：后台勾了「首页主推」的商品取前 3 个，显示现货 / 预售和角标；没有主推商品时只显示三条说明（付款后自动发货、没货也能先下单、不用注册也能买）。
-- 商店页按**品牌**自动分区（Claude、ChatGPT、Steam……），有主推商品的品牌排在前面，同一品牌里按排序；只有一个品牌时不显示分区标题。
+- 商店页按**分类**陈列：Claude 代开、Claude 成品号、其他（后台商品页选「商品分类」），同一分类里按后台的顺序。
 - 角标：后台商品页可以选「新品 / 热卖 / 特惠 / 推荐」，10 种语言自动对应（例如英文 New / Popular / Deal / Our pick）。
+- **商店落地页** `/<语言>/cards/`：标题和一句话简介、分类导航，下面是按分类陈列的商品，再往下是选购指南（Claude 套餐价格与用量对比、Claude Code、额度、代开、续费、成品号）、购买流程和常见问题。
+- **每个商品有自己的页面** `/<语言>/cards/<商品代码>/`（例如 `/en/cards/claude-pro/`）：上面是名称、适用范围、一句话简介、卖点和购买区（选规格、付款），下面是商品介绍、使用方法、购买须知、这个商品的常见问题和「更多商品」。旧地址 `/cards/buy/?p=…` 会 301 跳到新地址；下架或不存在的商品返回 404。
+- 这两页由后端直接输出完整的 HTML（商品、价格、各语言文字都已经在页面里），搜索引擎不用等脚本就能读到；每页有独立的标题、描述、canonical、10 种语言的 hreflang、分享卡片，以及 Product（价格、现货 / 预售 / 缺货）、面包屑、常见问题的结构化数据。`/sitemap-cards.xml` 列出所有在售商品的 10 种语言地址，`robots.txt` 已经指向它。
 - 规格名称：会员时长写成「1 个月」「3 个月」，10 种语言自动写成当地说法（1 か月、3개월、3 Monate、3 месяца……），邮件和收据也一样；其他规格（例如「标准版」）请在后台填英文名称。
 - Mac 选配页的 AI 订阅一节、Mac 产品页都有链接通到商店；商店页底部写明 macyun 是独立商家，不是任何品牌的官方渠道。
 - 合规提醒：转售 Claude 等会员前，请确认符合对应服务商的条款（例如 Anthropic 的使用条款）；必要时请律师确认。
 
 **怎么运作**
-1. 后台「点卡 → 商品」新建商品（品牌、中英文名称、适用范围、简介、使用方法、可用的付款方式、每日限额、首页主推、角标），再给它添加规格（中文名称、英文名称、售价、每单最多份数、低库存提醒线、承诺发货小时数、是否允许预售）。商品文字：简体中文页面显示中文，其他 9 种语言显示英文。
+1. 后台「点卡 → 商品」新建商品（品牌、中英文名称、适用范围、简介、使用方法、可用的付款方式、每日限额、首页主推、角标），再给它添加规格（中文名称、英文名称、售价、每单最多份数、低库存提醒线、承诺发货小时数、是否允许预售）。商品页的文字在同一页下面的「商品页内容」里按语言分页填写：名称、适用范围、一句话简介、卖点（每行一条）、详细说明（支持小标题、列表、加粗、链接，点「预览」看效果）、使用方法、购买须知、常见问题（问题一行、答案写在下面，问答之间空一行）、搜索结果标题和描述（留空自动生成）。简体中文和英文必填，其他语言没填的显示英文（繁体中文显示简体中文）；搜索结果标题和描述只用本语言自己填的，不会借用别的语言。商品列表里能看到每个商品填了几种语言。
+   - Claude Pro、Max、Ultra（2026-10 起 Max 5x 改叫 Max，Max 20x 改叫 Ultra；商品代码用 claude-pro、claude-max-5x / claude-max、claude-max-20x / claude-ultra 都认）和 Steam、Apple、Google Play、PlayStation 礼品卡写好了一份草稿（Claude 三款 10 种语言，礼品卡中英文）：`docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec app python -m app.cli shop-texts` 只填空着的地方，不会覆盖你已经写的；加 `--overwrite` 才会整份覆盖。草稿上线前请自己读一遍，尤其是购买须知和常见问题；草稿按「付款后给兑换码、客户自己兑换」来写，如果某个商品实际是代开或交付账号，请按实际情况改。
 2. 「卡密库存」里选规格、粘贴卡密导入，每行一张（卡号和密码可以写在同一行），已经导入过的自动跳过；可以填每张的进货成本，用来算毛利。卡密用 `FERNET_KEY` 加密存放，数据库和备份里都看不到明文。
 3. 有货：登录的客户下单时系统先为他保留卡密 30 分钟，付款到账后立即发卡；超时没付款，卡密自动放回。免注册下单不保留，付款时有货就发（见「免注册购买」）。
 4. 没货：客户照样可以下单付款，订单转为预定，页面和邮件都告诉他最晚发货时间。你导入卡密后，系统**按付款先后**自动发卡：排在前面的订单张数凑齐之前，后面的订单不会先发，等货的卡也不会被新订单拿走。超过承诺时间还没发的，Telegram 会提醒你。
@@ -195,7 +215,9 @@ USDT 付款的订单退款按美元金额退。
 
 **和 Mac 业务合在一起的地方**：后台首页和大屏的今日 / 本月 / 全年收入、近 12 个月收入图（机器租金、AI 订阅、点卡三色）、今日收款、待办（有预定在等货的规格会列出来）、全局搜索（点卡订单号、支付流水号）、客户列表的累计消费、客户页的点卡订单和时间线、各类报表都已经把点卡算进去。每台机器、每个机型的收益和回本进度只算 Mac 租金，不含点卡。
 
-数据库升级 0011（5 张点卡表）、0013（点卡收据、机器 IP 自动填写）、0014（首页主推、角标、规格英文名称）在上线时由 `deploy.sh` 自动执行。
+数据库升级 0015（5 张点卡表）、0017（点卡收据、机器 IP 自动填写）、0018（首页主推、角标、规格英文名称）、0019（商品分类）、0020（商品页的分语言文字，已有的中英文会自动搬进去）在上线时由 `deploy.sh` 自动执行。
+
+**部署要点**：商店落地页和商品页由后端输出，用的是网站生成结果里各语言的 `cards/index.html`、`cards/buy/index.html`，加上 `_srv/shop.json`（页面模板、各语言文字、标题格式）。`docker-compose.yml` 把这次发布的静态站（`MACYUN_STATIC_DIR`，没设时是 `../dist`）只读挂进后端容器的 `/srv/dist`，和 Caddy 用的是同一份；`Caddyfile` 把 `/<语言>/cards/` 和 `/<语言>/cards/<商品代码>/` 转给后端（`/cards/order/` 仍是静态页），`/_srv/` 对外一律 404。所以每次发布新版本，后端自动用这一版的模板。后端暂时连不上时，商店地址会退回显示静态的商店页。
 
 ## 免注册购买（Mac 和点卡）
 
@@ -267,7 +289,9 @@ USDT 付款的订单退款按美元金额退。
 - 所有错误都是同一种格式 `{"error": "代码", "message": "说明"}`，包括不存在的路径（404）和用错的请求方法（405）。
 - 频率限制：每个 IP 每分钟 600 次、每把密钥每分钟 120 次、每个账户每分钟最多下单和续费 30 次。
 - 后台可以对某个用户「停用 API 权限」（所有密钥立即失效），也能吊销单把密钥；创建和吊销密钥都记在操作日志里。
-- 文档在网站的 `/developers/`（10 种语言），代码示例里的域名取自 `tools/site.config.json`。
+- 真实下单、续费和商店购买**必须**带 `max_total`（愿意支付的上限，美分）；现价更高时返回 `409 price_changed`，不扣款。
+- 商店（Claude 代开、成品号）也能用 API 买：`GET /shop/products`、`POST /shop/orders`、`GET /shop/orders`、`GET /shop/orders/{no}`、`POST /shop/orders/{no}/reveal`。只能用余额付，不能用欠费额度。
+- 文档在网站的 `/developers/`（10 种语言，含商店接口、Webhook 事件和签名校验），给 AI 看的完整英文说明在 `/api/v1/llms.txt`，OpenAPI 在 `/api/v1/openapi.json`。代码示例里的域名取自 `tools/site.config.json`。
 
 ### 交给 AI 对接
 
@@ -331,7 +355,7 @@ bash deploy/restore.sh backups/macyun-<时间>.dump.age /root/macyun-backup.key 
 
 ## 价格
 
-全站价格都来自 `tools/prices.json`，以美元计。各芯片的起步月租是手动定的（`monthly`），芯片升级加价 = 官网加价 ÷ `divisor`（现在是 10），内存和硬盘加价再乘以 `option_multiplier`（现在是 2）；AI 订阅按官方月费乘以 `ai_markup`（ChatGPT 和 Gemini 是 1，Claude 是 1.5），封号包赔另加官方月费乘以 `ai_guarantee_extra`（现在是 0.5）。
+全站价格都来自 `tools/prices.json`，以美元计。各芯片的起步月租是手动定的（`monthly`），芯片升级加价 = 官网加价 ÷ `divisor`（现在是 10），内存和硬盘加价再乘以 `option_multiplier`（现在是 2）；AI 订阅现在只卖 Claude，按官方月费乘以 `ai_markup`（现在是 1.5），封号包赔另加官方月费乘以 `ai_guarantee_extra`（现在是 0.5）。选配页、API 和后台都按 `ai` 里有哪几家来显示；以后想加回别家，在 `ai` 和 `ai_markup` 里补上，重新生成网站即可（选配页认识 ChatGPT 和 Gemini 的写法，图片也还在 `tools/web/gallery`）。
 
 网页上显示的价格和后端实际收取的金额用的是同一份文件、同一套算法（`backend/tests/test_pricing.py` 会把选配页脚本在 Node 里跑一遍，逐个配置核对）。改价格最简单的办法是后台「价格」页面（见上文），立即生效、不用重新生成网站；也可以改 `tools/prices.json` 再重新生成网站（后台改过价格时，以后台为准，点「恢复为价格文件」才回到文件）。页面里写死的起价会在打开时自动换成最新价格，只有搜索引擎看到的结构化数据要等下一次生成网站才更新。
 
@@ -339,7 +363,8 @@ bash deploy/restore.sh backups/macyun-<时间>.dump.age /root/macyun-backup.key 
 
 网站和条款里要引用的公司信息都集中在 `tools/site.config.json` 的 `business` 里，填一次，10 种语言按各自的语法自动写进页面（日期格式、复数、德语与格、俄语属格、法语和葡语地名前的介词都处理好了）：
 
-- 必填：公司名称 `company_name`（拉丁字母写法 `company_name_latin`）、客服邮箱 `support_email`、`wechat` / `telegram`（至少一个）、条款生效日期 `effective_date`、适用法律 `jurisdiction`（`kh` 柬埔寨 / `hk` 香港 / `sg` 新加坡 / `tw` 台湾 / `cn` 中国大陆）、网站服务器所在地 `data_region`。
+- 必填：公司名称 `company_name`（拉丁字母写法 `company_name_latin`）、客服邮箱 `support_email`、`wechat` / `telegram`（至少一个；填了 `telegram`，每页右下角就有一个悬浮的「客服」按钮，点开直接进这个 Telegram）、适用法律 `jurisdiction`（`kh` 柬埔寨 / `hk` 香港 / `sg` 新加坡 / `tw` 台湾 / `cn` 中国大陆）、网站服务器所在地 `data_region`。
+- 选填：条款版本 `effective_date`（例如 2026-12-15），不显示在页面上，只用来记录客户注册时同意的是哪一版条款；改了条款就改这个日期。
 - 已填好：带宽（千兆）、客服时间、各项时限（数据保留 7 天、托管费宽限 7 天、托管申请 24 小时内回复、连续故障超过 2 小时按两倍时长补偿、交付后 72 小时内因我方原因可全额退款、3 个工作日内发起退款、隐私请求 15 天内答复、注销后 30 天内删除数据），可以按实际修改。
 
 必填项没填时，`site_build.py` 会列出来，`deploy/preflight.py` 会拒绝上线。数据保留天数要和 `.env` 的 `RETENTION_DAYS` 一致，检查脚本也会核对。
@@ -359,13 +384,44 @@ python3 site_build.py      # 生成 ../dist（正式版，会调用后端）
 python3 site_check.py      # 检查链接、hreflang、canonical、标题、noindex、结构化数据
 ```
 
+`site_build.py` 每次都先在临时目录生成整站，再整体替换 `dist/`，所以旧的带哈希的打包文件会随之消失。只有把新文件直接拷到旧的 `dist/` 上面（比如手动同步文件）时才会留下没人引用的旧文件，这时运行 `python3 prune_assets.py` 列出，加 `--apply` 删除；或者直接重新构建一次。
+
 `python3 site_build.py --preview` 生成一份用相对链接、使用示例数据的 `../preview`，不需要后端，双击就能打开看界面。
+
+## 搜索引擎收录（百度、Yandex、Google、Bing）
+
+网站已经替四家做好的：
+
+- 每页有本语言的标题、描述、canonical、10 种语言的 hreflang（Google、Yandex 用）和 `content-language`（百度、Bing 不看 hreflang，看这个）；百度要的 `applicable-device`（电脑和手机同一套页面）和 `no-transform`（不许转码）也都有。中文、繁体、英文、俄文页面另有一组 keywords（百度、Yandex 会参考，Google 不看）。
+- `sitemap.xml` 的 `<lastmod>` 是这一页内容真正改动的日期：每次生成网站会比对页面文字，只有内容变了的页面才更新日期（只换了打包文件哈希的不算）。上一次发布的记录在服务器的 `deploy/state/site-build.json`，本地在 `tools/.build-state.json`，都不进 Git。
+- `robots.txt` 里有 Yandex 的 `Clean-param`，带 `utm_*`、`yclid`、`gclid` 等参数的地址会被当成同一页，不会重复收录。
+- 直接打开 `macyun.top` 时：百度、搜狗、360、神马、头条的爬虫进中文站，Yandex 进俄文站，其他（包括 Google、Bing）进英文站；普通访客按浏览器语言。
+- 各语言下不存在的地址显示该语言的 404 页（状态码仍是 404）。
+- Mac mini、Mac Studio、技术支持、Claude 商店页的常见问题，答案全部写在网页源码里（默认折叠），并带 FAQ 结构化数据。
+
+**每次 `deploy.sh` 发布后自动推送改动的页面**（`tools/push_urls.py`，失败不影响发布）：
+
+- **IndexNow**（Bing、Yandex、Naver、Seznam 等共用）：密钥是 `tools/site.config.json` 的 `indexnow_key`，网站根目录自动生成同名的 `.txt` 验证文件。不用在任何平台登记。
+- **百度主动推送**：只推中文和繁体页面；需要在 `deploy/.env` 写 `BAIDU_PUSH_TOKEN`（百度搜索资源平台 → 普通收录 → API 提交里的 token）。没写就跳过。每天有配额，超了会自动停。
+- Google 不接受推送，靠站点地图和 Search Console。
+- 想手动推一次：`python3 tools/push_urls.py --sitemap dist/sitemap.xml --env deploy/.env`（加 `--dry-run` 只看不推）；单个地址用 `--url https://macyun.top/zh-cn/mac-mini/`。
+
+**验证文件**：平台给的验证文件（如 `baidu_verify_xxx.html`、`yandex_xxx.html`、`googlexxx.html`、`BingSiteAuth.xml`）放进 `tools/web/verify/`，生成网站时会复制到根目录。更推荐用 DNS 验证，换服务器也不会掉。
+
+**两件代码管不了、但影响排名的事**：
+
+- **百度与 ICP 备案**：服务器在香港、没有 ICP 备案时，百度能收录，但排名通常不如备案站。这是百度的规则，网站本身没法弥补。
+- **Cloudflare 在中国大陆**：免费版对没有备案的域名，大陆访问常常绕到海外节点，速度慢甚至偶尔连不上，百度爬虫也会受影响。上线后用 itdog.cn 或 17ce.com 从大陆测速；如果很慢，可以考虑让中文流量直连香港服务器（灰色云朵），但这样就少了 Cloudflare 的防护，需要自己权衡。
+
+**关键词**：标题、描述和 keywords 在 `tools/l10n_launch.py` 的 `KEYWORDS` 里，按语言写；Mac mini、Mac Studio 页的常见问题是 `minifaq.*`、`studiofaq.*`。商店里每个商品的搜索标题和描述在后台「点卡 → 商品 → 商品页内容」里填，建议商品名直接带上大家搜的说法，例如「Claude Pro 代充（1 个月）」「Claude Max 成品号」。
 
 ## 文案在哪里改
 
 - 简体中文原文：页面模板在 `tools/sitepkg/`（`marketing.py`、`flow.py`、`legal.py`、点卡商店 `cards.py`），交互页面的脚本在 `tools/order_script.js`、`pay_script.js`、`acct_script.js`、`auth_script.js`、`cards_script.js`、`cardbuy_script.js`、`cardorder_script.js`，具名字符串在 `tools/l10n/zh-CN.tsv`。
 - 其余 9 种语言：`tools/l10n/<语言>.tsv` 和 `tools/l10n/<语言>.legal.tsv`。每行是「编号 文字」，编号对应 `master.tsv` 里的中文原文。
-- 点卡商店各语言的文字集中在 `tools/l10n_cards.py`，改完运行一次 `python3 l10n_cards.py` 写回各语言文件；之后的会员与点卡商店（商店名称三选一、首页板块、规格、角标）在 `tools/l10n_claude.py`，在 `l10n_cards.py` 之后运行。
+- 点卡商店各语言的文字集中在 `tools/l10n_cards.py`，改完运行一次 `python3 l10n_cards.py` 写回各语言文件；之后的会员与礼品卡商店（商店名称三选一、首页板块、规格、角标）在 `tools/l10n_claude.py`；2026-12 的全站文案审查（统一用词、条款补充）在 `tools/l10n_review.py`，按中文原文对应，不怕编号变动。商店落地页和商品页（2026-12 升级）的新文字在 `tools/l10n_shop.py`；代理合作页在 `tools/l10n_partners.py`；AI 加购只留 Claude 和右上角客服按钮的文字在 `tools/l10n_ai_support.py`；上线前的改动（商店只卖 Claude、去掉礼品卡和掉线补偿、开发者页的商店接口和 Webhook）在 `tools/l10n_launch.py`，它最后运行，会覆盖前面几个脚本里的同一条。
+- **现在的做法**：`l10n_cards.py`、`l10n_claude.py`、`l10n_guest.py` 的译文早已写进各语言的 tsv，之后 GitHub 上又直接改过 tsv（品牌写法 MacYun、商店 SEO 文字），所以不要再运行这三个，否则会把这些改动改回去。改了中文原文时：`python3 build.py` → 在 `l10n_review.py`、`l10n_shop.py`、`l10n_partners.py` 或 `l10n_ai_support.py`（都按中文原文对应）补上译文（新改的放进 `l10n_launch.py`）→ `python3 l10n_review.py && python3 l10n_shop.py && python3 l10n_partners.py && python3 l10n_ai_support.py && python3 l10n_launch.py && python3 build.py && python3 check_l10n.py`。
+- **全站统一用词**（客户看到的页面、邮件、条款）：兑换码（不说卡密）、礼品卡（不说点卡）、预定（没货先付款）、账号保障（不说封号包赔）。后台给自己人看，仍沿用点卡、卡密、封号包赔这些叫法。
 - 免注册购买（结账页的邮箱栏、订单状态页）各语言的文字在 `tools/l10n_guest.py`，用法同上。
 - 邮件文案（10 种语言）在 `backend/app/mail_texts.py`、`mail_texts_more.py` 和点卡的 `mail_texts_cards.py`；按钮文字、页脚、邮件设置页的文字在 `mail_ui.py`；邮件版式在 `mail_render.py`。改完在后台「邮件 → 模板预览」逐个语言看一遍。
 - 中文原文改动后跑一次 `python3 build.py`，新增的句子会拿到新编号，`check_l10n.py` 会列出各语言还缺哪几句。
@@ -378,7 +434,7 @@ pip install -r requirements.txt pytest httpx
 # 需要一个 PostgreSQL；测试默认连 TEST_DATABASE_URL 指向的库
 DEV_MODE=1 alembic upgrade head
 DEV_MODE=1 uvicorn app.main:app --port 8000     # 开发模式会顺便提供 ../dist，并允许「模拟付款」
-python3 -m pytest tests                         # 215 个测试（tests/test_integration.py 是 Mac 业务和点卡商店的合并统计、收据、报表、商店展示和一键添加机器）（tests/test_fleet.py 是机群和代理，tests/test_features.py 是折扣、分配、退款、自动续费和角色，tests/test_ops.py 是人机验证、故障补偿、自助重启重置、收据、改价、备用机、Webhook、报表和监控）：价格一致、注册登录、折扣码、易支付和 epusdt 回调、余额与欠费、开放 API、Telegram 通知、自动发货、预定、续费、工单、后台、安全（CSRF、频率限制、越权、伪造回调、并发超扣、幂等、两步验证、后台会话隔离、敏感操作二次验证、对账……），以及 API 的真实返回逐个对照 OpenAPI 模型核对
+python3 -m pytest tests                         # 242 个测试（tests/test_shop_pages.py 是商店落地页、商品页、分语言文字、后台编辑、跳转、404 和 sitemap，并核对后端渲染和浏览器脚本渲染结果一致）（tests/test_integration.py 是 Mac 业务和点卡商店的合并统计、收据、报表、商店展示和一键添加机器）（tests/test_fleet.py 是机群和代理，tests/test_features.py 是折扣、分配、退款、自动续费和角色，tests/test_ops.py 是人机验证、故障补偿、自助重启重置、收据、改价、备用机、Webhook、报表和监控）：价格一致、注册登录、折扣码、易支付和 epusdt 回调、余额与欠费、开放 API、Telegram 通知、自动发货、预定、续费、工单、后台、安全（CSRF、频率限制、越权、伪造回调、并发超扣、幂等、两步验证、后台会话隔离、敏感操作二次验证、对账……），以及 API 的真实返回逐个对照 OpenAPI 模型核对
 ```
 
 `tests/browser_e2e.py` 是一段浏览器走查脚本（用法写在文件开头），会从选配、注册、下单、付款一路走到后台补货；`tests/browser_e2e_wallet.py` 走查充值、余额付款、API 申请和审批、密钥、API 下单、欠费逾期和文档页。跑它的时候后端要加 `RUN_TASKS=0` 启动（否则验证码邮件发出后会被抹掉，脚本读不到验证码）。

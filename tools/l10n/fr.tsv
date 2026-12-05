@@ -408,11 +408,11 @@
 @meta.cfg_studio.title Configurer un Mac Studio : M5 Max ou Ultra – MacYun
 @meta.cfg_studio.desc Composez le Mac Studio que vous voulez louer : M5 Max ou M5 Ultra, cœurs, mémoire, stockage et durée, avec le prix mensuel en direct. Machine et IP dédiées.
 @meta.terms.title Conditions d’utilisation – MacYun
-@meta.terms.desc Conditions de la location de Mac mini et Mac Studio et de la colocation chez MacYun : compte, commande, paiement, livraison, renouvellement, responsabilité.
+@meta.terms.desc Conditions de MacYun pour la location de Mac mini et Mac Studio, la colocation, l’activation d’abonnements IA et l’achat d’activations et de comptes Claude : compte, paiement, livraison, renouvellement, usage.
 @meta.privacy.title Politique de confidentialité – MacYun
 @meta.privacy.desc Ce que MacYun collecte, comment ces données sont utilisées et conservées, ce que nous ne regardons jamais sur votre machine, et vos droits.
 @meta.refund.title Politique de remboursement – MacYun
-@meta.refund.desc Quand MacYun rembourse la location, les abonnements IA et la colocation : annulation avant livraison, remboursement après livraison, démarche à suivre.
+@meta.refund.desc Quand MacYun rembourse la location, la colocation, les abonnements IA, les activations et les comptes Claude : conditions de chaque cas et démarche à suivre.
 @title.apply Demander une colocation – MacYun
 @title.pay Suivi de la commande – MacYun
 @title.account Mes appareils – MacYun
@@ -599,7 +599,7 @@
 @acct.err_too_many_tickets Vous avez trop de tickets ouverts. Fermez d’abord ceux qui sont résolus.
 @acct.sample_q1 Depuis ce matin, SSH est lent et les téléchargements plafonnent à environ la moitié du débit habituel.
 @acct.sample_a1 Nous avons trouvé : une liaison en amont du datacenter était saturée ce matin, tout est rentré dans l’ordre. Pouvez-vous refaire un test ? Si c’est encore lent, répondez simplement à ce ticket.
-@acct.sample_q2 ChatGPT Pro me demande de vérifier mon compte à la connexion. Pouvez-vous vous en occuper ?
+@acct.sample_q2 Claude Max me demande de vérifier mon compte à la connexion. Pouvez-vous vous en occuper ?
 @acct.sample_a2 Nous avons refait la vérification sur votre machine, tout fonctionne de nouveau. Nous fermons ce ticket pour l’instant ; répondez quand vous voulez en cas de besoin.
 
 # balance, crypto payments, API (2026-12)
@@ -790,7 +790,7 @@
 @dev_order_body Indiquez la configuration avec <mono>sku</mono>, disponible dans <mono>GET /catalog</mono>, ou envoyez séparément <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono> et <mono>storage_gb</mono>.
 @dev_f_sku Identifiant de configuration, issu de <mono>GET /catalog</mono>. À la place de sku, vous pouvez envoyer model, chip, cpu_cores, gpu_cores, memory_gb et storage_gb.
 @dev_f_months Durée : <mono>1</mono>, <mono>3</mono>, <mono>6</mono> ou <mono>12</mono> mois. Plus elle est longue, moins chaque mois coûte cher.
-@dev_f_ai Abonnements IA, facultatif. Chaque élément comporte <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> ou <mono>gemini</mono>), <mono>tier</mono> (formule, à partir de 1) et <mono>ban_protection</mono> (garantie contre la suspension).
+@dev_f_ai Abonnements IA, facultatif. Chaque élément comporte <mono>provider</mono> (pour l’instant uniquement <mono>claude</mono>), <mono>tier</mono> (formule, à partir de 1) et <mono>ban_protection</mono> (garantie contre la suspension).
 @dev_f_pre Accepter ou non une précommande s’il n’y a pas de stock. Par défaut <mono>false</mono> : rien n’est commandé ni débité, et vous recevez <mono>409 out_of_stock</mono>.
 @dev_errors Les erreurs arrivent avec le code HTTP correspondant et un corps JSON : <mono>error</mono> est un code que votre programme peut tester, <mono>message</mono> l’explique en anglais.
 @faq.12.q Mon code peut-il mettre des machines en service automatiquement ?
@@ -851,8 +851,6 @@
 @acct.reset_warn La réinitialisation supprime votre compte utilisateur sur ce Mac, avec tous ses fichiers et réglages d’apps, et le remplace par un compte entièrement neuf. Les mots de passe de connexion et d’accès à distance changent aussi. C’est irréversible : sauvegardez d’abord ce dont vous avez besoin. macOS et les apps préinstallées sont conservés.
 @acct.reset_erase Tout effacer et réinitialiser
 @acct.reboot_confirm Redémarrer ce Mac maintenant ? Tout ce qui est en cours sera fermé.
-@acct.comp_line {time} : hors ligne environ {minutes} minutes ; {hours} heures ajoutées à votre location.
-@acct.comp_manual {time} : {hours} heures ajoutées à votre location.
 @acct.receipt Reçu
 @acct.bill_saved Enregistré. Les prochains reçus afficheront ces coordonnées.
 @acct.err_captcha_failed La vérification de sécurité a échoué. Veuillez réessayer.
@@ -888,7 +886,6 @@
 @acct.ev_device_expiring Échéance proche (7, 3 et 1 jour avant)
 @acct.ev_device_expired Location terminée
 @acct.ev_device_released Machine reprise
-@acct.ev_device_compensated Compensation de panne
 @acct.ev_device_reset Réinitialisation terminée
 @acct.ev_order_refunded Commande remboursée
 483 Redémarrer le Mac
@@ -937,8 +934,8 @@
 @agree_cards J’ai lu et j’accepte les <a Terms>Conditions d’utilisation</a> et la <a Refund>Politique de remboursement</a>, et je confirme que le produit est compatible avec mon compte.
 @meta.cards.title Abonnements et cartes – MacYun
 @meta.cards.desc Découvrez la rubrique Abonnements et cartes. Les articles en stock sont livrés automatiquement après confirmation du paiement. Chaque précommande indique la date limite de livraison.
-@title.cardbuy Acheter – macyun
-@title.cardorder Détails de la commande – macyun
+@title.cardbuy Acheter – MacYun
+@title.cardorder Détails de la commande – MacYun
 @cards.loading Chargement…
 @cards.load_failed Impossible de charger les produits. Actualisez la page pour réessayer.
 @cards.empty Aucun produit disponible pour le moment
@@ -990,8 +987,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region Comptes américains uniquement
+@cards.sample_region_eu Comptes de la zone euro uniquement
 @cards.sample_intro Claude Pro pour une personne, acheté au mois.
 @cards.sample_how1 Après le paiement, consultez votre code sur la page de la commande.
 @cards.sample_how2 Suivez les indications de la page de la commande pour l’activer.
@@ -1033,7 +1030,7 @@
 530 Quantité
 
 # buying without an account (2026-12)
-@title.gorder Suivi de commande – macyun
+@title.gorder Suivi de commande – MacYun
 @order.err_email_unavailable Cette adresse e-mail ne peut pas servir à acheter sans compte. Utilisez une autre adresse, ou connectez-vous pour commander.
 @order.err_guest_unpaid Cette adresse e-mail a trop de commandes non payées. Réglez-les d’abord, ou attendez qu’elles soient annulées automatiquement.
 @order.err_signed_in Vous êtes déjà connecté. Actualisez la page, puis commandez à nouveau.
@@ -1066,8 +1063,8 @@
 @cards.badge_sale Offre
 @cards.badge_pick Recommandé
 @cards.sample_pro Abonnement individuel, acheté au mois
-@cards.sample_max5 5 fois l’usage de Pro
-@cards.sample_max20 20 fois l’usage de Pro
+@cards.sample_max5 5 fois l’usage de Pro, par tranche de 5 heures et par semaine
+@cards.sample_max20 10 fois l’usage hebdomadaire de Pro
 @cards.sample_m1 1 mois
 @cards.sample_m3 3 mois
 @cards.sample_m6 6 mois
@@ -1110,18 +1107,18 @@
 570 Indiquez votre adresse e-mail pour commander. Vous recevrez un message dès la livraison.
 
 # what the shop is called (2026-12)
-@shop.store.name Abonnements et cartes
-@shop.store.title Abonnements et cartes
-@shop.store.orders Commandes d’abonnements et de cartes
+@shop.store.name Activation Claude
+@shop.store.title Achetez l’activation Claude et des comptes prêts à l’emploi.
+@shop.store.orders Commandes d’activation Claude
 @meta.shop_store.title Claude : tarifs, activation et comptes prêts à l’emploi – MacYun
 @meta.shop_store.desc Comparez les tarifs de Claude Pro, Max et Ultra et les quotas de Claude Code. Retrouvez les modalités d’activation, de renouvellement et d’achat d’un compte prêt à l’emploi.
 @shop.ai.name Abonnements IA
-@shop.ai.title Abonnements IA
+@shop.ai.title Achetez un abonnement IA.
 @shop.ai.orders Commandes d’abonnements IA
 @meta.shop_ai.title Abonnements IA – MacYun
 @meta.shop_ai.desc Découvrez la rubrique Abonnements IA. Les articles en stock sont livrés automatiquement après confirmation du paiement. Chaque précommande indique la date limite de livraison.
 @shop.claude.name Abonnements Claude
-@shop.claude.title Abonnements Claude
+@shop.claude.title Achetez un abonnement Claude.
 @shop.claude.orders Commandes d’abonnements Claude
 @meta.shop_claude.title Abonnements Claude – MacYun
 @meta.shop_claude.desc Découvrez la rubrique Abonnements Claude. Les articles en stock sont livrés automatiquement après confirmation du paiement. Chaque précommande indique la date limite de livraison.
@@ -1162,3 +1159,194 @@
 @cards_guide_activate_body Avant d’acheter un abonnement Claude Pro ou Max pour un compte existant, vérifiez si votre compte est compatible avec le service d’activation ou de recharge, quelle offre est proposée et comment l’activer.
 @cards_guide_renewal_title Comment renouveler Claude Pro ?
 @cards_guide_renewal_body Avant de renouveler Claude Pro, vérifiez la date de début et la durée de la nouvelle période, ainsi que les modalités de renouvellement automatique.
+
+# copy review (2026-12)
+@faq.13.q Où retrouver une activation ou un compte Claude acheté seul ?
+@faq.13.a Connectez-vous, ouvrez la commande dans Mes appareils → Historique des commandes et cliquez sur Afficher les codes. Pour votre sécurité, les codes ne sont jamais envoyés par e-mail. Si le produit était en rupture, nous le livrons par ordre de paiement dès réception et vous prévenons par e-mail. Vous avez commandé sans compte ? Créez un compte avec l’adresse utilisée pour la commande : elle y apparaîtra.
+588 Après le paiement, nous vous écrivons à cette adresse. Créez un compte avec elle (ou connectez-vous si vous en avez déjà un) pour voir vos codes. Les codes ne sont jamais envoyés par e-mail.
+589 Les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail. Dès que vous cliquez sur Afficher les codes, la commande est considérée comme livrée et ne peut plus être remboursée sans motif valable.
+594 Codes
+595 Vos codes sont prêts.
+596 Ces codes ne s’affichent que pour vous. Dès que vous cliquez sur Afficher les codes, la commande est considérée comme livrée et ne peut plus être remboursée sans motif valable. Vous ne comptez pas les utiliser tout de suite ? Revenez plus tard.
+578 Ajoutez ChatGPT, Claude ou Gemini à la location de votre Mac.
+579 MacYun est une entreprise indépendante. Elle n’est ni affiliée à Apple, OpenAI, Anthropic, Google ou toute autre marque citée sur ce site, ni approuvée ou sponsorisée par celles-ci. Les noms de produits et les marques appartiennent à leurs propriétaires respectifs.
+580 Vous louez le Mac. Nous nous occupons du reste.
+581 Paiement mensuel, trimestriel, semestriel ou annuel. Plus la durée est longue, plus le prix mensuel baisse.
+582 Lors de la configuration, vous pouvez ajouter des abonnements officiels ChatGPT, Claude ou Gemini, que nous activons directement sur votre machine. Vous craignez une suspension de compte ? Ajoutez aussi la garantie contre la suspension.
+586 Facultatif. Nous activons les abonnements directement sur votre machine, une formule par service. Une fois la formule choisie, vous pouvez ajouter la garantie contre la suspension.
+587 Les codes promo s’appliquent uniquement à la location de la machine, pas aux abonnements IA ni à la garantie contre la suspension.
+597 E-mail de la commande
+598 Un seul compte pour les machines que vous louez ou nous confiez, et pour toutes vos commandes.
+585 Les produits de cette page sont vendus par MacYun. MacYun est un vendeur indépendant et non un canal de vente officiel d’une marque. Les noms de marque et marques déposées appartiennent à leurs propriétaires respectifs ; par exemple, Claude est une marque d’Anthropic. Avant d’acheter, vérifiez que le produit est compatible avec votre compte.
+
+# shop landing page and product pages (2026-12)
+@shopfaq.1.q Sous quel délai suis-je livré ?
+@shopfaq.1.a Les options en stock sont livrées dès le paiement, et le code vous attend sur la page de la commande. Celles marquées « Précommande » sont en rupture pour le moment : elles sont livrées au plus tard dans le délai indiqué sur la page du produit, et nous vous prévenons par e-mail à leur arrivée.
+@shopfaq.2.q Où trouver mon code ?
+@shopfaq.2.a Connectez-vous, ouvrez la commande et cliquez sur « Afficher les codes ». Pour votre sécurité, les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail.
+@shopfaq.3.q Puis-je acheter sans compte ?
+@shopfaq.3.a Oui. Il suffit d’indiquer votre adresse e-mail lors de la commande. Après le paiement, inscrivez-vous avec la même adresse (ou connectez-vous si vous avez déjà un compte) pour voir votre commande et ses codes.
+@shopfaq.4.q Comment payer ?
+@shopfaq.4.a Par Alipay ou en USDT, et avec le solde de votre compte une fois connecté. Chaque page produit indique les moyens acceptés. Les paiements Alipay sont convertis en yuans au taux affiché sur la page.
+@shopfaq.5.q Puis-je être remboursé ?
+@shopfaq.5.a Oui, intégralement, à tout moment après le paiement et avant la livraison, y compris pour une précommande en attente de stock. Cliquer sur « Afficher les codes » vaut livraison ; ensuite, aucun remboursement n’est possible pour un simple changement d’avis. Si le code lui-même ne fonctionne pas, nous le vérifions puis le remplaçons ou vous remboursons intégralement. Voir la politique de remboursement pour le détail.
+@shopfaq.6.q Que vérifier avant d’acheter ?
+@shopfaq.6.a Chaque produit indique où il fonctionne, par exemple la région ou le type de compte. Vérifiez qu’il correspond au vôtre : un code affiché ne peut pas être échangé, et un code inutilisable parce qu’il ne correspond pas à votre compte n’est pas remboursé.
+@shopfaq.7.q Et si une précommande est en retard ?
+@shopfaq.7.a Si elle n’a pas été livrée dans le délai maximal indiqué sur la page du produit, vous pouvez demander un remboursement intégral ou continuer d’attendre.
+@cards.hl_label Points forts
+@cards.sample_hl1 En stock, livré dès le paiement
+@cards.sample_hl2 Au mois, renouvelable à l’échéance
+@cards.sample_hl3 Paiement par Alipay ou USDT
+@cards.sample_body Claude Pro pour une personne, idéal si vous utilisez Claude tous les jours. Après le paiement, affichez votre code sur la page de la commande et utilisez-le sur votre propre compte en suivant les étapes indiquées.
+@cards.sample_note1 Réservé aux comptes personnels. Avant d’utiliser le code, vérifiez que vous êtes connecté au compte à mettre à niveau.
+@cards.sample_note2 Un code affiché vaut livraison et n’est pas remboursable pour un simple changement d’avis.
+@cards.sample_q1 Où trouver mon code ?
+@cards.sample_a1 Connectez-vous, ouvrez la commande et cliquez sur « Afficher les codes ».
+@cards.sample_q2 Et s’il n’y a plus de stock ?
+@cards.sample_a2 Précommandez-le. Il est livré dans l’ordre des paiements à l’arrivée du stock, et nous vous prévenons par e-mail.
+@shop.p_title {name} : livraison automatique – MacYun
+@shop.p_desc {from}. En stock : livré dès le paiement ; en rupture : précommande. Paiement par Alipay ou USDT, sans compte.
+583 Consultez vos codes
+584 Après avoir reçu l’avis de livraison, inscrivez-vous ou connectez-vous avec l’adresse e-mail utilisée pour commander. Vos codes figurent sur la page de la commande.
+576 Vos codes sont disponibles sur la page de la commande dès confirmation du paiement.
+577 Livraison des précommandes
+590 À propos de ce produit.
+591 Avant d’acheter.
+592 Autres produits.
+593 Voir tous les produits ›
+
+# shop landing page and product pages (2026-12)
+@nav_shop Activation Claude
+
+# partner programme page (2026-12)
+@meta.partners.title Programme partenaires : Mac dans le cloud par API – MacYun
+@meta.partners.desc Revendez des Mac mini et Mac Studio dans le cloud avec MacYun : commandes groupées sur le site ou par API, un seul solde, remise et découvert pour les partenaires fidèles.
+599 Partenaires
+600 Commandes groupées sur le site ou par API
+601 Devenir partenaire
+602 Ajoutez des Mac dans le cloud à votre offre.
+603 Pour les fournisseurs cloud, les data centers, les équipes de développement et les prestataires informatiques. Commandes groupées sur le site ou par API, paiement depuis un seul solde, et une remise dédiée pour les partenaires de long terme.
+604 Lire la documentation de l’API
+605 La demande est gratuite. Vous ne rechargez qu’une fois accepté.
+606 Concentrez-vous sur vos clients.
+607 Les machines, le data center et l’exploitation, c’est notre affaire.
+608 Pensé pour ces partenaires.
+609 Fournisseurs cloud et data centers
+610 Ajoutez Mac mini et Mac Studio à votre catalogue. Mise en service et renouvellement automatiques via l’API, branchée sur vos propres systèmes.
+611 Équipes de développement et studios
+612 Lancez en une fois des machines pour votre équipe et vos projets. Tout se règle depuis un seul solde, avec commandes et factures dans un même compte.
+613 Prestataires informatiques
+614 Mettez en service et gérez des Mac dans le cloud pour vos clients. Quand l’un ne renouvelle pas, réinitialisez la machine et confiez-la au suivant.
+615 Ce que vous obtenez en tant que partenaire.
+616 Une remise dédiée.
+617 Nous fixons une remise sur votre compte selon votre volume. La location des machines et les abonnements IA sont remisés séparément, et la remise s’applique automatiquement aux commandes sur le site comme par API.
+618 Démarrez d’abord, payez ensuite.
+619 Les commandes et renouvellements sont prélevés sur le solde de votre compte. Les partenaires de long terme peuvent obtenir un découvert autorisé : les machines démarrent même si le solde ne suffit pas, et vous régularisez avant l’échéance.
+620 Une API complète.
+621 Stock et prix, commande, renouvellement, redémarrage et réinitialisation : tout passe par l’API. Les changements d’état des commandes et des machines arrivent sur votre serveur par webhook.
+622 L’exploitation, c’est nous.
+623 Les machines tournent 24 h/24 dans notre data center de Phnom Penh, chacune avec sa ligne et son IP dédiées. Reprise après une coupure de courant, redémarrage après un blocage, remplacement en cas de panne matérielle : nous nous en chargeons.
+624 De la demande à la première machine, en quatre étapes.
+625 Inscrivez-vous, connectez-vous et remplissez le formulaire de l’onglet API de Mes appareils : société, usage prévu et nombre de machines attendu par mois.
+626 Examen et conditions
+627 Nous examinons la demande, vous répondons par e-mail et convenons avec vous de la remise et des modalités de paiement selon votre volume.
+628 Créez vos clés et rechargez
+629 Créez vos clés dans l’onglet API et rechargez dans l’onglet Solde. Sans API, vous pouvez aussi commander directement sur le site.
+630 Lancez vos machines
+631 Les machines en stock sont mises en service dès la commande. Les informations de connexion figurent sur la page de la commande et dans l’API.
+632 Peut-on devenir partenaire sans savoir coder ?
+633 Oui. Vous pouvez aussi commander et renouveler sur le site, et votre remise s’y applique automatiquement. Toutes vos machines se gèrent au même endroit, dans Mes appareils.
+634 Comment obtenir un découvert autorisé ?
+635 Demandez-le après quelque temps de collaboration. Avec un découvert autorisé, le solde peut passer sous zéro, jusqu’à moins le montant du découvert. Le montant dû se règle avant la date indiquée dans votre compte ; passé ce délai, les nouvelles commandes et les renouvellements sont suspendus, mais les machines en service continuent de tourner.
+636 Ma remise se cumule-t-elle avec un code promo ?
+637 Non. À la commande, nous comparons les deux et appliquons celui qui vous fait économiser le plus.
+638 Peut-on acheter en nombre les abonnements et cartes cadeaux de la boutique ?
+639 Oui, en payant directement avec le solde de votre compte ; la livraison se fait dans le délai indiqué sur chaque fiche produit. Les articles de la boutique ne peuvent pas utiliser le découvert autorisé et ne bénéficient pas de votre remise.
+640 Qui s’occupe d’une machine en panne ?
+641 Matériel, alimentation et réseau sont à notre charge. Ouvrez un ticket depuis la machine concernée dans Mes appareils : nous traitons les tickets dans l’ordre d’arrivée. Vous pouvez aussi redémarrer ou réinitialiser la machine directement par l’API.
+642 Envie d’en parler d’abord ?
+643 Écrivez-nous pour les conditions, les tarifs et les commandes groupées.
+644 Pour nous envoyer la présentation de votre société et la liste de vos besoins.
+645 Développons ensemble les Mac dans le cloud.
+646 Remises et découverts autorisés sont fixés au cas par cas ; ce qu’affiche votre compte fait foi.
+
+# Claude-only AI add-on and the support button (2026-12)
+648 Ajoutez Claude à la location de votre Mac.
+650 Lors de la configuration, vous pouvez ajouter un abonnement Claude officiel, que nous activons directement sur votre machine. Ajoutez aussi la garantie contre la suspension : si le fournisseur suspend le compte pendant l’abonnement, nous le remplaçons gratuitement.
+651 Facultatif. Nous activons l’abonnement directement sur votre machine. Une fois la formule choisie, vous pouvez ajouter la garantie contre la suspension.
+647 Assistance
+649 Contacter l’assistance sur Telegram
+
+# partner programme page (2026-12)
+@stmt_partners Concentrez-vous sur vos clients. <hi>Les machines, le data center et l’exploitation, c’est notre affaire.</hi>
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+652 MacYun est une entreprise indépendante. Elle n’est ni affiliée à Apple, Anthropic ou toute autre marque citée sur ce site, ni approuvée ou sponsorisée par celles-ci. Les noms de produits et les marques appartiennent à leurs propriétaires respectifs.
+675 Plus besoin d’interroger l’API en boucle : quand une machine est livrée, renouvelée, arrive à échéance ou a fini d’être réinitialisée, nous envoyons l’événement en JSON signé à votre serveur. La documentation de l’API décrit le format et la vérification de la signature.
+673 Peut-on acheter en nombre des activations et des comptes Claude ?
+674 Oui. Vous pouvez payer directement avec le solde de votre compte ou commander automatiquement via l’API ; la livraison se fait dans le délai indiqué sur chaque fiche produit. Les articles de la boutique ne peuvent pas utiliser le découvert autorisé et ne bénéficient pas de votre remise.
+653 Consultez les configurations et le stock, commandez et renouvelez des Mac avec le solde de votre compte, récupérez les informations de connexion et achetez des activations et des comptes Claude, directement depuis votre code. Idéal pour les pipelines de CI, les mises en service en série et l’automatisation.
+654 Les clés en lecture seule consultent le compte, les configurations, les commandes et les appareils, sans jamais voir les mots de passe des machines ni les codes. Les clés de commande peuvent en plus commander, renouveler et lire les informations de connexion et les codes.
+655 Produits de la boutique : activations et comptes Claude, avec options, prix et stock
+656 Achète un produit de la boutique, débité sur le solde
+657 Liste des commandes de la boutique
+658 Une commande de la boutique
+659 Lit les codes ou les identifiants du compte
+660 Renvoie une livraison
+661 Acheter des activations et des comptes Claude.
+662 Webhooks.
+663 Événement
+664 Envoyé quand
+665 Un test : envoyé quand vous cliquez sur « Envoyer un test » sur le site ou appelez l’endpoint de test.
+666 Vérifier la signature
+667 Une commande, un achat ou un renouvellement réel envoyé sans max_total.
+668 La quantité d’une commande de la boutique est hors limites, ou le produit ne peut pas être payé avec le solde.
+669 L’option de la boutique n’existe pas ou n’est plus en vente.
+670 Le total actuel dépasse max_total : rien n’a été débité. Demandez un nouveau devis, faites-le valider, puis réessayez.
+671 La commande de la boutique n’est pas encore livrée : ses codes ne sont pas encore lisibles.
+672 La limite d’achat quotidienne du produit par compte est dépassée.
+@acct.ev_shop_order_delivered Commande d’activation ou de compte Claude livrée
+@dev_f_max Le montant maximal que vous acceptez de payer, en cents de dollar. Obligatoire pour une vraie commande ; facultatif avec <mono>dry_run</mono>. Si le total est plus élevé, rien n’est débité et vous recevez <mono>409 price_changed</mono>.
+@dev_shop_body Les produits de la boutique ont leurs propres endpoints, sous <mono>/shop/</mono>. Trouvez l’<mono>id</mono> de l’option avec <mono>GET /shop/products</mono>, puis achetez-la avec <mono>POST /shop/orders</mono>. Comme pour les machines, chaque achat exige l’en-tête <mono>Idempotency-Key</mono> et <mono>max_total</mono>. Les produits de la boutique se paient uniquement avec le solde, jamais avec le découvert autorisé.
+@dev_shop_res Les produits en stock sont livrés immédiatement. Dans la réponse, <mono>shop_order.status</mono> vaut <mono>delivered</mono> (livré) ou <mono>preorder</mono> (payé, livré au réapprovisionnement, avec l’envoi de l’événement <mono>shop_order.delivered</mono>) :
+@dev_shop_reveal Une fois la commande livrée, lisez les codes ou les identifiants du compte avec une clé de commande et <mono>POST /shop/orders/{no}/reveal</mono>, une entrée par article. Les lire vaut livraison, exactement comme « Afficher les codes » sur la page de commande : ensuite, plus de remboursement pour simple changement d’avis.
+@dev_sf_sku L’identifiant de l’option : <mono>skus[].id</mono> dans <mono>GET /shop/products</mono>.
+@dev_sf_qty Quantité, facultatif. Par défaut <mono>1</mono> ; au maximum le <mono>max_qty</mono> de l’option.
+@dev_sf_pre Accepter ou non une précommande s’il n’y a pas de stock. Par défaut <mono>false</mono> : rien n’est débité et vous recevez <mono>409 out_of_stock</mono>. Avec <mono>true</mono>, vous payez maintenant et le produit est livré sous <mono>preorder_hours</mono> heures.
+@dev_sf_ref Votre propre identifiant, facultatif : votre numéro de client, par exemple. Retrouvez ensuite la commande avec <mono>GET /shop/orders?reference=…</mono>.
+@dev_sf_dry Avec <mono>true</mono>, tout est vérifié sans acheter : prix, stock et solde, mais rien n’est débité.
+@dev_hook_body Inutile d’interroger l’état en boucle : ajoutez l’adresse https de votre serveur dans l’onglet API de Mes appareils ou avec <mono>POST /webhooks</mono> (5 au maximum, avec tous les événements ou seulement ceux que vous choisissez). À chaque événement, nous l’y envoyons en JSON :
+@dev_hook_sig Vérifiez la signature avant de vous fier au contenu : avec le secret de signature reçu à l’ajout de l’endpoint (<mono>whsec_…</mono>), calculez un HMAC-SHA256 sur la valeur de <mono>t</mono>, un point et le corps brut de la requête, comparez-le à <mono>v1</mono> en temps constant, et rejetez les requêtes dont le <mono>t</mono> date de plus de 5 minutes.
+@dev_hook_retry Répondez par n’importe quel code 2xx en moins de 10 secondes. Sinon, nous réessayons après 1 min, 5 min, 30 min, 2 h, 6 h, 12 h et 24 h. Un événement peut arriver plusieurs fois ou dans le désordre : utilisez <mono>Macyun-Delivery</mono> pour ignorer les doublons. Un endpoint qui échoue 50 fois de suite est désactivé ; appelez <mono>POST /webhooks/{id}/test</mono> pour le réactiver.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@p404.title Page introuvable
+@p404.body Cette adresse n’existe pas ou la page a été déplacée.
+@p404.home Aller à l’accueil
+@shopfaq.8.q Activation ou compte prêt à l’emploi : que choisir ?
+@shopfaq.8.a Si vous avez déjà un compte Claude et voulez garder vos conversations et vos réglages, choisissez l’activation : la formule est activée sur votre propre compte. Si vous n’avez pas encore de compte, ou en voulez un nouveau à part, choisissez un compte prêt à l’emploi : après le paiement, vous recevez un compte auquel vous pouvez vous connecter tout de suite. La formule et la durée figurent sur chaque page produit.
+@minifaq.1.q Combien coûte la location d’un Mac mini par mois ?
+@minifaq.1.a Le prix mensuel dépend de la puce, de la mémoire, du stockage et de la durée, et se met à jour en direct pendant la configuration ; le prix le plus bas figure en haut de cette page. L’électricité, la connexion et une IP dédiée sont incluses. En payant au trimestre, au semestre ou à l’année, le mois revient moins cher.
+@minifaq.2.q Est-ce une machine virtuelle ou un Mac mini entier ?
+@minifaq.2.a Une machine physique entière. Chaque Mac mini n’est loué qu’à un seul client et n’est jamais découpé en machines virtuelles : processeur, mémoire et disque sont à vous seul. C’est un serveur Mac dédié dans le cloud.
+@minifaq.3.q Peut-on l’utiliser pour le développement iOS et les builds Xcode ?
+@minifaq.3.a Oui. Vous disposez d’un compte administrateur : installez Xcode, Homebrew et tous vos outils, et reliez la machine à GitHub Actions, GitLab CI ou Jenkins pour compiler et tester vos apps iOS.
+@minifaq.4.q Peut-il faire tourner OpenClaw ou d’autres agents IA 24 h/24 ?
+@minifaq.4.a Oui. La machine reste allumée jour et nuit dans le centre de données. Nous gérons l’alimentation et le réseau, et la relançons après une coupure ou un blocage : idéal pour des agents IA toujours actifs comme OpenClaw, des tâches planifiées et des services en arrière-plan.
+@minifaq.5.q Où se trouvent les machines ?
+@minifaq.5.a Dans notre centre de données de Phnom Penh, au Cambodge, en Asie du Sud-Est. Chaque machine a sa propre ligne et une IP dédiée, idéal pour le développement, les tests et les activités internationales qui demandent un réseau hors de votre pays. La vitesse dépend de l’endroit d’où vous vous connectez : contactez-nous avant de commander pour la vérifier.
+@minifaq.6.q Comment se connecter au Mac mini loué ?
+@minifaq.6.a Une fois la machine prête, Mes appareils affiche l’adresse IP, le compte SSH et les informations d’accès à distance. Depuis un Mac, utilisez Partage d’écran ou SSH dans le Terminal ; depuis un PC Windows ou un téléphone, UU Remote ou Sunlogin.
+@minifaq.7.q Quand puis-je l’utiliser, et quelle est la durée minimale ?
+@minifaq.7.a Les configurations en stock sont activées dès le paiement ; sans stock, la commande devient une précommande activée sous 72 heures. La durée minimale est d’un mois, et vous pouvez renouveler à tout moment avant l’échéance.
+@studiofaq.1.q Combien coûte la location d’un Mac Studio par mois ?
+@studiofaq.1.a Le prix mensuel dépend de la puce, du nombre de cœurs, de la mémoire, du stockage et de la durée, et se met à jour en direct pendant la configuration ; le prix de départ figure en haut de cette page. L’électricité, la connexion et l’IP dédiée sont incluses, et plus la durée est longue, moins le mois coûte cher.
+@studiofaq.2.q Peut-on faire tourner des LLM en local sur un Mac Studio loué ?
+@studiofaq.2.a Oui. Le M5 Ultra monte jusqu’à 512 Go de mémoire unifiée, de quoi exécuter en local de très grands modèles ouverts avec Ollama, LM Studio ou MLX. Le M5 Max convient aux modèles de taille moyenne et aux services d’inférence.
+@studiofaq.3.q Convient-il au rendu vidéo, à la 3D et aux gros builds ?
+@studiofaq.3.a Oui. Tout le processeur et toute la puce graphique sont à vous : rendu dans Final Cut Pro, DaVinci Resolve ou Blender, ou compilation de gros projets Xcode. Les licences logicielles sont à votre charge.
+@studiofaq.4.q Où se trouvent les machines ?
+@studiofaq.4.a Dans notre centre de données de Phnom Penh, au Cambodge, en Asie du Sud-Est. Chaque Mac Studio a sa propre ligne et une IP dédiée. La vitesse dépend de l’endroit d’où vous vous connectez : contactez-nous avant de commander pour la vérifier.
+@studiofaq.5.q Est-ce une machine physique dédiée, et comment s’y connecter ?
+@studiofaq.5.a C’est une machine physique entière, pas une machine virtuelle, avec un compte administrateur. Une fois prête, Mes appareils affiche les informations de connexion pour Partage d’écran, SSH, UU Remote ou Sunlogin.

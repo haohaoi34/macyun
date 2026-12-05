@@ -197,21 +197,26 @@ JS = '''const L = %s;
     };'''
 
 
-def _preamble(lang, prefixes):
-    d = strings(lang)
+def strings_for(lang, prefixes):
+    """The strings a page script gets as L (see /*PRE:…*/): the language's money format plus every named string
+    under the given prefixes; faq, shopfaq, minifaq and studiofaq become lists of {q, a}."""
     src = strings('zh-CN')
     L = {'lang': HREFLANG[lang], 'money': key(lang, 'money').replace(' ', NBSP), 'sep': key(lang, 'sep'), 'dec': key(lang, 'dec')}
     for prefix in prefixes.split(','):
-        if prefix == 'faq':
-            n = len([k for k in src if re.match(r'@faq\.\d+\.q$', k)])
-            L['faqs'] = [{'q': key(lang, 'faq.%d.q' % i), 'a': key(lang, 'faq.%d.a' % i)} for i in range(1, n + 1)]
+        if prefix.endswith('faq'):          # faq, shopfaq, minifaq, studiofaq
+            n = len([k for k in src if re.match(r'@%s\.\d+\.q$' % prefix, k)])
+            L[prefix + 's'] = [{'q': key(lang, '%s.%d.q' % (prefix, i)), 'a': key(lang, '%s.%d.a' % (prefix, i))} for i in range(1, n + 1)]
             continue
         for k in src:
             if k.startswith('@' + prefix + '.'):
                 L.setdefault(k[len(prefix) + 2:], key(lang, k[1:]))
         if prefix == 'cards':
             L['eyebrow'] = key(lang, 'shop.%s.name' % SHOP)
-    return JS % json.dumps(L, ensure_ascii=False).replace('</', '<\\/')
+    return L
+
+
+def _preamble(lang, prefixes):
+    return JS % json.dumps(strings_for(lang, prefixes), ensure_ascii=False).replace('</', '<\\/')
 
 
 def localize(html, lang):
@@ -222,7 +227,7 @@ def localize(html, lang):
     else:
         body = TEXT.sub(lambda m: '>' + _tr(lang, m.group(1)) + '<', body)
         body = ATTR.sub(lambda m: '%s="%s"' % (m.group(1), _tr(lang, m.group(2)).replace('"', '&quot;')), body)
-    body = re.sub(r'<!--k:(\w+)-->', lambda m: _token(lang, m.group(1)), body)
+    body = re.sub(r'<!--k:([\w.]+)-->', lambda m: _token(lang, m.group(1)), body)
     from . import biz
     body = biz.fill(body, lang)          # company, contacts, legal venue and time limits from site.config.json
     # Format the translated titles before static rendering and browser-side templating.

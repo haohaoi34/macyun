@@ -15,3 +15,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+tools/.build-state.json
+deploy/state/
+dist/_srv/build-state.json
+dist/_srv/changed-urls.txt

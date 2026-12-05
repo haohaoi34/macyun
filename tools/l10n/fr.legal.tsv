@@ -185,3 +185,56 @@ L188 Cette politique s’applique à la location d’appareils, à la colocation
 L189 7. Abonnements et cartes cadeaux
 L190 Les abonnements vendus seuls (par exemple les abonnements Claude) et les cartes cadeaux sont des produits numériques utilisables dès leur livraison ; ils suivent donc des règles différentes de celles de la location :
 L191 Aucun remboursement n’est accordé lorsque le produit ne peut pas être utilisé pour une raison qui vous est imputable (par exemple, il n’est pas compatible avec votre compte, ou le code a été communiqué à un tiers).
+
+# copy review (2026-12)
+L226 Après le paiement et avant la livraison (précommandes comprises), vous pouvez demander un remboursement intégral ;
+L192 Les présentes conditions précisent vos droits et obligations, ainsi que les nôtres, lorsque vous utilisez les services de location, de colocation et d’activation d’abonnements IA de MacYun, ou que vous achetez des abonnements, des cartes cadeaux et d’autres produits.
+L221 En cas de modification, nous publions la nouvelle version sur cette page. Les modifications importantes vous sont également signalées par e-mail.
+L193 MacYun (ci-après « nous ») propose sur ce site les services suivants : la location au mois de Mac mini et de Mac Studio physiques ; la colocation de Mac ou de PC de bureau appartenant au client ; l’activation d’abonnements IA ajoutés à une location ; et la vente séparée de produits numériques, comme des abonnements et des cartes cadeaux.
+L194 Vous pouvez aussi commander sans compte, avec votre seule adresse e-mail. Après le paiement, créez un compte avec la même adresse pour retrouver ces commandes. L’inscription exige un code envoyé à cette adresse : seule une personne qui en reçoit les e-mails peut donc les consulter.
+L195 Les codes promo ne s’appliquent qu’à la location de la machine et ne peuvent pas être utilisés pour les abonnements IA ni pour la garantie contre la suspension. Un seul code promo peut être utilisé par commande. La durée de validité, les modèles concernés, la durée minimale de location et le nombre d’utilisations de chaque code sont ceux indiqués lors de sa diffusion.
+L196 Si un fournisseur modifie ses prix, ses fonctionnalités ou ses règles au point qu’un abonnement ne peut plus se poursuivre, nous vous en informons et vous remboursons, au prorata des jours restants, la part non utilisée de l’abonnement et de la garantie contre la suspension.
+L197 La garantie contre la suspension est un service complémentaire des abonnements IA. Elle peut être ajoutée à chaque abonnement séparément lors de la configuration, au prix affiché sur la page de commande.
+L198 Si, pendant l’abonnement, le fournisseur suspend le compte d’un abonnement assorti de la garantie contre la suspension, nous vous fournissons gratuitement, sous 48 heures, un nouveau compte de même formule, utilisable jusqu’à la fin de la période initiale.
+L199 La garantie contre la suspension couvre uniquement l’utilisation normale du compte pour le développement logiciel sur cette machine. Ne sont pas couverts :
+L200 son utilisation pour la distillation de modèles, ou le contournement des mesures de sécurité du fournisseur par jailbreak ou tout autre moyen ;
+L201 Pour les abonnements sans garantie contre la suspension, nous ne sommes pas responsables des pertes causées par la suspension du compte par le fournisseur.
+L202 11. Abonnements et cartes cadeaux
+L203 Nous vendons aussi séparément des produits numériques, comme des abonnements et des cartes cadeaux (ci-après les « produits »). Leur achat ne nécessite pas de louer une machine.
+L204 Nous sommes un vendeur indépendant et non le canal de vente officiel des marques dont nous vendons les produits. Le service associé à chaque produit est fourni par sa marque, et vous devez en respecter les conditions d’utilisation ; les régions, fonctions et limites d’utilisation des comptes sont fixées par la marque.
+L205 Chaque page produit indique avec quels comptes le produit fonctionne et comment l’utiliser. Avant d’acheter, vérifiez que le produit correspond à votre compte.
+L206 Les produits en stock sont livrés dès le paiement. Un produit en rupture peut tout de même être payé : nous livrons par ordre de paiement, au plus tard dans le délai indiqué sur sa page. S’il n’est pas livré dans ce délai, vous pouvez demander un remboursement intégral.
+L207 Les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail. Conservez-les avec soin : tout préjudice résultant de la divulgation d’un code à un tiers reste à votre charge.
+L208 Nous pouvons fixer des limites d’achat pour les produits. En cas de commande anormale (par exemple payée avec le compte de paiement d’une autre personne), nous pouvons suspendre la livraison et vous contacter pour vérification.
+L209 Les remboursements sont régis par la Politique de remboursement.
+L216 informations de compte : l’adresse e-mail d’inscription ou celle indiquée lors d’un achat sans compte, et votre mot de passe sous forme chiffrée ;
+L217 informations de commande : configuration ou produit acheté, durée, montant, mode et état du paiement ;
+L218 prestataires d’e-mail : votre adresse et le contenu du message lorsque nous envoyons des codes et des notifications ;
+L219 vérification anti-robots : lorsqu’elle est activée, Cloudflare traite votre adresse IP et les informations de votre navigateur pour distinguer les personnes des programmes automatisés ;
+L220 Dans les réglages du compte, sous « Mes appareils », vous pouvez consulter votre adresse e-mail de connexion et modifier votre mot de passe. Vous pouvez aussi nous contacter pour :
+L222 Cette politique s’applique à la location d’appareils, à la colocation d’appareils et à l’activation d’abonnements IA achetées sur ce site, ainsi qu’aux produits numériques vendus séparément, comme les abonnements et les cartes cadeaux.
+L223 Les frais de la garantie contre la suspension suivent l’abonnement concerné : en cas d’annulation avant l’activation de l’abonnement, ils sont intégralement remboursés ; après l’activation, les frais de la période en cours ne sont pas remboursables, et les mois suivants payés d’avance et non commencés sont remboursés intégralement.
+L224 7. Abonnements et cartes cadeaux
+L225 Les abonnements, cartes cadeaux et autres produits numériques vendus séparément sont utilisables dès leur livraison ; ils suivent donc des règles différentes de celles de la location :
+L227 Les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail. Dès que vous cliquez sur Afficher les codes sur la page de la commande, la commande est considérée comme livrée et ne peut plus être remboursée sans motif valable ;
+L228 Si un code ne fonctionne pas, contactez-nous au plus vite en indiquant le numéro de commande. S’il est avéré que le problème vient du code lui-même, nous le remplaçons ou vous remboursons intégralement ;
+L229 Aucun remboursement n’est accordé lorsque le produit ne peut pas être utilisé pour une raison qui vous est imputable (par exemple, il n’est pas compatible avec votre compte, ou le code a été communiqué à un tiers).
+L210 13. Vie privée et limites d’accès
+L211 14. Remboursements
+L212 15. Limitation de responsabilité
+L213 16. Modification et résiliation
+L214 17. Droit applicable et litiges
+L215 18. Nous contacter
+
+# Claude-only AI add-on and the support button (2026-12)
+L230 Les abonnements Claude ajoutés à une commande sont fournis par Anthropic. Nous nous chargeons uniquement de leur activation et de leur renouvellement pour votre compte ; nous ne sommes pas le fournisseur de ce service.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+L231 Les présentes conditions précisent vos droits et obligations, ainsi que les nôtres, lorsque vous utilisez les services de location, de colocation et d’activation d’abonnements IA de MacYun, ou que vous achetez l’activation d’un abonnement Claude ou des comptes Claude prêts à l’emploi.
+L232 MacYun (ci-après « nous ») propose sur ce site les services suivants : la location au mois de Mac mini et de Mac Studio physiques ; la colocation de Mac ou de PC de bureau appartenant au client ; l’activation d’abonnements IA ajoutés à une location ; et la vente séparée de l’activation d’abonnements Claude et de comptes Claude prêts à l’emploi.
+L233 Si un appareil reste indisponible de façon continue pendant plus de [seuil d’interruption] pour une raison qui nous est imputable, vous pouvez contacter l’assistance : nous prolongeons la durée de location de la durée réelle d’indisponibilité ou, si vous le préférez, nous vous remboursons cette période, au prorata des jours concernés.
+L234 11. Activation et comptes Claude
+L235 Nous vendons aussi séparément l’activation d’abonnements Claude et des comptes Claude prêts à l’emploi (ci-après les « produits »). Leur achat ne nécessite pas de louer une machine.
+L236 Cette politique s’applique à la location d’appareils, à la colocation d’appareils et à l’activation d’abonnements IA achetées sur ce site, ainsi qu’à l’activation d’abonnements Claude et aux comptes Claude prêts à l’emploi vendus séparément.
+L237 7. Activation et comptes Claude
+L238 L’activation d’abonnements Claude et les comptes Claude prêts à l’emploi vendus séparément sont utilisables dès leur livraison ; ils suivent donc des règles différentes de celles de la location :

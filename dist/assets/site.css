@@ -147,6 +147,14 @@ html.gn-fold.gn-open .gn-me-menu{display:block;position:static;min-width:0;paddi
 html.gn-fold.gn-open .gn-me-mail{padding:0 0 10px;border:0;font-size:14px}
 html.gn-fold.gn-open .gn .gn-me-menu a,html.gn-fold.gn-open .gn-me-menu button{min-height:44px;padding:0;font-size:17px;font-weight:600;color:#333336}
 html.gn-fold.gn-open .gn-me-menu .gn-out{border:0;color:#0066cc}
+.cs-fab{position:fixed;bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));right:max(20px,env(safe-area-inset-right));z-index:19;display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 24px 0 20px;border-radius:980px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.14);color:#1d1d1f;font-size:17px;font-weight:600;line-height:1;white-space:nowrap;opacity:1;transition:box-shadow .2s,transform .3s cubic-bezier(.4,0,.6,1)}
+html.bb-on .cs-fab{transform:translateY(calc(-1 * var(--cs-bb,64px) - 4px))}
+.cs-fab svg{flex:none;color:#0071e3}
+.cs-fab:hover{text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 10px 32px rgba(0,0,0,.2)}
+@media(max-width:833px){.cs-fab{height:52px;padding:0 20px 0 17px;font-size:16px}}
+.cs-fab:focus-visible{outline:2px solid #0071e3;outline-offset:3px}
+html.gn-open .cs-fab{display:none}
+@media print{.cs-fab{display:none}}
 html{-webkit-text-size-adjust:100%}
 img{max-width:100%;height:auto}
 html:lang(zh-Hant) body{font-family:"SF Pro TC","PingFang TC",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Microsoft JhengHei",Arial,sans-serif}
@@ -154,6 +162,17 @@ html:lang(ja) body{font-family:"SF Pro JP","Hiragino Sans","Hiragino Kaku Gothic
 html:lang(ko) body{font-family:"SF Pro KR","Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,"Malgun Gothic","Helvetica Neue",Arial,sans-serif;word-break:keep-all}
 html:lang(en) body,html:lang(es) body,html:lang(fr) body,html:lang(de) body,html:lang(pt) body,html:lang(ru) body{font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}
 html:lang(de) h1,html:lang(de) h2,html:lang(ru) h1,html:lang(ru) h2{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+.prose{font-size:17px;line-height:1.53;color:#1d1d1f;overflow-wrap:break-word}
+.prose>:first-child{margin-top:0!important}
+.prose h3{margin:44px 0 0;font-size:24px;font-weight:600;line-height:1.17;letter-spacing:-.005em}
+.prose h4{margin:30px 0 0;font-size:19px;font-weight:600;line-height:1.21}
+.prose p{margin:14px 0 0}
+.prose ul,.prose ol{margin:14px 0 0;padding-left:1.4em}
+.prose ul{list-style:disc}.prose ol{list-style:decimal}
+.prose li{margin:8px 0 0;padding-left:.2em}
+.prose li::marker{color:#86868b}
+.prose strong{font-weight:600}
+.prose a{color:#0066cc}
 @media(max-width:600px){section[style*="padding: 104px 0"],section[style*="padding: 128px 0"]{padding-top:64px!important;padding-bottom:64px!important}}
 @media(max-width:600px){.cfg-price{text-align:left!important}
 [style*="border-radius: 18px; padding: 32px"]{padding:22px!important}

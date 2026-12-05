@@ -27,6 +27,7 @@ from .api.wallet import router as wallet_router
 from .config import settings
 from . import ratelimit
 from .security import api_guard, client_ip
+from .shop_pages import router as shop_pages_router
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
 
@@ -174,6 +175,7 @@ app.include_router(tickets_router)
 app.include_router(wallet_router)
 app.include_router(v1_router)
 app.include_router(admin_router)
+app.include_router(shop_pages_router)          # /<lang>/cards/ and /<lang>/cards/<slug>/ (before the dev site below)
 app.mount('/admin/static', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'admin', 'static')), name='admin-static')
 
 # Development convenience: serve the built website from the same origin (in production Caddy serves ../dist and

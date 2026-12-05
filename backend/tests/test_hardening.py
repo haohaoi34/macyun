@@ -430,7 +430,8 @@ def test_openapi_and_guide_cover_every_endpoint_and_error(client, db):
                      '/api/v1/devices/{device_id}', '/api/v1/devices/{device_id}/renew', '/api/v1/transactions',
                      '/api/v1/devices/{device_id}/reboot', '/api/v1/devices/{device_id}/reset', '/api/v1/webhooks', '/api/v1/webhooks/{hid}',
                      '/api/v1/webhooks/{hid}/test', '/api/v1/webhooks/{hid}/deliveries',
-                     '/api/v1/webhooks/{hid}/deliveries/{event_id}/replay'}
+                     '/api/v1/webhooks/{hid}/deliveries/{event_id}/replay', '/api/v1/shop/products', '/api/v1/shop/orders',
+                     '/api/v1/shop/orders/{no}', '/api/v1/shop/orders/{no}/reveal'}
     for p in paths:
         assert p.replace('/api/v1', '').replace('{device_id}', '{id}').replace('{hid}', '{id}') in guide, p
     for code in MESSAGES:
@@ -467,3 +468,13 @@ def test_every_website_api_call_is_rate_limited_per_address(client, db):
     codes = [client.get('/api/stock', headers={'X-Forwarded-For': '2001:db8::%x' % i}).status_code for i in range(305)]
     assert codes.count(429) >= 5                       # different addresses in one /64 count as one
     assert client.get('/api/stock', headers={'X-Forwarded-For': '2001:db8:1::1'}).status_code == 200
+
+
+def test_forwarded_address_is_believed_only_from_the_proxy():
+    from types import SimpleNamespace
+    from app.security import client_ip
+    req = lambda peer, fwd: SimpleNamespace(client=SimpleNamespace(host=peer), headers={'x-forwarded-for': fwd} if fwd else {})
+    assert client_ip(req('172.18.0.5', '198.51.100.7')) == '198.51.100.7'          # Caddy in the Docker network
+    assert client_ip(req('127.0.0.1', '198.51.100.7, 10.0.0.1')) == '198.51.100.7'
+    assert client_ip(req('8.8.8.8', '198.51.100.7')) == '8.8.8.8'          # straight from the internet: ignored
+    assert client_ip(req('8.8.8.8', None)) == '8.8.8.8'

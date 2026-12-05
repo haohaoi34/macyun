@@ -1,4 +1,4 @@
-"""Operations tools: the bot check, outage compensation, self-service restart / reset, receipts, the price editor,
+"""Operations tools: the bot check, outages, self-service restart / reset, receipts, the price editor,
 spare machines and stock forecast, reseller webhooks, CSV reports, health and log shipping."""
 import hashlib
 import hmac
@@ -8,8 +8,8 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import func, select
 
-from app import captcha, fleet, monitor, net, pricing, sla, stock, store, webhooks
-from app.models import (AuditLog, Compensation, Device, Invoice, Machine, MachineJob, Order, OutMail, User, Webhook, WebhookDelivery, now)
+from app import captcha, fleet, monitor, net, pricing, stock, store, webhooks
+from app.models import (AuditLog, Device, Invoice, Machine, MachineJob, Order, OutMail, User, Webhook, WebhookDelivery, now)
 from test_api_v1 import bearer, make_key, topup
 from test_features import as_admin, buyer, post
 from test_fleet import beat, job_in, provisioned_machine, report
@@ -108,76 +108,22 @@ def test_production_turnstile_defers_on_outage_and_checks_intended_form(client, 
     assert db.execute(select(func.count()).select_from(OutMail)).scalar_one() == 1
 
 
-# ---------- outage compensation ----------
+# ---------- outages ----------
 
-def test_outage_is_compensated_when_the_mac_comes_back(client, db):
+def test_outages_do_not_change_the_rental(client, db):
+    """Outage compensation was removed (2026-12): a Mac that was offline gets no extra time by itself, the customer
+    gets no mail and no webhook. Support extends a rental by hand on the device page (调整到期时间) when it is due."""
     m, token, d = rented_agent_machine(client, db)
     ends = d.ends_at
-    go_offline(db, m, 50)
+    go_offline(db, m, 180)
     assert 'offline' in db.get(Machine, m.id).alerts
     beat(client, token)
     db.expire_all()
-    c = db.execute(select(Compensation)).scalar_one()
-    assert c.kind == 'outage' and 49 <= c.minutes <= 51 and c.hours == 2              # 50 min × 2 = 100 min -> 2 hours
-    assert db.get(Device, d.id).ends_at == ends + timedelta(hours=2)
-    mail = db.execute(select(OutMail).where(OutMail.kind == 'compensated')).scalar_one()
-    assert mail.to == 'buyer@example.com' and '2' in mail.subject
-    dev = client.get('/api/devices').json()['devices'][0]
-    assert dev['self']['compensations'][0]['hours'] == 2
-
-
-def test_short_outages_and_customer_restarts_are_not_compensated(client, db):
-    m, token, d = rented_agent_machine(client, db)
-    go_offline(db, m, 20)                       # below the 30-minute minimum
-    beat(client, token)
-    r = client.post('/api/devices/%d/reboot' % d.id)
-    assert r.status_code == 200, r.text
-    db.expire_all()
-    j = db.execute(select(MachineJob).where(MachineJob.kind == 'reboot')).scalar_one()
-    assert j.reason == 'customer' and j.actor_id == buyer(db).id
-    m = db.get(Machine, m.id)
-    m.alerts = dict(m.alerts, maint_until=(now() + timedelta(minutes=10)).isoformat())
-    db.commit()
-    go_offline(db, m, 40)                       # the restart window covers it
-    beat(client, token)
-    db.expire_all()
-    assert db.execute(select(Compensation)).first() is None
-
-
-def test_compensation_has_a_cap_and_can_be_revoked(client, db):
-    m, token, d = rented_agent_machine(client, db)
-    store.put(db, 'sla_cap_hours', '3')
-    db.commit()
-    go_offline(db, m, 120)                      # 4 hours due, 3 allowed
-    beat(client, token)
-    db.expire_all()
-    c = db.execute(select(Compensation)).scalar_one()
-    assert c.hours == 3
-    before = db.get(Device, d.id).ends_at
-    assert sla.revoke(db, c, None) and not sla.revoke(db, c, None)
-    db.commit()
-    db.expire_all()
-    assert db.get(Device, d.id).ends_at == before - timedelta(hours=3)
-    go_offline(db, db.get(Machine, m.id), 60)
-    beat(client, token)
-    db.expire_all()
-    assert len(db.execute(select(Compensation)).scalars().all()) == 2          # revoked hours no longer count
-
-
-def test_admin_gives_hours_by_hand(client, db):
-    signup(client, db)
-    add_machine(db)
-    no = client.post('/api/orders', json=dict(M4, months=1, pay_method='alipay')).json()['no']
-    client.post('/api/dev/pay/' + no)
-    as_admin(client, db)
-    d = db.execute(select(Device)).scalar_one()
-    ends = d.ends_at
-    loc = post_from(client, '/admin/devices/%d' % d.id, '/admin/devices/%d/compensation' % d.id, action='give', hours='5', note='机房断电')
-    assert 'ok=' in loc
-    db.expire_all()
-    assert db.get(Device, d.id).ends_at == ends + timedelta(hours=5)
-    assert db.execute(select(Compensation)).scalar_one().kind == 'manual'
-    assert '补偿' in client.get('/admin/devices/%d' % d.id).text
+    assert 'offline' not in (db.get(Machine, m.id).alerts or {})
+    assert db.get(Device, d.id).ends_at == ends
+    assert db.execute(select(OutMail).where(OutMail.kind == 'compensated')).first() is None
+    assert 'device.compensated' not in webhooks.EVENTS
+    assert 'compensations' not in client.get('/api/devices').json()['devices'][0]['self']
 
 
 # ---------- restart and reset ----------
@@ -494,7 +440,7 @@ def test_reports_download_as_safe_csv(client, db):
     client.post('/api/dev/pay/' + no)
     as_admin(client, db)
     assert '报表导出' in client.get('/admin/reports').text
-    for kind in ('orders', 'payments', 'refunds', 'ledger', 'monthly', 'invoices', 'users', 'devices', 'machines', 'compensations'):
+    for kind in ('orders', 'payments', 'refunds', 'ledger', 'monthly', 'invoices', 'users', 'devices', 'machines'):
         r = client.get('/admin/reports/%s.csv' % kind)
         assert r.status_code == 200 and r.headers['content-type'].startswith('text/csv'), kind
     orders = client.get('/admin/reports/orders.csv').text
@@ -510,14 +456,14 @@ def test_admin_pages_for_operations_render(client, db):
         r = client.get(path)
         assert r.status_code == 200, path
     loc = post(client, '/admin/ops', action='save', turnstile_on='1', turnstile_site_key='0x4AAA', turnstile_secret='0xSECRET',
-               sla_on='1', sla_min_minutes='45', sla_factor='1.5', sla_cap_hours='100', stock_alert_days='10', invoice_company='Macyun Ltd',
+               stock_alert_days='10', invoice_company='Macyun Ltd',
                heartbeat_url='https://hc-ping.com/abc', log_ship_url='https://in.logs.example.com', log_ship_token='tok')
     assert 'ok=' in loc, loc
     db.expire_all()
-    assert store.get(db, 'turnstile_secret') == '0xSECRET' and store.get(db, 'sla_factor') == '1.5'
+    assert store.get(db, 'turnstile_secret') == '0xSECRET' and store.get(db, 'stock_alert_days') == '10'
     assert store.get(db, 'heartbeat_url') == 'https://hc-ping.com/abc' and captcha.enabled(db)
     assert 'hc-ping.com' not in client.get('/admin/ops').text                     # the heartbeat address is never shown again
-    assert 'err=' in post(client, '/admin/ops', action='save', sla_min_minutes='1', sla_factor='2', sla_cap_hours='1', stock_alert_days='1')
+    assert 'err=' in post(client, '/admin/ops', action='save', stock_alert_days='0')
 
 
 def test_health_heartbeat_and_log_shipping(client, db, monkeypatch):

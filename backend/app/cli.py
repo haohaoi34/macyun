@@ -5,6 +5,7 @@
   python -m app.cli admins                         (lists admins and whether two-step sign-in is on)
   python -m app.cli alert "text"                   (a Telegram security message; deploy/backup.sh uses it)
   python -m app.cli backup-ok NAME BYTES yes|no    (deploy/backup.sh records a finished backup)
+  python -m app.cli shop-texts [--overwrite]       (draft page texts for the usual shop products, see app/shop_drafts.py)
   python -m app.cli init-db                        (quick local trials only; production uses alembic)"""
 import getpass
 import json
@@ -99,6 +100,16 @@ def init_db():
     print('tables created')
 
 
+def shop_texts(overwrite=False):
+    from . import shop_drafts
+    db = SessionLocal()
+    done = shop_drafts.apply(db, overwrite)
+    db.commit()
+    for slug, lang, fields in done:
+        print('%-16s %-6s %s' % (slug, lang, ', '.join(fields)))
+    print('写入了 %d 处商品页内容。' % len(done) if done else '没有需要写入的内容（商品不存在，或已经填好了）。')
+
+
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'create-admin':
         create_admin(sys.argv[2])
@@ -112,6 +123,8 @@ if __name__ == '__main__':
         backup_ok(*sys.argv[2:])
     elif len(sys.argv) == 2 and sys.argv[1] == 'admins':
         admins()
+    elif len(sys.argv) in (2, 3) and sys.argv[1] == 'shop-texts' and sys.argv[2:] in ([], ['--overwrite']):
+        shop_texts(sys.argv[2:] == ['--overwrite'])
     elif len(sys.argv) == 2 and sys.argv[1] == 'init-db':
         init_db()
     else:

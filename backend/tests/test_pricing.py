@@ -42,8 +42,10 @@ def test_server_totals_equal_configurator_totals():
     cat = pricing.catalog()
     terms = [t[0] for t in cat['terms']]
     cases, expect = [], []
-    ai_sets = [({}, {}), ({'gpt': 1}, {'gpt': True}), ({'claude': 3, 'gemini': 2}, {'claude': True}),
-               ({'gpt': 3, 'claude': 2, 'gemini': 3}, {'gpt': True, 'claude': True, 'gemini': True})]
+    sold = set(cat['ai'])
+    # the last two hold providers we do not sell (a choice saved in an old browser): the configurator leaves them out
+    ai_sets = [({}, {}), ({'claude': 1}, {'claude': True}), ({'claude': 3}, {}), ({'claude': 2}, {'claude': True}),
+               ({'gpt': 1, 'claude': 2}, {'gpt': True}), ({'gpt': 3, 'gemini': 2}, {'gemini': True})]
     n = 0
     for pi, m in enumerate(cat['mac']):
         for ci, c in enumerate(m['chips']):
@@ -57,7 +59,7 @@ def test_server_totals_equal_configurator_totals():
                             n += 1
                             cases.append({'start': m['model'], 'state': {'prod': pi, 'chip': ci, 'variant': vi, 'mem': mi, 'ssd': si,
                                                                          'term': ti, 'ai': ai_pick, 'guard': guard}})
-                            sel = {k: {'tier': t, 'guard': guard.get(k, False)} for k, t in ai_pick.items()}
+                            sel = {k: {'tier': t, 'guard': guard.get(k, False)} for k, t in ai_pick.items() if k in sold}
                             q = pricing.quote(m['model'], c['chip'], v[0], v[1], mem[0], ssd[0], months, sel)
                             expect.append((q['total'], q['machine_monthly'] + q['ai_monthly']))
     got = _js_totals(cases)
@@ -73,8 +75,15 @@ def test_known_prices():
     assert q['rent'] == (9990 * 3 * 95 + 50) // 100 == 28472
     q = pricing.quote('Mac mini', 'M4', 10, 10, 16, 256, 1, {'claude': {'tier': 1, 'guard': True}})
     assert q['ai_monthly'] == 3000 + 1000          # Claude Pro $20 x1.5, plus ban protection $20 x0.5
-    q = pricing.quote('Mac mini', 'M4', 10, 10, 16, 256, 1, {'gpt': {'tier': 1}}, discount=lambda rent: rent // 2)
-    assert q['discount'] == 4995 and q['total'] == 4995 + 10000   # the discount never touches AI
+    q = pricing.quote('Mac mini', 'M4', 10, 10, 16, 256, 1, {'claude': {'tier': 2}}, discount=lambda rent: rent // 2)
+    assert q['discount'] == 4995 and q['total'] == 4995 + 15000   # the discount never touches AI (Claude Max $100 x1.5)
+
+
+def test_only_claude_is_sold():
+    assert list(pricing.catalog()['ai']) == ['claude']
+    for prov in ('gpt', 'gemini'):
+        with pytest.raises(pricing.PriceError):
+            pricing.quote('Mac mini', 'M4', 10, 10, 16, 256, 1, {prov: {'tier': 1}})
 
 
 def test_bad_configurations_are_rejected():
@@ -85,7 +94,7 @@ def test_bad_configurations_are_rejected():
     with pytest.raises(pricing.PriceError):
         pricing.quote('Mac mini', 'M4', 10, 10, 16, 256, 2, {})
     with pytest.raises(pricing.PriceError):
-        pricing.quote('Mac mini', 'M4', 10, 10, 16, 256, 1, {'gpt': {'tier': 9}})
+        pricing.quote('Mac mini', 'M4', 10, 10, 16, 256, 1, {'claude': {'tier': 9}})
 
 
 def test_cny_conversion_half_up():

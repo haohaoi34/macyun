@@ -45,6 +45,13 @@ def group(gid, title, hint, inner, level='h2', hint_ink='#86868b', gallery_view=
 </section>''' % (gid, gallery_attr, level, gid, GH, title, hint_ink, hint, level, inner)
 
 
+# The AI providers the configurator knows: name, company, gallery picture and view, and the script's keys for the tiers
+# and the ban protection. It shows those that tools/prices.json sells ('ai'; now only Claude).
+AI_PROVIDERS = {'gpt': ('ChatGPT', 'OpenAI', 'chatgpt', 'aiGpt', 'gGpt'),
+                'claude': ('Claude', 'Anthropic', 'claude', 'aiClaude', 'gClaude'),
+                'gemini': ('Gemini', 'Google', 'gemini', 'aiGemini', 'gGemini')}
+
+
 def configurator_gallery():
     slides = []
     for prefix, model, last in (('mini', 'Mac mini', 'setup'), ('studio', 'Mac Studio', 'bottom')):
@@ -56,7 +63,7 @@ def configurator_gallery():
                 % (model, angle, ' hidden' if index else '', prefix, filename, model, angle,
                    ' loading="lazy"' if index else '')
             )
-    for filename, label in (('chatgpt', 'ChatGPT'), ('claude', 'Claude'), ('gemini', 'Gemini')):
+    for label, _, filename, _, _ in (AI_PROVIDERS[k] for k in prices.ai_providers()):
         slides.append(
             '<div class="cfg-gallery-slide" data-gallery-slide="ai" data-gallery-view="%s" hidden>'
             '<p class="cfg-gallery-caption" aria-hidden="true">%s</p>'
@@ -119,22 +126,28 @@ def order(start, title, height):
 <li style="display: flex; flex-direction: column; align-items: center; gap: 10px">@@I3@@<span><span style="display: block; font-weight: 600; color: #1d1d1f">自动开通</span><span style="color: {{stockInk}}">{{stockText}}</span></span></li>
 </ul>'''.replace('@@T12@@', T12).replace('@@I1@@', icon('box', 26)).replace('@@I2@@', icon('home', 26)).replace('@@I3@@', icon('clock', 26))
 
-    options = '\n\n'.join([
+    sold = prices.ai_providers()
+    ai_section = '''<section aria-labelledby="g-ai" data-gallery-section="ai" data-gallery-view="%s">
+<h2 id="g-ai" style="%s"><span data-heading-label>AI 订阅。</span> <span style="color: #86868b">要不要一起开通？</span></h2>
+<p style="margin-top: 10px; font-size: 14px; line-height: 1.43; color: #6e6e73">%s</p>
+%s
+</section>''' % (AI_PROVIDERS[sold[0]][2] if sold else '', GH,
+                 '可选。订阅由我们直接在你的机器上开通，每家可选一档；选好档位后，还可以加购账号保障。' if len(sold) > 1
+                 else '可选。订阅由我们直接在你的机器上开通；选好档位后，还可以加购账号保障。',
+                 '\n'.join(ai_block(AI_PROVIDERS[k][0], AI_PROVIDERS[k][3], AI_PROVIDERS[k][1], AI_PROVIDERS[k][4]) for k in sold))
+    if not sold:
+        ai_section = ''          # no AI subscriptions in the price list: no AI step at all
+
+    options = '\n\n'.join(part for part in [
         group('g-prod', '机型。', '想租哪一款？', row_cards('products', 2), gallery_view='front'),
         group('g-chip', '芯片。', '选一款性能合适的。', row_cards('chips', 3), gallery_view='front'),
         '<sc-if value="{{hasVariants}}" hint-placeholder-val="{{ false }}">\n' + group(
             'g-core', '处理器。', '需要多少核心？', row_cards('variants', 2), gallery_view='front') + '\n</sc-if>',
         group('g-mem', '内存。', '需要多大的统一内存？', row_cards('mems', 3, disabled=True, h=64), gallery_view='top'),
         group('g-ssd', '存储。', '需要多大的固态硬盘？', row_cards('ssds', 4, h=64), gallery_view='rear'),
-        '''<section aria-labelledby="g-ai" data-gallery-section="ai" data-gallery-view="chatgpt">
-<h2 id="g-ai" style="%s"><span data-heading-label>AI 订阅。</span> <span style="color: #86868b">要不要一起开通？</span></h2>
-<p style="margin-top: 10px; font-size: 14px; line-height: 1.43; color: #6e6e73">可选。订阅由我们直接在你的机器上开通，每家可选一档；选好档位后，还可以加购封号包赔。</p>
-%s
-%s
-%s
-</section>''' % (GH, ai_block('ChatGPT', 'aiGpt', 'OpenAI', 'gGpt'), ai_block('Claude', 'aiClaude', 'Anthropic', 'gClaude'), ai_block('Gemini', 'aiGemini', 'Google', 'gGemini')),
+        ai_section,
         group('g-term', '租期。', '租得越久，月价越低。', grid_cards('terms', 4, h=96), gallery_view='front'),
-    ])
+    ] if part)
 
     summary = '''<aside class="config-summary" aria-labelledby="sum-card" style="flex: 1 1 400px; min-width: 0; @@CARD@@">
 <h3 id="sum-card" style="font-size: 21px; font-weight: 600; line-height: 1.19">订单摘要</h3>
@@ -176,7 +189,7 @@ def order(start, title, height):
 <sc-if value="{{hasPromoNote}}" hint-placeholder-val="{{ false }}">
 <p role="alert" style="margin-top: 8px; @@T12@@; color: #b3261e">{{promoNote}}</p>
 </sc-if>
-<p style="margin-top: 8px; @@T12@@; color: #6e6e73">折扣码只抵扣机器租金，不抵扣 AI 订阅和封号包赔。</p>
+<p style="margin-top: 8px; @@T12@@; color: #6e6e73">折扣码只抵扣机器租金，不抵扣 AI 订阅和账号保障。</p>
 </div>
 <div style="margin-top: 24px; display: flex; align-items: flex-start; gap: 10px">
 <input id="agree" type="checkbox" onClick="{{agreed}}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0071e3">
@@ -243,7 +256,8 @@ def order(start, title, height):
         footer('可选配置与月租以本页显示为准。AI 订阅由对应的官方服务提供，使用时需遵守其用户条款。', [(start, 'MacMini.dc.html' if start == 'Mac mini' else 'MacStudio.dc.html'), ('自选配置', None)]),
     ])
     script = (TOOLS_DIR / 'order_script.js').read_text(encoding='utf-8').replace("(this.props.start ?? 'Mac mini')", "(this.props.start ?? '%s')" % start) \
-        .replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data()))
+        .replace('/*PRICES*/null', 'MacyunRT.prices(%s, this)' % json.dumps(prices.script_data())) \
+        .replace('/*AI_KEYS*/null', json.dumps(prices.ai_providers()))
     props = ('"start":{"editor":"enum","options":["Mac mini","Mac Studio"],"default":"%s","section":"Start with"},'
              '"stock":{"editor":"enum","options":["in","pre"],"default":"in","section":"Sample stock"}' % start)
     return page(title, body, script, props, height)
@@ -499,9 +513,6 @@ def account():
 </form>
 </sc-if>
 <sc-if value="{{d.hasSelfErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin-top: 10px; font-size: 14px; line-height: 1.43; color: #b3261e">{{d.selfErr}}</p></sc-if>
-<sc-for list="{{d.comps}}" as="c" hint-placeholder-count="1">
-<p style="margin-top: 8px; font-size: 14px; line-height: 1.43; color: #1d7a36">{{c.text}}</p>
-</sc-for>
 </div>
 </sc-if>
 <sc-if value="{{d.hasNote}}" hint-placeholder-val="{{ false }}">
@@ -745,7 +756,7 @@ def account():
     hooks = '''<div style="margin-top: 36px; display: flex; flex-direction: column; gap: 20px">
 <div>
 <h2 style="font-size: 24px; font-weight: 600; line-height: 1.17">Webhook</h2>
-<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">不用反复查询：机器开通、续费、即将到期、故障补偿等事件发生时，我们把 JSON 推送到你服务器的地址，每个请求都带签名。格式和校验方法见 API 文档。</p>
+<p style="margin-top: 8px; max-width: 680px; font-size: 17px; line-height: 1.47; color: #424245">不用反复查询：机器开通、续费、即将到期、重置完成等事件发生时，我们把 JSON 推送到你服务器的地址，每个请求都带签名。格式和校验方法见 API 文档。</p>
 </div>
 <sc-if value="{{hasNewSecret}}" hint-placeholder-val="{{ false }}">
 <div style="@@PANEL@@; background: #e8f2fd">
@@ -1008,7 +1019,7 @@ def auth(kind):
 <button type="submit" class="btn lg" disabled="{{busy}}">{{submitText}}</button>
 </form>'''.replace('@@EMAIL@@', f('reg-email', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"')).replace('@@CODE@@', code_row('reg-code')) \
             .replace('@@PW@@', f('reg-pw', '设置密码', 'password', 'autocomplete="new-password" placeholder="至少 8 位，包含字母和数字"')).replace('@@PW2@@', f('reg-pw2', '确认密码', 'password', 'autocomplete="new-password"')).replace('@@MSG@@', msg)
-        title, sub, foot = '创建账户。', '一个账户，管理你租用和托管的所有设备。', '<!--k:auth_foot_register-->'
+        title, sub, foot = '创建账户。', '一个账户，管理你租用和托管的设备，以及所有订单。', '<!--k:auth_foot_register-->'
         script = (TOOLS_DIR / 'auth_script.js').read_text(encoding='utf-8').replace('/*KIND*/', "'register'")
         h = 1010
     form = form.replace('@@CAPTCHA@@', captcha_slot)

@@ -522,9 +522,6 @@ def heartbeat(db: DB, m: Machine, f, ip):
     if was_offline and mailed:
         _alert(db, '机器恢复在线：%s' % m.label, '机器 %s 的代理已恢复联系。' % m.label)
     m.alerts = alerts
-    if was_offline:
-        from . import sla
-        sla.on_recovered(db, m, last_seen, t, maint)
 
     _, version, sha = agent_script()
     lines = ['ok', 'interval %d' % interval(db), 'agent %s %s' % (version, sha), 'time %d' % int(t.timestamp())]
@@ -641,6 +638,16 @@ def _reset_finished(db: DB, m: Machine, j: MachineJob, ok, msg):
     elif not ok:
         _alert(db, '客户重置机器失败：%s' % m.label, '客户自己发起的「重置客户环境」没有完成：%s\n客户：%s\n请到后台机器页面查看，必要时到现场处理。' % (
             msg or '没有说明', d.user.email if d else '—'))
+
+
+WINDOW = {'reboot': 15, 'reset': 120}      # minutes a customer's own restart / reset may take
+
+
+def maintenance_window(m: Machine, kind):
+    """The customer started a restart or reset: no offline alert until the window ends."""
+    alerts = dict(m.alerts or {})
+    alerts['maint_until'] = (now() + timedelta(minutes=WINDOW.get(kind, 15))).isoformat()
+    m.alerts = alerts
 
 
 def _maint_until(alerts):
