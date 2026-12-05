@@ -51,9 +51,9 @@
 @order.line {chip}，{cpu}、{gpu}，{mem}，{ssd}。托管在柬埔寨金边机房，配独享家庭宽带和独立 IP。
 @order.list_sep 、
 @order.term_line {label} · {months}
-@order.guard_title 封号包赔
-@order.guard_sub 限本机写代码使用。订阅期内被封，48 小时内免费补同档位新号。
-@order.guard_name {name}（含封号包赔）
+@order.guard_title 账号保障
+@order.guard_sub 订阅期内账号被服务商停用，48 小时内免费换一个同档位的新账号。仅限在这台机器上写代码使用。
+@order.guard_name {name}（含账号保障）
 @apply.dev_desktop 台式电脑
 @apply.dev_other 其他设备
 @apply.from {p}/月起
@@ -99,7 +99,7 @@
 @faq.5.q 支持哪些付款方式？
 @faq.5.a 支持支付宝和加密货币（USDT），也可以先充值，再用账户余额付款。选好付款方式后会跳转到对应的付款页面，按页面提示完成付款即可。
 @faq.6.q AI 订阅是怎么开通的？
-@faq.6.a 下单时选好档位，订阅由我们直接在你租用的机器上开通，开通进度可以在「我的设备」里查看。订阅由对应的官方服务提供，使用时需遵守其用户条款。选了封号包赔的订阅，在订阅期内被封的，我们 48 小时内免费补一个同档位的新号。包赔只保障在本机上写代码的正常使用，在其他设备上登录、蒸馏、越狱（破甲）等违规用法，以及非代码工作，都不在包赔范围内。
+@faq.6.a 下单时选好档位，订阅由我们直接在你租用的机器上开通，开通进度可以在「我的设备」里查看。订阅由对应的官方服务提供，使用时需遵守其用户条款。加购了账号保障的订阅，在订阅期内账号被服务商停用的，我们 48 小时内免费换一个同档位的新账号。账号保障只保障在本机上写代码的正常使用：在其他设备上登录、蒸馏、越狱等违规用法，以及与写代码无关的使用，都不在保障范围内。
 @faq.7.q 到期后数据怎么处理？
 @faq.7.a 到期后机器会停止访问，数据保留 [保留天数] 天，期间续费即可恢复。超过期限后整盘抹除并回收。
 @faq.8.q 可以退款吗？
@@ -121,11 +121,11 @@
 @meta.cfg_studio.title 自选配置 Mac Studio：M5 Max 或 M5 Ultra – macyun
 @meta.cfg_studio.desc 逐项选配你要租的 Mac Studio：M5 Max 或 M5 Ultra 芯片、处理器核心、内存、存储和租期，月租实时显示。独享物理机，独享千兆宽带，独立 IP。
 @meta.terms.title 服务条款 – macyun
-@meta.terms.desc macyun 的 Mac mini、Mac Studio 租用与设备托管服务条款：账户、订单与付款、开通交付、续费到期、使用规范与责任。
+@meta.terms.desc macyun 服务条款：Mac mini 与 Mac Studio 租用、设备托管、AI 订阅代开通，以及会员与礼品卡的购买规则，包括账户、付款、交付、续费和使用规范。
 @meta.privacy.title 隐私政策 – macyun
 @meta.privacy.desc macyun 隐私政策：我们收集哪些信息、怎么使用和保存，以及你对自己的数据拥有的权利。
 @meta.refund.title 退款规则 – macyun
-@meta.refund.desc macyun 退款规则：交付前取消、交付后退款、AI 订阅和设备托管各自的退款条件与办理方式。
+@meta.refund.desc macyun 退款规则：设备租用、设备托管、AI 订阅，以及会员与礼品卡各自的退款条件与办理方式。
 @title.apply 申请托管 – macyun
 @title.pay 订单进度 – macyun
 @title.account 我的设备 – macyun
@@ -247,7 +247,7 @@
 @apply.sent 申请已提交，我们会在 [响应时间] 内通过邮件联系你。
 @apply.sent_short 已提交
 @faq.10.q 折扣码怎么用？
-@faq.10.a 在下单页的订单摘要里填写折扣码，点「使用」就能看到优惠后的金额。折扣码只抵扣机器租金，不抵扣 AI 订阅和封号包赔，每个订单只能用一个。
+@faq.10.a 在下单页的订单摘要里填写折扣码，点「使用」就能看到优惠后的金额。折扣码只抵扣机器租金，不抵扣 AI 订阅和账号保障，每个订单只能用一个。
 @faq.11.q 付款用什么货币结算？
 @faq.11.a 网站价格以美元标示。用支付宝付款时，按下单页显示的汇率换算成人民币收取；用 USDT 付款时，按美元金额支付等值的 USDT；账户余额也按美元扣款。下单后金额就不再变动。
 
@@ -369,7 +369,7 @@
 @dev_order_body 用 <mono>sku</mono> 指定配置，可以在 <mono>GET /catalog</mono> 里查到。也可以分别传 <mono>model</mono>、<mono>chip</mono>、<mono>cpu_cores</mono>、<mono>gpu_cores</mono>、<mono>memory_gb</mono> 和 <mono>storage_gb</mono>。
 @dev_f_sku 配置编号，来自 <mono>GET /catalog</mono>。也可以不传 sku，改传 model、chip、cpu_cores、gpu_cores、memory_gb 和 storage_gb。
 @dev_f_months 租期：<mono>1</mono>、<mono>3</mono>、<mono>6</mono> 或 <mono>12</mono> 个月，租得越久折扣越多。
-@dev_f_ai AI 订阅，选填。每一项写 <mono>provider</mono>（<mono>gpt</mono>、<mono>claude</mono> 或 <mono>gemini</mono>）、<mono>tier</mono>（档位，从 1 开始）和 <mono>ban_protection</mono>（是否加封号包赔）。
+@dev_f_ai AI 订阅，选填。每一项写 <mono>provider</mono>（<mono>gpt</mono>、<mono>claude</mono> 或 <mono>gemini</mono>）、<mono>tier</mono>（档位，从 1 开始）和 <mono>ban_protection</mono>（是否加购账号保障）。
 @dev_f_pre 没有现货时是否接受预定，默认 <mono>false</mono>：这时不下单、不扣款，返回 <mono>409 out_of_stock</mono>。
 @dev_errors 出错时返回对应的 HTTP 状态码和一个 JSON：<mono>error</mono> 是给程序判断用的错误码，<mono>message</mono> 是英文说明。
 
@@ -474,7 +474,7 @@
 @cards.empty 商品正在准备上架，请稍后再来看看。
 @cards.from {p} 起
 @cards.st_in 现货
-@cards.st_pre 预售
+@cards.st_pre 预定
 @cards.st_out 售罄
 @cards.cta_buy 选购 ›
 @cards.cta_view 查看 ›
@@ -485,7 +485,7 @@
 @cards.sample_region 仅限美国区账户
 @cards.sample_region_eu 仅限欧元区账户
 @cards.sample_intro Claude Pro 个人会员，按月购买。
-@cards.sample_how1 付款后，在订单页查看卡密。
+@cards.sample_how1 付款后，在订单页查看兑换码。
 @cards.sample_how2 按订单页上的说明完成开通。
 @cards.sample_how3 遇到问题，带上订单号联系客服。
 @cards.eyebrow Claude 会员
@@ -497,9 +497,9 @@
 @cards.balance_signin 登录后可用
 @cards.left_n 现货，仅剩 {n} 份
 @cards.st_in_long 现货，付款后立即发货
-@cards.st_pre_long 预售，最晚 {h} 小时内发货
+@cards.st_pre_long 预定，最晚 {h} 小时内发货
 @cards.ship_now 付款后立即发货
-@cards.ship_pre 预售，最晚 {h} 小时内发货
+@cards.ship_pre 预定，最晚 {h} 小时内发货
 @cards.qty_hint 每单最多 {n} 份。
 @cards.submitting 正在提交…
 @cards.submit_login 登录后购买
@@ -510,22 +510,22 @@
 @cards.err_out_of_stock 这个规格刚刚卖完了，请换一个规格。
 @cards.err_not_delivered 这个订单还没有发货。
 @cards.step_ship 发货
-@cards.step_view 查看卡密
+@cards.step_view 查看兑换码
 @cards.state_wait 预定中，最晚 {time} 前发货
 @cards.state_ready 可以查看了
 @cards.state_shown 已查看
 @cards.title_sent 你的订单已经发货。
-@cards.sub_sent 卡密已经准备好，可以在下面查看。
-@cards.sub_shown 卡密在下面，请尽快使用。
+@cards.sub_sent 兑换码已经准备好，可以在下面查看。
+@cards.sub_shown 兑换码在下面，请尽快使用。
 @cards.title_wait 付款成功，已为你预定。
 @cards.sub_wait {item} 暂时没有现货，最晚 {time} 前发货。到货后我们会发邮件提醒你回来查看。
 @cards.foot_wait 发货前可以随时联系客服申请全额退款。
 @cards.sub_card_refunded 款项已经退回，退款去向见我们发给你的邮件。
 @cards.copy_all 全部复制
 @cards.download 下载为文本文件
-@cards.codes_note 如果卡密无法使用，请联系客服并提供订单号。
-@cards.reveal 显示卡密
-@cards.card_view_codes 查看卡密
+@cards.codes_note 如果兑换码无法使用，请联系客服并提供订单号。
+@cards.reveal 显示兑换码
+@cards.card_view_codes 查看兑换码
 
 # buying without an account (2026-12)
 @title.gorder 订单状态 – macyun
@@ -537,13 +537,13 @@
 @gorder.gtitle_mac 付款成功，Mac 已经开通。
 @gorder.gtitle_card 付款成功，已经发货。
 @gorder.gsub_mac 用 {email} 注册（已有账户直接登录），就能在「我的设备」里查看连接信息。
-@gorder.gsub_card 用 {email} 注册（已有账户直接登录），就能在订单页查看卡密。
+@gorder.gsub_card 用 {email} 注册（已有账户直接登录），就能在订单页查看兑换码。
 @gorder.gsub_pending 请在 {time} 前完成付款，超时订单会自动取消。付款后我们会发邮件到 {email}。
 @gorder.gsub_pre_mac 这台配置暂时没有现货，最晚 {time} 前开通，开通后会发邮件到 {email}。现在就可以用这个邮箱注册。
 @gorder.gsub_pre_card {item} 暂时没有现货，最晚 {time} 前发货，发货后会发邮件到 {email}。现在就可以用这个邮箱注册。
-@gorder.gstep_claim 注册并提货
+@gorder.gstep_claim 注册后查看
 @gorder.gstate_claim 用 {email} 注册或登录
-@gorder.gfoot 注册时会给这个邮箱发验证码，所以只有收得到这个邮箱的人才能提货。邮箱填错了？请联系客服。
+@gorder.gfoot 注册时会给这个邮箱发验证码，所以只有收得到这个邮箱的人才能查看订单。邮箱填错了？请联系客服。
 @gorder.gfoot_mac 租期从开通时开始计算，建议尽快注册。
 @gorder.act_register 用这个邮箱注册
 @gorder.act_signup 注册账户
@@ -563,18 +563,22 @@
 @cards.sample_m12 12 个月
 
 # what the shop is called (2026-12)
-@shop.store.name 会员与点卡
-@shop.store.title 会员与点卡，单独购买。
-@shop.store.orders 会员与点卡订单
-@meta.shop_store.title 会员与点卡，单独购买，付款后自动发货 – macyun
-@meta.shop_store.desc 不用租 Mac，也能单独购买会员和点卡。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+@shop.store.name 会员与礼品卡
+@shop.store.title 选购会员和礼品卡。
+@shop.store.orders 会员与礼品卡订单
+@meta.shop_store.title 会员与礼品卡：付款后自动发货 – macyun
+@meta.shop_store.desc 不用租 Mac，也能单独购买会员和礼品卡。有现货的付款后立即发货，没货也能先下单，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
 @shop.ai.name AI 会员
-@shop.ai.title AI 会员，单独购买。
+@shop.ai.title 选购 AI 会员。
 @shop.ai.orders AI 会员订单
 @meta.shop_ai.title AI 会员，单独购买，付款后自动发货 – macyun
 @meta.shop_ai.desc 不用租 Mac，也能单独购买 AI 会员。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
 @shop.claude.name Claude 会员
-@shop.claude.title Claude 会员，单独购买。
+@shop.claude.title 选购 Claude 会员。
 @shop.claude.orders Claude 会员订单
 @meta.shop_claude.title Claude 会员，单独购买，付款后自动发货 – macyun
 @meta.shop_claude.desc 不用租 Mac，也能单独购买 Claude 会员。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+
+# copy review (2026-12)
+@faq.13.q 单独购买的会员和礼品卡，在哪里查看？
+@faq.13.a 登录后在「我的设备」的「订单记录」里打开这笔订单，点「显示兑换码」查看。为了安全，兑换码不会通过邮件发送。没有现货的商品，到货后按付款先后发货，并发邮件通知你。没注册时下的单，用下单邮箱注册后就能看到。

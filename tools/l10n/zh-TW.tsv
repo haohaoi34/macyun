@@ -338,9 +338,9 @@
 @order.line {chip}，{cpu}、{gpu}，{mem}，{ssd}。放在柬埔寨金邊機房，附獨享家用寬頻和獨立 IP。
 @order.list_sep 、
 @order.term_line {label} · {months}
-@order.guard_title 停權包賠
-@order.guard_sub 限本機寫程式使用。訂閱期間被停權，48 小時內免費補同方案新帳號。
-@order.guard_name {name}（含停權包賠）
+@order.guard_title 帳號保障
+@order.guard_sub 訂閱期間帳號被服務商停用，48 小時內免費換一個同方案的新帳號。僅限在這台機器上寫程式使用。
+@order.guard_name {name}（含帳號保障）
 @apply.dev_desktop 桌上型電腦
 @apply.dev_other 其他設備
 @apply.from {p}/月起
@@ -386,7 +386,7 @@
 @faq.5.q 有哪些付款方式？
 @faq.5.a 目前支援支付寶和加密貨幣（USDT），也可以先儲值，再用帳號餘額付款。選好付款方式後會前往對應的付款頁面，依頁面指示完成付款即可。
 @faq.6.q AI 訂閱是怎麼開通的？
-@faq.6.a 下單時選好方案，訂閱會由我們直接在你租用的機器上開通，進度可以在「我的設備」查看。訂閱由各家官方服務提供，使用時須遵守其使用條款。加購停權包賠的訂閱，若在訂閱期間被停權，我們會在 48 小時內免費補一個同方案的新帳號。包賠僅保障在本機上寫程式的正常使用，在其他裝置上登入、蒸餾、越獄（破甲）等違規用法，以及非程式碼工作，都不在包賠範圍內。
+@faq.6.a 下單時選好方案，訂閱會由我們直接在你租用的機器上開通，進度可以在「我的設備」查看。訂閱由各家官方服務提供，使用時須遵守其使用條款。加購帳號保障的訂閱，若在訂閱期間帳號被服務商停用，我們會在 48 小時內免費換一個同方案的新帳號。帳號保障僅保障在本機上寫程式的正常使用：在其他裝置上登入、蒸餾、越獄等違規用法，以及與寫程式無關的使用，都不在保障範圍內。
 @faq.7.q 到期後資料會怎麼處理？
 @faq.7.a 到期後機器會停止連線，資料保留 [保留天數] 天，期間內續約即可恢復。超過期限後，整顆硬碟會被清除，機器回收。
 @faq.8.q 可以退款嗎？
@@ -408,11 +408,11 @@
 @meta.cfg_studio.title 自訂規格 Mac Studio：M5 Max 或 M5 Ultra – macyun
 @meta.cfg_studio.desc 逐項選好你要租的 Mac Studio：M5 Max 或 M5 Ultra 晶片、處理器核心、記憶體、儲存空間和租期，月租即時顯示。獨享實體機，獨享家用寬頻，獨立 IP。
 @meta.terms.title 服務條款 – macyun
-@meta.terms.desc macyun 的 Mac mini、Mac Studio 租用與主機代管服務條款：帳號、訂單與付款、開通交付、續約到期、使用規範與責任。
+@meta.terms.desc macyun 服務條款：Mac mini 與 Mac Studio 租用、主機代管、AI 訂閱代辦開通，以及會員與禮品卡的購買規則，包括帳號、付款、交付、續約與使用規範。
 @meta.privacy.title 隱私權政策 – macyun
 @meta.privacy.desc macyun 隱私權政策：我們蒐集哪些資訊、如何使用與保存，以及你對自己的資料擁有哪些權利。
 @meta.refund.title 退款規則 – macyun
-@meta.refund.desc macyun 退款規則：交付前取消、交付後退款、AI 訂閱和主機代管各自的退款條件與辦理方式。
+@meta.refund.desc macyun 退款規則：設備租用、主機代管、AI 訂閱，以及會員與禮品卡各自的退款條件與辦理方式。
 @title.apply 申請代管 – macyun
 @title.pay 訂單進度 – macyun
 @title.account 我的設備 – macyun
@@ -555,7 +555,7 @@
 @apply.sent 申請已送出，我們會在 [回覆時間] 內寄信與你聯絡。
 @apply.sent_short 已送出
 @faq.10.q 折扣碼怎麼用？
-@faq.10.a 在下單頁的訂單摘要填入折扣碼，按「使用」就能看到折扣後的金額。折扣碼只折抵機器租金，不折抵 AI 訂閱和停權包賠，每筆訂單只能用一組。
+@faq.10.a 在下單頁的訂單摘要填入折扣碼，按「使用」就能看到折扣後的金額。折扣碼只折抵機器租金，不折抵 AI 訂閱和帳號保障，每筆訂單只能用一組。
 @faq.11.q 付款用什麼貨幣結算？
 @faq.11.a 網站價格以美元標示。用支付寶付款時，依下單頁顯示的匯率換算成人民幣收款；用 USDT 付款時，依美元金額支付等值的 USDT；帳號餘額也以美元扣款。下單後金額就不會再變動。
 @acct.login_title 登入。
@@ -790,7 +790,7 @@
 @dev_order_body 用 <mono>sku</mono> 指定規格，可以在 <mono>GET /catalog</mono> 查到；也可以分別傳 <mono>model</mono>、<mono>chip</mono>、<mono>cpu_cores</mono>、<mono>gpu_cores</mono>、<mono>memory_gb</mono> 和 <mono>storage_gb</mono>。
 @dev_f_sku 規格編號，來自 <mono>GET /catalog</mono>。也可以不傳 sku，改傳 model、chip、cpu_cores、gpu_cores、memory_gb 和 storage_gb。
 @dev_f_months 租期：<mono>1</mono>、<mono>3</mono>、<mono>6</mono> 或 <mono>12</mono> 個月，租得越久折扣越多。
-@dev_f_ai AI 訂閱，選填。每一項寫 <mono>provider</mono>（<mono>gpt</mono>、<mono>claude</mono> 或 <mono>gemini</mono>）、<mono>tier</mono>（方案，從 1 開始）和 <mono>ban_protection</mono>（是否加購停權包賠）。
+@dev_f_ai AI 訂閱，選填。每一項寫 <mono>provider</mono>（<mono>gpt</mono>、<mono>claude</mono> 或 <mono>gemini</mono>）、<mono>tier</mono>（方案，從 1 開始）和 <mono>ban_protection</mono>（是否加購帳號保障）。
 @dev_f_pre 沒有現貨時是否接受預訂，預設 <mono>false</mono>：這時不下單、不扣款，回傳 <mono>409 out_of_stock</mono>。
 @dev_errors 發生錯誤時，會回傳對應的 HTTP 狀態碼和一個 JSON：<mono>error</mono> 是給程式判斷用的錯誤代碼，<mono>message</mono> 是英文說明。
 @faq.12.q 可以用程式自動開通機器嗎？
@@ -969,8 +969,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region 僅限美國區帳號
+@cards.sample_region_eu 僅限歐元區帳號
 @cards.sample_intro Claude Pro 個人會員，按月購買。
 @cards.sample_how1 付款後，在訂單頁面查看序號。
 @cards.sample_how2 依訂單頁面上的說明完成開通。
@@ -1025,9 +1025,9 @@
 @gorder.gsub_pending 請在 {time} 前完成付款，逾時訂單會自動取消。付款後我們會寄信到 {email}。
 @gorder.gsub_pre_mac 這個規格目前缺貨，最晚 {time} 前開通，開通後會寄信到 {email}。現在就可以用這個信箱註冊。
 @gorder.gsub_pre_card {item} 目前缺貨，最晚 {time} 前出貨，出貨後會寄信到 {email}。現在就可以用這個信箱註冊。
-@gorder.gstep_claim 註冊並取貨
+@gorder.gstep_claim 註冊後查看
 @gorder.gstate_claim 用 {email} 註冊或登入
-@gorder.gfoot 註冊時會寄驗證碼到這個信箱，所以只有收得到這個信箱的人才能取貨。信箱填錯了？請聯絡客服。
+@gorder.gfoot 註冊時會寄驗證碼到這個信箱，所以只有收得到這個信箱的人才能查看訂單。信箱填錯了？請聯絡客服。
 @gorder.gfoot_mac 租期從開通時開始計算，建議盡快註冊。
 @gorder.act_register 用這個信箱註冊
 @gorder.act_signup 註冊帳號
@@ -1089,18 +1089,18 @@
 570 只要填電子郵件；之後用這個信箱註冊，就能查看訂單。
 
 # what the shop is called (2026-12)
-@shop.store.name 會員與點數卡
-@shop.store.title 會員與點數卡，單獨購買。
-@shop.store.orders 會員與點數卡訂單
-@meta.shop_store.title 會員與點數卡，單獨購買，付款後自動出貨 – macyun
-@meta.shop_store.desc 不用租 Mac，也能單獨購買會員與點數卡。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+@shop.store.name 會員與禮品卡
+@shop.store.title 選購會員和禮品卡。
+@shop.store.orders 會員與禮品卡訂單
+@meta.shop_store.title 會員與禮品卡：付款後自動出貨 – macyun
+@meta.shop_store.desc 不用租 Mac，也能單獨購買會員和禮品卡。有現貨的付款後立即出貨，缺貨也能先下單，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
 @shop.ai.name AI 會員
-@shop.ai.title AI 會員，單獨購買。
+@shop.ai.title 選購 AI 會員。
 @shop.ai.orders AI 會員訂單
 @meta.shop_ai.title AI 會員，單獨購買，付款後自動出貨 – macyun
 @meta.shop_ai.desc 不用租 Mac，也能單獨購買 AI 會員。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
 @shop.claude.name Claude 會員
-@shop.claude.title Claude 會員，單獨購買。
+@shop.claude.title 選購 Claude 會員。
 @shop.claude.orders Claude 會員訂單
 @meta.shop_claude.title Claude 會員，單獨購買，付款後自動出貨 – macyun
 @meta.shop_claude.desc 不用租 Mac，也能單獨購買 Claude 會員。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
@@ -1109,3 +1109,25 @@
 573 不用租 Mac，也能單獨購買。有現貨的付款後立即出貨；缺貨也能先下單，到貨後依付款先後出貨，並寄信提醒你登入查看。
 574 本頁商品由 macyun 銷售。macyun 是獨立商家，不是任何品牌的官方銷售通路；品牌名稱和商標歸各自所有者所有，例如 Claude 是 Anthropic 的商標。購買前請確認商品的適用範圍與你的帳戶一致。
 575 只想買會員，不租 Mac？
+
+# copy review (2026-12)
+@faq.13.q 單獨購買的會員和禮品卡，要在哪裡查看？
+@faq.13.a 登入後在「我的設備」的「訂單紀錄」裡打開這筆訂單，點「顯示序號」查看。為了安全，序號不會透過電子郵件寄送。缺貨的商品，到貨後依付款先後出貨，並寄信通知你。沒註冊時下的訂單，用下單信箱註冊後就能看到。
+581 三個步驟完成購買。
+582 登入查看序號
+583 出貨後我們會寄信提醒你。序號只顯示在訂單頁面，不會透過電子郵件寄送。
+586 付款後我們會寄信到這個信箱，用它註冊（已有帳號直接登入）就能查看序號。序號不會透過電子郵件寄送。
+587 序號只顯示在訂單頁面，不會透過電子郵件寄送。點「顯示序號」即視為已交付，之後不接受無理由退款。
+588 序號
+589 序號已經準備好了。
+590 序號只顯示給你本人。點「顯示序號」即視為已交付，之後不接受無理由退款；還不打算使用的話，可以晚點再來看。
+593 每項商品都標明適用範圍。有現貨的標示「現貨」，缺貨的標示「預訂」和最晚出貨時間。
+576 ChatGPT、Claude、Gemini，租 Mac 時一起開通。
+577 macyun 是獨立經營的商家，與 Apple、OpenAI、Anthropic、Google 以及本站提到的其他品牌皆無關聯，也未經其認可或贊助。文中的產品名稱與商標屬於各自的所有人。
+578 租下 Mac，維護交給我們。
+579 月繳、季繳、半年繳、年繳都可以。租得越久，平均月費越低。
+580 選配時可以加購 ChatGPT、Claude、Gemini 的官方訂閱，由我們直接在你的機器上開通。再加購帳號保障，訂閱期間帳號被服務商停用，我們免費換一個新的。
+584 可選。訂閱由我們直接在你的機器上開通，每家可選一個方案；選好方案後，還可以加購帳號保障。
+585 折扣碼只折抵機器租金，不折抵 AI 訂閱和帳號保障。
+591 下單信箱
+592 一個帳號，管理你租用和代管的設備，以及所有訂單。

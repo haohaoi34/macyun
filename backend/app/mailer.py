@@ -363,7 +363,7 @@ def _cn_spec(o):
 
 def notify_admin_paid(order):
     db = object_session(order)
-    ai = '、'.join('%s %s%s' % (a['brand'], a['name'], '（含包赔）' if a['guard'] else '') for a in order.ai) or '无'
+    ai = '、'.join('%s %s%s' % (a['brand'], a['name'], '（含账号保障）' if a['guard'] else '') for a in order.ai) or '无'
     state = '已自动开通' if order.status == 'delivered' else '无现货，已转预定，需在 %s 前开通' % datetime_('zh-CN', order.deadline_at)
     _admin(db, '新订单 %s · %s' % (order.no, '已自动开通' if order.status == 'delivered' else '预定，待开通'),
            '订单 %s 已付款 %s。\n配置：%s，%d 个月\nAI 订阅：%s\n客户：%s，联系方式：%s\n状态：%s' % (

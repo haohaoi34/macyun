@@ -408,11 +408,11 @@
 @meta.cfg_studio.title Mac Studio 맞춤 구성: M5 Max 또는 M5 Ultra – macyun
 @meta.cfg_studio.desc 임대할 Mac Studio를 직접 구성하세요. M5 Max 또는 M5 Ultra, 코어, 메모리, 저장 장치, 기간을 고르면 월 요금이 바로 표시됩니다.
 @meta.terms.title 이용약관 – macyun
-@meta.terms.desc macyun Mac mini·Mac Studio 임대 및 기기 코로케이션 서비스 이용약관: 계정, 주문과 결제, 개통과 전달, 연장과 만료, 이용 수칙, 책임.
+@meta.terms.desc macyun 이용약관: Mac mini·Mac Studio 임대, 기기 코로케이션, AI 구독 개통 대행, 구독·기프트 카드 구매에 관한 계정, 결제, 전달, 연장, 이용 수칙.
 @meta.privacy.title 개인정보 처리방침 – macyun
 @meta.privacy.desc macyun 개인정보 처리방침: 수집하는 정보, 이용 및 보관 방법, 고객 기기에서 하지 않는 일, 그리고 내 정보에 대한 권리.
 @meta.refund.title 환불 규정 – macyun
-@meta.refund.desc macyun 환불 규정: 전달 전 취소, 전달 후 환불, AI 구독과 코로케이션 각각의 환불 조건과 신청 방법.
+@meta.refund.desc macyun 환불 규정: 기기 임대, 코로케이션, AI 구독, 구독·기프트 카드 각각의 환불 조건과 신청 방법.
 @title.apply 코로케이션 신청 – macyun
 @title.pay 주문 진행 상황 – macyun
 @title.account 내 기기 – macyun
@@ -969,8 +969,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region 미국 계정 전용
+@cards.sample_region_eu 유로존 계정 전용
 @cards.sample_intro Claude Pro 개인용 구독입니다. 월 단위로 구매할 수 있습니다.
 @cards.sample_how1 결제 후 주문 페이지에서 코드를 확인하세요.
 @cards.sample_how2 주문 페이지의 안내에 따라 이용을 시작하세요.
@@ -1090,17 +1090,17 @@
 
 # what the shop is called (2026-12)
 @shop.store.name 구독·기프트 카드
-@shop.store.title 구독과 기프트 카드, 따로 구매하세요.
+@shop.store.title 구독과 기프트 카드를 구매하세요.
 @shop.store.orders 구독·기프트 카드 주문
 @meta.shop_store.title 구독·기프트 카드 단독 구매, 결제 후 자동 발송 – macyun
 @meta.shop_store.desc Mac을 임대하지 않아도 구독과 기프트 카드를 따로 구매할 수 있습니다. 재고가 있으면 결제 즉시 발송되고, 재고가 없어도 예약 주문이 가능합니다. 알리페이와 USDT 결제를 지원하며 회원가입 없이 구매할 수 있습니다.
 @shop.ai.name AI 구독
-@shop.ai.title AI 구독, 따로 구매하세요.
+@shop.ai.title AI 구독을 구매하세요.
 @shop.ai.orders AI 구독 주문
 @meta.shop_ai.title AI 구독 단독 구매, 결제 후 자동 발송 – macyun
 @meta.shop_ai.desc Mac을 임대하지 않아도 AI 구독만 따로 구매할 수 있습니다. 재고가 있으면 결제 즉시 발송되고, 재고가 없어도 예약 주문이 가능합니다. 알리페이와 USDT 결제를 지원하며 회원가입 없이 구매할 수 있습니다.
 @shop.claude.name Claude 구독
-@shop.claude.title Claude 구독, 따로 구매하세요.
+@shop.claude.title Claude 구독을 구매하세요.
 @shop.claude.orders Claude 구독 주문
 @meta.shop_claude.title Claude 구독 단독 구매, 결제 후 자동 발송 – macyun
 @meta.shop_claude.desc Mac을 임대하지 않아도 Claude 구독만 따로 구매할 수 있습니다. 재고가 있으면 결제 즉시 발송되고, 재고가 없어도 예약 주문이 가능합니다. 알리페이와 USDT 결제를 지원하며 회원가입 없이 구매할 수 있습니다.
@@ -1109,3 +1109,25 @@
 573 Mac을 임대하지 않아도 따로 구매할 수 있습니다. 재고가 있는 상품은 결제 즉시 발송됩니다. 재고가 없어도 먼저 주문하실 수 있으며, 입고되면 결제 순서대로 발송하고 로그인해서 확인하시도록 메일로 알려 드립니다.
 574 이 페이지의 상품은 macyun이 판매합니다. macyun은 독립 판매자이며 어떤 브랜드의 공식 판매 채널도 아닙니다. 브랜드명과 상표는 각 소유자에게 있습니다(예: Claude는 Anthropic의 상표입니다). 구매 전에 상품의 사용 조건이 계정과 맞는지 확인해 주세요.
 575 Mac 임대 없이 구독만 필요하신가요?
+
+# copy review (2026-12)
+@faq.13.q 따로 구매한 구독이나 기프트 카드는 어디에서 확인하나요?
+@faq.13.a 로그인한 뒤 ‘내 기기’의 ‘주문 내역’에서 주문을 열고 ‘코드 보기’를 누르세요. 안전을 위해 코드는 메일로 보내 드리지 않습니다. 재고가 없던 상품은 입고되면 결제 순서대로 발송하고 메일로 알려 드립니다. 회원가입 없이 주문하셨다면 주문할 때 쓴 이메일로 가입하시면 주문이 표시됩니다.
+581 세 단계로 구매하세요.
+582 로그인해서 코드 확인
+583 발송되면 메일로 알려 드립니다. 코드는 주문 페이지에만 표시되며 메일로 보내 드리지 않습니다.
+586 결제가 끝나면 이 이메일로 안내해 드립니다. 이 이메일로 가입(계정이 있으면 로그인)하시면 코드를 확인하실 수 있습니다. 코드는 이메일로 보내 드리지 않습니다.
+587 코드는 주문 페이지에만 표시되며 메일로 보내 드리지 않습니다. ‘코드 보기’를 누르면 발송이 완료된 것으로 보며, 이후에는 단순 변심에 의한 환불이 되지 않습니다.
+588 코드
+589 코드가 준비되었습니다.
+590 코드는 본인에게만 표시됩니다. ‘코드 보기’를 누르면 발송이 완료된 것으로 보며, 이후에는 단순 변심에 의한 환불이 되지 않습니다. 아직 사용하지 않으실 거라면 나중에 확인하셔도 됩니다.
+593 모든 상품에 사용 조건이 표시되어 있습니다. 재고가 있으면 ‘재고 있음’, 없으면 ‘예약 주문’과 최대 발송 기한이 표시됩니다.
+576 ChatGPT, Claude, Gemini를 Mac 임대와 함께 개통하세요.
+577 macyun은 독립적으로 운영되는 사업자입니다. Apple, OpenAI, Anthropic, Google 및 이 사이트에 언급된 다른 브랜드와 제휴 관계가 없으며, 이들의 승인이나 후원을 받지 않았습니다. 본문에 언급된 제품명과 상표는 각 소유자의 자산입니다.
+578 Mac은 빌리기만 하세요. 관리는 저희가 맡겠습니다.
+579 월간, 3개월, 6개월, 연간 결제 모두 가능합니다. 오래 임대할수록 월 요금이 낮아집니다.
+580 구성을 고를 때 ChatGPT, Claude, Gemini 공식 구독을 추가할 수 있으며, 구독은 저희가 고객님의 기기에서 직접 개통해 드립니다. 계정 정지가 걱정된다면 계정 정지 보상도 추가할 수 있습니다.
+584 선택 사항입니다. 구독은 저희가 고객님의 기기에서 직접 개통하며, 서비스마다 요금제를 하나씩 고를 수 있습니다. 요금제를 고르면 계정 정지 보상도 추가할 수 있습니다.
+585 할인 코드는 기기 임대료에만 적용되며 AI 구독과 계정 정지 보상에는 적용되지 않습니다.
+591 주문 이메일
+592 계정 하나로 임대한 기기와 맡긴 기기, 모든 주문을 관리하세요.

@@ -114,7 +114,7 @@ SERVICE_TILES = [
     ('bolt', '电费、网络，全含。', '月租就是全部费用。机器全天在线，供电和宽带都不用你操心。'),
     ('key', '完整的管理员权限。', '拿到的是管理员账户。系统设置、开发环境、要装的软件，全部由你决定。'),
     ('wrench', '有人替你运维。', '断电恢复、死机重启、硬件故障换机，都由我们处理。'),
-    ('calendar', '租期灵活。', '月付、季付、年付都可以。租得越久，折合月价越低。'),
+    ('calendar', '租期灵活。', '月付、季付、半年付、年付都可以。租得越久，折合月价越低。'),
 ]
 
 
@@ -127,7 +127,7 @@ def services_section():
 ''' % (TILE, icon(i), t, BODY, d) for i, t, d in SERVICE_TILES)
     return '''<section style="background: #f5f5f7; padding: 104px 0">
 <div style="%s">
-<h2 style="%s">租下的，是一整套省心。</h2>
+<h2 style="%s">租下 Mac，维护交给我们。</h2>
 <div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%%), 1fr)); gap: 20px">
 %s</div>
 </div>
@@ -141,7 +141,7 @@ def ai_section(order_href):
 <div style="flex: 1 1 420px">
 <p style="font-size: 21px; font-weight: 600; line-height: 1.19; color: #6e6e73">加购服务</p>
 <h2 style="margin-top: 8px; %s">AI 订阅，一起开通。</h2>
-<p style="margin-top: 14px; max-width: 520px; %s">选配时可以加购 ChatGPT、Claude、Gemini 的官方订阅，由我们直接在你的机器上开通。担心账号被封，还可以加购封号包赔。</p>
+<p style="margin-top: 14px; max-width: 520px; %s">选配时可以加购 ChatGPT、Claude、Gemini 的官方订阅，由我们直接在你的机器上开通。再加购账号保障，订阅期内账号被服务商停用，我们免费换一个新的。</p>
 <p style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 21px"><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">去选配 ›</a><a href="Cards.dc.html" style="display: inline-flex; align-items: center; min-height: 44px">不租 Mac，单独购买 ›</a></p>
 </div>
 <ul aria-label="可加购的 AI 订阅" style="flex: 0 1 auto; list-style: none; display: flex; flex-wrap: wrap; gap: 10px">

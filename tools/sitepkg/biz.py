@@ -340,5 +340,5 @@ def unknown(html, lang):
 
 
 REQUIRED = {'company': '公司名称 company_name', 'email': '客服邮箱 support_email', 'im': '微信 wechat 或 Telegram telegram（至少一个）',
-            'bandwidth': '带宽 bandwidth_mbps', 'date': '条款生效日期 effective_date', 'law': '适用法律与管辖 jurisdiction',
+            'bandwidth': '带宽 bandwidth_mbps', 'law': '适用法律与管辖 jurisdiction',
             'venue': '适用法律与管辖 jurisdiction', 'region': '数据存储地区 data_region'}

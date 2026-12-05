@@ -408,11 +408,11 @@
 @meta.cfg_studio.title Configura tu Mac Studio: M5 Max o M5 Ultra – macyun
 @meta.cfg_studio.desc Monta el Mac Studio que quieres alquilar: M5 Max o M5 Ultra, núcleos, memoria, almacenamiento y plazo, con la cuota al momento. Máquina e IP dedicadas.
 @meta.terms.title Condiciones del servicio – macyun
-@meta.terms.desc Condiciones del alquiler de Mac mini y Mac Studio y del colocation de macyun: cuenta, pedidos y pagos, entrega, renovación, uso permitido y responsabilidad.
+@meta.terms.desc Condiciones de macyun para el alquiler de Mac mini y Mac Studio, el colocation, la activación de suscripciones de IA y la compra de planes y tarjetas regalo: cuenta, pagos, entrega, renovación y uso permitido.
 @meta.privacy.title Política de privacidad – macyun
 @meta.privacy.desc Qué información recoge macyun, cómo la usa y la conserva, qué no miramos nunca en tu máquina y qué derechos tienes sobre tus datos.
 @meta.refund.title Política de reembolsos – macyun
-@meta.refund.desc Cuándo reembolsa macyun el alquiler, las suscripciones de IA y el colocation: cancelación antes de la entrega, reembolso después y cómo solicitarlo.
+@meta.refund.desc Cuándo reembolsa macyun el alquiler, el colocation, las suscripciones de IA y los planes y tarjetas regalo: condiciones de cada caso y cómo solicitarlo.
 @title.apply Solicitar colocation – macyun
 @title.pay Estado del pedido – macyun
 @title.account Mis equipos – macyun
@@ -969,8 +969,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region Solo cuentas de EE. UU.
+@cards.sample_region_eu Solo cuentas de la zona euro
 @cards.sample_intro Claude Pro para una persona, se compra por meses.
 @cards.sample_how1 Después de pagar, consulta tu código en la página del pedido.
 @cards.sample_how2 Sigue las indicaciones de la página del pedido para activarlo.
@@ -1090,17 +1090,17 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Planes y tarjetas
-@shop.store.title Planes y tarjetas regalo, por separado.
+@shop.store.title Compra planes y tarjetas regalo.
 @shop.store.orders Pedidos de planes y tarjetas
 @meta.shop_store.title Planes y tarjetas regalo por separado, con entrega automática – macyun
 @meta.shop_store.desc Compra planes y tarjetas regalo sin alquilar un Mac. Si hay existencias, los recibes en cuanto pagas; si no, puedes reservarlos y los entregamos por orden de pago. Paga con Alipay o USDT, sin necesidad de cuenta.
 @shop.ai.name Planes de IA
-@shop.ai.title Planes de IA, por separado.
+@shop.ai.title Compra planes de IA.
 @shop.ai.orders Pedidos de planes de IA
 @meta.shop_ai.title Planes de IA por separado, con entrega automática – macyun
 @meta.shop_ai.desc Compra un plan de IA sin alquilar un Mac. Si hay existencias, lo recibes en cuanto pagas; si no, puedes reservarlo y lo entregamos por orden de pago. Paga con Alipay o USDT, sin necesidad de cuenta.
 @shop.claude.name Planes de Claude
-@shop.claude.title Planes de Claude, por separado.
+@shop.claude.title Compra planes de Claude.
 @shop.claude.orders Pedidos de planes de Claude
 @meta.shop_claude.title Planes de Claude por separado, con entrega automática – macyun
 @meta.shop_claude.desc Compra un plan de Claude sin alquilar un Mac. Si hay existencias, lo recibes en cuanto pagas; si no, puedes reservarlo y lo entregamos por orden de pago. Paga con Alipay o USDT, sin necesidad de cuenta.
@@ -1109,3 +1109,25 @@
 573 No hace falta alquilar un Mac para comprar aquí. Si hay existencias, lo recibes en cuanto pagas. Si no, puedes reservarlo: entregamos por orden de pago en cuanto llega y te avisamos por correo para que inicies sesión y lo veas.
 574 Los productos de esta página los vende macyun. macyun es un vendedor independiente, no un canal de venta oficial de ninguna marca. Las marcas y los nombres comerciales pertenecen a sus respectivos titulares; por ejemplo, Claude es una marca de Anthropic. Antes de comprar, comprueba que el producto es compatible con tu cuenta.
 575 ¿Solo quieres un plan, sin alquilar un Mac?
+
+# copy review (2026-12)
+@faq.13.q ¿Dónde encuentro un plan o una tarjeta regalo que compré por separado?
+@faq.13.a Inicia sesión, abre el pedido en Mis equipos → Historial de pedidos y pulsa Mostrar códigos. Por seguridad, nunca enviamos los códigos por correo. Si el producto no tenía existencias, lo entregamos por orden de pago en cuanto llega y te avisamos por correo. ¿Compraste sin cuenta? Regístrate con el correo del pedido y lo verás ahí.
+581 Compra en tres pasos.
+582 Inicia sesión y consulta los códigos
+583 Te avisamos por correo cuando entregamos tu pedido. Los códigos solo se muestran en la página del pedido; nunca los enviamos por correo.
+586 Cuando pagues, te escribiremos a este correo. Regístrate con él (o inicia sesión si ya tienes cuenta) para ver tus códigos. Nunca enviamos los códigos por correo.
+587 Los códigos solo se muestran en la página del pedido y nunca se envían por correo. Al pulsar Mostrar códigos, el pedido se considera entregado y ya no admite reembolso sin causa justificada.
+588 Códigos
+589 Tus códigos están listos.
+590 Solo tú puedes ver estos códigos. Al pulsar Mostrar códigos, el pedido se considera entregado y ya no admite reembolso sin causa justificada. Si aún no vas a usarlos, puedes volver más tarde.
+593 Cada producto indica con qué cuentas funciona. Los que tenemos aparecen como En stock; los demás, como Reserva, con el plazo máximo de entrega.
+576 Añade ChatGPT, Claude o Gemini al alquilar tu Mac.
+577 macyun es una empresa independiente. No está afiliada a Apple, OpenAI, Anthropic, Google ni a ninguna otra marca mencionada en este sitio, ni cuenta con su aprobación o patrocinio. Los nombres de productos y las marcas pertenecen a sus respectivos propietarios.
+578 Tú alquilas el Mac. Del resto nos ocupamos nosotros.
+579 Paga cada mes, cada trimestre, cada semestre o cada año. Cuanto más largo es el plazo, más baja es la cuota mensual.
+580 Al configurar puedes añadir suscripciones oficiales de ChatGPT, Claude o Gemini, que activamos nosotros directamente en tu máquina. Si te preocupa que bloqueen la cuenta, añade también la garantía contra bloqueos.
+584 Opcional. Activamos las suscripciones directamente en tu máquina, con un plan por servicio. Cuando elijas el plan, podrás añadir la garantía contra bloqueos.
+585 Los códigos de descuento solo se aplican al alquiler de la máquina, no a las suscripciones de IA ni a la garantía contra bloqueos.
+591 Correo del pedido
+592 Una sola cuenta para las máquinas que alquilas o alojas con nosotros y para todos tus pedidos.

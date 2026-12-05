@@ -185,3 +185,47 @@ L188 Diese Regeln gelten für Gerätemiete, Geräte-Colocation und die Einrichtu
 L189 7. Abos und Guthabenkarten
 L190 Einzeln verkaufte Abos (zum Beispiel Claude-Abos) und Guthabenkarten sind digitale Waren, die sofort nach der Lieferung nutzbar sind. Für sie gelten deshalb andere Regeln als für die Miete:
 L191 Keine Erstattung gibt es, wenn sich ein Produkt aus Gründen auf deiner Seite nicht nutzen lässt (zum Beispiel weil es nicht zu deinem Konto passt oder du den Code an andere weitergegeben hast).
+
+# copy review (2026-12)
+L224 Nach der Zahlung und vor der Lieferung (auch bei Vorbestellungen) kannst du eine volle Erstattung verlangen;
+L192 macyun (nachfolgend „wir“) bietet über diese Website folgende Leistungen an: die monatliche Miete physischer Mac mini und Mac Studio, die Colocation kundeneigener Macs und Desktop-PCs, die Einrichtung von KI-Abos, die bei einer Miete hinzugebucht werden, sowie den Einzelverkauf digitaler Produkte wie Abos und Guthabenkarten.
+L193 Sie können auch ohne Konto bestellen und dabei nur Ihre E-Mail-Adresse angeben. Registrieren Sie sich nach der Zahlung mit derselben Adresse, um diese Bestellungen in Ihrem Konto zu sehen. Für die Registrierung ist ein Code nötig, den wir an diese Adresse senden; die Bestellungen kann daher nur sehen, wer E-Mails an diese Adresse empfängt.
+L194 Rabattcodes können nur auf die Gerätemiete angerechnet werden, nicht auf KI-Abos oder die Garantie bei Kontosperre. Pro Bestellung kann nur ein Rabattcode verwendet werden. Gültigkeitszeitraum, berechtigte Modelle, Mindestmietdauer und Anzahl der Nutzungen eines Codes richten sich nach den Angaben bei seiner Ausgabe.
+L195 Kann ein Abo nicht fortgeführt werden, weil ein Anbieter Preise, Funktionen oder Richtlinien ändert, informieren wir Sie und erstatten den nicht genutzten Teil des Abo-Entgelts und der Garantie bei Kontosperre, tageweise anteilig berechnet.
+L196 Die Garantie bei Kontosperre ist eine Zusatzleistung zu KI-Abos. Sie kann beim Konfigurieren für jedes Abo einzeln hinzugebucht werden; es gilt der auf der Bestellseite angezeigte Preis.
+L197 Wird das Konto eines Abos mit Garantie bei Kontosperre während der Abolaufzeit vom Anbieter gesperrt, stellen wir Ihnen innerhalb von 48 Stunden kostenlos ein neues Konto derselben Stufe bereit, das bis zum Ende der ursprünglichen Laufzeit genutzt werden kann.
+L198 Die Garantie bei Kontosperre gilt nur für die normale Nutzung des Kontos zur Softwareentwicklung auf diesem Gerät. Nicht von der Garantie erfasst sind:
+L199 die Nutzung zur Modell-Destillation oder das Umgehen der Sicherheitsvorkehrungen des Anbieters, etwa durch Jailbreaks;
+L200 Bei Abos ohne Garantie bei Kontosperre haften wir nicht für Schäden, die durch eine Sperrung des Kontos durch den Anbieter entstehen.
+L201 11. Abos und Guthabenkarten
+L202 Wir verkaufen außerdem digitale Produkte wie Abos und Guthabenkarten einzeln (nachfolgend „Produkte“). Für den Kauf müssen Sie kein Gerät mieten.
+L203 Wir sind ein unabhängiger Händler und kein offizieller Vertriebskanal der Marken, deren Produkte wir verkaufen. Die Leistung hinter jedem Produkt erbringt die jeweilige Marke; deren Nutzungsbedingungen sind einzuhalten. Regionen, Funktionen und Nutzungsgrenzen der Konten legt die Marke fest.
+L204 Auf jeder Produktseite steht, mit welchen Konten das Produkt funktioniert und wie es verwendet wird. Prüfen Sie vor dem Kauf, ob das Produkt zu Ihrem Konto passt.
+L205 Vorrätige Produkte werden direkt nach der Zahlung geliefert. Nicht vorrätige Produkte können Sie trotzdem bezahlen: Wir liefern in der Reihenfolge der Zahlungen, spätestens bis zu der auf der Produktseite genannten Frist. Ist bis dahin nicht geliefert, können Sie eine volle Erstattung verlangen.
+L206 Codes erscheinen nur auf der Bestellseite und werden nie per E-Mail verschickt. Bewahren Sie sie sorgfältig auf; für Schäden, die entstehen, weil ein Code an Dritte gelangt, haften Sie selbst.
+L207 Wir können Kaufgrenzen für Produkte festlegen. Stellen wir eine auffällige Bestellung fest (zum Beispiel mit dem Zahlungskonto einer anderen Person), können wir die Lieferung zurückhalten und uns zur Prüfung bei Ihnen melden.
+L208 Erstattungen richten sich nach den Erstattungsregeln.
+L215 Kontodaten: die bei der Registrierung oder beim Kauf ohne Konto angegebene E-Mail-Adresse und Ihr verschlüsselt gespeichertes Passwort;
+L216 Bestelldaten: gekaufte Konfiguration oder gekauftes Produkt, Laufzeit, Betrag, Zahlungsart und Zahlungsstatus;
+L217 E-Mail-Dienstleister: Ihre E-Mail-Adresse und der Inhalt der Nachricht, wenn wir Codes und Benachrichtigungen versenden;
+L218 Bot-Prüfung: Ist die Prüfung aktiviert, verarbeitet Cloudflare Ihre IP-Adresse und Browserdaten, um Menschen von automatisierten Programmen zu unterscheiden;
+L219 Ihre Anmelde-E-Mail-Adresse können Sie in den Kontoeinstellungen unter „Meine Geräte“ einsehen und Ihr Passwort dort ändern. Außerdem können Sie uns kontaktieren, um:
+L220 Diese Regeln gelten für Gerätemiete, Geräte-Colocation und die Einrichtung von KI-Abos, die über diese Website gebucht wurden, sowie für einzeln verkaufte digitale Produkte wie Abos und Guthabenkarten.
+L221 Das Entgelt für die Garantie bei Kontosperre folgt dem jeweiligen Abo: Bei Stornierung vor der Aktivierung des Abos wird es vollständig erstattet; nach der Aktivierung wird das Entgelt für den laufenden Zeitraum nicht erstattet, im Voraus bezahlte, noch nicht begonnene Folgemonate erstatten wir vollständig.
+L222 7. Abos und Guthabenkarten
+L223 Einzeln verkaufte Abos, Guthabenkarten und andere digitale Produkte sind sofort nach der Lieferung nutzbar. Für sie gelten deshalb andere Regeln als für die Miete:
+L225 Die Codes erscheinen nur auf der Bestellseite und werden nie per E-Mail verschickt. Sobald du auf der Bestellseite auf „Codes anzeigen“ klickst, gilt die Bestellung als geliefert und kann nicht mehr ohne triftigen Grund erstattet werden;
+L226 Funktioniert ein Code nicht, melde dich bitte so schnell wie möglich mit deiner Bestellnummer. Stellt sich heraus, dass der Code selbst fehlerhaft ist, ersetzen wir ihn oder erstatten den vollen Betrag;
+L227 Keine Erstattung gibt es, wenn sich ein Produkt aus Gründen auf deiner Seite nicht nutzen lässt (zum Beispiel weil es nicht zu deinem Konto passt oder du den Code an andere weitergegeben hast).
+L209 13. Privatsphäre und Datengrenzen
+L210 14. Erstattungen
+L211 15. Haftungsbeschränkung
+L212 16. Änderungen und Beendigung
+L213 17. Anwendbares Recht und Streitbeilegung
+L214 18. Kontakt
+
+# copy review (2026-12)
+L228 Bei Änderungen veröffentlichen wir die neue Fassung auf dieser Seite. Über wesentliche Änderungen informieren wir zusätzlich per E-Mail.
+
+# copy review (2026-12)
+L229 Diese Bedingungen regeln Ihre und unsere Rechte und Pflichten, wenn Sie die Miet-, Colocation- und KI-Abo-Einrichtungsdienste von macyun nutzen oder Abos, Guthabenkarten und andere Produkte bei uns kaufen.

@@ -81,7 +81,7 @@ sudo sh deploy/server-setup.sh
 # 2. 填写配置
 cp deploy/.env.example deploy/.env          # 按文件里的说明填写，SECRET_KEY 和 FERNET_KEY 用里面的命令生成；
 #    备份公钥 BACKUP_AGE_RECIPIENT 和异地存储 BACKUP_S3_* 也在这里填（见下面「备份与恢复」）
-#    tools/site.config.json 的 business 里填公司名称、客服邮箱、微信 / Telegram、条款生效日期、适用法律、数据存储地区
+#    tools/site.config.json 的 business 里填公司名称、客服邮箱、微信 / Telegram、适用法律、数据存储地区
 
 # 3. 放实拍照片（强烈建议上线前放好），文件名见 tools/photos/README.md
 
@@ -171,12 +171,12 @@ USDT 付款的订单退款按美元金额退。
 
 客户可以在「账户设置」开启两步验证（验证器 App + 10 个恢复码，恢复码只存哈希）。开启后登录和找回密码都要再输一次验证码，没带手机时可以用恢复码。客户丢了手机和恢复码时，客服在后台用户页核实身份后关闭（必须写明怎么核实的），客户会收到邮件。客户登录后，网站每个页面右上角显示账户菜单而不是「登录」；客户可以在账户设置里看到登录中的设备并让它们退出，也能关掉到期提醒、新设备登录提醒和服务通知这三类可选邮件（付款、安全类邮件总会发送）。
 
-## 点卡（会员与点卡商店，自动发卡，以预售为主）
+## 点卡（前台叫「会员与礼品卡」，自动发卡，以预定为主）
 
 网站顶部导航有单独的商店入口（`/cards/`，带「新」角标），卖不用租 Mac 也能单独买的数字商品：Claude 等 AI 会员、游戏和应用商店充值卡……后台建什么就卖什么。用账户余额、支付宝或 USDT 付款，付款后自动发卡。
 
 **商店在网站上叫什么**：`tools/site.config.json` 的 `"shop"` 三选一，10 种语言都已写好，改完重新生成网站：
-- `store`（默认）：「会员与点卡」，什么商品都适用；
+- `store`（默认）：「会员与礼品卡」，什么商品都适用；
 - `ai`：「AI 会员」，只卖 Claude、ChatGPT、Gemini 这类时用（首页板块会多一个「租 Mac 时一起开通」按钮）；
 - `claude`：「Claude 会员」，只卖 Claude 时用。
 
@@ -350,7 +350,7 @@ bash deploy/restore.sh backups/macyun-<时间>.dump.age /root/macyun-backup.key 
 
 网站和条款里要引用的公司信息都集中在 `tools/site.config.json` 的 `business` 里，填一次，10 种语言按各自的语法自动写进页面（日期格式、复数、德语与格、俄语属格、法语和葡语地名前的介词都处理好了）：
 
-- 必填：公司名称 `company_name`（拉丁字母写法 `company_name_latin`）、客服邮箱 `support_email`、`wechat` / `telegram`（至少一个）、条款生效日期 `effective_date`、适用法律 `jurisdiction`（`kh` 柬埔寨 / `hk` 香港 / `sg` 新加坡 / `tw` 台湾 / `cn` 中国大陆）、网站服务器所在地 `data_region`。
+- 必填：公司名称 `company_name`（拉丁字母写法 `company_name_latin`）、客服邮箱 `support_email`、`wechat` / `telegram`（至少一个）、适用法律 `jurisdiction`（`kh` 柬埔寨 / `hk` 香港 / `sg` 新加坡 / `tw` 台湾 / `cn` 中国大陆）、网站服务器所在地 `data_region`。
 - 已填好：带宽（千兆）、客服时间、各项时限（数据保留 7 天、托管费宽限 7 天、托管申请 24 小时内回复、连续故障超过 2 小时按两倍时长补偿、交付后 72 小时内因我方原因可全额退款、3 个工作日内发起退款、隐私请求 15 天内答复、注销后 30 天内删除数据），可以按实际修改。
 
 必填项没填时，`site_build.py` 会列出来，`deploy/preflight.py` 会拒绝上线。数据保留天数要和 `.env` 的 `RETENTION_DAYS` 一致，检查脚本也会核对。
@@ -376,7 +376,8 @@ python3 site_check.py      # 检查链接、hreflang、canonical、标题、noin
 
 - 简体中文原文：页面模板在 `tools/sitepkg/`（`marketing.py`、`flow.py`、`legal.py`、点卡商店 `cards.py`），交互页面的脚本在 `tools/order_script.js`、`pay_script.js`、`acct_script.js`、`auth_script.js`、`cards_script.js`、`cardbuy_script.js`、`cardorder_script.js`，具名字符串在 `tools/l10n/zh-CN.tsv`。
 - 其余 9 种语言：`tools/l10n/<语言>.tsv` 和 `tools/l10n/<语言>.legal.tsv`。每行是「编号 文字」，编号对应 `master.tsv` 里的中文原文。
-- 点卡商店各语言的文字集中在 `tools/l10n_cards.py`，改完运行一次 `python3 l10n_cards.py` 写回各语言文件；之后的会员与点卡商店（商店名称三选一、首页板块、规格、角标）在 `tools/l10n_claude.py`，在 `l10n_cards.py` 之后运行。
+- 点卡商店各语言的文字集中在 `tools/l10n_cards.py`，改完运行一次 `python3 l10n_cards.py` 写回各语言文件；之后的会员与礼品卡商店（商店名称三选一、首页板块、规格、角标）在 `tools/l10n_claude.py`；2026-12 的全站文案审查（统一用词、条款补充）在 `tools/l10n_review.py`，按中文原文对应，不怕编号变动。三个文件依次运行：`l10n_cards.py` → `l10n_claude.py` → `l10n_review.py`。
+- **全站统一用词**（客户看到的页面、邮件、条款）：兑换码（不说卡密）、礼品卡（不说点卡）、预定（没货先付款）、账号保障（不说封号包赔）。后台给自己人看，仍沿用点卡、卡密、封号包赔这些叫法。
 - 免注册购买（结账页的邮箱栏、订单状态页）各语言的文字在 `tools/l10n_guest.py`，用法同上。
 - 邮件文案（10 种语言）在 `backend/app/mail_texts.py`、`mail_texts_more.py` 和点卡的 `mail_texts_cards.py`；按钮文字、页脚、邮件设置页的文字在 `mail_ui.py`；邮件版式在 `mail_render.py`。改完在后台「邮件 → 模板预览」逐个语言看一遍。
 - 中文原文改动后跑一次 `python3 build.py`，新增的句子会拿到新编号，`check_l10n.py` 会列出各语言还缺哪几句。

@@ -338,9 +338,9 @@
 @order.line {chip} with {cpu} and {gpu}, {mem} and {ssd}. Hosted in our Phnom Penh data center with dedicated residential broadband and a dedicated IP.
 @order.list_sep ,\s
 @order.term_line {label} · {months}
-@order.guard_title Ban protection
-@order.guard_sub For coding on this machine only. If the account is banned during your subscription, we replace it free within 48 hours with one on the same tier.
-@order.guard_name {name} with ban protection
+@order.guard_title Account guarantee
+@order.guard_sub If the provider suspends the account during your subscription, we replace it free within 48 hours with one on the same tier. For coding on this machine only.
+@order.guard_name {name} with account guarantee
 @apply.dev_desktop Desktop PC
 @apply.dev_other Other device
 @apply.from From {p}/mo
@@ -386,7 +386,7 @@
 @faq.5.q Which payment methods do you accept?
 @faq.5.a Alipay and cryptocurrency (USDT). You can also add funds first and pay from your account balance. After you choose a method, you go to its payment page; just follow the steps there.
 @faq.6.q How are AI subscriptions set up?
-@faq.6.a Pick a tier when you order, and we activate the subscription directly on the Mac you rent. You can follow its status under My Devices. The subscription is provided by the official service and is subject to its terms of use. If you added ban protection and the account is banned during your subscription, we replace it free within 48 hours with a new one on the same tier. Ban protection covers only normal coding use on this machine: signing in on other devices, distillation, jailbreaking and other policy violations, and non-coding work are not covered.
+@faq.6.a Pick a tier when you order, and we activate the subscription directly on the Mac you rent. You can follow its status under My Devices. The subscription is provided by the official service and is subject to its terms of use. If you added the account guarantee and the provider suspends the account during your subscription, we replace it free within 48 hours with a new one on the same tier. The guarantee covers only normal coding use on this machine: signing in on other devices, distillation, jailbreaking and other policy violations, and non-coding work are not covered.
 @faq.7.q What happens to my data when the rental ends?
 @faq.7.a Access stops at the end of the term and your data is kept for [retention days] days; renew within that time and everything is restored. After that, the drive is fully erased and the machine is reclaimed.
 @faq.8.q Can I get a refund?
@@ -408,11 +408,11 @@
 @meta.cfg_studio.title Build Your Mac Studio Rental: M5 Max or Ultra – macyun
 @meta.cfg_studio.desc Build the Mac Studio you want to rent: M5 Max or M5 Ultra, cores, memory, storage and term, priced live as you choose. Dedicated hardware, line and IP.
 @meta.terms.title Terms of Service – macyun
-@meta.terms.desc Terms for macyun Mac mini and Mac Studio rental and device colocation: accounts, orders and payment, delivery, renewal, acceptable use and liability.
+@meta.terms.desc Terms for macyun Mac mini and Mac Studio rental, colocation, AI subscription setup, and plans and gift cards: accounts, payment, delivery, renewal and acceptable use.
 @meta.privacy.title Privacy Policy – macyun
 @meta.privacy.desc What information macyun collects, how it is used and stored, what we never look at on your machine, and the rights you have over your data.
 @meta.refund.title Refund Policy – macyun
-@meta.refund.desc When macyun refunds rentals, AI subscriptions and colocation: cancelling before delivery, refunds after delivery, and how to apply.
+@meta.refund.desc When macyun refunds rentals, colocation, AI subscriptions, and plans and gift cards: the conditions for each and how to apply.
 @title.apply Request Colocation – macyun
 @title.pay Order Progress – macyun
 @title.account My Devices – macyun
@@ -555,7 +555,7 @@
 @apply.sent Request sent. We'll email you within [response time].
 @apply.sent_short Sent
 @faq.10.q How do I use a discount code?
-@faq.10.a Enter it in the order summary on the configuration page and click Apply to see the discounted total. Discount codes apply to the machine rent only, not to AI subscriptions or ban protection, and you can use one code per order.
+@faq.10.a Enter it in the order summary on the configuration page and click Apply to see the discounted total. Discount codes apply to the machine rent only, not to AI subscriptions or the account guarantee, and you can use one code per order.
 @faq.11.q Which currency do I pay in?
 @faq.11.a Prices are shown in US dollars. With Alipay you pay in Chinese yuan at the rate shown on the order page; with USDT you pay USDT worth the dollar amount; your account balance is charged in dollars. Once your order is placed, the amount doesn’t change.
 @acct.login_title Sign in.
@@ -790,7 +790,7 @@
 @dev_order_body Choose the configuration with <mono>sku</mono>, which you can look up in <mono>GET /catalog</mono>, or send <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono> and <mono>storage_gb</mono> instead.
 @dev_f_sku Configuration ID from <mono>GET /catalog</mono>. Instead of sku, you can send model, chip, cpu_cores, gpu_cores, memory_gb and storage_gb.
 @dev_f_months Term: <mono>1</mono>, <mono>3</mono>, <mono>6</mono> or <mono>12</mono> months. Longer terms cost less per month.
-@dev_f_ai AI subscriptions, optional. Each item has <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> or <mono>gemini</mono>), <mono>tier</mono> (counting from 1) and <mono>ban_protection</mono>.
+@dev_f_ai AI subscriptions, optional. Each item has <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> or <mono>gemini</mono>), <mono>tier</mono> (counting from 1) and <mono>ban_protection</mono> (whether to add the account guarantee).
 @dev_f_pre Whether to accept a pre-order when nothing is in stock. Defaults to <mono>false</mono>: nothing is ordered or charged, and you get <mono>409 out_of_stock</mono>.
 @dev_errors Errors come with the matching HTTP status and a JSON body: <mono>error</mono> is a code for your program to check, and <mono>message</mono> explains it in English.
 @faq.12.q Can my code set up machines automatically?
@@ -1053,7 +1053,7 @@
 @cards.sample_m12 12 months
 537 Claude plans
 538 New
-539 Buy one on its own. No Mac rental needed.
+539 Sold on their own. No Mac rental needed.
 540 Shop
 541 Add to a Mac rental
 542 Delivered automatically
@@ -1090,17 +1090,17 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Plans & Gift Cards
-@shop.store.title Plans and gift cards, sold on their own.
+@shop.store.title Shop plans and gift cards.
 @shop.store.orders Plan and gift card orders
 @meta.shop_store.title Plans and Gift Cards, Delivered Automatically – macyun
 @meta.shop_store.desc Buy plans and gift cards without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
 @shop.ai.name AI Plans
-@shop.ai.title AI plans, sold on their own.
+@shop.ai.title Shop AI plans.
 @shop.ai.orders AI plan orders
 @meta.shop_ai.title Buy AI Plans on Their Own, Delivered Automatically – macyun
 @meta.shop_ai.desc Buy an AI plan without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
 @shop.claude.name Claude Plans
-@shop.claude.title Claude plans, sold on their own.
+@shop.claude.title Shop Claude plans.
 @shop.claude.orders Claude plan orders
 @meta.shop_claude.title Buy Claude Plans on Their Own, Delivered Automatically – macyun
 @meta.shop_claude.desc Buy a Claude plan without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
@@ -1109,3 +1109,25 @@
 573 You don’t need to rent a Mac to buy here. Items in stock are delivered the moment you pay. Out of stock? Order anyway: we deliver in order of payment as soon as stock arrives, and email you to sign in and view your order.
 574 Products on this page are sold by macyun. macyun is an independent seller, not an official sales channel of any brand. Brand names and trademarks belong to their respective owners; for example, Claude is a trademark of Anthropic. Before buying, check that the item works with your account.
 575 Just want a plan, without renting a Mac?
+
+# copy review (2026-12)
+@faq.13.q Where do I find a plan or gift card I bought on its own?
+@faq.13.a Sign in, open the order under My Devices → Order history and select Show codes. For your security, codes are never sent by email. If an item was out of stock, we deliver it in order of payment once stock arrives and email you. Ordered without an account? Sign up with the email you ordered with and the order will be there.
+581 Buy in three steps.
+582 Sign in to view your codes
+583 We email you once your order is delivered. Codes are shown only on the order page and never sent by email.
+586 We’ll email this address once you’ve paid. Sign up with it (or sign in if you already have an account) to view your codes. Codes are never sent by email.
+587 Codes are shown only on the order page and never sent by email. Once you select Show codes, the order counts as delivered and is no longer eligible for a no-questions-asked refund.
+588 Codes
+589 Your codes are ready.
+590 Only you can see these codes. Once you select Show codes, the order counts as delivered and is no longer eligible for a no-questions-asked refund. Not using them yet? Come back later.
+593 Every item says which accounts it works with. Items in stock are marked In stock; the rest are marked Pre-order, with the latest delivery time.
+576 Add ChatGPT, Claude or Gemini when you rent a Mac.
+577 macyun is an independent business. It is not affiliated with, endorsed by or sponsored by Apple, OpenAI, Anthropic, Google or any other brand named on this site. Product names and trademarks belong to their respective owners.
+578 Rent the Mac. Skip the upkeep.
+579 Pay monthly, quarterly, every six months or yearly. The longer the term, the lower the monthly rate.
+580 Add official ChatGPT, Claude or Gemini subscriptions when you configure your Mac, and we activate them directly on your machine. Add the account guarantee as well: if the provider suspends the account during your subscription, we replace it free.
+584 Optional. We activate subscriptions directly on your machine, one tier per provider. Once you pick a tier, you can add the account guarantee.
+585 Discount codes apply to the machine rent only, not to AI subscriptions or the account guarantee.
+591 Email for this order
+592 One account for the machines you rent or host with us, and all your orders.

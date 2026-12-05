@@ -97,7 +97,7 @@ def order(start, title, height):
         group('g-ssd', '存储。', '需要多大的固态硬盘？', row_cards('ssds', 4, h=64)),
         '''<section aria-labelledby="g-ai">
 <h2 id="g-ai" style="%s">AI 订阅。<!--k:sp--><span style="color: #86868b">要不要一起开通？</span></h2>
-<p style="margin-top: 10px; font-size: 14px; line-height: 1.43; color: #6e6e73">可选。订阅由我们直接在你的机器上开通，每家可选一档；选好档位后，还可以加购封号包赔。</p>
+<p style="margin-top: 10px; font-size: 14px; line-height: 1.43; color: #6e6e73">可选。订阅由我们直接在你的机器上开通，每家可选一档；选好档位后，还可以加购账号保障。</p>
 %s
 %s
 %s
@@ -146,7 +146,7 @@ def order(start, title, height):
 <sc-if value="{{hasPromoNote}}" hint-placeholder-val="{{ false }}">
 <p role="alert" style="margin-top: 8px; @@T12@@; color: #b3261e">{{promoNote}}</p>
 </sc-if>
-<p style="margin-top: 8px; @@T12@@; color: #6e6e73">折扣码只抵扣机器租金，不抵扣 AI 订阅和封号包赔。</p>
+<p style="margin-top: 8px; @@T12@@; color: #6e6e73">折扣码只抵扣机器租金，不抵扣 AI 订阅和账号保障。</p>
 </div>
 <div style="margin-top: 24px; display: flex; align-items: flex-start; gap: 10px">
 <input id="agree" type="checkbox" onClick="{{agreed}}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0071e3">
@@ -962,7 +962,7 @@ def auth(kind):
 <button type="submit" class="btn lg" disabled="{{busy}}">{{submitText}}</button>
 </form>'''.replace('@@EMAIL@@', f('reg-email', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"')).replace('@@CODE@@', code_row('reg-code')) \
             .replace('@@PW@@', f('reg-pw', '设置密码', 'password', 'autocomplete="new-password" placeholder="至少 8 位，包含字母和数字"')).replace('@@PW2@@', f('reg-pw2', '确认密码', 'password', 'autocomplete="new-password"')).replace('@@MSG@@', msg)
-        title, sub, foot = '创建账户。', '一个账户，管理你租用和托管的所有设备。', '<!--k:auth_foot_register-->'
+        title, sub, foot = '创建账户。', '一个账户，管理你租用和托管的设备，以及所有订单。', '<!--k:auth_foot_register-->'
         script = open(__file__.rsplit('/', 2)[0] + '/auth_script.js', encoding='utf-8').read().replace('/*KIND*/', "'register'")
         h = 1010
     body = '\n\n'.join([

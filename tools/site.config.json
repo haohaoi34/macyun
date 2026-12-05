@@ -29,8 +29,7 @@
 
     "jurisdiction": "",
     "data_region": "",
-    "effective_date": "",
-    "_法律": "jurisdiction 是条款的适用法律与争议解决方式，按公司注册地选：kh 柬埔寨法律 + 金边法院；hk 香港法律 + 香港国际仲裁中心；tw 台湾法律 + 台北地方法院；sg 新加坡法律 + 新加坡国际仲裁中心；cn 中国大陆法律 + 公司所在地法院。data_region 是网站服务器（存账户和订单数据的那台）所在地：kh / tw / hk / sg / jp / us / cn。effective_date 是条款和隐私政策的生效日期，格式 2026-12-15。",
+    "_法律": "jurisdiction 是条款的适用法律与争议解决方式，按公司注册地选：kh 柬埔寨法律 + 金边法院；hk 香港法律 + 香港国际仲裁中心；tw 台湾法律 + 台北地方法院；sg 新加坡法律 + 新加坡国际仲裁中心；cn 中国大陆法律 + 公司所在地法院。data_region 是网站服务器（存账户和订单数据的那台）所在地：kh / tw / hk / sg / jp / us / cn。",
 
     "retention_days": 7,
     "colocation_grace_days": 7,

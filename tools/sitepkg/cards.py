@@ -45,14 +45,14 @@ def catalog():
 </section>
 </sc-for>
 </main>'''.replace('@@W@@', W).replace('@@LEAD@@', LEAD).replace('@@TILES@@', tiles('g.items', 3)),
-        steps_section('三步买到。', [
-            ('选规格和数量', '每个商品都标明适用范围。有现货的显示「现货」，没货的显示「预售」和最晚发货时间。'),
+        steps_section('三步完成购买。', [
+            ('选规格和数量', '每个商品都标明适用范围。有现货的显示「现货」，没货的显示「预定」和最晚发货时间。'),
             ('付款', '可以用支付宝或加密货币 USDT 付款，登录后还能用账户余额。没有账户也能买，只填邮箱即可。'),
-            ('登录查看卡密', '发货后我们发邮件提醒你。卡密只显示在订单页，不会通过邮件发送。'),
+            ('登录查看兑换码', '发货后我们发邮件提醒你。兑换码只显示在订单页，不会通过邮件发送。'),
         ]),
         footer('本页商品由 macyun 销售。macyun 是独立商家，不是任何品牌的官方销售渠道；品牌名称和商标归各自所有者所有，例如 Claude 是 Anthropic 的商标。购买前请确认商品的适用范围与你的账户一致。', [('<!--k:shop_name-->', None)]),
     ])
-    return page('会员与点卡', body, _script('cards_script.js'), '', 1700)
+    return page('会员与礼品卡', body, _script('cards_script.js'), '', 1700)
 
 
 def buy():
@@ -75,7 +75,7 @@ def buy():
 <sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}">
 <p role="alert" style="margin-top: 12px; font-size: 14px; line-height: 1.43; color: #b3261e">{{err}}</p>
 </sc-if>
-<p style="margin-top: 16px; @@T12@@; line-height: 1.5; color: #6e6e73">卡密只显示在订单页，不会通过邮件发送。点「显示卡密」即视为已交付，之后不支持无理由退款。</p>
+<p style="margin-top: 16px; @@T12@@; line-height: 1.5; color: #6e6e73">兑换码只显示在订单页，不会通过邮件发送。点「显示兑换码」即视为已交付，之后不支持无理由退款。</p>
 <p style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #e8e8ed; @@T12@@; line-height: 1.5; color: #6e6e73"><!--k:login_hint--></p>
 </aside>'''.replace('@@CARD@@', CARD.replace('#fff', '#f5f5f7')).replace('@@ROW@@', ROW.replace('#e8e8ed', '#d2d2d7')).replace('@@T12@@', T12)
 
@@ -89,7 +89,7 @@ def buy():
     guest = '''<div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px">
 @@MAIL@@
 @@IM@@
-<p style="@@HINT@@">付款后我们会发邮件到这个邮箱，用它注册（已有账户直接登录）就能查看卡密。卡密不会通过邮件发送。</p>
+<p style="@@HINT@@">付款后我们会发邮件到这个邮箱，用它注册（已有账户直接登录）就能查看兑换码。兑换码不会通过邮件发送。</p>
 </div>'''.replace('@@MAIL@@', field('gmail', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"', style='flex: 1 1 220px')).replace(
         '@@IM@@', field('gim', '微信号或 Telegram', 'text', 'placeholder="方便我们及时联系你"', style='flex: 1 1 220px')).replace('@@HINT@@', GUEST_HINT)
 
@@ -156,7 +156,7 @@ def order():
 <sc-if value="{{showCodes}}" hint-placeholder-val="{{ true }}">
 <section aria-labelledby="codes-h" style="margin-bottom: 40px; @@PANEL@@">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
-<h2 id="codes-h" style="font-size: 24px; font-weight: 600; line-height: 1.17">卡密</h2>
+<h2 id="codes-h" style="font-size: 24px; font-weight: 600; line-height: 1.17">兑换码</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 0 20px">
 <button type="button" onClick="{{copyAll}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 17px">{{copyAllText}}</button>
 <button type="button" onClick="{{download}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 17px">{{downloadText}}</button>
@@ -175,8 +175,8 @@ def order():
 </sc-if>
 <sc-if value="{{showReveal}}" hint-placeholder-val="{{ false }}">
 <section aria-labelledby="reveal-h" style="margin-bottom: 40px; @@PANEL@@">
-<h2 id="reveal-h" style="font-size: 24px; font-weight: 600; line-height: 1.17">卡密已经准备好。</h2>
-<p style="margin-top: 8px; max-width: 560px; font-size: 17px; line-height: 1.47; color: #424245">卡密只显示给你本人。点「显示卡密」即视为已交付，之后不支持无理由退款；还没打算使用的话，可以晚些再来看。</p>
+<h2 id="reveal-h" style="font-size: 24px; font-weight: 600; line-height: 1.17">兑换码已经准备好。</h2>
+<p style="margin-top: 8px; max-width: 560px; font-size: 17px; line-height: 1.47; color: #424245">兑换码只显示给你本人。点「显示兑换码」即视为已交付，之后不支持无理由退款；还没打算使用的话，可以晚些再来看。</p>
 <button type="button" class="btn" onClick="{{reveal}}" disabled="{{busy}}" style="margin-top: 18px">{{revealText}}</button>
 </section>
 </sc-if>

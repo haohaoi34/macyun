@@ -15,7 +15,7 @@
 360 Du hast noch keine Tickets erstellt.
 361 Zum Beispiel: seit wann, was du schon probiert hast, welche Meldung erscheint
 5 Dedizierten Bare-Metal Mac mini oder Mac Studio monatlich mieten
-6 Echte physische Macs in einem Rechenzentrum in Phnom Penh (Kambodscha), keine virtuellen Maschinen. Jeder Cloud-Mac hat einen eigenen Privatkunden-Breitbandanschluss und eine dedizierte IP – dein eigener Mac Cloud Server.
+6 Echte physische Macs in einem Rechenzentrum in Phnom Penh (Kambodscha), keine virtuellen Maschinen. Jeder Cloud-Mac hat einen eigenen Privatkunden-Breitbandanschluss und eine dedizierte IP – dein eigener Mac-Cloud-Server.
 7 Ein ganzer Mac. Monat für Monat.
 8 Mehr erfahren
 9 Mieten
@@ -408,11 +408,11 @@
 @meta.cfg_studio.title Mac Studio konfigurieren: M5 Max oder Ultra – macyun
 @meta.cfg_studio.desc Stell dir den Mac Studio zusammen, den du mieten willst: M5 Max oder M5 Ultra, Kerne, Speicher, SSD und Laufzeit, mit sofortigem Monatspreis.
 @meta.terms.title Nutzungsbedingungen – macyun
-@meta.terms.desc Bedingungen für die Miete von Mac mini und Mac Studio und die Colocation bei macyun: Konto, Bestellung, Zahlung, Bereitstellung, Verlängerung, Haftung.
+@meta.terms.desc Bedingungen von macyun für die Miete von Mac mini und Mac Studio, Colocation, die Einrichtung von KI-Abos sowie den Kauf von Abos und Guthabenkarten: Konto, Zahlung, Lieferung, Verlängerung, Nutzung.
 @meta.privacy.title Datenschutzerklärung – macyun
 @meta.privacy.desc Welche Daten macyun erhebt, wie sie genutzt und gespeichert werden, worauf wir auf deinem Gerät nie zugreifen und welche Rechte du hast.
 @meta.refund.title Erstattungsregeln – macyun
-@meta.refund.desc Wann macyun Miete, KI-Abos und Colocation erstattet: Stornierung vor der Bereitstellung, Erstattung danach und wie du sie beantragst.
+@meta.refund.desc Wann macyun Miete, Colocation, KI-Abos sowie Abos und Guthabenkarten erstattet: die Bedingungen für jeden Fall und wie du sie beantragst.
 @title.apply Colocation anfragen – macyun
 @title.pay Status der Bestellung – macyun
 @title.account Meine Geräte – macyun
@@ -969,8 +969,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region Nur für US-Konten
+@cards.sample_region_eu Nur für Konten im Euroraum
 @cards.sample_intro Claude Pro für eine Person, monatsweise erhältlich.
 @cards.sample_how1 Nach der Zahlung findest du deinen Code auf der Bestellseite.
 @cards.sample_how2 Folge den Hinweisen auf der Bestellseite, um das Abo zu aktivieren.
@@ -1090,22 +1090,44 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Abos & Karten
-@shop.store.title Abos und Guthabenkarten, einzeln erhältlich.
+@shop.store.title Abos und Guthabenkarten kaufen.
 @shop.store.orders Bestellungen von Abos & Karten
 @meta.shop_store.title Abos und Guthabenkarten einzeln kaufen, automatisch geliefert – macyun
 @meta.shop_store.desc Kauf Abos und Guthabenkarten, ohne einen Mac zu mieten. Produkte auf Lager werden direkt nach der Zahlung geliefert, alle anderen kannst du vorbestellen – geliefert wird in der Reihenfolge der Zahlungen. Bezahl mit Alipay oder USDT, ganz ohne Konto.
 @shop.ai.name KI-Abos
-@shop.ai.title KI-Abos, einzeln erhältlich.
+@shop.ai.title KI-Abos kaufen.
 @shop.ai.orders Bestellungen von KI-Abos
 @meta.shop_ai.title KI-Abos einzeln kaufen, automatisch geliefert – macyun
 @meta.shop_ai.desc Kauf ein KI-Abo, ohne einen Mac zu mieten. Produkte auf Lager werden direkt nach der Zahlung geliefert, alle anderen kannst du vorbestellen – geliefert wird in der Reihenfolge der Zahlungen. Bezahl mit Alipay oder USDT, ganz ohne Konto.
 @shop.claude.name Claude-Abos
-@shop.claude.title Claude-Abos, einzeln erhältlich.
+@shop.claude.title Claude-Abos kaufen.
 @shop.claude.orders Bestellungen von Claude-Abos
 @meta.shop_claude.title Claude-Abos einzeln kaufen, automatisch geliefert – macyun
 @meta.shop_claude.desc Kauf ein Claude-Abo, ohne einen Mac zu mieten. Produkte auf Lager werden direkt nach der Zahlung geliefert, alle anderen kannst du vorbestellen – geliefert wird in der Reihenfolge der Zahlungen. Bezahl mit Alipay oder USDT, ganz ohne Konto.
 571 Meine Bestellungen
 572 Oder einzeln kaufen ›
 573 Hier kaufst du, ohne einen Mac zu mieten. Produkte auf Lager bekommst du direkt nach der Zahlung. Nicht vorrätig? Bestell trotzdem: Sobald Nachschub da ist, liefern wir in der Reihenfolge der Zahlungen und schicken dir eine E-Mail, damit du dich anmelden und deine Bestellung ansehen kannst.
-574 Die Produkte auf dieser Seite verkauft macyun. macyun ist ein unabhängiger Händler und kein offizieller Vertriebskanal einer Marke. Markennamen und Marken gehören ihren jeweiligen Inhabern; Claude zum Beispiel ist eine Marke von Anthropic. Prüfe vor dem Kauf, ob das Produkt zu deinem Konto passt.
+574 Die Produkte auf dieser Seite verkauft macyun. macyun ist ein unabhängiger Händler und kein offizieller Vertriebskanal irgendeiner Marke. Markennamen und Marken gehören ihren jeweiligen Inhabern; Claude zum Beispiel ist eine Marke von Anthropic. Prüfe vor dem Kauf, ob das Produkt zu deinem Konto passt.
 575 Du möchtest nur ein Abo, ohne einen Mac zu mieten?
+
+# copy review (2026-12)
+@faq.13.q Wo finde ich ein Abo oder eine Guthabenkarte, die ich einzeln gekauft habe?
+@faq.13.a Melde dich an, öffne die Bestellung unter „Meine Geräte“ → „Bestellverlauf“ und klicke auf „Codes anzeigen“. Aus Sicherheitsgründen verschicken wir Codes nie per E-Mail. War ein Produkt nicht vorrätig, liefern wir es in der Reihenfolge der Zahlungen, sobald Nachschub da ist, und schicken dir eine E-Mail. Ohne Konto bestellt? Registriere dich mit der E-Mail-Adresse der Bestellung, dann findest du sie dort.
+581 In drei Schritten kaufen.
+582 Anmelden und Codes ansehen
+583 Sobald deine Bestellung geliefert ist, bekommst du eine E-Mail. Die Codes erscheinen nur auf der Bestellseite und werden nie per E-Mail verschickt.
+586 Nach der Zahlung schreiben wir dir an diese Adresse. Registriere dich damit (oder melde dich an, wenn du schon ein Konto hast), um deine Codes zu sehen. Codes schicken wir nie per E-Mail.
+587 Die Codes erscheinen nur auf der Bestellseite und werden nie per E-Mail verschickt. Sobald du auf „Codes anzeigen“ klickst, gilt die Bestellung als geliefert und kann nicht mehr ohne triftigen Grund erstattet werden.
+588 Codes
+589 Deine Codes sind bereit.
+590 Nur du siehst diese Codes. Sobald du auf „Codes anzeigen“ klickst, gilt die Bestellung als geliefert und kann nicht mehr ohne triftigen Grund erstattet werden. Du brauchst sie noch nicht? Dann schau später wieder vorbei.
+593 Bei jedem Produkt steht, mit welchen Konten es funktioniert. Vorrätige Produkte sind mit „Auf Lager“ markiert, alle anderen mit „Vorbestellung“ und der spätesten Lieferzeit.
+576 ChatGPT, Claude oder Gemini gleich zur Mac-Miete dazubuchen.
+577 macyun ist ein unabhängiges Unternehmen. Es besteht keine Verbindung zu Apple, OpenAI, Anthropic, Google oder anderen auf dieser Website genannten Marken; macyun wird von ihnen weder unterstützt noch gesponsert. Produktnamen und Marken gehören ihren jeweiligen Inhabern.
+578 Du mietest den Mac. Um den Rest kümmern wir uns.
+579 Monatlich, vierteljährlich, halbjährlich oder jährlich zahlen. Je länger die Laufzeit, desto niedriger der Monatspreis.
+580 Bei der Konfiguration kannst du offizielle Abos von ChatGPT, Claude oder Gemini dazubuchen – wir richten sie direkt auf deinem Mac ein. Sorge wegen einer Kontosperre? Dann buch die Garantie bei Kontosperre gleich mit.
+584 Optional. Wir richten die Abos direkt auf deinem Mac ein, je Anbieter eine Stufe. Sobald du eine Stufe gewählt hast, kannst du die Garantie bei Kontosperre dazubuchen.
+585 Rabattcodes gelten nur für die Gerätemiete, nicht für KI-Abos oder die Garantie bei Kontosperre.
+591 E-Mail für die Bestellung
+592 Ein Konto für die Geräte, die du bei uns mietest oder unterbringst, und für alle deine Bestellungen.

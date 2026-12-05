@@ -408,11 +408,11 @@
 @meta.cfg_studio.title Configurer un Mac Studio : M5 Max ou Ultra – macyun
 @meta.cfg_studio.desc Composez le Mac Studio que vous voulez louer : M5 Max ou M5 Ultra, cœurs, mémoire, stockage et durée, avec le prix mensuel en direct. Machine et IP dédiées.
 @meta.terms.title Conditions d’utilisation – macyun
-@meta.terms.desc Conditions de la location de Mac mini et Mac Studio et de la colocation chez macyun : compte, commande, paiement, livraison, renouvellement, responsabilité.
+@meta.terms.desc Conditions de macyun pour la location de Mac mini et Mac Studio, la colocation, l’activation d’abonnements IA et l’achat d’abonnements et de cartes cadeaux : compte, paiement, livraison, renouvellement, usage.
 @meta.privacy.title Politique de confidentialité – macyun
 @meta.privacy.desc Ce que macyun collecte, comment ces données sont utilisées et conservées, ce que nous ne regardons jamais sur votre machine, et vos droits.
 @meta.refund.title Politique de remboursement – macyun
-@meta.refund.desc Quand macyun rembourse la location, les abonnements IA et la colocation : annulation avant livraison, remboursement après livraison, démarche à suivre.
+@meta.refund.desc Quand macyun rembourse la location, la colocation, les abonnements IA, les abonnements et les cartes cadeaux : conditions de chaque cas et démarche à suivre.
 @title.apply Demander une colocation – macyun
 @title.pay Suivi de la commande – macyun
 @title.account Mes appareils – macyun
@@ -969,8 +969,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region Comptes américains uniquement
+@cards.sample_region_eu Comptes de la zone euro uniquement
 @cards.sample_intro Claude Pro pour une personne, acheté au mois.
 @cards.sample_how1 Après le paiement, consultez votre code sur la page de la commande.
 @cards.sample_how2 Suivez les indications de la page de la commande pour l’activer.
@@ -1090,22 +1090,44 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Abonnements et cartes
-@shop.store.title Abonnements et cartes cadeaux, vendus seuls.
+@shop.store.title Achetez abonnements et cartes cadeaux.
 @shop.store.orders Commandes d’abonnements et de cartes
 @meta.shop_store.title Abonnements et cartes cadeaux, livraison automatique – macyun
 @meta.shop_store.desc Achetez abonnements et cartes cadeaux sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
 @shop.ai.name Abonnements IA
-@shop.ai.title Abonnements IA, vendus seuls.
+@shop.ai.title Achetez un abonnement IA.
 @shop.ai.orders Commandes d’abonnements IA
 @meta.shop_ai.title Abonnements IA vendus seuls, livraison automatique – macyun
 @meta.shop_ai.desc Achetez un abonnement IA sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
 @shop.claude.name Abonnements Claude
-@shop.claude.title Abonnements Claude, vendus seuls.
+@shop.claude.title Achetez un abonnement Claude.
 @shop.claude.orders Commandes d’abonnements Claude
 @meta.shop_claude.title Abonnements Claude vendus seuls, livraison automatique – macyun
 @meta.shop_claude.desc Achetez un abonnement Claude sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
 571 Mes commandes
 572 Ou l’acheter seul ›
 573 Pas besoin de louer un Mac pour acheter ici. Les produits en stock sont livrés dès le paiement. En rupture ? Commandez quand même : nous livrons par ordre de paiement dès réception et vous prévenons par e-mail pour que vous puissiez vous connecter et consulter votre commande.
-574 Les produits de cette page sont vendus par macyun. macyun est un vendeur indépendant et non un canal de vente officiel d’une marque. Les noms de marque et marques déposées appartiennent à leurs propriétaires respectifs ; par exemple, Claude est une marque d’Anthropic. Avant d’acheter, vérifiez que le produit est compatible avec votre compte.
+574 Les produits de cette page sont vendus par macyun. macyun est un vendeur indépendant et n’est le canal de vente officiel d’aucune marque. Les noms de marque et marques déposées appartiennent à leurs propriétaires respectifs ; par exemple, Claude est une marque d’Anthropic. Avant d’acheter, vérifiez que le produit est compatible avec votre compte.
 575 Vous voulez seulement un abonnement, sans louer de Mac ?
+
+# copy review (2026-12)
+@faq.13.q Où retrouver un abonnement ou une carte cadeau acheté seul ?
+@faq.13.a Connectez-vous, ouvrez la commande dans Mes appareils → Historique des commandes et cliquez sur Afficher les codes. Pour votre sécurité, les codes ne sont jamais envoyés par e-mail. Si le produit était en rupture, nous le livrons par ordre de paiement dès réception et vous prévenons par e-mail. Vous avez commandé sans compte ? Créez un compte avec l’adresse utilisée pour la commande : elle y apparaîtra.
+581 Achetez en trois étapes.
+582 Connectez-vous pour voir vos codes
+583 Nous vous prévenons par e-mail une fois votre commande livrée. Les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail.
+586 Après le paiement, nous vous écrivons à cette adresse. Créez un compte avec elle (ou connectez-vous si vous en avez déjà un) pour voir vos codes. Les codes ne sont jamais envoyés par e-mail.
+587 Les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail. Dès que vous cliquez sur Afficher les codes, la commande est considérée comme livrée et ne peut plus être remboursée sans motif valable.
+588 Codes
+589 Vos codes sont prêts.
+590 Ces codes ne s’affichent que pour vous. Dès que vous cliquez sur Afficher les codes, la commande est considérée comme livrée et ne peut plus être remboursée sans motif valable. Vous ne comptez pas les utiliser tout de suite ? Revenez plus tard.
+593 Chaque produit indique avec quels comptes il fonctionne. Les produits disponibles portent la mention En stock ; les autres, Précommande, avec le délai de livraison maximal.
+576 Ajoutez ChatGPT, Claude ou Gemini à la location de votre Mac.
+577 macyun est une entreprise indépendante. Elle n’est ni affiliée à Apple, OpenAI, Anthropic, Google ou toute autre marque citée sur ce site, ni approuvée ou sponsorisée par celles-ci. Les noms de produits et les marques appartiennent à leurs propriétaires respectifs.
+578 Vous louez le Mac. Nous nous occupons du reste.
+579 Paiement mensuel, trimestriel, semestriel ou annuel. Plus la durée est longue, plus le prix mensuel baisse.
+580 Lors de la configuration, vous pouvez ajouter des abonnements officiels ChatGPT, Claude ou Gemini, que nous activons directement sur votre machine. Vous craignez une suspension de compte ? Ajoutez aussi la garantie contre la suspension.
+584 Facultatif. Nous activons les abonnements directement sur votre machine, une formule par service. Une fois la formule choisie, vous pouvez ajouter la garantie contre la suspension.
+585 Les codes promo s’appliquent uniquement à la location de la machine, pas aux abonnements IA ni à la garantie contre la suspension.
+591 E-mail de la commande
+592 Un seul compte pour les machines que vous louez ou nous confiez, et pour toutes vos commandes.

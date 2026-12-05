@@ -338,9 +338,9 @@
 @order.line {chip}, {cpu}, {gpu}, {mem}, {ssd}. Hospedado no nosso data center em Phnom Penh, com banda larga residencial dedicada e IP dedicado.
 @order.list_sep ,\s
 @order.term_line {label} · {months}
-@order.guard_title Garantia contra banimento
-@order.guard_sub Só para programar neste equipamento. Se a conta for banida durante a assinatura, enviamos outra do mesmo plano sem custo em até 48 horas.
-@order.guard_name {name} com garantia contra banimento
+@order.guard_title Garantia contra suspensão
+@order.guard_sub Se o fornecedor suspender a conta durante a assinatura, enviamos outra do mesmo plano sem custo em até 48 horas. Só para programar neste equipamento.
+@order.guard_name {name} com garantia contra suspensão
 @apply.dev_desktop PC de mesa
 @apply.dev_other Outro equipamento
 @apply.from A partir de {p}/mês
@@ -386,7 +386,7 @@
 @faq.5.q Quais formas de pagamento são aceitas?
 @faq.5.a Alipay e criptomoeda (USDT). Você também pode adicionar saldo antes e pagar com o saldo da conta. Depois de escolher a forma de pagamento, você vai para a página correspondente; é só seguir os passos.
 @faq.6.q Como as assinaturas de IA são ativadas?
-@faq.6.a Você escolhe o plano ao fazer o pedido, e nós ativamos a assinatura direto no Mac que você aluga. O andamento aparece em “Meus dispositivos”. A assinatura é fornecida pelo respectivo serviço oficial e está sujeita aos termos de uso dele. Se você incluiu a garantia contra banimento e a conta for banida durante a assinatura, enviamos outra do mesmo plano sem custo em até 48 horas. A garantia cobre apenas o uso normal para programar neste equipamento: entrar em outros dispositivos, destilação, jailbreak e outros usos proibidos, além de qualquer trabalho que não seja de programação, ficam de fora.
+@faq.6.a Você escolhe o plano ao fazer o pedido, e nós ativamos a assinatura direto no Mac que você aluga. O andamento aparece em “Meus dispositivos”. A assinatura é fornecida pelo respectivo serviço oficial e está sujeita aos termos de uso dele. Se você incluiu a garantia contra suspensão e o fornecedor suspender a conta durante a assinatura, enviamos outra do mesmo plano sem custo em até 48 horas. A garantia cobre apenas o uso normal para programar neste equipamento: entrar em outros dispositivos, destilação, jailbreak e outros usos proibidos, além de qualquer trabalho que não seja de programação, ficam de fora.
 @faq.7.q O que acontece com meus dados quando o aluguel termina?
 @faq.7.a No fim do prazo, o acesso à máquina é interrompido e seus dados ficam guardados por [dias de retenção] dias; renovando nesse período, tudo volta ao normal. Depois disso, o disco inteiro é apagado e a máquina é recolhida.
 @faq.8.q Posso pedir reembolso?
@@ -408,11 +408,11 @@
 @meta.cfg_studio.title Configure seu Mac Studio: M5 Max ou M5 Ultra – macyun
 @meta.cfg_studio.desc Monte o Mac Studio que você quer alugar: M5 Max ou M5 Ultra, núcleos, memória, armazenamento e prazo, com a mensalidade na hora. Máquina e IP dedicados.
 @meta.terms.title Termos de Serviço – macyun
-@meta.terms.desc Termos do aluguel de Mac mini e Mac Studio e do colocation da macyun: conta, pedidos e pagamento, entrega, renovação, uso permitido e responsabilidade.
+@meta.terms.desc Termos da macyun para aluguel de Mac mini e Mac Studio, colocation, ativação de assinaturas de IA e compra de planos e gift cards: conta, pagamento, entrega, renovação e uso permitido.
 @meta.privacy.title Política de Privacidade – macyun
 @meta.privacy.desc Quais informações a macyun coleta, como são usadas e guardadas, o que nunca olhamos na sua máquina e quais são os seus direitos sobre os seus dados.
 @meta.refund.title Política de Reembolso – macyun
-@meta.refund.desc Quando a macyun reembolsa aluguel, assinaturas de IA e colocation: cancelamento antes da entrega, reembolso depois da entrega e como solicitar.
+@meta.refund.desc Quando a macyun reembolsa aluguel, colocation, assinaturas de IA, planos e gift cards: as condições de cada caso e como solicitar.
 @title.apply Solicitar colocation – macyun
 @title.pay Andamento do pedido – macyun
 @title.account Meus dispositivos – macyun
@@ -555,7 +555,7 @@
 @apply.sent Solicitação enviada. Respondemos por e-mail em até [prazo de resposta].
 @apply.sent_short Enviada
 @faq.10.q Como uso um cupom de desconto?
-@faq.10.a Digite o cupom no resumo do pedido, na página de configuração, e clique em “Aplicar” para ver o total com desconto. O cupom vale só para o aluguel da máquina, não para as assinaturas de IA nem para a garantia contra banimento, e cada pedido aceita um cupom.
+@faq.10.a Digite o cupom no resumo do pedido, na página de configuração, e clique em “Aplicar” para ver o total com desconto. O cupom vale só para o aluguel da máquina, não para as assinaturas de IA nem para a garantia contra suspensão, e cada pedido aceita um cupom.
 @faq.11.q Em que moeda eu pago?
 @faq.11.a Os preços aparecem em dólares americanos. Com Alipay, você paga em iuanes pela taxa mostrada na página do pedido; com USDT, paga em USDT o equivalente em dólares; e o saldo da conta é descontado em dólares. Depois do pedido, o valor não muda mais.
 @acct.login_title Entre na sua conta.
@@ -790,7 +790,7 @@
 @dev_order_body Indique a configuração com <mono>sku</mono>, que você encontra em <mono>GET /catalog</mono>, ou envie separadamente <mono>model</mono>, <mono>chip</mono>, <mono>cpu_cores</mono>, <mono>gpu_cores</mono>, <mono>memory_gb</mono> e <mono>storage_gb</mono>.
 @dev_f_sku ID da configuração, vindo de <mono>GET /catalog</mono>. Em vez de sku, você pode enviar model, chip, cpu_cores, gpu_cores, memory_gb e storage_gb.
 @dev_f_months Prazo: <mono>1</mono>, <mono>3</mono>, <mono>6</mono> ou <mono>12</mono> meses. Quanto mais longo, menor o valor por mês.
-@dev_f_ai Assinaturas de IA, opcional. Cada item leva <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> ou <mono>gemini</mono>), <mono>tier</mono> (plano, a partir de 1) e <mono>ban_protection</mono> (garantia contra banimento).
+@dev_f_ai Assinaturas de IA, opcional. Cada item leva <mono>provider</mono> (<mono>gpt</mono>, <mono>claude</mono> ou <mono>gemini</mono>), <mono>tier</mono> (plano, a partir de 1) e <mono>ban_protection</mono> (garantia contra suspensão).
 @dev_f_pre Se aceita reserva quando não há estoque. O padrão é <mono>false</mono>: nada é contratado nem cobrado, e você recebe <mono>409 out_of_stock</mono>.
 @dev_errors Os erros vêm com o status HTTP correspondente e um JSON: <mono>error</mono> é um código para o seu programa verificar e <mono>message</mono> explica em inglês.
 @faq.12.q Meu código pode ativar máquinas automaticamente?
@@ -969,8 +969,8 @@
 @cards.sample_steam_eu Steam Wallet Card (EU)
 @cards.sample_apple Apple Gift Card (US)
 @cards.sample_play Google Play Gift Card (US)
-@cards.sample_region US accounts only
-@cards.sample_region_eu Euro-area accounts only
+@cards.sample_region Só para contas dos EUA
+@cards.sample_region_eu Só para contas da zona do euro
 @cards.sample_intro Claude Pro para uma pessoa, comprado por mês.
 @cards.sample_how1 Depois de pagar, veja o seu código na página do pedido.
 @cards.sample_how2 Siga as instruções da página do pedido para ativar.
@@ -1090,17 +1090,17 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Planos e gift cards
-@shop.store.title Planos e gift cards, à parte.
+@shop.store.title Compre planos e gift cards.
 @shop.store.orders Pedidos de planos e gift cards
 @meta.shop_store.title Planos e gift cards à parte, com entrega automática – macyun
 @meta.shop_store.desc Compre planos e gift cards sem alugar um Mac. Havendo estoque, a entrega é feita assim que você paga; sem estoque, dá para reservar e entregamos por ordem de pagamento. Pague com Alipay ou USDT, sem precisar de conta.
 @shop.ai.name Planos de IA
-@shop.ai.title Planos de IA, à parte.
+@shop.ai.title Compre planos de IA.
 @shop.ai.orders Pedidos de planos de IA
 @meta.shop_ai.title Planos de IA à parte, com entrega automática – macyun
 @meta.shop_ai.desc Compre um plano de IA sem alugar um Mac. Havendo estoque, a entrega é feita assim que você paga; sem estoque, dá para reservar e entregamos por ordem de pagamento. Pague com Alipay ou USDT, sem precisar de conta.
 @shop.claude.name Planos do Claude
-@shop.claude.title Planos do Claude, à parte.
+@shop.claude.title Compre planos do Claude.
 @shop.claude.orders Pedidos de planos do Claude
 @meta.shop_claude.title Planos do Claude à parte, com entrega automática – macyun
 @meta.shop_claude.desc Compre um plano do Claude sem alugar um Mac. Havendo estoque, a entrega é feita assim que você paga; sem estoque, dá para reservar e entregamos por ordem de pagamento. Pague com Alipay ou USDT, sem precisar de conta.
@@ -1109,3 +1109,25 @@
 573 Você não precisa alugar um Mac para comprar aqui. Se houver estoque, a entrega é feita assim que você paga. Sem estoque? Faça o pedido mesmo assim: entregamos por ordem de pagamento assim que chegar e avisamos você por e-mail para entrar na sua conta e ver o pedido.
 574 Os produtos desta página são vendidos pela macyun. A macyun é uma vendedora independente, não um canal de vendas oficial de nenhuma marca. Nomes e marcas pertencem aos respectivos donos; por exemplo, Claude é uma marca da Anthropic. Antes de comprar, confira se o produto é compatível com a sua conta.
 575 Quer só um plano, sem alugar um Mac?
+
+# copy review (2026-12)
+@faq.13.q Onde encontro um plano ou gift card que comprei à parte?
+@faq.13.a Entre na sua conta, abra o pedido em Meus dispositivos → Histórico de pedidos e clique em Mostrar códigos. Por segurança, os códigos nunca são enviados por e-mail. Se o produto estava sem estoque, entregamos por ordem de pagamento assim que chegar e avisamos você por e-mail. Comprou sem conta? Cadastre-se com o e-mail do pedido e ele vai aparecer lá.
+581 Compre em três passos.
+582 Entre e veja os códigos
+583 Avisamos você por e-mail quando o pedido for entregue. Os códigos aparecem só na página do pedido e nunca são enviados por e-mail.
+586 Depois do pagamento, enviamos um e-mail para este endereço. Cadastre-se com ele (ou entre, se já tiver conta) para ver os seus códigos. Os códigos nunca são enviados por e-mail.
+587 Os códigos aparecem só na página do pedido e nunca são enviados por e-mail. Ao clicar em Mostrar códigos, o pedido conta como entregue e não pode mais ser reembolsado sem motivo justificado.
+588 Códigos
+589 Seus códigos estão prontos.
+590 Só você vê esses códigos. Ao clicar em Mostrar códigos, o pedido conta como entregue e não pode mais ser reembolsado sem motivo justificado. Ainda não vai usar? Volte mais tarde.
+593 Cada produto mostra com quais contas funciona. Os que estão em estoque aparecem como Em estoque; os outros, como Reserva, com o prazo máximo de entrega.
+576 Inclua ChatGPT, Claude ou Gemini ao alugar seu Mac.
+577 A macyun é uma empresa independente. Não tem vínculo com a Apple, a OpenAI, a Anthropic, o Google ou qualquer outra marca citada neste site, nem é endossada ou patrocinada por elas. Os nomes de produtos e as marcas pertencem aos respectivos proprietários.
+578 Você aluga o Mac. Do resto cuidamos nós.
+579 Pague por mês, por trimestre, por semestre ou por ano. Quanto maior o prazo, menor a mensalidade.
+580 Na configuração, você pode incluir assinaturas oficiais do ChatGPT, do Claude ou do Gemini, que nós ativamos direto na sua máquina. Inclua também a garantia contra suspensão: se o fornecedor suspender a conta durante a assinatura, trocamos por outra sem custo.
+584 Opcional. Nós ativamos as assinaturas direto na sua máquina, com um plano de cada serviço. Depois de escolher o plano, dá para incluir a garantia contra suspensão.
+585 O cupom de desconto vale só para o aluguel da máquina, não para as assinaturas de IA nem para a garantia contra suspensão.
+591 E-mail do pedido
+592 Uma conta só para as máquinas que você aluga ou hospeda com a gente e para todos os seus pedidos.
