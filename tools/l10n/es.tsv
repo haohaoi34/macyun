@@ -901,6 +901,7 @@
 490 Ahora no se puede reiniciar ni restablecer: el equipo no está activo, el alquiler ha terminado, el Mac no responde o no lo admite, o el anterior aún no ha terminado.
 491 Un restablecimiento sin {"confirm": "erase"}, o una URL de webhook que no se puede usar (debe ser una dirección https pública; 5 como máximo).
 @photo_crop imagen recortada
+@photo_credit Créditos de la foto
 @gallery_label Galería del producto
 @gallery_previous Imagen anterior
 @gallery_next Imagen siguiente
@@ -934,13 +935,13 @@
 
 # card shop (2026-12)
 @agree_cards He leído y acepto las <a Terms>Condiciones del servicio</a> y la <a Refund>Política de reembolsos</a>, y confirmo que el producto es compatible con mi cuenta.
-@meta.cards.title Planes de Claude por separado, con entrega automática – macyun
-@meta.cards.desc Compra un plan de Claude sin alquilar un Mac. Si hay existencias, lo recibes en cuanto pagas; si no, puedes reservarlo y lo entregamos por orden de pago. Paga con Alipay o USDT, sin necesidad de cuenta.
+@meta.cards.title Planes y tarjetas – MacYun
+@meta.cards.desc Compra en Planes y tarjetas. Los artículos en stock se entregan automáticamente al confirmarse el pago. Consulta la fecha límite de entrega de cada reserva.
 @title.cardbuy Comprar – macyun
 @title.cardorder Detalles del pedido – macyun
 @cards.loading Cargando…
 @cards.load_failed No se han podido cargar los productos. Actualiza la página para volver a intentarlo.
-@cards.empty Estamos preparando los productos. Vuelve pronto.
+@cards.empty Todavía no hay productos publicados
 @cards.from Desde {p}
 @cards.st_in En stock
 @cards.st_pre Reserva
@@ -1005,8 +1006,8 @@
 505 Cada tarjeta indica la región en la que funciona. Las que tenemos aparecen como En stock; las demás, como Reserva, con el plazo máximo de entrega.
 506 Paga
 507 Paga con el saldo de tu cuenta, con Alipay o en USDT. Algunas tarjetas solo admiten parte de estos métodos.
-508 Inicia sesión y consulta los códigos
-509 Te avisamos por correo cuando entregamos tu pedido. Los códigos solo se muestran en la página del pedido; nunca los enviamos por correo.
+508 Consulta tus códigos
+509 Cuando recibas el aviso de entrega, regístrate o inicia sesión con el correo del pedido y consulta los códigos en la página del pedido.
 510 Las tarjetas regalo las vende macyun. Las marcas y los nombres comerciales pertenecen a sus respectivos titulares. Antes de comprar, comprueba que la región de la tarjeta coincide con la de tu cuenta.
 511 Valor.
 512 Elige uno.
@@ -1076,11 +1077,11 @@
 539 Cómpralos por separado, sin alquilar un Mac.
 540 Comprar
 541 Añadir al alquilar un Mac
-542 Entrega automática
-543 Si hay existencias, lo recibes en cuanto pagas.
-544 Sin existencias también puedes pedir
-545 Entregamos por orden de pago en cuanto llega y te avisamos por correo.
-546 Sin necesidad de cuenta
+542 Entrega automática de artículos en stock
+543 Una vez confirmado el pago, encontrarás los códigos en la página del pedido.
+544 Entrega de reservas
+545 Consulta la fecha límite de entrega en la ficha del producto.
+546 Pide con tu correo
 547 Solo indica tu correo. Regístrate después con él para ver tu pedido.
 548 Todos los productos
 549 Comprar planes de Claude
@@ -1089,10 +1090,10 @@
 552 Planes de Claude, por separado.
 553 No hace falta alquilar un Mac para comprar un plan de Claude. Si hay existencias, lo recibes en cuanto pagas. Si no, puedes reservarlo: entregamos por orden de pago en cuanto llega y te avisamos por correo para que inicies sesión y lo veas.
 554 Otras tarjetas regalo
-555 Compra en tres pasos.
-556 Elige opción y cantidad
-557 Cada producto indica con qué cuentas funciona. Los que tenemos aparecen como En stock; los demás, como Reserva, con el plazo máximo de entrega.
-558 Paga con Alipay o en USDT; si inicias sesión, también con el saldo de tu cuenta. ¿No tienes cuenta? Basta con tu correo.
+555 Cómo comprar
+556 Elige un artículo
+557 Selecciona la opción y la cantidad. Comprueba dónde puedes usarlo y cuándo se entregará.
+558 Introduce tu correo, elige una de las formas de pago disponibles y completa el pago.
 559 Los planes de Claude los vende macyun. macyun es un vendedor independiente, no un canal de venta oficial de Anthropic. Claude es una marca de Anthropic; las demás marcas y nombres comerciales pertenecen a sus respectivos titulares. Antes de comprar, comprueba que el producto es compatible con tu cuenta.
 560 ¿Solo quieres un plan de Claude, sin alquilar un Mac?
 561 Cómpralo por separado ›
@@ -1106,26 +1107,58 @@
 569 Ir a comprar ›
 
 # Claude memberships sold on their own (2026-12)
-570 Solo indica tu correo. Regístrate después con él para ver tu pedido.
+570 Introduce tu correo para hacer el pedido. Te avisaremos por correo cuando se entregue.
 
 # what the shop is called (2026-12)
 @shop.store.name Planes y tarjetas
-@shop.store.title Planes y tarjetas regalo, por separado.
+@shop.store.title Planes y tarjetas
 @shop.store.orders Pedidos de planes y tarjetas
-@meta.shop_store.title Planes y tarjetas regalo por separado, con entrega automática – macyun
-@meta.shop_store.desc Compra planes y tarjetas regalo sin alquilar un Mac. Si hay existencias, los recibes en cuanto pagas; si no, puedes reservarlos y los entregamos por orden de pago. Paga con Alipay o USDT, sin necesidad de cuenta.
+@meta.shop_store.title Claude: precios, activación y cuentas listas para usar – MacYun
+@meta.shop_store.desc Compara los precios de Claude Pro, Max y Ultra. Consulta los planes y límites de Claude Code, cómo activar o renovar una suscripción y qué revisar al comprar una cuenta.
 @shop.ai.name Planes de IA
-@shop.ai.title Planes de IA, por separado.
+@shop.ai.title Planes de IA
 @shop.ai.orders Pedidos de planes de IA
-@meta.shop_ai.title Planes de IA por separado, con entrega automática – macyun
-@meta.shop_ai.desc Compra un plan de IA sin alquilar un Mac. Si hay existencias, lo recibes en cuanto pagas; si no, puedes reservarlo y lo entregamos por orden de pago. Paga con Alipay o USDT, sin necesidad de cuenta.
+@meta.shop_ai.title Planes de IA – MacYun
+@meta.shop_ai.desc Compra en Planes de IA. Los artículos en stock se entregan automáticamente al confirmarse el pago. Consulta la fecha límite de entrega de cada reserva.
 @shop.claude.name Planes de Claude
-@shop.claude.title Planes de Claude, por separado.
+@shop.claude.title Planes de Claude
 @shop.claude.orders Pedidos de planes de Claude
-@meta.shop_claude.title Planes de Claude por separado, con entrega automática – macyun
-@meta.shop_claude.desc Compra un plan de Claude sin alquilar un Mac. Si hay existencias, lo recibes en cuanto pagas; si no, puedes reservarlo y lo entregamos por orden de pago. Paga con Alipay o USDT, sin necesidad de cuenta.
+@meta.shop_claude.title Planes de Claude – MacYun
+@meta.shop_claude.desc Compra en Planes de Claude. Los artículos en stock se entregan automáticamente al confirmarse el pago. Consulta la fecha límite de entrega de cada reserva.
 571 Mis pedidos
 572 O cómpralo por separado ›
-573 No hace falta alquilar un Mac para comprar aquí. Si hay existencias, lo recibes en cuanto pagas. Si no, puedes reservarlo: entregamos por orden de pago en cuanto llega y te avisamos por correo para que inicies sesión y lo veas.
+573 Los artículos en stock se entregan automáticamente al confirmarse el pago. Los artículos en reserva indican la fecha límite de entrega.
 574 Los productos de esta página los vende macyun. macyun es un vendedor independiente, no un canal de venta oficial de ninguna marca. Las marcas y los nombres comerciales pertenecen a sus respectivos titulares; por ejemplo, Claude es una marca de Anthropic. Antes de comprar, comprueba que el producto es compatible con tu cuenta.
 575 ¿Solo quieres un plan, sin alquilar un Mac?
+@cards_category_membership Activación de suscripciones a Claude
+@cards_category_gift_card Cuentas de Claude listas para usar
+@cards_category_other Otros
+@cards_subtitle Compara los planes de Claude y los límites de Claude Code. Consulta cómo activar o renovar tu suscripción y qué revisar al elegir una cuenta lista para usar.
+@cards_title Suscripciones a Claude, activación y cuentas listas para usar
+@cards_guide_title Guía de compra de Claude
+@cards_guide_plans ¿Qué diferencia hay entre Claude Pro y Max?
+@cards_guide_plans_body Pro puede ser suficiente para conversar, redactar o programar ocasionalmente. Si usas Claude Code a diario o con tareas largas, Max ofrece cinco veces el límite de Pro tanto por período de 5 horas como por semana.
+@cards_guide_accounts Comprar una cuenta de Claude lista para usar
+@cards_guide_accounts_body Comprueba el plan incluido, cuánto tiempo queda de suscripción, en qué regiones puedes usar la cuenta y cómo se entrega. Si la necesitas para Claude Code, comprueba que el plan lo incluya.
+@cards_guide_price Precios de Claude y comparación de planes
+@cards_guide_price_body La tabla muestra los precios oficiales de los planes individuales de Claude en dólares estadounidenses. En MacYun, consulta el precio y la duración en la ficha de cada producto.
+@cards_guide_plan Plan
+@cards_guide_monthly_price Precio oficial
+@cards_guide_usage Límites de uso
+@cards_guide_pro_price 20 USD al mes o 200 USD al año
+@cards_guide_max_price 100 USD al mes
+@cards_guide_ultra_price 200 USD al mes
+@cards_guide_pro_usage Límites de referencia de 5 horas y semanales
+@cards_guide_max_usage 5 veces el límite de Pro cada 5 horas y cada semana
+@cards_guide_ultra_usage 10 veces el límite semanal de Pro, sin límite de 5 horas para cuentas verificadas
+@cards_guide_price_link Precios oficiales de Claude
+@cards_guide_code ¿Cuánto cuesta Claude Code? ¿Lo incluye Claude Pro?
+@cards_guide_code_body Claude Code está incluido en las suscripciones Pro, Max y Ultra. Puedes consultar el precio de cada plan en la tabla. Claude Code y la aplicación web de Claude comparten los límites de uso de tu plan.
+@cards_guide_code_link Guía oficial de configuración de Claude Code
+@cards_guide_limits_title ¿Cómo consultar los límites de Claude Code y cuándo se restablecen?
+@cards_guide_limits_body En la web de Claude, abre la sección de uso en la configuración para ver cuánto has consumido y cuándo se restablece el límite. En el terminal de Claude Code, ejecuta /status para consultar el uso. Pro y Max tienen un límite de 5 horas en una ventana móvil y otro semanal.
+@cards_guide_limits_link Ver el uso y los reinicios de límites en Claude
+@cards_guide_activate_title Activación y recarga de una suscripción a Claude
+@cards_guide_activate_body Antes de comprar Claude Pro o Claude Max para una cuenta que ya tienes, comprueba si tu cuenta admite el servicio de activación o recarga, qué plan puedes elegir y cómo se activa.
+@cards_guide_renewal_title Cómo renovar Claude Pro
+@cards_guide_renewal_body Antes de renovar Claude Pro, comprueba cuándo empieza el nuevo período, cuánto dura y si la renovación es automática.

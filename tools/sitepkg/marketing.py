@@ -33,26 +33,22 @@ def tile(name, tagline, links, extra='', dark=False):
 
 def shop_band():
     """Home page band for the memberships and cards sold on their own (the shop at /cards/), named like the shop
-    (site.config.json "shop"). Laid out like the Mac bands: name, one line, actions. Under them up to three products
+    (site.config.json "shop"). Laid out like the Mac bands: name and actions. Under them up to three products
     (home_script.js loads the ones marked "show on the home page" in the back office, whatever their brand) and three
-    facts that are in the page's HTML either way. The second action, adding a membership to a Mac rental, is offered
-    only when the shop sells AI memberships, which the configurator also offers."""
+    facts that are in the page's HTML either way."""
     from .cards import tiles
-    from .l10n import SHOP
-    second = '\n<a class="btn2" href="Order.dc.html">租 Mac 时一起开通</a>' if SHOP in ('ai', 'claude') else ''
     fact = '<li><p style="font-size: 17px; font-weight: 600; line-height: 1.24">%s</p><p style="margin-top: 4px; font-size: 14px; line-height: 1.43; color: #6e6e73; text-wrap: balance">%s</p></li>'
     facts = ''.join(fact % f for f in [
-        ('付款后自动发货', '有现货的，付款后立即发货。'),
-        ('没货也能先下单', '到货后按付款先后发货，并发邮件提醒你。'),
-        ('不用注册也能买', '只填邮箱，之后用它注册就能查看订单。'),
+        ('现货自动发卡', '付款确认后，可在订单页查看卡密。'),
+        ('预售发货时间', '最晚发货时间以商品页为准。'),
+        ('邮箱下单', '填写邮箱即可下单，发货后会收到邮件通知。'),
     ])
     return '''<section aria-labelledby="shop-h" style="background: #fff; color: #1d1d1f; padding: 60px 0 64px; text-align: center">
 <div style="%s">
 <p class="new-tag" style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #b64400">新</p>
 <h2 id="shop-h" style="margin-top: 4px; font-size: clamp(40px, 4.6vw, 56px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.07"><!--k:shop_name--></h2>
-<p style="margin-top: 8px; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.2; text-wrap: balance">不用租 Mac，也能单独购买。</p>
 <div style="%s">
-<a class="btn" href="Cards.dc.html">选购</a>%s
+<a class="btn" href="Cards.dc.html">选购</a>
 </div>
 <sc-if value="{{hasPlans}}" hint-placeholder-val="{{ true }}">
 <div style="margin-top: 44px">
@@ -61,7 +57,7 @@ def shop_band():
 </sc-if>
 <ul style="margin: 44px auto 0; max-width: 940px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%%), 1fr)); gap: 24px 32px">%s</ul>
 </div>
-</section>''' % (W, PILLS, second, tiles('plans', 3), facts)
+</section>''' % (W, PILLS, tiles('plans', 3), facts)
 
 
 def home():
@@ -142,7 +138,7 @@ def ai_section(order_href):
 <p style="font-size: 21px; font-weight: 600; line-height: 1.19; color: #6e6e73">加购服务</p>
 <h2 style="margin-top: 8px; %s">AI 订阅，一起开通。</h2>
 <p style="margin-top: 14px; max-width: 520px; %s">选配时可以加购 ChatGPT、Claude、Gemini 的官方订阅，由我们直接在你的机器上开通。担心账号被封，还可以加购封号包赔。</p>
-<p style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 21px"><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">去选配 ›</a><a href="Cards.dc.html" style="display: inline-flex; align-items: center; min-height: 44px">不租 Mac，单独购买 ›</a></p>
+<p style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 21px"><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">去选配 ›</a></p>
 </div>
 <ul aria-label="可加购的 AI 订阅" style="flex: 0 1 auto; list-style: none; display: flex; flex-wrap: wrap; gap: 10px">
 <li style="%s">ChatGPT</li><li style="%s">Claude</li><li style="%s">Gemini</li>
@@ -284,7 +280,7 @@ def hosting():
         hero, stmt, devices, network_section('设备'), pricing,
         steps_section('从寄出到上线，四步。', steps),
         cta_section('把设备交给我们。', '提交申请不会扣款，确认报价后再付款。', '申请托管', 'HostingApply.dc.html'),
-        footer('托管费以客服确认的报价为准，含宽带、IP 与电费。', [('设备托管', None)]),
+        footer('托管费以客服确认的报价为准，含宽带、IP 与电费。<!--photo-credit:hosting-hero-->', [('设备托管', None)]),
     ])
     return page('设备托管', reveal(body), height=5200)
 

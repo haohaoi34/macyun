@@ -458,6 +458,7 @@
 @acct.ev_device_reset 重置完成
 @acct.ev_order_refunded 订单退款
 @photo_crop 已裁切
+@photo_credit 图片署名
 @gallery_label 产品图片
 @gallery_previous 上一张图片
 @gallery_next 下一张图片
@@ -485,13 +486,13 @@
 
 # card shop (2026-12)
 @agree_cards 我已阅读并同意<a Terms>服务条款</a>和<a Refund>退款规则</a>，并确认商品的适用范围与我的账户一致。
-@meta.cards.title Claude 会员，单独购买，付款后自动发货 – macyun
-@meta.cards.desc 不用租 Mac，也能单独购买 Claude 会员。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+@meta.cards.title 会员与点卡 – MacYun
+@meta.cards.desc 选购会员与点卡。现货在付款确认后自动发卡，预售商品会标明最晚发货时间。
 @title.cardbuy 购买 – macyun
 @title.cardorder 订单详情 – macyun
 @cards.loading 正在载入…
 @cards.load_failed 暂时无法载入商品，请刷新页面再试。
-@cards.empty 商品正在准备上架，请稍后再来看看。
+@cards.empty 暂无上架商品
 @cards.from {p} 起
 @cards.st_in 现货
 @cards.st_pre 预售
@@ -584,17 +585,49 @@
 
 # what the shop is called (2026-12)
 @shop.store.name 会员与点卡
-@shop.store.title 会员与点卡，单独购买。
+@shop.store.title 会员与点卡
 @shop.store.orders 会员与点卡订单
-@meta.shop_store.title 会员与点卡，单独购买，付款后自动发货 – macyun
-@meta.shop_store.desc 不用租 Mac，也能单独购买会员和点卡。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+@meta.shop_store.title Claude 订阅价格、Claude 代开与成品号选购 – MacYun
+@meta.shop_store.desc 对比 Claude Pro、Max 和 Ultra 的官方订阅价格与用量，了解 Claude Code 套餐、额度查看和重置，以及 Claude 代开、续费与成品号选购。
 @shop.ai.name AI 会员
-@shop.ai.title AI 会员，单独购买。
+@shop.ai.title AI 会员
 @shop.ai.orders AI 会员订单
-@meta.shop_ai.title AI 会员，单独购买，付款后自动发货 – macyun
-@meta.shop_ai.desc 不用租 Mac，也能单独购买 AI 会员。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+@meta.shop_ai.title AI 会员 – MacYun
+@meta.shop_ai.desc 选购 AI 会员。现货在付款确认后自动发卡，预售商品会标明最晚发货时间。
 @shop.claude.name Claude 会员
-@shop.claude.title Claude 会员，单独购买。
+@shop.claude.title Claude 会员
 @shop.claude.orders Claude 会员订单
-@meta.shop_claude.title Claude 会员，单独购买，付款后自动发货 – macyun
-@meta.shop_claude.desc 不用租 Mac，也能单独购买 Claude 会员。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+@meta.shop_claude.title Claude 会员 – MacYun
+@meta.shop_claude.desc 选购 Claude 会员。现货在付款确认后自动发卡，预售商品会标明最晚发货时间。
+@cards_category_membership Claude 代开
+@cards_category_gift_card Claude 成品号
+@cards_category_other 其他
+@cards_title Claude 订阅、代开与成品号
+@cards_subtitle 对比 Claude 会员价格与 Claude Code 用量，了解已有账号代开、续费和成品号选购。
+@cards_guide_title 选购指南
+@cards_guide_plans Claude Pro 和 Max 有什么区别？
+@cards_guide_plans_body 平时用 Claude 聊天、写作或偶尔写代码，可以先看 Pro。如果经常用 Claude Code 且容易达到用量上限，可比较 Max，其 5 小时时段和每周额度均为 Pro 的 5 倍。
+@cards_guide_accounts Claude 成品号购买前看什么？
+@cards_guide_accounts_body 购买前先核对交付的账号类型、订阅时长、适用地区、交付方式和售后条款。如果要用 Claude Code，确认账号包含支持 Claude Code 的套餐。预售商品的最晚发货时间见商品页。
+@cards_guide_price Claude 订阅价格与套餐对比
+@cards_guide_price_body 下表是 Claude 官网的美元订阅价格。通过 MacYun 选购时，请在商品页确认实际售价和订阅时长。
+@cards_guide_plan 套餐
+@cards_guide_monthly_price 官网价格
+@cards_guide_usage 用量
+@cards_guide_pro_price 20 美元/月，或 200 美元/年
+@cards_guide_max_price 100 美元/月
+@cards_guide_ultra_price 200 美元/月
+@cards_guide_pro_usage 有 5 小时时段和每周限额
+@cards_guide_max_usage 5 小时和每周额度均为 Pro 的 5 倍
+@cards_guide_ultra_usage 每周额度为 Pro 的 10 倍，已验证账号无 5 小时限制
+@cards_guide_price_link 查看 Claude 官方定价
+@cards_guide_code Claude Code 套餐价格与 Pro 使用权限
+@cards_guide_code_body Claude Pro 可以用 Claude Code，Max 和 Ultra 也包含 Claude Code。使用这些个人订阅时，按上表对应套餐付费。Claude 网页端和 Claude Code 共用订阅额度。
+@cards_guide_code_link 查看 Claude Code 官方开通指南
+@cards_guide_limits_title Claude Code 额度怎么查，多久重置？
+@cards_guide_limits_body 在 Claude 网页打开「设置 → 用量」可查看已用比例和重置时间，也可在 Claude Code 终端运行 /status 查看用量。Pro 和 Max 同时有滚动 5 小时时段和每周额度，具体重置时间以账号用量页为准。
+@cards_guide_limits_link 打开 Claude 用量设置
+@cards_guide_activate_title Claude 代开和代充
+@cards_guide_activate_body 已有 Claude 账号时，选购 Claude Pro 或 Max 代开、代充前，先确认账号是否适用，并核对套餐、订阅期限和开通方式。
+@cards_guide_renewal_title Claude Pro 续费
+@cards_guide_renewal_body 为已有账号的 Claude Pro 订阅续费前，确认是否支持续费、新一期从哪天起算，以及是否自动续订。

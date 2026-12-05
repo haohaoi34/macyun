@@ -30,25 +30,86 @@ def tiles(lst, count=3, bg='#f5f5f7'):
 </div>'''.replace('@@LIST@@', lst).replace('@@N@@', str(count)).replace('@@BG@@', bg).replace('@@PILL@@', PILL)
 
 
+def _plan_comparison():
+    cell = 'padding: 12px 8px; border-bottom: 1px solid #d2d2d7; vertical-align: top; overflow-wrap: anywhere'
+    rows = []
+    for plan in ('Pro', 'Max', 'Ultra'):
+        key = plan.lower()
+        rows.append(f'''<tr>
+<th scope="row" style="{cell}">{plan}</th>
+<td style="{cell}"><!--k:cards_guide_{key}_price--></td>
+<td style="{cell}"><!--k:cards_guide_{key}_usage--></td>
+</tr>''')
+    row_html = '\n'.join(rows)
+    return f'''<div style="margin-top: 24px">
+<h3 id="cards-plan-comparison" style="font-size: 20px; font-weight: 600; line-height: 1.2"><!--k:cards_guide_price--></h3>
+<p style="margin-top: 8px; {BODY}"><!--k:cards_guide_price_body--></p>
+<table aria-labelledby="cards-plan-comparison" style="width: 100%; border-collapse: collapse; margin-top: 12px; text-align: start; font-size: 16px; line-height: 1.45">
+<thead><tr style="background: #f5f5f7">
+<th scope="col" style="{cell}"><!--k:cards_guide_plan--></th>
+<th scope="col" style="{cell}"><!--k:cards_guide_monthly_price--></th>
+<th scope="col" style="{cell}"><!--k:cards_guide_usage--></th>
+</tr></thead>
+<tbody>
+{row_html}
+</tbody>
+</table>
+<a href="https://claude.com/pricing" style="display: inline-block; margin-top: 12px; color: #0066cc"><!--k:cards_guide_price_link--></a>
+</div>'''
+
+
 def catalog():
-    """Everything for sale, one section per brand (Claude, ChatGPT, Steam …) in the order the back office sets: brands
-    with products shown on the home page first. With a single brand there are no section headings."""
+    sections = []
+    for category in ('membership', 'gift_card', 'other'):
+        sections.append('''<section aria-labelledby="cards-%s">
+<h2 id="cards-%s" style="scroll-margin-top: 72px; margin-bottom: 20px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.14"><!--k:cards_category_%s--></h2>
+<sc-if value="{{empty.%s}}" hint-placeholder-val="{{ false }}"><p style="color: #6e6e73; %s">{{emptyLabel}}</p></sc-if>
+%s
+</section>''' % (category, category, category, category, LEAD, tiles('categories.' + category, 2)))
+    guide_topics = [
+        ('plans', 'plans', ''),
+        ('code', 'code', 'https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan'),
+        ('limits', 'limits_title', 'https://claude.ai/settings/usage'),
+        ('activate', 'activate_title', ''),
+        ('renewal', 'renewal_title', ''),
+        ('accounts', 'accounts', ''),
+    ]
+    guide_entries = []
+    for topic, title_key, source in guide_topics:
+        source_link = (
+            f'<a href="{source}" style="display: inline-block; margin-top: 10px; color: #0066cc">'
+            f'<!--k:cards_guide_{topic}_link--></a>' if source else ''
+        )
+        guide_entries.append(f'''<div>
+<h3 style="font-size: 20px; font-weight: 600; line-height: 1.2"><!--k:cards_guide_{title_key}--></h3>
+<p style="margin-top: 8px; {BODY}"><!--k:cards_guide_{topic}_body--></p>
+{source_link}
+</div>''')
     body = '\n\n'.join([
         NAV,
-        page_head('<!--k:shop_name-->', '<!--k:shop_title-->', '不用租 Mac，也能单独购买。有现货的付款后立即发货；没货也能先下单，到货后按付款先后发货，并发邮件提醒你登录查看。'),
-        '''<main style="@@W@@; padding-top: 24px; padding-bottom: 104px">
-<sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}"><p role="status" style="padding: 32px 0; @@LEAD@@">{{wait}}</p></sc-if>
-<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
-<section aria-label="{{g.brand}}" style="padding-top: 56px">
-<sc-if value="{{g.hasHead}}" hint-placeholder-val="{{ true }}"><h2 style="margin-bottom: 24px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.14">{{g.brand}}</h2></sc-if>
-@@TILES@@
-</section>
-</sc-for>
-</main>'''.replace('@@W@@', W).replace('@@LEAD@@', LEAD).replace('@@TILES@@', tiles('g.items', 3)),
-        steps_section('三步买到。', [
-            ('选规格和数量', '每个商品都标明适用范围。有现货的显示「现货」，没货的显示「预售」和最晚发货时间。'),
-            ('付款', '可以用支付宝或加密货币 USDT 付款，登录后还能用账户余额。没有账户也能买，只填邮箱即可。'),
-            ('登录查看卡密', '发货后我们发邮件提醒你。卡密只显示在订单页，不会通过邮件发送。'),
+        page_head('', '<!--k:cards_title-->', '<!--k:cards_subtitle-->'),
+        f'''<nav aria-label="<!--k:shop_name-->" style="{W}; display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 12px">
+<a href="#cards-membership" style="padding-block: 10px; color: #0066cc"><!--k:cards_category_membership--></a>
+<a href="#cards-gift_card" style="padding-block: 10px; color: #0066cc"><!--k:cards_category_gift_card--></a>
+<a href="#cards-buying-guide" style="padding-block: 10px; color: #0066cc"><!--k:cards_guide_title--></a>
+</nav>''',
+        '''<main style="%s; display: grid; gap: 40px; padding-top: 28px; padding-bottom: 72px">
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}"><p role="status" style="padding: 12px 0; %s">{{wait}}</p></sc-if>
+%s
+</main>''' % (W, LEAD, '\n'.join(sections)),
+        '''<section aria-labelledby="cards-buying-guide" style="%s; padding-bottom: 64px">
+<div style="border-top: 1px solid #d2d2d7; padding-top: 32px">
+<h2 id="cards-buying-guide" style="scroll-margin-top: 72px; font-size: 28px; font-weight: 600; line-height: 1.14"><!--k:cards_guide_title--></h2>
+%s
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%%), 1fr)); gap: 24px 36px; margin-top: 24px">
+%s
+</div>
+</div>
+</section>''' % (W, _plan_comparison(), '\n'.join(guide_entries)),
+        steps_section('购买流程', [
+            ('选择商品', '选好规格和数量，确认适用范围与发货时间。'),
+            ('付款', '填写邮箱，选择可用的支付方式并完成付款。'),
+            ('查看卡密', '收到发货通知后，用下单邮箱注册或登录，在订单页查看卡密。'),
         ]),
         footer('本页商品由 macyun 销售。macyun 是独立商家，不是任何品牌的官方销售渠道；品牌名称和商标归各自所有者所有，例如 Claude 是 Anthropic 的商标。购买前请确认商品的适用范围与你的账户一致。', [('<!--k:shop_name-->', None)]),
     ])

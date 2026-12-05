@@ -370,12 +370,12 @@ def textarea(fid, label, hint, rows=3, style=''):
 
 
 def page_head(eyebrow, title, sub=''):
-    """The header every inner page opens with: small grey label, page title, optional one-line summary."""
+    """The header every inner page opens with: optional label, page title, optional summary."""
+    eyebrow_html = ('\n<p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">%s</p>' % eyebrow) if eyebrow else ''
     sub_html = ('\n<p style="margin-top: 14px; max-width: 720px; %s">%s</p>' % (LEAD, sub)) if sub else ''
-    return '''<header style="@@W@@; padding-top: 64px">
-<p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">%s</p>
+    return '''<header style="@@W@@; padding-top: 64px">%s
 <h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">%s</h1>%s
-</header>'''.replace('@@W@@', W) % (eyebrow, title, sub_html)
+</header>'''.replace('@@W@@', W) % (eyebrow_html, title, sub_html)
 
 
 def network_section(subject='机器'):

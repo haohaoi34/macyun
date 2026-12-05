@@ -13,7 +13,7 @@ from app.models import AuditLog, Device, MachineMetric, MachineMetricHourly, Out
 from app.security import hash_password
 
 from test_features import as_admin, buyer, post
-from test_flow import M4, add_machine, last_code, signup
+from test_flow import M4, add_machine, csrf, last_code, signup
 
 
 def rent(client, db, months=1):
@@ -242,10 +242,16 @@ def test_a_wall_screen_account_works_only_from_its_addresses_and_only_shows_the_
     # from another address the session stops working
     assert wall.get('/admin/api/screen', headers={'X-Forwarded-For': '192.0.2.50'}, follow_redirects=False).status_code != 200
     # only the owner may change the addresses
+    user_path = '/admin/users/%d' % u.id
+    token = csrf(client, user_path)
     boss = db.execute(select(User).where(User.email == 'boss@minibay.test')).scalar_one()
     boss.admin_role = 'support'
     db.commit()
-    assert 'err=' in post(client, '/admin/users/%d' % u.id, action='screen_ips', admin_ips='203.0.113.1')
+    r = client.post(user_path, data={'action': 'screen_ips', 'admin_ips': '203.0.113.1', 'csrf': token},
+                    follow_redirects=False)
+    assert r.status_code == 403
+    db.expire_all()
+    assert db.get(User, u.id).admin_ips == '203.0.113.0/24,198.51.100.9'
 
 
 def test_screen_data_masks_customers_and_can_leave_every_amount_out(client, db):
@@ -330,13 +336,18 @@ def test_support_switches_off_a_customers_two_step_only_with_a_reason(client, db
     assert 'err=' in post(client, '/admin/users/%d' % u.id, action='reset_2fa', reason='again please')   # already off
 
 
-def test_upgraded_back_office_pages_render(client, db):
+def test_upgraded_back_office_pages_render(client, db, monkeypatch):
+    from app import monitor
+    from app.config import settings
+
     signup(client, db)
     add_machine(db)
     no = rent(client, db)
     u = buyer(db)
     d = device_of(db, u)
     as_admin(client, db)
+    monkeypatch.setattr(settings, 'run_tasks', True)
+    monkeypatch.setitem(monitor._state, 'worker_at', monitor.time.monotonic())
     screen_user(db, ips='203.0.113.5')
     wall = db.execute(select(User).where(User.email == 'wall@minibay.test')).scalar_one()
     for path in ('/admin/', '/admin/?scene=fleet', '/admin/?scene=business', '/admin/screen', '/admin/screen?wall=1&scene=fleet',

@@ -35,6 +35,17 @@ def worker_ran():
     _state['worker_at'] = time.monotonic()
 
 
+def worker_problem():
+    if not settings.run_tasks:
+        return None
+    worker_at = _state['worker_at']
+    if not worker_at:
+        return 'background worker has not completed its first round'
+    if time.monotonic() - worker_at > 300:
+        return 'background worker has not run for 5 minutes'
+    return None
+
+
 def healthy():
     """(ok, problem) for /api/health. No details leave the server: the problem is only logged."""
     try:
@@ -45,12 +56,8 @@ def healthy():
             db.close()
     except Exception as e:
         return False, 'database: %s' % type(e).__name__
-    if settings.run_tasks:
-        if not _state['worker_at']:
-            return False, 'background worker has not completed its first round'
-        if time.monotonic() - _state['worker_at'] > 300:
-            return False, 'background worker has not run for 5 minutes'
-    return True, None
+    problem = worker_problem()
+    return problem is None, problem
 
 
 def ping(db):

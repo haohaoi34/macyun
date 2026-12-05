@@ -197,6 +197,16 @@ def photos(tpl, cur, lang):
             style = 'border-radius: 28px; overflow: hidden'
         return '<div class="ph ph-stage" data-product="%s" style="%s">%s</div>' % (product, style, ''.join(parts))
 
+    def footer_credit(m):
+        slot = m.group(1)
+        credit = PHOTO_CREDITS.get(slot, {})
+        source = photo_source(slot)
+        if not (credit.get('page') and source and os.path.basename(source) == credit['filename']):
+            return ''
+        return ' · <a href="%s" style="text-decoration: underline">%s</a>' % (
+            H.escape(url_of(credit['page'], cur)), H.escape(l10n.key(lang, 'photo_credit')))
+
+    tpl = re.sub(r'<!--photo-credit:([a-z0-9-]+)-->', footer_credit, tpl)
     tpl = re.sub(r'<div (class="ph ph-box"[^>]*)>(.*?)</div>', box, tpl, flags=re.S)
     return re.sub(r'<div (class="ph ph-stage"[^>]*)>(.*?)</div>', stage, tpl, flags=re.S)
 

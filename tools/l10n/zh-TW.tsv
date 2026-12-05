@@ -901,6 +901,7 @@
 490 現在無法重新啟動或重設：裝置不在使用中、租期已結束、機器聯繫不上、不支援，或上一次還沒完成。
 491 重設時沒有帶 {"confirm": "erase"}；或是 Webhook 網址無法使用（必須是公開的 https 網址，最多 5 個）。
 @photo_crop 已裁切
+@photo_credit 圖片署名
 @gallery_label 產品圖片
 @gallery_previous 上一張圖片
 @gallery_next 下一張圖片
@@ -934,13 +935,13 @@
 
 # card shop (2026-12)
 @agree_cards 我已閱讀並同意<a Terms>服務條款</a>和<a Refund>退款規則</a>，並確認商品的適用範圍與我的帳戶一致。
-@meta.cards.title Claude 會員，單獨購買，付款後自動出貨 – macyun
-@meta.cards.desc 不用租 Mac，也能單獨購買 Claude 會員。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+@meta.cards.title 會員與點數卡 – MacYun
+@meta.cards.desc 選購會員與點數卡。現貨在付款確認後自動出貨，預售商品會標明最晚出貨時間。
 @title.cardbuy 購買 – macyun
 @title.cardorder 訂單詳情 – macyun
 @cards.loading 正在載入…
 @cards.load_failed 暫時無法載入商品，請重新整理頁面再試。
-@cards.empty 商品正在準備上架，請稍後再來看看。
+@cards.empty 暫無上架商品
 @cards.from {p} 起
 @cards.st_in 現貨
 @cards.st_pre 預訂
@@ -1005,8 +1006,8 @@
 505 每張點數卡都標明適用地區。有現貨的標示「現貨」，缺貨的標示「預訂」和最晚出貨時間。
 506 付款
 507 可以用帳戶餘額、支付寶或加密貨幣 USDT 付款，部分點數卡只支援其中幾種。
-508 登入查看序號
-509 出貨後我們會寄信提醒你。序號只顯示在訂單頁面，不會透過電子郵件寄送。
+508 查看序號
+509 收到出貨通知後，用下單時填寫的電子郵件註冊或登入，即可在訂單頁面查看序號。
 510 點數卡由 macyun 銷售，品牌名稱和商標歸各自所有者所有。使用前請確認點數卡的適用地區與你的帳戶一致。
 511 面額。
 512 選一個。
@@ -1076,11 +1077,11 @@
 539 不用租 Mac，也能單獨購買。
 540 選購
 541 租 Mac 時一起開通
-542 付款後自動出貨
-543 有現貨的，付款後立即出貨。
-544 缺貨也能先下單
-545 到貨後依付款先後出貨，並寄信提醒你。
-546 不用註冊也能買
+542 現貨自動出貨
+543 付款確認後，可在訂單頁面查看序號。
+544 預售出貨時間
+545 最晚出貨時間以商品頁面為準。
+546 用電子郵件下單
 547 只要填電子郵件；之後用這個信箱註冊，就能查看訂單。
 548 所有商品
 549 選購 Claude 會員
@@ -1089,10 +1090,10 @@
 552 Claude 會員，單獨購買。
 553 不用租 Mac，也能單獨買 Claude 會員。有現貨的付款後立即出貨；缺貨也能先下單，到貨後依付款先後出貨，並寄信提醒你登入查看。
 554 其他點數卡
-555 三個步驟完成購買。
-556 選規格和數量
-557 每項商品都標明適用範圍。有現貨的標示「現貨」，缺貨的標示「預訂」和最晚出貨時間。
-558 可以用支付寶或加密貨幣 USDT 付款，登入後還能用帳戶餘額。沒有帳戶也能買，只要填電子郵件。
+555 購買流程
+556 選擇商品
+557 選好規格和數量，確認適用範圍與出貨時間。
+558 填寫電子郵件，選擇可用的付款方式並完成付款。
 559 Claude 會員由 macyun 銷售。macyun 是獨立商家，不是 Anthropic 的官方銷售通路；Claude 是 Anthropic 的商標，其他品牌名稱和商標歸各自所有者所有。購買前請確認商品的適用範圍與你的帳戶一致。
 560 只想要 Claude 會員，不租 Mac？
 561 單獨購買 ›
@@ -1106,26 +1107,58 @@
 569 前往選購 ›
 
 # Claude memberships sold on their own (2026-12)
-570 只要填電子郵件；之後用這個信箱註冊，就能查看訂單。
+570 填寫電子郵件即可下單，出貨後會收到通知。
 
 # what the shop is called (2026-12)
 @shop.store.name 會員與點數卡
-@shop.store.title 會員與點數卡，單獨購買。
+@shop.store.title 會員與點數卡
 @shop.store.orders 會員與點數卡訂單
-@meta.shop_store.title 會員與點數卡，單獨購買，付款後自動出貨 – macyun
-@meta.shop_store.desc 不用租 Mac，也能單獨購買會員與點數卡。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+@meta.shop_store.title Claude 訂閱價格、Claude 代開與成品帳號選購 – MacYun
+@meta.shop_store.desc 比較 Claude Pro、Max 和 Ultra 的官方訂閱價格與用量，了解 Claude Code 方案、額度查詢和重設時間，以及 Claude 代開、續訂與成品帳號選購。
 @shop.ai.name AI 會員
-@shop.ai.title AI 會員，單獨購買。
+@shop.ai.title AI 會員
 @shop.ai.orders AI 會員訂單
-@meta.shop_ai.title AI 會員，單獨購買，付款後自動出貨 – macyun
-@meta.shop_ai.desc 不用租 Mac，也能單獨購買 AI 會員。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+@meta.shop_ai.title AI 會員 – MacYun
+@meta.shop_ai.desc 選購AI 會員。現貨在付款確認後自動出貨，預售商品會標明最晚出貨時間。
 @shop.claude.name Claude 會員
-@shop.claude.title Claude 會員，單獨購買。
+@shop.claude.title Claude 會員
 @shop.claude.orders Claude 會員訂單
-@meta.shop_claude.title Claude 會員，單獨購買，付款後自動出貨 – macyun
-@meta.shop_claude.desc 不用租 Mac，也能單獨購買 Claude 會員。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+@meta.shop_claude.title Claude 會員 – MacYun
+@meta.shop_claude.desc 選購Claude 會員。現貨在付款確認後自動出貨，預售商品會標明最晚出貨時間。
 571 我的訂單
 572 不租 Mac，單獨購買 ›
-573 不用租 Mac，也能單獨購買。有現貨的付款後立即出貨；缺貨也能先下單，到貨後依付款先後出貨，並寄信提醒你登入查看。
+573 現貨在付款確認後自動出貨。預售商品會標明最晚出貨時間。
 574 本頁商品由 macyun 銷售。macyun 是獨立商家，不是任何品牌的官方銷售通路；品牌名稱和商標歸各自所有者所有，例如 Claude 是 Anthropic 的商標。購買前請確認商品的適用範圍與你的帳戶一致。
 575 只想買會員，不租 Mac？
+@cards_category_membership Claude 代開
+@cards_category_gift_card Claude 成品帳號
+@cards_category_other 其他
+@cards_title Claude 訂閱、代開與成品帳號
+@cards_subtitle 比較 Claude 會員價格及 Claude Code 用量，了解既有帳號代開、續訂與成品帳號選購。
+@cards_guide_title 選購指南
+@cards_guide_plans Claude Pro 和 Max 有什麼差別？
+@cards_guide_plans_body 平常用 Claude 聊天、寫作或偶爾寫程式，可以先考慮 Pro。如果經常使用 Claude Code 且容易用完額度，可比較 Max，其 5 小時及每週額度皆為 Pro 的 5 倍。
+@cards_guide_accounts 購買 Claude 成品帳號前要確認什麼？
+@cards_guide_accounts_body 購買前請確認交付的帳號類型、訂閱期間、適用地區、交付方式與售後條款。若要使用 Claude Code，請確認帳號的方案包含這項功能。預購商品的最晚出貨時間見商品頁。
+@cards_guide_price Claude 訂閱價格與方案比較
+@cards_guide_price_body 下表是 Claude 官網的美元訂閱價格。在 MacYun 選購時，請到商品頁確認實際售價與訂閱期間。
+@cards_guide_plan 方案
+@cards_guide_monthly_price 官網價格
+@cards_guide_usage 用量
+@cards_guide_pro_price 每月 20 美元，或每年 200 美元
+@cards_guide_max_price 每月 100 美元
+@cards_guide_ultra_price 每月 200 美元
+@cards_guide_pro_usage 有 5 小時時段及每週用量限制
+@cards_guide_max_usage 5 小時及每週額度皆為 Pro 的 5 倍
+@cards_guide_ultra_usage 每週額度為 Pro 的 10 倍，已驗證帳號沒有 5 小時限制
+@cards_guide_price_link Claude 官方價格
+@cards_guide_code Claude Code 方案價格與 Pro 使用資格
+@cards_guide_code_body Claude Pro 可以使用 Claude Code，Max 和 Ultra 也包含 Claude Code。這些個人訂閱的價格見上表。Claude 網頁版與 Claude Code 共用訂閱用量。
+@cards_guide_code_link Claude Code 官方設定指南
+@cards_guide_limits_title 如何查詢 Claude Code 額度？多久重設一次？
+@cards_guide_limits_body 在 Claude 網頁版開啟「設定 → 用量」，即可查看用量比例和重設時間。也可在 Claude Code 終端機輸入 /status 查看用量。Pro 和 Max 同時採用滾動 5 小時時段與每週額度，實際重設時間以帳號的用量頁面為準。
+@cards_guide_limits_link 開啟 Claude 用量設定
+@cards_guide_activate_title Claude 代開與代儲
+@cards_guide_activate_body 若已有 Claude 帳號，選購 Claude Pro 或 Max 代開、代儲前，請先確認帳號是否適用，並核對方案、訂閱期間和開通方式。
+@cards_guide_renewal_title Claude Pro 續訂
+@cards_guide_renewal_body 為既有帳號的 Claude Pro 續訂前，請確認是否支援續訂、新一期從何時開始，以及是否會自動續訂。

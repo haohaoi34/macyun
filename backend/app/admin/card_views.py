@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session as DB
 
 from .. import cards, mailer
 from ..db import get_db
-from ..models import AuditLog, CardBatch, CardCode, CardOrder, CardProduct, CardSku, User, now
+from ..models import (CARD_PRODUCT_CATEGORIES, DEFAULT_CARD_PRODUCT_CATEGORY, AuditLog, CardBatch, CardCode, CardOrder,
+                      CardProduct, CardSku, User, now)
 from ..security import unseal
 from .views import CST, admin, audit, back, deny, form, render, router, step_up, templates
 
@@ -18,6 +19,9 @@ CARD_STATUS = {'unpaid': ('待付款', 'gray'), 'cancelled': ('已取消', 'gray
                'delivered': ('已发卡', 'green'), 'refunded': ('已退款', 'red')}
 CODE_STATUS = {'available': ('可售', 'green'), 'held': ('待付款占用', 'blue'), 'sold': ('已售', 'gray'), 'void': ('已作废', 'red')}
 templates.env.globals.update(CARD_STATUS=CARD_STATUS)          # the customer page (views.py) lists card orders too
+_CATEGORY_LABELS = {'membership': 'Claude代开', 'gift_card': '成品号', 'other': '其他'}
+templates.env.globals.update(CARD_CATEGORIES={key: _CATEGORY_LABELS[key] for key in CARD_PRODUCT_CATEGORIES},
+                             DEFAULT_CARD_CATEGORY=DEFAULT_CARD_PRODUCT_CATEGORY)
 METHODS = (('balance', '账户余额'), ('alipay', '支付宝'), ('usdt', 'USDT'))
 PER_PAGE = 50
 SLUG = re.compile(r'^[a-z0-9][a-z0-9-]{0,62}$')
@@ -69,6 +73,9 @@ def _product_form(f, p=None):
         return None, '网址标识只能用小写字母、数字和 -，例如 steam-us'
     if not (v['brand'] and v['name'] and v['name_en']):
         return None, '请填写品牌、中文名称和英文名称'
+    v['category'] = f.get('category', p.category if p is not None else DEFAULT_CARD_PRODUCT_CATEGORY)
+    if v['category'] not in CARD_PRODUCT_CATEGORIES:
+        return None, '请选择有效的商品分类'
     lim = cents(f.get('daily_limit'), 0)
     new = cents(f.get('new_user_limit'), 0)
     if lim is None or new is None:

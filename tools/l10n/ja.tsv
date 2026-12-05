@@ -901,6 +901,7 @@
 490 現在は再起動・リセットできません。デバイスが利用中でない、期間が終了している、Mac に接続できない・非対応である、または前回の処理が終わっていません。
 491 リセットに {"confirm": "erase"} が付いていない、または Webhook の URL が使えません（公開された https のアドレスで、最大 5 件）。
 @photo_crop トリミング済み
+@photo_credit 写真クレジット
 @gallery_label 製品ギャラリー
 @gallery_previous 前の画像
 @gallery_next 次の画像
@@ -934,13 +935,13 @@
 
 # card shop (2026-12)
 @agree_cards <a Terms>利用規約</a>と<a Refund>返金ポリシー</a>を読んで同意し、商品のご利用条件が自分のアカウントに合っていることを確認しました。
-@meta.cards.title Claude プランを単体で購入、お支払い後に自動でお届け – macyun
-@meta.cards.desc Mac をレンタルしなくても、Claude プランを単体でご購入いただけます。在庫のある商品はお支払い後すぐにお届けし、在庫切れの商品もご予約いただけます。Alipay と USDT に対応。会員登録なしで購入できます。
+@meta.cards.title プラン・ギフトカード – MacYun
+@meta.cards.desc プラン・ギフトカードのご購入はこちら。在庫のある商品はお支払いの確認後に自動でお届けします。予約商品にはお届け期限を表示します。
 @title.cardbuy ご購入 – macyun
 @title.cardorder ご注文の詳細 – macyun
 @cards.loading 読み込み中…
 @cards.load_failed 商品を読み込めませんでした。ページを再読み込みしてください。
-@cards.empty 商品は準備中です。しばらくしてからご覧ください。
+@cards.empty 現在販売中の商品はありません
 @cards.from {p}〜
 @cards.st_in 在庫あり
 @cards.st_pre ご予約
@@ -1005,8 +1006,8 @@
 505 各カードにご利用いただける地域を表示しています。在庫のあるカードには「在庫あり」、在庫切れのカードには「ご予約」とお届け期限を表示します。
 506 お支払い
 507 アカウント残高、Alipay、暗号資産 USDT でお支払いいただけます。カードによってはご利用いただけるお支払い方法が限られます。
-508 ログインしてコードを確認
-509 お届けしたらメールでお知らせします。コードは注文ページにのみ表示され、メールでお送りすることはありません。
+508 コードを確認する
+509 お届けのメールが届いたら、ご注文時のメールアドレスで登録またはログインし、注文ページでコードをご確認ください。
 510 ギフトカードは macyun が販売しています。ブランド名および商標は各所有者に帰属します。ご購入前に、カードの利用地域がお使いのアカウントと一致していることをご確認ください。
 511 金額。
 512 1 つお選びください。
@@ -1076,11 +1077,11 @@
 539 Mac をレンタルしなくても、単体でご購入いただけます。
 540 購入する
 541 Mac のレンタルと一緒に申し込む
-542 お支払い後、自動でお届け
-543 在庫があれば、お支払い後すぐにお届けします。
-544 在庫切れでも注文可能
-545 入荷しだいお支払い順にお届けし、メールでお知らせします。
-546 会員登録なしで購入可能
+542 在庫があれば自動でお届け
+543 お支払いの確認後、注文ページでコードをご確認いただけます。
+544 予約商品の配送
+545 お届け期限は商品ページをご確認ください。
+546 メールアドレスで注文
 547 メールアドレスの入力だけで購入できます。あとからそのアドレスで会員登録すると、ご注文を確認いただけます。
 548 すべての商品
 549 Claude プランを購入する
@@ -1089,10 +1090,10 @@
 552 Claude プランを、単体で。
 553 Mac をレンタルしなくても、Claude プランだけをご購入いただけます。在庫のある商品はお支払い後すぐにお届けします。在庫切れでもご注文いただけます。入荷しだいお支払い順にお届けし、ログインしてご確認いただけるようメールでお知らせします。
 554 その他のギフトカード
-555 3 ステップで購入。
-556 種類と数量を選ぶ
-557 各商品にご利用条件を表示しています。在庫のある商品には「在庫あり」、在庫切れの商品には「ご予約」とお届け期限を表示します。
-558 Alipay または暗号資産 USDT でお支払いいただけます。ログインするとアカウント残高もご利用いただけます。アカウントがなくても、メールアドレスの入力だけで購入できます。
+555 ご購入の流れ
+556 商品を選ぶ
+557 種類と数量を選び、ご利用条件とお届け時期をご確認ください。
+558 メールアドレスを入力し、利用可能な方法を選んでお支払いください。
 559 Claude プランは macyun が販売しています。macyun は独立した販売者であり、Anthropic の公式販売チャネルではありません。Claude は Anthropic の商標です。その他のブランド名および商標は各所有者に帰属します。ご購入前に、商品のご利用条件がお使いのアカウントに合っていることをご確認ください。
 560 Mac はレンタルせず、Claude プランだけをご希望ですか？
 561 単体で購入 ›
@@ -1106,26 +1107,58 @@
 569 購入する ›
 
 # Claude memberships sold on their own (2026-12)
-570 メールアドレスの入力だけで購入できます。あとからそのアドレスで会員登録すると、ご注文を確認いただけます。
+570 メールアドレスを入力するだけで注文できます。お届け時にメールでお知らせします。
 
 # what the shop is called (2026-12)
 @shop.store.name プラン・ギフトカード
-@shop.store.title プランもギフトカードも、単体で。
+@shop.store.title プラン・ギフトカード
 @shop.store.orders プラン・ギフトカードのご注文
-@meta.shop_store.title プラン・ギフトカードを単体で購入、お支払い後に自動でお届け – macyun
-@meta.shop_store.desc Mac をレンタルしなくても、プランやギフトカードを単体でご購入いただけます。在庫のある商品はお支払い後すぐにお届けし、在庫切れの商品もご予約いただけます。Alipay と USDT に対応。会員登録なしで購入できます。
+@meta.shop_store.title Claude の料金・プラン開通代行・設定済みアカウント | MacYun
+@meta.shop_store.desc Claude Pro・Max・Ultra の公式料金や Claude Code の利用上限を比較。Claude のプラン開通代行、Pro の更新、設定済みアカウントの購入前に確認すべき点も紹介します。
 @shop.ai.name AI プラン
-@shop.ai.title AI プランを、単体で。
+@shop.ai.title AI プラン
 @shop.ai.orders AI プランのご注文
-@meta.shop_ai.title AI プランを単体で購入、お支払い後に自動でお届け – macyun
-@meta.shop_ai.desc Mac をレンタルしなくても、AI プランを単体でご購入いただけます。在庫のある商品はお支払い後すぐにお届けし、在庫切れの商品もご予約いただけます。Alipay と USDT に対応。会員登録なしで購入できます。
+@meta.shop_ai.title AI プラン – MacYun
+@meta.shop_ai.desc AI プランのご購入はこちら。在庫のある商品はお支払いの確認後に自動でお届けします。予約商品にはお届け期限を表示します。
 @shop.claude.name Claude プラン
-@shop.claude.title Claude プランを、単体で。
+@shop.claude.title Claude プラン
 @shop.claude.orders Claude プランのご注文
-@meta.shop_claude.title Claude プランを単体で購入、お支払い後に自動でお届け – macyun
-@meta.shop_claude.desc Mac をレンタルしなくても、Claude プランを単体でご購入いただけます。在庫のある商品はお支払い後すぐにお届けし、在庫切れの商品もご予約いただけます。Alipay と USDT に対応。会員登録なしで購入できます。
+@meta.shop_claude.title Claude プラン – MacYun
+@meta.shop_claude.desc Claude プランのご購入はこちら。在庫のある商品はお支払いの確認後に自動でお届けします。予約商品にはお届け期限を表示します。
 571 ご注文履歴
 572 単体で購入する ›
-573 Mac をレンタルしなくても、単体でご購入いただけます。在庫のある商品はお支払い後すぐにお届けします。在庫切れでもご注文いただけます。入荷しだいお支払い順にお届けし、ログインしてご確認いただけるようメールでお知らせします。
+573 在庫のある商品は、お支払いの確認後に自動でお届けします。予約商品にはお届け期限を表示します。
 574 本ページの商品は macyun が販売しています。macyun は独立した販売者であり、いずれのブランドの公式販売チャネルでもありません。ブランド名および商標は各所有者に帰属します（例：Claude は Anthropic の商標です）。ご購入前に、商品のご利用条件がお使いのアカウントに合っていることをご確認ください。
 575 Mac はレンタルせず、プランだけをご希望ですか？
+@cards_category_membership Claude プラン開通代行
+@cards_category_gift_card 設定済みの Claude アカウント
+@cards_category_other その他
+@cards_subtitle Claude Pro・Max・Ultra の料金と Claude Code の利用上限を比較できます。既存アカウントでのプラン開通代行や、設定済みの Claude アカウントを選ぶ際の確認事項も掲載しています。
+@cards_title Claude の料金・プラン開通代行・設定済みアカウント
+@cards_guide_title Claude のプラン比較と購入ガイド
+@cards_guide_plans Claude Pro と Max の違い
+@cards_guide_plans_body チャットや文章作成、時折のコーディングが中心なら Pro が候補です。Claude Code を頻繁に使い、利用上限に達することが多い場合は Max を検討してください。
+@cards_guide_accounts 設定済みの Claude アカウントを購入する前に
+@cards_guide_accounts_body 注文前に、付帯するプラン、残りの契約期間、利用できる地域、受け取り方法、購入後のサポート条件をご確認ください。Claude Code を使う場合は、付帯プランで利用できるかもご確認ください。
+@cards_guide_price Claude のサブスクリプション料金
+@cards_guide_price_body 以下は Claude 公式サイトに掲載されている米ドル建ての料金です。MacYun での販売価格と契約期間は、各商品ページでご確認ください。
+@cards_guide_plan プラン
+@cards_guide_monthly_price 公式料金
+@cards_guide_usage 利用上限
+@cards_guide_pro_price 月額 20 米ドル、または年額 200 米ドル
+@cards_guide_max_price 月額 100 米ドル
+@cards_guide_ultra_price 月額 200 米ドル
+@cards_guide_pro_usage 5 時間ごとと週ごとに上限あり
+@cards_guide_max_usage 5 時間・週ごとの上限がいずれも Pro の 5 倍
+@cards_guide_ultra_usage 週ごとの上限が Pro の 10 倍。認証済みアカウントは 5 時間の上限なし
+@cards_guide_price_link Claude の公式料金
+@cards_guide_code Claude Code の料金と対象プラン
+@cards_guide_code_body Claude Code は Pro、Max、Ultra のサブスクリプションに含まれています。Claude のウェブ版と Claude Code の利用量は、同じプランの上限に合算されます。
+@cards_guide_code_link Claude Code の公式セットアップガイド
+@cards_guide_limits_title Claude Code の利用上限の確認方法とリセット時期
+@cards_guide_limits_body Claude のウェブ版で「設定」から利用状況を開くと、利用済みの割合とリセット時刻を確認できます。Claude Code のターミナルでは /status で利用状況を確認できます。Pro と Max には、ローリング方式の 5 時間枠と週ごとの上限があります。
+@cards_guide_limits_link Claude の利用状況を確認
+@cards_guide_activate_title Claude のプラン開通代行
+@cards_guide_activate_body 既存の Claude アカウントに Pro や Max を追加する場合は、開通代行を注文する前に、アカウントが対象か、希望のプランと契約期間を選べるか、どのように有効化するかをご確認ください。
+@cards_guide_renewal_title Claude Pro のサブスクリプション更新
+@cards_guide_renewal_body Claude Pro を更新する前に、新しい契約期間の開始日と長さ、自動更新の有無をご確認ください。

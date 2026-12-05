@@ -2,7 +2,7 @@
 {% block title %}点卡 · 商品{% endblock %}
 {% block main %}
 {% include "card_head.html" %}
-<p class="sub" style="margin: -4px 0 14px">客户在网站商店页（/cards/）看到的就是这里上架的商品，按品牌分区，什么商品都可以建：会员、点卡、充值卡……没货的规格也能卖（预售）：客户付款后转为预定，你导入卡密后系统按付款先后自动发卡，并发邮件提醒客户登录查看。</p>
+<p class="sub" style="margin: -4px 0 14px">客户可以在网站商店页（/cards/）按分类浏览这里上架的商品。开启预售后，暂时缺货的规格仍可下单。导入卡密后，系统按付款先后发卡，并发邮件提醒客户登录查看。</p>
 <div class="card">
   {% if products %}
   <div class="scroll"><table>
@@ -11,7 +11,7 @@
     {% set skus = p.skus %}
     {% for s in skus or [None] %}
     <tr>
-      {% if loop.first %}<td rowspan="{{ skus|length or 1 }}"><a href="/admin/cards/{{ p.id }}"><b>{{ p.name }}</b></a>{% if p.featured %} <span class="pill blue" title="显示在首页的会员与点卡板块">首页主推</span>{% endif %}{% if p.badge %} <span class="pill orange">{{ dict(BADGES).get(p.badge, p.badge) }}</span>{% endif %}<div class="sub">{{ p.brand }}{% if p.region %} · {{ p.region }}{% endif %}{% if not p.active %} · <span class="bad">已下架</span>{% endif %}</div></td>{% endif %}
+      {% if loop.first %}<td rowspan="{{ skus|length or 1 }}"><a href="/admin/cards/{{ p.id }}"><b>{{ p.name }}</b></a>{% if p.featured %} <span class="pill blue" title="显示在首页的会员与点卡板块">首页主推</span>{% endif %}{% if p.badge %} <span class="pill orange">{{ dict(BADGES).get(p.badge, p.badge) }}</span>{% endif %}<div class="sub">{{ p.brand }} · {{ CARD_CATEGORIES[p.category] }}{% if p.region %} · {{ p.region }}{% endif %}{% if not p.active %} · <span class="bad">已下架</span>{% endif %}</div></td>{% endif %}
       {% if s %}{% set k = c.get(s.id, {}) %}
       <td class="nw">{{ s.label }}{% if not s.active %} <span class="sub">（停售）</span>{% endif %}</td>
       <td class="n num">{{ s.price|usd }}</td>

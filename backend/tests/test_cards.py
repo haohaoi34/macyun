@@ -55,15 +55,31 @@ def test_catalog_shows_stock_state_and_language(client, db):
     db.commit()
     stock(db, s, 'AAAA-1111', 'AAAA-2222')
     r = client.get('/api/cards?lang=zh-Hans').json()['products']
-    assert r == [{'slug': 'steam-us', 'brand': 'Steam', 'name': 'Steam 钱包充值卡（美区）', 'region': '仅限美国区账户', 'intro': '',
+    assert r == [{'slug': 'steam-us', 'category': 'other', 'brand': 'Steam', 'name': 'Steam 钱包充值卡（美区）', 'region': '仅限美国区账户', 'intro': '',
                   'from': 1090, 'state': 'in', 'featured': False, 'badge': None}]
     d = client.get('/api/cards/products/steam-us?lang=ja').json()
+    assert d['category'] == 'other'
     assert d['name'] == 'Steam Wallet Card (US)' and d['howto'] == ['Sign in', 'Redeem']
     assert [(k['label'], k['state'], k['left']) for k in d['skus']] == [('$10', 'in', 2), ('$50', 'pre', None), ('$100', 'out', None)]
     assert 'balance' in d['methods']
     assert client.get('/api/cards/products/nope').status_code == 404
     # nothing in the API ever carries a code
     assert 'AAAA' not in client.get('/api/cards/products/steam-us').text
+
+
+def test_catalog_returns_stored_categories(client, db):
+    membership, _ = product(db, slug='monthly-membership')
+    membership.category = 'membership'
+    gift_card, _ = product(db, slug='gift-card')
+    gift_card.category = 'gift_card'
+    db.commit()
+
+    products = client.get('/api/cards').json()['products']
+    assert {row['slug']: row['category'] for row in products} == {
+        'monthly-membership': 'membership',
+        'gift-card': 'gift_card',
+    }
+    assert client.get('/api/cards/products/monthly-membership').json()['category'] == 'membership'
 
 
 def test_codes_are_encrypted_and_deduplicated(client, db):

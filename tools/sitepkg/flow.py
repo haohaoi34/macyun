@@ -132,7 +132,6 @@ def order(start, title, height):
 %s
 %s
 %s
-<p style="margin-top: 16px; font-size: 14px; line-height: 1.43; color: #6e6e73">只想买会员，不租 Mac？<a href="Cards.dc.html">单独购买 ›</a></p>
 </section>''' % (GH, ai_block('ChatGPT', 'aiGpt', 'OpenAI', 'gGpt'), ai_block('Claude', 'aiClaude', 'Anthropic', 'gClaude'), ai_block('Gemini', 'aiGemini', 'Google', 'gGemini')),
         group('g-term', '租期。', '租得越久，月价越低。', grid_cards('terms', 4, h=96), gallery_view='front'),
     ])

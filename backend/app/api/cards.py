@@ -45,7 +45,7 @@ def product_json(db, p: CardProduct, lang, c, full=False):
     skus = [s for s in p.skus if s.active]
     rows = [sku_json(db, s, c.get(s.id), lang) for s in skus]
     states = {r['state'] for r in rows}
-    j = {'slug': p.slug, 'brand': p.brand, 'name': cards.product_name(p, lang), 'region': _text(p, 'region', lang),
+    j = {'slug': p.slug, 'category': p.category, 'brand': p.brand, 'name': cards.product_name(p, lang), 'region': _text(p, 'region', lang),
          'intro': _text(p, 'intro', lang), 'from': min((r['price'] for r in rows), default=None),
          'state': 'in' if 'in' in states else 'pre' if 'pre' in states else 'out',
          'featured': bool(p.featured), 'badge': p.badge if p.badge in dict(cards.BADGES) else None}

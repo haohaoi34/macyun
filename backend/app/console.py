@@ -188,7 +188,7 @@ def lights(db: DB):
     """The system check along the top of the screen: [{'name', 'ok', 'note'}]."""
     from . import monitor
     day = now() - timedelta(hours=24)
-    worker = not settings.run_tasks or time.monotonic() - monitor._state['started'] < 300 or time.monotonic() - monitor._state['worker_at'] < 300
+    worker = monitor.worker_problem() is None
     mail_failed = db.execute(select(func.count()).select_from(OutMail).where(OutMail.status == 'failed', OutMail.created_at > day)).scalar_one()
     tg_failed = db.execute(select(func.count()).select_from(TgMessage).where(TgMessage.status == 'failed', TgMessage.created_at > day)).scalar_one()
     b = health.backup_state(db)

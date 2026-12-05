@@ -10,6 +10,7 @@
   },
   "hosting-hero": {
     "filename": "hosting-hero.jpg",
+    "page": "/assets/photos/hosting-hero-credit.html",
     "title": "Racks Amravati Data Center",
     "author": "PiDatacenters",
     "source": "https://commons.wikimedia.org/wiki/File:Racks_Amravati_Data_Center.jpg",

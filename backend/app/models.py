@@ -1,7 +1,7 @@
 """Database tables. Money is stored in integer US cents; the CNY amount actually charged is stored in fen."""
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
+from sqlalchemy import JSON, BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -693,12 +693,17 @@ class WebhookDelivery(Base):
 
 # ---------- digital cards (gift cards, game cards) sold with automatic delivery ----------
 
+DEFAULT_CARD_PRODUCT_CATEGORY = 'other'
+CARD_PRODUCT_CATEGORIES = ('membership', 'gift_card', DEFAULT_CARD_PRODUCT_CATEGORY)
+
+
 class CardProduct(Base):
     """A card the shop sells, e.g. "Steam Wallet card, US". Its face values are CardSku rows. Names and texts are kept in
     Chinese and English; the eight other site languages show the English ones."""
     __tablename__ = 'card_products'
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(64), unique=True)               # in the page address: /cards/buy/?p=steam-us
+    category: Mapped[str] = mapped_column(String(16), default=DEFAULT_CARD_PRODUCT_CATEGORY, server_default=DEFAULT_CARD_PRODUCT_CATEGORY)
     # How the shop shows it off. featured: one of the main products (the Claude memberships): shown on the home page
     # and at the top of the shop. badge: the small label on its tile, one of BADGES (the pages word it in ten languages).
     featured: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
@@ -720,6 +725,7 @@ class CardProduct(Base):
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
 
     skus: Mapped[list['CardSku']] = relationship(back_populates='product', order_by='(CardSku.sort, CardSku.price)')
+    __table_args__ = (CheckConstraint(category.in_(CARD_PRODUCT_CATEGORIES), name='ck_card_products_category'),)
 
 
 class CardSku(Base):

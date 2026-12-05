@@ -1,6 +1,6 @@
 """The Mac business and the shop for memberships and cards working as one: money figures, the to-do list, search,
 receipts, reports and customer pages count both; what the shop shows first (featured products, labels, option names in
-every language); adding a Mac with one command (the public address learned from the agent, names kept apart)."""
+every language); enrolling a Mac and learning its public address from the agent."""
 import csv
 import io
 
@@ -53,7 +53,10 @@ def test_card_order_gets_a_receipt_and_shows_in_search_and_timeline(client, db):
     hits = console.search(db, no)
     assert [h['kind'] for h in hits] == ['点卡订单']
     u = db.execute(select(User).where(User.email == 'buyer@example.com')).scalar_one()
-    assert any(no in e['text'] for e in console.user_timeline(db, u))
+    financial_events = console.user_timeline(db, u, financial=True, audit=False)
+    assert any(e['kind'] == 'pay' and e['href'] == '/admin/cards/orders/' + no for e in financial_events)
+    support_events = console.user_timeline(db, u, financial=False, audit=False)
+    assert all(no not in e['text'] for e in support_events)
 
 
 def test_waiting_preorders_are_on_the_to_do_list(client, db):
@@ -210,20 +213,23 @@ def _reg(serial):
                 disk_bytes='251000193024', mem_bytes=str(16 << 30), hostname='Mac mini', os='26.5 (25F71)', v=fleet.agent_script()[1])
 
 
-def test_add_machine_page_leads_with_the_install_command(client, db):
+def test_add_machine_page_leads_with_agent_enrollment(client, db):
     admin_login(client, db)
-    page = client.get('/admin/machines/new').text
-    assert '在这台 Mac 上运行一条命令' in page and '手动添加一台不装代理的机器' in page
+    page = client.get('/admin/machines/new')
+    assert page.status_code == 200
+    assert page.text.index('生成登记密钥') < page.text.index('手动添加一台不装代理的机器')
+    assert 'action="/admin/machines/enrol"' in page.text
     t = csrf(client, '/admin/machines/new')
     r = client.post('/admin/machines/enrol', data={'csrf': t, 'key_hours': '24'}, follow_redirects=True)
     assert '已生成安装命令' in r.text
     db.expire_all()
     key = fleet.enroll_key(db)
-    assert key.startswith('mk_') and key in r.text and 'install.sh' in r.text and '复制命令' in r.text
+    assert key.startswith('mk_') and key in r.text and 'data-copy="#enrol-cmd"' in r.text
+    assert 'install.sh' not in r.text
     r = client.post('/admin/machines/enrol', data={'csrf': t, 'action': 'expire'}, follow_redirects=True)
     assert '安装命令已作废' in r.text
     db.expire_all()
-    assert not fleet.install_command(db)
+    assert not fleet.enroll_key(db)
     # a Mac added by hand: a typed address stays, an empty one goes back to the agent
     m = Machine(label='B', status='available', agent_token='x', agent_ip='45.118.132.50', ip='45.118.132.50', ip_auto=True, **M4)
     db.add(m)

@@ -10,6 +10,12 @@
   <div class="row">
     <div class="field"><label for="brand">品牌</label><input type="text" id="brand" name="brand" required maxlength="60" value="{{ p.brand if p else '' }}" placeholder="例如 Steam"><div class="hint">显示在商品卡片的左上角，例如 Claude。</div></div>
     <div class="field"><label for="slug">网址标识</label><input type="text" id="slug" name="slug" class="mono" required maxlength="64" pattern="[a-z0-9][a-z0-9-]*" value="{{ p.slug if p else '' }}" placeholder="steam-us"><div class="hint">小写字母、数字和 -，出现在商品页地址里。</div></div>
+    <div class="field"><label for="category">商品分类</label>
+      {% set category = p.category if p else DEFAULT_CARD_CATEGORY %}
+      <select id="category" name="category" required>
+        {% for key, label in CARD_CATEGORIES.items() %}<option value="{{ key }}" {{ 'selected' if key == category }}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
   </div>
   <div class="row">
     <div class="field"><label for="name">中文名称</label><input type="text" id="name" name="name" required maxlength="120" value="{{ p.name if p else '' }}" placeholder="Steam 钱包充值卡（美区）"></div>

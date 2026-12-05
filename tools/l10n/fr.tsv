@@ -901,6 +901,7 @@
 490 Redémarrage ou réinitialisation impossible pour l’instant : l’appareil n’est pas actif, la location est terminée, le Mac est injoignable ou non compatible, ou l’opération précédente n’est pas finie.
 491 Une réinitialisation sans {"confirm": "erase"}, ou une URL de webhook inutilisable (adresse https publique obligatoire ; 5 au maximum).
 @photo_crop image recadrée
+@photo_credit Crédit photo
 @gallery_label Galerie du produit
 @gallery_previous Image précédente
 @gallery_next Image suivante
@@ -934,13 +935,13 @@
 
 # card shop (2026-12)
 @agree_cards J’ai lu et j’accepte les <a Terms>Conditions d’utilisation</a> et la <a Refund>Politique de remboursement</a>, et je confirme que le produit est compatible avec mon compte.
-@meta.cards.title Abonnements Claude vendus seuls, livraison automatique – macyun
-@meta.cards.desc Achetez un abonnement Claude sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
+@meta.cards.title Abonnements et cartes – MacYun
+@meta.cards.desc Découvrez la rubrique Abonnements et cartes. Les articles en stock sont livrés automatiquement après confirmation du paiement. Chaque précommande indique la date limite de livraison.
 @title.cardbuy Acheter – macyun
 @title.cardorder Détails de la commande – macyun
 @cards.loading Chargement…
 @cards.load_failed Impossible de charger les produits. Actualisez la page pour réessayer.
-@cards.empty Les produits arrivent bientôt. Revenez un peu plus tard.
+@cards.empty Aucun produit disponible pour le moment
 @cards.from À partir de {p}
 @cards.st_in En stock
 @cards.st_pre Précommande
@@ -1005,8 +1006,8 @@
 505 Chaque carte indique la région où elle fonctionne. Les cartes disponibles portent la mention En stock ; les autres, Précommande, avec le délai de livraison maximal.
 506 Payez
 507 Payez avec le solde de votre compte, par Alipay ou en USDT. Certaines cartes n’acceptent qu’une partie de ces moyens.
-508 Connectez-vous pour voir vos codes
-509 Nous vous prévenons par e-mail une fois votre commande livrée. Les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail.
+508 Consultez vos codes
+509 Après avoir reçu l’avis de livraison, inscrivez-vous ou connectez-vous avec l’adresse e-mail utilisée pour commander. Vos codes figurent sur la page de la commande.
 510 Les cartes cadeaux sont vendues par macyun. Les noms de marque et les marques déposées appartiennent à leurs propriétaires respectifs. Avant d’acheter, vérifiez que la région de la carte correspond à celle de votre compte.
 511 Montant.
 512 Choisissez-en un.
@@ -1076,11 +1077,11 @@
 539 À acheter seuls, sans louer de Mac.
 540 Acheter
 541 Ajouter à une location de Mac
-542 Livraison automatique
-543 En stock ? Vous recevez votre achat dès le paiement.
-544 En rupture ? Commandez quand même
-545 Nous livrons par ordre de paiement dès réception et vous prévenons par e-mail.
-546 Pas besoin de compte
+542 Livraison automatique des articles en stock
+543 Vos codes sont disponibles sur la page de la commande dès confirmation du paiement.
+544 Livraison des précommandes
+545 La date limite de livraison figure sur la fiche du produit.
+546 Commandez par e-mail
 547 Indiquez simplement votre e-mail. Créez ensuite un compte avec cette adresse pour consulter votre commande.
 548 Tous les produits
 549 Acheter un abonnement Claude
@@ -1089,10 +1090,10 @@
 552 Abonnements Claude, vendus seuls.
 553 Pas besoin de louer un Mac pour acheter un abonnement Claude. Les produits en stock sont livrés dès le paiement. En rupture ? Commandez quand même : nous livrons par ordre de paiement dès réception et vous prévenons par e-mail pour que vous puissiez vous connecter et consulter votre commande.
 554 Autres cartes cadeaux
-555 Achetez en trois étapes.
-556 Choisissez l’option et la quantité
-557 Chaque produit indique avec quels comptes il fonctionne. Les produits disponibles portent la mention En stock ; les autres, Précommande, avec le délai de livraison maximal.
-558 Payez par Alipay ou en USDT ; une fois connecté, vous pouvez aussi utiliser le solde de votre compte. Pas de compte ? Votre e-mail suffit.
+555 Comment acheter
+556 Choisissez un article
+557 Choisissez une option et une quantité. Vérifiez les conditions d’utilisation et le délai de livraison.
+558 Indiquez votre adresse e-mail, choisissez un moyen de paiement disponible et effectuez le paiement.
 559 Les abonnements Claude sont vendus par macyun. macyun est un vendeur indépendant et non un canal de vente officiel d’Anthropic. Claude est une marque d’Anthropic ; les autres noms de marque et marques déposées appartiennent à leurs propriétaires respectifs. Avant d’acheter, vérifiez que le produit est compatible avec votre compte.
 560 Vous voulez seulement un abonnement Claude, sans louer de Mac ?
 561 L’acheter seul ›
@@ -1106,26 +1107,58 @@
 569 Voir la boutique ›
 
 # Claude memberships sold on their own (2026-12)
-570 Indiquez simplement votre e-mail. Créez ensuite un compte avec cette adresse pour consulter votre commande.
+570 Indiquez votre adresse e-mail pour commander. Vous recevrez un message dès la livraison.
 
 # what the shop is called (2026-12)
 @shop.store.name Abonnements et cartes
-@shop.store.title Abonnements et cartes cadeaux, vendus seuls.
+@shop.store.title Abonnements et cartes
 @shop.store.orders Commandes d’abonnements et de cartes
-@meta.shop_store.title Abonnements et cartes cadeaux, livraison automatique – macyun
-@meta.shop_store.desc Achetez abonnements et cartes cadeaux sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
+@meta.shop_store.title Claude : tarifs, activation et comptes prêts à l’emploi – MacYun
+@meta.shop_store.desc Comparez les tarifs de Claude Pro, Max et Ultra et les quotas de Claude Code. Retrouvez les modalités d’activation, de renouvellement et d’achat d’un compte prêt à l’emploi.
 @shop.ai.name Abonnements IA
-@shop.ai.title Abonnements IA, vendus seuls.
+@shop.ai.title Abonnements IA
 @shop.ai.orders Commandes d’abonnements IA
-@meta.shop_ai.title Abonnements IA vendus seuls, livraison automatique – macyun
-@meta.shop_ai.desc Achetez un abonnement IA sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
+@meta.shop_ai.title Abonnements IA – MacYun
+@meta.shop_ai.desc Découvrez la rubrique Abonnements IA. Les articles en stock sont livrés automatiquement après confirmation du paiement. Chaque précommande indique la date limite de livraison.
 @shop.claude.name Abonnements Claude
-@shop.claude.title Abonnements Claude, vendus seuls.
+@shop.claude.title Abonnements Claude
 @shop.claude.orders Commandes d’abonnements Claude
-@meta.shop_claude.title Abonnements Claude vendus seuls, livraison automatique – macyun
-@meta.shop_claude.desc Achetez un abonnement Claude sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
+@meta.shop_claude.title Abonnements Claude – MacYun
+@meta.shop_claude.desc Découvrez la rubrique Abonnements Claude. Les articles en stock sont livrés automatiquement après confirmation du paiement. Chaque précommande indique la date limite de livraison.
 571 Mes commandes
 572 Ou l’acheter seul ›
-573 Pas besoin de louer un Mac pour acheter ici. Les produits en stock sont livrés dès le paiement. En rupture ? Commandez quand même : nous livrons par ordre de paiement dès réception et vous prévenons par e-mail pour que vous puissiez vous connecter et consulter votre commande.
+573 Les articles en stock sont livrés automatiquement après confirmation du paiement. La date limite de livraison est indiquée pour les précommandes.
 574 Les produits de cette page sont vendus par macyun. macyun est un vendeur indépendant et non un canal de vente officiel d’une marque. Les noms de marque et marques déposées appartiennent à leurs propriétaires respectifs ; par exemple, Claude est une marque d’Anthropic. Avant d’acheter, vérifiez que le produit est compatible avec votre compte.
 575 Vous voulez seulement un abonnement, sans louer de Mac ?
+@cards_category_membership Activation d’un abonnement Claude
+@cards_category_gift_card Comptes Claude prêts à l’emploi
+@cards_category_other Autres
+@cards_subtitle Comparez les offres Claude et les quotas de Claude Code. Voyez comment activer ou renouveler un abonnement et comment choisir un compte prêt à l’emploi.
+@cards_title Abonnements Claude, activation et comptes prêts à l’emploi
+@cards_guide_title Guide d’achat Claude
+@cards_guide_plans Quelle différence entre Claude Pro et Max ?
+@cards_guide_plans_body Pro peut suffire pour discuter, rédiger ou programmer de temps en temps. Pour utiliser Claude Code au quotidien ou sur des tâches longues, Max offre cinq fois les quotas de Pro sur 5 heures et par semaine.
+@cards_guide_accounts Acheter un compte Claude prêt à l’emploi
+@cards_guide_accounts_body Vérifiez l’offre incluse, la durée d’abonnement restante, les régions où le compte est utilisable et le mode de livraison. Si vous comptez utiliser Claude Code, vérifiez que l’offre l’inclut.
+@cards_guide_price Tarifs des abonnements Claude et comparatif des offres
+@cards_guide_price_body Le tableau indique les tarifs officiels des offres individuelles de Claude en dollars américains. Consultez chaque fiche produit MacYun pour connaître le prix et la durée de l’abonnement proposé.
+@cards_guide_plan Offre
+@cards_guide_monthly_price Tarif officiel
+@cards_guide_usage Quotas d’utilisation
+@cards_guide_pro_price 20 USD par mois ou 200 USD par an
+@cards_guide_max_price 100 USD par mois
+@cards_guide_ultra_price 200 USD par mois
+@cards_guide_pro_usage Quotas de référence sur 5 heures et par semaine
+@cards_guide_max_usage 5 fois les quotas de Pro sur 5 heures et par semaine
+@cards_guide_ultra_usage 10 fois le quota hebdomadaire de Pro, sans limite sur 5 heures pour les comptes vérifiés
+@cards_guide_price_link Tarifs officiels de Claude
+@cards_guide_code Combien coûte Claude Code ? Est-il inclus dans Claude Pro ?
+@cards_guide_code_body Claude Code est inclus dans les abonnements Pro, Max et Ultra. Le tableau indique le tarif de chaque offre. Claude Code et la version web de Claude utilisent les mêmes quotas d’abonnement.
+@cards_guide_code_link Guide officiel de configuration de Claude Code
+@cards_guide_limits_title Comment consulter les quotas de Claude Code et leur date de réinitialisation ?
+@cards_guide_limits_body Dans les paramètres de Claude sur le web, ouvrez la rubrique d’utilisation pour voir votre consommation et la date de réinitialisation. Dans le terminal Claude Code, lancez /status pour consulter votre utilisation. Pro et Max ont un quota sur une fenêtre glissante de 5 heures et un quota hebdomadaire.
+@cards_guide_limits_link Voir mon utilisation dans Claude
+@cards_guide_activate_title Activation et recharge d’un abonnement Claude
+@cards_guide_activate_body Avant d’acheter un abonnement Claude Pro ou Max pour un compte existant, vérifiez si votre compte est compatible avec le service d’activation ou de recharge, quelle offre est proposée et comment l’activer.
+@cards_guide_renewal_title Comment renouveler Claude Pro ?
+@cards_guide_renewal_body Avant de renouveler Claude Pro, vérifiez la date de début et la durée de la nouvelle période, ainsi que les modalités de renouvellement automatique.

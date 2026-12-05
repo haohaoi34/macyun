@@ -901,6 +901,7 @@
 490 Restart or reset isn’t possible right now: the device isn’t running, the rental has ended, the Mac is unreachable or unsupported, or the last one hasn’t finished.
 491 A reset without {"confirm": "erase"}, or a webhook URL that can’t be used (it must be a public https address; 5 at most).
 @photo_crop cropped
+@photo_credit Photo credit
 @gallery_label Product gallery
 @gallery_previous Previous image
 @gallery_next Next image
@@ -934,13 +935,13 @@
 
 # card shop (2026-12)
 @agree_cards I have read and agree to the <a Terms>Terms of Service</a> and <a Refund>Refund Policy</a>, and I confirm this item works with my account.
-@meta.cards.title Buy Claude Plans on Their Own, Delivered Automatically – macyun
-@meta.cards.desc Buy a Claude plan without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
+@meta.cards.title Plans & Gift Cards – MacYun
+@meta.cards.desc Shop Plans & Gift Cards. In-stock items are delivered automatically after payment confirmation. Check each pre-order for its delivery deadline.
 @title.cardbuy Buy – macyun
 @title.cardorder Order Details – macyun
 @cards.loading Loading…
 @cards.load_failed The shop couldn’t be loaded. Refresh the page to try again.
-@cards.empty New items are on their way. Check back soon.
+@cards.empty No items listed yet
 @cards.from From {p}
 @cards.st_in In stock
 @cards.st_pre Pre-order
@@ -1005,8 +1006,8 @@
 505 Every card shows the region it works in. Cards in stock are marked In stock; the rest are marked Pre-order, with the latest delivery time.
 506 Pay
 507 Pay from your account balance, with Alipay or in USDT. Some cards accept only some of these.
-508 Sign in to view your codes
-509 We email you once your order is delivered. Codes are shown only on the order page and never sent by email.
+508 View your codes
+509 After the delivery email arrives, sign up or sign in with the email you used to order. Your codes are on the order page.
 510 Gift cards are sold by macyun. Brand names and trademarks belong to their respective owners. Before buying, check that the card’s region matches your account.
 511 Value.
 512 Pick one.
@@ -1076,11 +1077,11 @@
 539 Buy one on its own. No Mac rental needed.
 540 Shop
 541 Add to a Mac rental
-542 Delivered automatically
-543 In stock? You get it the moment you pay.
-544 Out of stock? Order anyway
-545 We deliver in order of payment once stock arrives, and email you.
-546 No account needed
+542 Automatic delivery for in-stock items
+543 Your codes are available on the order page once payment is confirmed.
+544 Pre-order delivery
+545 See the product page for the delivery deadline.
+546 Order with your email
 547 Just enter your email. Sign up with it later to view your order.
 548 All products
 549 Shop Claude plans
@@ -1089,10 +1090,10 @@
 552 Claude plans, sold on their own.
 553 You don’t need to rent a Mac to buy a Claude plan. Items in stock are delivered the moment you pay. Out of stock? Order anyway: we deliver in order of payment as soon as stock arrives, and email you to sign in and view your order.
 554 Other gift cards
-555 Buy in three steps.
-556 Choose an option and quantity
-557 Every item says which accounts it works with. Items in stock are marked In stock; the rest are marked Pre-order, with the latest delivery time.
-558 Pay with Alipay or in USDT, or from your account balance once you sign in. No account? Your email is all we need.
+555 How to buy
+556 Choose an item
+557 Select an option and quantity, then check where it works and when it ships.
+558 Enter your email, choose an available payment method, and complete your payment.
 559 Claude plans are sold by macyun. macyun is an independent seller, not an official Anthropic sales channel. Claude is a trademark of Anthropic; other brand names and trademarks belong to their respective owners. Before buying, check that the item works with your account.
 560 Just want a Claude plan, without renting a Mac?
 561 Buy it on its own ›
@@ -1106,26 +1107,58 @@
 569 Shop now ›
 
 # Claude memberships sold on their own (2026-12)
-570 Just enter your email. Sign up with it later to view your order.
+570 Enter your email to place an order. We’ll email you when it’s delivered.
 
 # what the shop is called (2026-12)
 @shop.store.name Plans & Gift Cards
-@shop.store.title Plans and gift cards, sold on their own.
+@shop.store.title Plans & Gift Cards
 @shop.store.orders Plan and gift card orders
-@meta.shop_store.title Plans and Gift Cards, Delivered Automatically – macyun
-@meta.shop_store.desc Buy plans and gift cards without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
+@meta.shop_store.title Claude Subscription Pricing, Activation & Accounts – MacYun
+@meta.shop_store.desc Compare Claude Pro, Max, and Ultra prices, check when Claude Code limits reset, and learn about activation, renewals, and ready-to-use Claude accounts.
 @shop.ai.name AI Plans
-@shop.ai.title AI plans, sold on their own.
+@shop.ai.title AI Plans
 @shop.ai.orders AI plan orders
-@meta.shop_ai.title Buy AI Plans on Their Own, Delivered Automatically – macyun
-@meta.shop_ai.desc Buy an AI plan without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
+@meta.shop_ai.title AI Plans – MacYun
+@meta.shop_ai.desc Shop AI Plans. In-stock items are delivered automatically after payment confirmation. Check each pre-order for its delivery deadline.
 @shop.claude.name Claude Plans
-@shop.claude.title Claude plans, sold on their own.
+@shop.claude.title Claude Plans
 @shop.claude.orders Claude plan orders
-@meta.shop_claude.title Buy Claude Plans on Their Own, Delivered Automatically – macyun
-@meta.shop_claude.desc Buy a Claude plan without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
+@meta.shop_claude.title Claude Plans – MacYun
+@meta.shop_claude.desc Shop Claude Plans. In-stock items are delivered automatically after payment confirmation. Check each pre-order for its delivery deadline.
 571 My orders
 572 Or buy one on its own ›
-573 You don’t need to rent a Mac to buy here. Items in stock are delivered the moment you pay. Out of stock? Order anyway: we deliver in order of payment as soon as stock arrives, and email you to sign in and view your order.
+573 In-stock items are delivered automatically once payment is confirmed. Pre-orders show the delivery deadline.
 574 Products on this page are sold by macyun. macyun is an independent seller, not an official sales channel of any brand. Brand names and trademarks belong to their respective owners; for example, Claude is a trademark of Anthropic. Before buying, check that the item works with your account.
 575 Just want a plan, without renting a Mac?
+@cards_category_membership Claude subscription activation
+@cards_category_gift_card Ready-to-use Claude accounts
+@cards_category_other Other
+@cards_title Claude Subscriptions, Activation & Accounts
+@cards_subtitle Compare Claude subscription prices and Claude Code limits. Learn about activating or renewing a plan and choosing a ready-to-use Claude account.
+@cards_guide_title Buying guide
+@cards_guide_plans What is the difference between Claude Pro and Max?
+@cards_guide_plans_body Pro suits everyday chat, writing, and occasional coding. If you often reach your usage limits in Claude Code, compare Max. Its five-hour and weekly allowances are both five times those of Pro.
+@cards_guide_accounts What to check before buying a ready-to-use Claude account
+@cards_guide_accounts_body Check the account type, subscription term, eligible regions, delivery method, and support terms. If you need Claude Code, check that the account's plan includes it. For pre-orders, see the product page for the delivery deadline.
+@cards_guide_price Claude subscription pricing and plan comparison
+@cards_guide_price_body These are Claude’s official USD subscription prices. When shopping with MacYun, check the product page for the actual price and subscription term.
+@cards_guide_plan Plan
+@cards_guide_monthly_price Official price
+@cards_guide_usage Usage limits
+@cards_guide_pro_price USD 20/month or USD 200/year
+@cards_guide_max_price USD 100/month
+@cards_guide_ultra_price USD 200/month
+@cards_guide_pro_usage Five-hour and weekly usage limits
+@cards_guide_max_usage Five times Pro’s five-hour and weekly allowances
+@cards_guide_ultra_usage Ten times Pro’s weekly allowance. Verified accounts have no five-hour limit.
+@cards_guide_price_link Claude official pricing
+@cards_guide_code Claude Code pricing and access with Claude Pro
+@cards_guide_code_body Claude Code is included with Claude Pro, Max, and Ultra at the subscription prices above. Claude on the web and Claude Code share your plan’s usage limits.
+@cards_guide_code_link Official Claude Code setup guide
+@cards_guide_limits_title How do I check Claude Code usage, and when does it reset?
+@cards_guide_limits_body Pro and Max have a rolling five-hour window and a weekly limit. In Claude on the web, open Settings → Usage to see how much of each allowance you have used and when it resets. In the Claude Code terminal, run /status to check usage.
+@cards_guide_limits_link Open Claude usage settings
+@cards_guide_activate_title Claude subscription activation and top-ups
+@cards_guide_activate_body Before buying Claude Pro or Max activation or a top-up for an existing account, confirm that your account is eligible. Check the plan, subscription term, and activation method.
+@cards_guide_renewal_title Claude Pro renewal
+@cards_guide_renewal_body Before renewing Claude Pro on an existing account, check whether renewal is available, when the new term starts, and whether it renews automatically.
