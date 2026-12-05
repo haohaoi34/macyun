@@ -1,5 +1,5 @@
-"""Receipts. Every order paid with money (gateway, balance, or recorded by an admin as paid outside the site) and every
-top-up gets one numbered receipt when it is paid: MY-<year>-<6 digits>, without gaps within a year. The customer's
+"""Receipts. Every order and card order paid with money (gateway, balance, or recorded by an admin as paid outside the
+site) and every top-up gets one numbered receipt when it is paid: MY-<year>-<6 digits>, without gaps within a year. The customer's
 billing details (Account -> Settings) and our own (back office 运营设置) are copied in at that moment, so a receipt
 never changes afterwards; refunds are shown on it as they happen.
 
@@ -13,8 +13,8 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session as DB
 
-from . import mailer, store
-from .models import Invoice, Order, Setting, TopUp, User, now
+from . import mailer, optlabel, store
+from .models import CardOrder, Invoice, Order, Setting, TopUp, User, now
 
 PREFIX = 'MY'
 
@@ -150,6 +150,20 @@ def issue_order(db: DB, o: Order):
     return inv
 
 
+def issue_card(db: DB, o: CardOrder):
+    """The receipt of a paid card order. Idempotent."""
+    if o.total <= 0 or not o.paid_at:
+        return None
+    have = db.execute(select(Invoice).where(Invoice.card_order_id == o.id)).scalar_one_or_none()
+    if have:
+        return have
+    inv = Invoice(no=next_no(db, now().year), kind='card', user_id=o.user_id, card_order_id=o.id, amount=o.total,
+                  billing=billing_of(o.user), seller=seller(db), issued_at=now())
+    db.add(inv)
+    db.flush()
+    return inv
+
+
 def issue_topup(db: DB, t: TopUp, u: User):
     have = db.execute(select(Invoice).where(Invoice.topup_id == t.id)).scalar_one_or_none()
     if have:
@@ -196,6 +210,10 @@ def lines(lang, inv: Invoice):
     t = S[lang]
     if inv.kind == 'topup':
         return [(t['topup'], inv.amount)]
+    if inv.kind == 'card':                      # "Claude Pro 1 month × 2", named like the shop names it in this language
+        o = inv.card_order
+        return [('%s %s × %d' % (o.product_name if lang == 'zh-CN' else o.product_name_en,
+                                 optlabel.label(o.sku_label, o.sku_label_en, lang), o.qty), o.total)]
     o = inv.order
     sp = mailer.spec(lang, o.model, o.chip, o.memory_gb, o.storage_gb)
     out = [(t['renew' if o.kind == 'renew' else 'rent'].format(spec=sp, term=term(lang, o.months)), o.rent)]
@@ -219,8 +237,8 @@ def _page(inv: Invoice, lang):
                     sel.get('email')]
     buyer_lines = [buy.get('company'), buy.get('name'), buy.get('address'), (t['tax'] + c + buy['tax_id']) if buy.get('tax_id') else '',
                    buy.get('email')]
-    if inv.kind == 'order':
-        o = inv.order
+    if inv.kind in ('order', 'card'):
+        o = inv.order if inv.kind == 'order' else inv.card_order
         paid, method, ref = o.paid_at, o.pay_method, o.no
         cny = t['cny'].format(cny=mailer.cny(lang, o.total_cny), rate=o.rate) if o.pay_method == 'alipay' and o.total_cny else ''
         refunded = o.refund_amount or 0
@@ -275,4 +293,5 @@ def store_name():
 
 def json_of(inv: Invoice):
     return {'no': inv.no, 'kind': inv.kind, 'amount': inv.amount, 'issued_at': inv.issued_at.isoformat(),
-            'order_no': inv.order.no if inv.order else None, 'topup_no': inv.topup.no if inv.topup else None}
+            'order_no': inv.order.no if inv.order else None, 'topup_no': inv.topup.no if inv.topup else None,
+            'card_order_no': inv.card_order.no if inv.card_order else None}

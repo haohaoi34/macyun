@@ -777,3 +777,10 @@ from .mail_texts_more import MORE  # noqa: E402
 
 for _lang, _texts in MORE.items():
     T[_lang].update(_texts)
+from .mail_texts_cards import CARDS  # noqa: E402
+for _lang, _texts in CARDS.items():
+    T[_lang].update(_texts)
+
+from .mail_texts_guest import GUEST  # noqa: E402
+for _lang, _texts in GUEST.items():
+    T[_lang].update(_texts)

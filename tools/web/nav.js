@@ -33,11 +33,31 @@
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+  window.addEventListener('pageshow', function () { html.classList.remove('gn-open'); sync(); });
+  // Wider than a phone, but the links don't fit on one line (long labels in some languages, a narrow window):
+  // fold them into the same menu as on phones instead of letting them wrap.
+  var due = false;
+  function fit() {
+    due = false;
+    var bar = document.querySelector('.gn-in');
+    if (!bar) return;
+    var was = html.classList.contains('gn-fold');
+    if (mq && mq.matches) { if (was) html.classList.remove('gn-fold'); return; }
+    if (html.classList.contains('gn-open') && was) return;      // measuring would close the open menu
+    html.classList.remove('gn-fold');
+    var tight = bar.scrollWidth > bar.clientWidth + 1;
+    html.classList.toggle('gn-fold', tight);
+    if (!tight && html.classList.contains('gn-open')) { html.classList.remove('gn-open'); sync(); }
+  }
+  function ask() { if (!due) { due = true; (window.requestAnimationFrame || window.setTimeout)(fit); } }
+  window.addEventListener('resize', ask);
+  document.addEventListener('mb:paint', ask);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ask);
+  fit();
   if (mq) {
-    var off = function () { if (!mq.matches) { html.classList.remove('gn-open'); sync(); } };
+    var off = function () { ask(); };             // fit() closes the menu once the links fit in the bar again
     if (mq.addEventListener) mq.addEventListener('change', off); else if (mq.addListener) mq.addListener(off);
   }
-  window.addEventListener('pageshow', function () { html.classList.remove('gn-open'); sync(); });
   document.addEventListener('mb:paint', sync);
 })();
 

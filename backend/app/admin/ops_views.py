@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session as DB
 
 from .. import monitor, pricing, receipts, revenue, sla, stock, store, webhooks
 from ..db import get_db
-from ..models import (BalanceTxn, Compensation, Device, Invoice, Machine, Order, TopUp, User, Webhook, WebhookDelivery, now)
+from ..models import (BalanceTxn, CardOrder, Compensation, Device, Invoice, Machine, Order, TopUp, User, Webhook, WebhookDelivery, now)
 from .views import CST, PAY_METHOD, _dt, _speclabel, _usd, admin, alarm, audit, back, deny, form, render, router, step_up
 
 
@@ -343,11 +343,12 @@ async def webhook_action(hid: int, request: Request, db: DB = Depends(get_db), m
 # ---------- 报表导出 ----------
 
 REPORTS = {
-    'orders': ('订单明细', '每笔订单：配置、租期、价格拆分、折扣、实付、退款、付款方式、收据号'),
-    'payments': ('收款流水', '实际收到的钱：支付宝 / USDT 付款的订单和充值，以及后台登记的线下收款（余额付款不重复计入）'),
-    'refunds': ('退款记录', '有退款的订单：退款金额、退到哪里、凭证'),
+    'orders': ('Mac 订单明细', '每笔 Mac 订单：配置、租期、价格拆分、折扣、实付、退款、付款方式、收据号'),
+    'cards': ('点卡订单明细', '每笔点卡订单：商品、规格、数量、实付、成本和毛利、退款、付款方式、是否免注册、客户查看时间、收据号'),
+    'payments': ('收款流水', '实际收到的钱：支付宝 / USDT 付款的 Mac 订单、点卡订单和充值，以及后台登记的线下收款（余额付款不重复计入）'),
+    'refunds': ('退款记录', '有退款的 Mac 订单和点卡订单：退款金额、退到哪里、凭证'),
     'ledger': ('余额明细', '所有客户的余额变动：充值、扣款、退款、人工调整'),
-    'monthly': ('月度收入', '按北京时间每月汇总：净收入（扣除退款）、机器租金、AI 订阅、新租和续费笔数'),
+    'monthly': ('月度收入', '按北京时间每月汇总：净收入（扣除退款）= 机器租金 + AI 订阅 + 点卡；新租、续费和点卡订单笔数；点卡毛利'),
     'invoices': ('收据', '已开出的收据：编号、日期、客户、开票抬头、金额'),
     'users': ('客户', '客户列表：注册时间、余额、欠费额度、累计消费、在租设备、API 权限、开票抬头（包含个人信息，导出会通知管理员）'),
     'devices': ('租用设备', '每个租用：客户、配置、机器、起止时间、自动续费'),
@@ -408,7 +409,21 @@ def report_csv(kind: str, request: Request, since: str = '', until: str = '', db
     t1 = _day(until, now().astimezone(CST)) + timedelta(days=1)          # until is inclusive
     rows, header = [], []
     inv_of = dict(db.execute(select(Invoice.order_id, Invoice.no).where(Invoice.order_id.is_not(None))).all())
-    if kind == 'orders':
+    cinv = dict(db.execute(select(Invoice.card_order_id, Invoice.no).where(Invoice.card_order_id.is_not(None))).all())
+    if kind == 'cards':
+        header = ['order_no', 'created_at', 'paid_at', 'delivered_at', 'status', 'email', 'guest', 'product', 'value', 'qty', 'unit_price_usd',
+                  'total_usd', 'refunded_usd', 'net_usd', 'cost_usd', 'margin_usd', 'pay_method', 'charged_cny', 'rate', 'trade_no', 'receipt_no',
+                  'first_viewed_at']
+        for c in db.execute(select(CardOrder).where(CardOrder.created_at >= t0, CardOrder.created_at < t1).order_by(CardOrder.id)).scalars():
+            net = c.total - (c.refund_amount or 0)
+            sent = c.status == 'delivered'
+            rows.append([c.no, _dt(c.created_at, '%Y-%m-%d %H:%M:%S'), _dt(c.paid_at, '%Y-%m-%d %H:%M:%S') if c.paid_at else '',
+                         _dt(c.delivered_at, '%Y-%m-%d %H:%M:%S') if c.delivered_at else '', c.status, c.user.email, 'yes' if c.guest else '',
+                         c.product_name, c.sku_label, c.qty, _money(c.price), _money(c.total), _money(c.refund_amount or 0),
+                         _money(net) if c.paid_at else '', _money(c.cost) if sent else '', _money(net - c.cost) if sent else '',
+                         PAY_METHOD.get(c.pay_method, c.pay_method), '%.2f' % (c.total_cny / 100) if c.total_cny else '', c.rate, c.trade_no or '',
+                         cinv.get(c.id, ''), _dt(c.revealed_at, '%Y-%m-%d %H:%M:%S') if c.revealed_at else ''])
+    elif kind == 'orders':
         header = ['order_no', 'created_at', 'paid_at', 'status', 'type', 'email', 'spec', 'months', 'machine_monthly_usd', 'rent_usd',
                   'discount_usd', 'discount_source', 'discount_code', 'ai_monthly_usd', 'ai_discount_usd', 'total_usd', 'refunded_usd', 'net_usd',
                   'pay_method', 'charged_cny', 'rate', 'trade_no', 'receipt_no', 'machine', 'via_api']
@@ -429,6 +444,10 @@ def report_csv(kind: str, request: Request, since: str = '', until: str = '', db
                                                 Order.total > 0)).scalars():
             items.append((o.paid_at, ['order', o.no, o.user.email, PAY_METHOD.get(o.pay_method, o.pay_method), _money(o.total),
                                       '%.2f' % (o.total_cny / 100) if o.total_cny else '', o.rate, o.trade_no or '', inv_of.get(o.id, '')]))
+        for c in db.execute(select(CardOrder).where(CardOrder.paid_at >= t0, CardOrder.paid_at < t1, CardOrder.pay_method.in_(('alipay', 'usdt')),
+                                                    CardOrder.total > 0)).scalars():
+            items.append((c.paid_at, ['card', c.no, c.user.email, PAY_METHOD.get(c.pay_method, c.pay_method), _money(c.total),
+                                      '%.2f' % (c.total_cny / 100) if c.total_cny else '', c.rate, c.trade_no or '', cinv.get(c.id, '')]))
         for tp in db.execute(select(TopUp).where(TopUp.paid_at >= t0, TopUp.paid_at < t1, TopUp.status == 'paid')).scalars():
             items.append((tp.paid_at, ['topup', tp.no, tp.user.email, PAY_METHOD.get(tp.pay_method, tp.pay_method), _money(tp.amount),
                                        '%.2f' % (tp.amount_cny / 100) if tp.amount_cny else '', tp.rate, tp.trade_no or '', tinv.get(tp.id, '')]))
@@ -438,18 +457,24 @@ def report_csv(kind: str, request: Request, since: str = '', until: str = '', db
         for o in db.execute(select(Order).where(Order.refund_amount > 0, Order.paid_at >= t0, Order.paid_at < t1).order_by(Order.id)).scalars():
             rows.append([o.no, o.user.email, _dt(o.paid_at, '%Y-%m-%d %H:%M:%S'), PAY_METHOD.get(o.pay_method, o.pay_method), _money(o.total),
                          _money(o.refund_amount), o.status, o.refund_ref or ''])
+        for c in db.execute(select(CardOrder).where(CardOrder.refund_amount > 0, CardOrder.paid_at >= t0, CardOrder.paid_at < t1).order_by(CardOrder.id)).scalars():
+            rows.append([c.no, c.user.email, _dt(c.paid_at, '%Y-%m-%d %H:%M:%S'), PAY_METHOD.get(c.pay_method, c.pay_method), _money(c.total),
+                         _money(c.refund_amount), c.status, c.refund_ref or ''])
     elif kind == 'ledger':
         header = ['id', 'time', 'email', 'type', 'amount_usd', 'balance_after_usd', 'order_no', 'topup_no', 'admin', 'note']
         for x in db.execute(select(BalanceTxn).where(BalanceTxn.created_at >= t0, BalanceTxn.created_at < t1).order_by(BalanceTxn.id)).scalars():
             u = db.get(User, x.user_id)
             rows.append([x.id, _dt(x.created_at, '%Y-%m-%d %H:%M:%S'), u.email if u else '', x.kind, _money(x.amount), _money(x.balance_after),
-                         x.order.no if x.order else '', x.topup.no if x.topup else '', x.actor.email if x.actor else '', x.note or ''])
+                         x.order.no if x.order else x.card_order.no if x.card_order else '', x.topup.no if x.topup else '',
+                         x.actor.email if x.actor else '', x.note or ''])
     elif kind == 'monthly':
-        header = ['month', 'net_usd', 'rent_usd', 'ai_usd', 'new_orders', 'renewals', 'refunded_usd', 'topups_usd']
+        header = ['month', 'net_usd', 'rent_usd', 'ai_usd', 'new_orders', 'renewals', 'refunded_usd', 'topups_usd', 'cards_usd', 'card_orders',
+                  'cards_margin_usd']
         months = {}
+        blank = lambda: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         for o in db.execute(select(Order).where(Order.paid_at >= t0, Order.paid_at < t1, Order.status.in_(revenue.PAID + ('refunded',)))).scalars():
             k = o.paid_at.astimezone(CST).strftime('%Y-%m')
-            r = months.setdefault(k, [0, 0, 0, 0, 0, 0, 0])
+            r = months.setdefault(k, blank())
             net = o.total - (o.refund_amount or 0)
             rent = (net * (o.rent - o.discount)) // o.total if o.total > 0 else 0
             r[0] += net
@@ -458,19 +483,36 @@ def report_csv(kind: str, request: Request, since: str = '', until: str = '', db
             r[3 if o.kind == 'new' else 4] += 1
             r[5] += o.refund_amount or 0
         for tp in db.execute(select(TopUp).where(TopUp.paid_at >= t0, TopUp.paid_at < t1, TopUp.status == 'paid')).scalars():
-            months.setdefault(tp.paid_at.astimezone(CST).strftime('%Y-%m'), [0, 0, 0, 0, 0, 0, 0])[6] += tp.amount
-        rows = [[k, _money(r[0]), _money(r[1]), _money(r[2]), r[3], r[4], _money(r[5]), _money(r[6])] for k, r in sorted(months.items())]
+            months.setdefault(tp.paid_at.astimezone(CST).strftime('%Y-%m'), blank())[6] += tp.amount
+        for c in db.execute(select(CardOrder).where(CardOrder.paid_at >= t0, CardOrder.paid_at < t1,
+                                                    CardOrder.status.in_(revenue.PAID + ('refunded',)))).scalars():
+            r = months.setdefault(c.paid_at.astimezone(CST).strftime('%Y-%m'), blank())
+            net = c.total - (c.refund_amount or 0)
+            r[0] += net                      # net income is the three parts together
+            r[5] += c.refund_amount or 0
+            r[7] += net
+            if c.status in revenue.PAID:
+                r[8] += 1
+            if c.status == 'delivered':      # the cards an order got, and so their cost, are known once it is delivered
+                r[9] += net - (c.cost or 0)
+        rows = [[k, _money(r[0]), _money(r[1]), _money(r[2]), r[3], r[4], _money(r[5]), _money(r[6]), _money(r[7]), r[8], _money(r[9])]
+                for k, r in sorted(months.items())]
     elif kind == 'invoices':
         header = ['receipt_no', 'issued_at', 'type', 'email', 'amount_usd', 'order_no', 'topup_no', 'bill_company', 'bill_name', 'bill_tax_id']
+        # order_no: the Mac order (MB…) or card order (CD…) the receipt is for
         for i in db.execute(select(Invoice).where(Invoice.issued_at >= t0, Invoice.issued_at < t1).order_by(Invoice.id)).scalars():
             b = i.billing or {}
-            rows.append([i.no, _dt(i.issued_at, '%Y-%m-%d %H:%M:%S'), i.kind, i.user.email, _money(i.amount), i.order.no if i.order else '',
+            rows.append([i.no, _dt(i.issued_at, '%Y-%m-%d %H:%M:%S'), i.kind, i.user.email, _money(i.amount),
+                         i.order.no if i.order else i.card_order.no if i.card_order else '',
                          i.topup.no if i.topup else '', b.get('company') or '', b.get('name') or '', b.get('tax_id') or ''])
     elif kind == 'users':
         header = ['id', 'email', 'created_at', 'last_login_at', 'status', 'lang', 'balance_usd', 'credit_limit_usd', 'spent_net_usd',
                   'active_devices', 'api_access', 'rent_discount_pct', 'ai_discount_pct', 'bill_company', 'bill_tax_id']
-        spent = dict(db.execute(select(Order.user_id, func.sum(Order.total - func.coalesce(Order.refund_amount, 0)))
-                                .where(Order.paid_at.is_not(None)).group_by(Order.user_id)).all())
+        spent = {}
+        for cls in (Order, CardOrder):          # Macs and cards together, net of refunds
+            for uid, v in db.execute(select(cls.user_id, func.sum(cls.total - func.coalesce(cls.refund_amount, 0)))
+                                     .where(cls.paid_at.is_not(None)).group_by(cls.user_id)).all():
+                spent[uid] = spent.get(uid, 0) + int(v or 0)
         active = dict(db.execute(select(Device.user_id, func.count()).where(Device.status == 'active').group_by(Device.user_id)).all())
         for u in db.execute(select(User).where(User.role == 'user', User.created_at < t1).order_by(User.id)).scalars():
             rows.append([u.id, u.email, _dt(u.created_at, '%Y-%m-%d %H:%M:%S'), _dt(u.last_login_at, '%Y-%m-%d %H:%M:%S') if u.last_login_at else '',

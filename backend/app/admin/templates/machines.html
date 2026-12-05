@@ -3,7 +3,7 @@
 {% block title %}机器库存{% endblock %}
 {% block main %}
 <div class="top"><h1>机器库存</h1><a class="btn" href="/admin/machines/new">添加机器</a></div>
-<p class="sub" style="margin-top: -8px">「空闲」的机器会在客户付款后自动分配给配置完全相同的订单；有预定订单在等时，保存为空闲会立刻分配给最早付款的那一单。装了代理的 Mac 会自动登记到这里，资源和收益见 <a href="/admin/fleet">机群监控</a>。</p>
+<p class="sub" style="margin-top: -8px">「空闲」的机器会在客户付款后自动分配给配置完全相同的订单；有预定订单在等时，保存为空闲会立刻分配给最早付款的那一单。添加机器只要在那台 Mac 上运行一条命令，序列号、配置和 IP 都由它自己上报；资源和收益见 <a href="/admin/fleet">机群监控</a>。</p>
 <div class="tabs">
   <a href="/admin/machines" class="{{ 'on' if not status }}">全部</a>
   {% for k, v in MACHINE_STATUS.items() %}<a href="/admin/machines?status={{ k }}" class="{{ 'on' if status == k }}">{{ v[0] }}</a>{% endfor %}

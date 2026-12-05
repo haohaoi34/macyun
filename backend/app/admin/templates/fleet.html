@@ -5,10 +5,10 @@
 {% block main %}
 <div class="top">
   <h1>机群监控</h1>
-  <div class="actions"><div data-autorefresh="30"></div><a class="btn ghost" href="/admin/?scene=fleet">机群大屏</a><a class="btn ghost" href="/admin/fleet/settings">安装命令与代理设置</a></div>
+  <div class="actions"><div data-autorefresh="30"></div><a class="btn ghost" href="/admin/?scene=fleet">机群大屏</a><a class="btn" href="/admin/machines/new">添加机器</a><a class="btn ghost" href="/admin/fleet/settings">代理设置</a></div>
 </div>
 
-{% if not has_key %}<div class="flash err">还没有生成登记密钥，Mac 无法接入。请到 <a href="/admin/fleet/settings">代理设置</a> 生成安装命令。</div>{% endif %}
+{% if not has_key %}<div class="flash err">现在没有有效的安装命令，新的 Mac 无法接入。要加机器时到 <a href="/admin/machines/new">添加机器</a> 生成一条。</div>{% endif %}
 {% if rented_offline %}<div class="flash err" role="alert">出租中的机器离线 {{ rented_offline|length }} 台：{% for r in rented_offline %}<a href="/admin/machines/{{ r.m.id }}">{{ r.m.label }}</a>（{{ r.m.agent_seen_at|ago }}）{{ '、' if not loop.last }}{% endfor %}。客户可能无法使用，请尽快检查电源和网络。</div>{% endif %}
 {% if locked_alerts %}<div class="flash err">开启了激活锁的机器：{% for r in locked_alerts %}<a href="/admin/machines/{{ r.m.id }}">{{ r.m.label }}</a>{{ '、' if not loop.last }}{% endfor %}。退租前务必让客户关闭「查找」，否则抹掉后无法激活。</div>{% endif %}
 {% if failed_24h %}<div class="flash err">过去 24 小时有 {{ failed_24h }} 个机器任务失败，请在下方「提醒」列或机器页面查看原因。</div>{% endif %}
@@ -22,7 +22,7 @@
 
 <h2>收益</h2>
 <div class="grid">
-  <div class="stat"><span class="sub">累计收款</span><b>{{ totals.all.total|usd }}</b><span class="sub">{{ totals.all.orders }} 笔 · 机器租金 {{ totals.all.rent|usd }} · AI {{ totals.all.ai|usd }}</span></div>
+  <div class="stat"><span class="sub">累计收款</span><b>{{ totals.all.total|usd }}</b><span class="sub">{{ totals.all.orders }} 笔 · 机器租金 {{ totals.all.rent|usd }} · AI {{ totals.all.ai|usd }}{% if totals.all.cards %} · 点卡 {{ totals.all.cards|usd }}{% endif %}</span></div>
   <div class="stat"><span class="sub">本月收款</span><b>{{ totals.month.total|usd }}</b>
     <span class="sub">上月 {{ totals.last_month.total|usd }}{% if totals.last_month.total %} ·
       {% set ch = (totals.month.total - totals.last_month.total) * 100.0 / totals.last_month.total %}<span class="{{ 'up' if ch >= 0 else 'down' }}">{{ '%+.0f'|format(ch) }}%</span>{% endif %}</span></div>
@@ -34,7 +34,7 @@
 </div>
 <div class="card">
   <h2>近 12 个月收款 <small>美元，鼠标停在柱子上查看金额</small></h2>
-  <div class="legend"><span><i style="background: var(--accent)"></i>机器租金</span><span><i style="background: var(--s2)"></i>AI 订阅</span></div>
+  <div class="legend"><span><i style="background: var(--accent)"></i>机器租金</span><span><i style="background: var(--s2)"></i>AI 订阅</span><span><i style="background: var(--s3)"></i>点卡</span></div>
   <div class="chart" data-chart="revenue12" data-src="months-data"></div>
   <script type="application/json" id="months-data">{{ months|tojson }}</script>
 </div>
@@ -104,7 +104,7 @@
     </tr>
     {% endfor %}
   </table></div>
-  {% else %}<div class="empty">没有符合条件的机器。{% if counts.all == 0 %}到 <a href="/admin/fleet/settings">代理设置</a> 复制安装命令，在 Mac 上运行后会自动出现在这里。{% endif %}</div>{% endif %}
+  {% else %}<div class="empty">没有符合条件的机器。{% if counts.all == 0 %}到 <a href="/admin/machines/new">添加机器</a> 复制安装命令，在 Mac 上运行后会自动出现在这里。{% endif %}</div>{% endif %}
 </form>
 
 <div class="card">

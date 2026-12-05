@@ -1,7 +1,7 @@
 """Discount codes. They only reduce the machine rent (never AI subscriptions or ban protection)."""
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DB
 
 from .models import DiscountCode, Order, now
@@ -20,8 +20,10 @@ def normalize(code):
     return (code or '').strip().upper()[:40]
 
 
-def find(db: DB, code: str, *, user_id, model, months, kind, lock=False):
-    """The usable discount code, or DiscountError explaining why not."""
+def find(db: DB, code: str, *, user_id, model, months, kind, lock=False, as_guest=False):
+    """The usable discount code, or DiscountError explaining why not. as_guest: for an order placed without signing in
+    (app/guest.py), whose own unpaid orders count against "per customer"; for a signed-in customer the orders someone
+    placed with their address and never paid do not."""
     code = normalize(code)
     if not code:
         return None
@@ -48,8 +50,9 @@ def find(db: DB, code: str, *, user_id, model, months, kind, lock=False):
     if d.new_orders_only and kind != 'new':
         raise DiscountError('new_only')
     if d.per_user is not None and user_id:
+        mine = () if as_guest else (or_(Order.guest.is_(False), Order.paid_at.is_not(None)),)
         used = db.execute(select(func.count()).select_from(Order).where(
-            Order.user_id == user_id, Order.discount_code == d.code, Order.status.in_(PAID + ('unpaid',)))).scalar_one()
+            Order.user_id == user_id, Order.discount_code == d.code, Order.status.in_(PAID + ('unpaid',)), *mine)).scalar_one()
         if used >= d.per_user:
             raise DiscountError('already_used')
     return d

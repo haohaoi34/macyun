@@ -337,6 +337,42 @@ def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def public_ip(ip):
+    """The address as text when it is a public internet address, else None (private networks, loopback, test names)."""
+    import ipaddress
+    try:
+        a = ipaddress.ip_address((ip or '').strip())
+    except ValueError:
+        return None
+    return str(a) if a.is_global else None
+
+
+def learn_ip(db: DB, m: Machine, ip):
+    """The address customers connect to is the public address the Mac reports from, so nobody has to type it. Only while
+    the Mac is not rented: a customer may run a VPN on it, and then it reports from the VPN's address. An address typed
+    in the back office (ip_auto off) is never replaced."""
+    pub = public_ip(ip)
+    if not pub or m.status == 'rented' or m.ip == pub:
+        return
+    if m.ip is not None and not m.ip_auto:
+        return                                   # typed in the back office: it stays
+    old = m.ip
+    m.ip, m.ip_auto = pub, True
+    if old:
+        db.add(AuditLog(action='agent_ip', target='machine:%d' % m.id, detail='%s -> %s' % (old, pub)))
+
+
+def unique_label(db: DB, name, serial):
+    """A name for a Mac that registered itself: its computer name, with the end of the serial number when another
+    machine already has that name (fresh Macs are all called "Mac mini")."""
+    name = (name or '').strip()[:80] or serial
+    taken = lambda x: db.execute(select(Machine.id).where(Machine.label == x)).first() is not None
+    if not taken(name):
+        return name
+    longer = '%s %s' % (name[:74], serial[-4:])
+    return longer if not taken(longer) else serial
+
+
 def machine_for_token(db: DB, token):
     if not token or len(token) > 200:
         return None
@@ -360,7 +396,7 @@ def register(db: DB, f, ip):
     if created:
         model, chip, cpu, gpu, mem, ssd = spec or (hw.get('model') or 'Mac', hw.get('chip') or '未知', hw.get('cpu') or 0,
                                                    hw.get('gpu') or 0, hw.get('memory_gb') or 0, hw.get('storage_gb') or 0)
-        m = Machine(label=(f.get('hostname') or serial)[:80], serial=serial, model=model, chip=chip, cpu=cpu, gpu=gpu,
+        m = Machine(label=unique_label(db, f.get('hostname'), serial), serial=serial, model=model, chip=chip, cpu=cpu, gpu=gpu,
                     memory_gb=mem, storage_gb=ssd, status='setup', purchased_at=now(),
                     note=None if sellable(spec) else '自动识别的配置不在价目表里，请核对后手动修改配置')
         db.add(m)
@@ -382,6 +418,7 @@ def register(db: DB, f, ip):
     except (ValueError, OverflowError, OSError):
         m.setup_done_at = None
     db.flush()
+    learn_ip(db, m, ip)
     cancel_pending(db, m, '代理重新登记，旧任务作废')
     if not rented:
         # A re-installed Mac: whatever was stored for it belongs to the previous installation.
@@ -418,6 +455,7 @@ def heartbeat(db: DB, m: Machine, f, ip):
     prev = dict(m.metrics or {})
     last_seen = m.agent_seen_at
     m.agent_seen_at, m.agent_ip = t, ip
+    learn_ip(db, m, ip)
     m.agent_version = (f.get('v') or m.agent_version or '')[:32]
     for attr, key, n in (('lan_ip', 'lan_ip', 64), ('hostname', 'hostname', 80), ('os_version', 'os', 40), ('console_user', 'console', 64)):
         setattr(m, attr, (f.get(key) or '')[:n] or None)

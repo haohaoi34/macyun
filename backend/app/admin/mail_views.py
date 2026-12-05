@@ -21,7 +21,8 @@ KIND = {'code': '验证码', 'welcome': '注册欢迎', 'exists': '重复注册�
         'released': '租用结束', 'autorenew': '自动续费', 'compensated': '故障补偿', 'reset': '重置完成', 'topup': '充值到账',
         'refund': '退款', 'overdue': '欠费提醒', 'ticket_open': '工单已收到', 'ticket': '工单回复', 'hosting': '托管申请',
         'api_approved': 'API 通过', 'api_rejected': 'API 未通过', 'signin': '登录提醒', 'pwchange': '密码修改', 'totp': '两步验证',
-        'key': 'API 密钥', 'admin': '后台提醒', 'test': '测试邮件'}
+        'key': 'API 密钥', 'card_preorder': '点卡预定', 'card_delivered': '点卡发货', 'card_replaced': '点卡换卡',
+        'card_refund': '点卡退款', 'admin': '后台提醒', 'test': '测试邮件'}
 STATUS = {'sent': ('已发送', 'green'), 'queued': ('排队中', 'orange'), 'failed': ('失败', 'red'), 'suppressed': ('未发送', 'gray')}
 LANG_NAMES = {'zh-CN': '简体中文', 'zh-TW': '繁體中文', 'en': 'English', 'ja': '日本語', 'ko': '한국어', 'es': 'Español', 'pt': 'Português',
               'fr': 'Français', 'de': 'Deutsch', 'ru': 'Русский'}

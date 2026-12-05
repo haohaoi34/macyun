@@ -4,6 +4,10 @@
   "x_default": "en",
   "logo": "",
   "og_image": "/assets/og.png",
+  "shop": "store",
+  "_shop": "单独销售的会员和点卡这一块在网站上叫什么（导航栏、首页板块、商店页标题、页脚、账户里的订单栏、搜索引擎标题都用它），10 种语言已写好：store =「会员与点卡」，什么商品都适用；ai =「AI 会员」，适合只卖 Claude、ChatGPT、Gemini 这类；claude =「Claude 会员」，只卖 Claude 时用。改完重新构建网站。",
+  "claude_new_badge": true,
+  "_claude_new_badge": "导航栏商店入口旁边和首页板块上的「新」角标。上线一段时间后想去掉，改成 false 再重新构建网站。",
   "business": {
     "_说明": "网站和条款里引用的公司信息、联系方式与各项时限都在这里填写，10 种语言自动生成。留空的必填项会让 site_build.py 报告「未就绪」，deploy/preflight.sh 也会拒绝上线。",
 

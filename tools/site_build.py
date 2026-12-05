@@ -287,6 +287,7 @@ def structured(lang, name, cur, desc, body):
 def head(lang, name, cur, body):
     index, key = META[name]
     index = index and exists(lang, name)
+    key = 'shop_' + l10n.SHOP if key == 'cards' else key      # the shop page's title follows the shop's name
     title = l10n.key(lang, ('meta.%s.title' if index else 'title.%s') % key) if (index or name not in LEGAL) else ''
     desc = l10n.key(lang, 'meta.%s.desc' % key) if index else ''
     e = lambda t: H.escape(t, quote=True)
@@ -328,7 +329,7 @@ def icon_links(cur):
 HEADJS = "try{if(localStorage.getItem('mb_in')==='1')document.documentElement.classList.add('mb-in')}catch(e){}"
 
 TURNSTILE = 'https://challenges.cloudflare.com'
-CAPTCHA_PAGES = ('Login', 'Register', 'HostingApply')      # forms with the Cloudflare Turnstile bot check (when it is on)
+CAPTCHA_PAGES = ('Login', 'Register', 'HostingApply', 'Order', 'OrderStudio', 'CardBuy')   # forms with the Cloudflare Turnstile bot check (when it is on); the last three for buying without an account
 
 
 def csp(inline_scripts, captcha=False):
@@ -510,6 +511,8 @@ def main():
                 continue
             cur = path_of(lang, name)
             tpl, script, props = split(l10n.localize(tpls[name], lang))
+            if not CFG.get('claude_new_badge', True):      # the "new" label beside the Claude entry and on the home page band
+                tpl = re.sub(r'<span class="gn-new">[^<]*</span>|<p class="new-tag"[^>]*>[^<]*</p>\n?', '', tpl)
             if not REL:      # the deployed site talks to the back end; the preview keeps the sample data
                 props = dict(props, live=True)
             tpl, script = map_links(tpl, lang, cur), map_links(script, lang, cur)

@@ -9,9 +9,9 @@ from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DB
 
-from .. import billing, mailer, ratelimit, revenue, totp, twostep
+from .. import billing, guest, mailer, optlabel, ratelimit, revenue, totp, twostep
 from ..db import get_db
-from ..models import (AuditLog, BalanceTxn, Compensation, Device, MachineJob, MachineMetric, MachineMetricHourly, Order, Session, Ticket,
+from ..models import (AuditLog, BalanceTxn, CardOrder, Compensation, Device, MachineJob, MachineMetric, MachineMetricHourly, Order, Session, Ticket,
                       TopUp, User, now)
 from ..security import check_password, client_ip, require_user, seal, unseal
 from .shop import device_json, iso, live_of
@@ -94,9 +94,12 @@ def _price_month(db: DB, d: Device, user: User):
 def _spend(db: DB, user: User, since, until=None):
     net = Order.total - func.coalesce(Order.refund_amount, 0)
     stmt = select(func.coalesce(func.sum(net), 0)).where(Order.user_id == user.id, Order.status.in_(PAID), Order.paid_at >= since)
+    cnet = CardOrder.total - func.coalesce(CardOrder.refund_amount, 0)
+    cards = select(func.coalesce(func.sum(cnet), 0)).where(CardOrder.user_id == user.id, CardOrder.status.in_(PAID), CardOrder.paid_at >= since)
     if until:
         stmt = stmt.where(Order.paid_at < until)
-    return int(db.execute(stmt).scalar_one())
+        cards = cards.where(CardOrder.paid_at < until)
+    return int(db.execute(stmt).scalar_one()) + int(db.execute(cards).scalar_one())     # Macs and cards together
 
 
 def activity(db: DB, user: User, limit=8):
@@ -105,6 +108,9 @@ def activity(db: DB, user: User, limit=8):
     for o in db.execute(select(Order).where(Order.user_id == user.id, Order.status.in_(PAID)).order_by(Order.paid_at.desc()).limit(limit)).scalars():
         ev.append((o.paid_at, {'type': 'renewed' if o.kind == 'renew' else 'ordered', 'no': o.no, 'model': o.model, 'chip': o.chip,
                                'amount': o.total, 'pay': o.pay_method}))
+    for c in db.execute(select(CardOrder).where(CardOrder.user_id == user.id, CardOrder.status.in_(PAID)).order_by(CardOrder.paid_at.desc()).limit(limit)).scalars():
+        ev.append((c.paid_at, {'type': 'card', 'no': c.no, 'product': c.product_name if user.lang == 'zh-CN' else c.product_name_en,
+                               'label': optlabel.label(c.sku_label, c.sku_label_en, user.lang), 'qty': c.qty, 'amount': c.total, 'pay': c.pay_method, 'status': c.status}))
     for tp in db.execute(select(TopUp).where(TopUp.user_id == user.id, TopUp.status == 'paid').order_by(TopUp.paid_at.desc()).limit(limit)).scalars():
         ev.append((tp.paid_at, {'type': 'topup', 'amount': tp.amount, 'pay': tp.pay_method}))
     for c in db.execute(select(Compensation).where(Compensation.user_id == user.id, Compensation.revoked_at.is_(None))
@@ -145,7 +151,7 @@ def overview(user: User = Depends(require_user), db: DB = Depends(get_db)):
     soon = [d for d in rows if d.status == 'active' and d.auto_renew and d.ends_at and d.ends_at < t + timedelta(days=30)]
     renew = [{'device': d.id, 'at': iso(d.ends_at), 'amount': _price_month(db, d, user)} for d in soon]
     w = wallet_json(db, user)
-    unpaid = db.execute(select(func.count()).select_from(Order).where(Order.user_id == user.id, Order.status == 'unpaid')).scalar_one()
+    unpaid = db.execute(select(func.count()).select_from(Order).where(Order.user_id == user.id, Order.status == 'unpaid', guest.shown(Order))).scalar_one()
     tickets = db.execute(select(Ticket).where(Ticket.user_id == user.id, Ticket.status != 'closed')).scalars().all()
     return {'devices': devices,
             'spend': {'month': _spend(db, user, month0), 'last_month': _spend(db, user, revenue.month_start(back=1), month0)},

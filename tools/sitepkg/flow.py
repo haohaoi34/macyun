@@ -41,12 +41,26 @@ def group(gid, title, hint, inner, level='h2', hint_ink='#86868b'):
 </section>''' % (gid, level, gid, GH, title, hint_ink, hint, level, inner)
 
 
+GUEST_HINT = 'flex: 1 1 100%; margin-top: -4px; font-size: 14px; line-height: 1.43; color: #424245'
+
+
 def contact_fields(prefix, memo_hint, email=True):
-    mail = (field(prefix + 'email', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"', style='flex: 1 1 220px') if email
-            else '<p style="flex: 1 1 100%; font-size: 14px; line-height: 1.43; color: #424245">{{notify}}</p>')
-    return '<div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px">\n%s\n%s\n%s\n</div>' % (
-        mail, field(prefix + 'im', '微信号或 Telegram', 'text', 'placeholder="方便我们及时联系你"', style='flex: 1 1 220px'),
-        textarea(prefix + 'memo', '备注 <span>（选填）</span>', memo_hint, style='flex: 1 1 100%'))
+    """email=True: an email field. email='guest' (the configurator): signed in, a line saying where emails go; signed
+    out, an email field for buying without an account, with a line on how to get the Mac afterwards."""
+    im = field(prefix + 'im', '微信号或 Telegram', 'text', 'placeholder="方便我们及时联系你"', style='flex: 1 1 220px')
+    memo = textarea(prefix + 'memo', '备注 <span>（选填）</span>', memo_hint, style='flex: 1 1 100%')
+    if email == 'guest':
+        parts = ['<sc-if value="{{memberMode}}" hint-placeholder-val="{{ true }}"><p style="flex: 1 1 100%; font-size: 14px; line-height: 1.43; color: #424245">{{notify}}</p></sc-if>',
+                 '<sc-if value="{{guestMode}}" hint-placeholder-val="{{ false }}">%s</sc-if>' % field(
+                     prefix + 'gmail', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"', style='flex: 1 1 220px'),
+                 im,
+                 '<sc-if value="{{guestMode}}" hint-placeholder-val="{{ false }}"><p style="%s">不用注册也能买。付款后我们会发邮件到这个邮箱，'
+                 '用它注册（已有账户直接登录）就能在「我的设备」里查看连接信息。</p></sc-if>' % GUEST_HINT,
+                 memo]
+    else:
+        mail = field(prefix + 'email', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"', style='flex: 1 1 220px')
+        parts = [mail, im, memo]
+    return '<div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px">\n%s\n</div>' % '\n'.join(parts)
 
 
 def order(start, title, height):
@@ -87,6 +101,7 @@ def order(start, title, height):
 %s
 %s
 %s
+<p style="margin-top: 16px; font-size: 14px; line-height: 1.43; color: #6e6e73">只想买会员，不租 Mac？<a href="Cards.dc.html">单独购买 ›</a></p>
 </section>''' % (GH, ai_block('ChatGPT', 'aiGpt', 'OpenAI', 'gGpt'), ai_block('Claude', 'aiClaude', 'Anthropic', 'gClaude'), ai_block('Gemini', 'aiGemini', 'Google', 'gGemini')),
         group('g-term', '租期。', '租得越久，月价越低。', grid_cards('terms', 4, h=96)),
     ])
@@ -177,7 +192,7 @@ def order(start, title, height):
 </div>
 </div>
 </section>'''.replace('@@W@@', W).replace('@@H2@@', H2).replace('@@LEAD@@', LEAD)
-        .replace('@@CONTACT@@', group('g-contact', '联系方式。', '有事怎么找到你？', contact_fields('', '例如：希望预装的软件，或对系统版本的要求', email=False), 'h3', '#6e6e73'))
+        .replace('@@CONTACT@@', group('g-contact', '联系方式。', '有事怎么找到你？', contact_fields('', '例如：希望预装的软件，或对系统版本的要求', email='guest'), 'h3', '#6e6e73'))
         .replace('@@PAY@@', group('g-pay', '支付方式。', '选一种你常用的。', grid_cards('pays', 2, h=76), 'h3', '#6e6e73'))
         .replace('@@SUMMARY@@', summary),
         '''<div class="bb" role="region" aria-label="订单摘要">
@@ -507,7 +522,27 @@ def account():
 </div>
 </sc-for>
 </div>
-</div>'''.replace('@@COLS@@', cols)
+</div>
+<section id="cards" aria-labelledby="cards-h" style="margin-top: 48px">
+<h2 id="cards-h" style="font-size: 24px; font-weight: 600; line-height: 1.17"><!--k:shop_orders--></h2>
+<sc-if value="{{noCardOrders}}" hint-placeholder-val="{{ false }}"><p style="padding: 16px 0 8px; font-size: 17px; color: #6e6e73">还没有订单。<a href="Cards.dc.html">去选购 ›</a></p></sc-if>
+<sc-if value="{{hasCardOrders}}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 8px; overflow-x: auto">
+<div role="table" aria-labelledby="cards-h" style="min-width: 760px; font-size: 14px; line-height: 1.43; font-variant-numeric: tabular-nums">
+<div role="row" style="@@CCOLS@@; padding: 14px 0; font-size: 12px; color: #6e6e73">
+<span role="columnheader">订单号</span><span role="columnheader">商品</span><span role="columnheader">数量</span><span role="columnheader">金额</span><span role="columnheader">状态</span><span role="columnheader">操作</span>
+</div>
+<sc-for list="{{cardOrders}}" as="o" hint-placeholder-count="2">
+<div role="row" style="@@CCOLS@@; align-items: center; min-height: 64px; border-top: 1px solid #d2d2d7">
+<span role="cell">{{o.no}}</span><span role="cell">{{o.item}}</span><span role="cell">{{o.qty}}</span><span role="cell">{{o.amount}}</span>
+<span role="cell"><span style="display: inline-flex; align-items: center; min-height: 26px; padding: 0 12px; border-radius: 980px; background: {{o.bg}}; color: {{o.ink}}; font-size: 12px; font-weight: 600">{{o.status}}</span></span>
+<span role="cell" style="display: flex; flex-wrap: wrap; gap: 0 14px"><a href="{{o.href}}" style="display: inline-flex; align-items: center; min-height: 44px">{{o.action}}</a><sc-if value="{{o.hasReceipt}}" hint-placeholder-val="{{ false }}"><a href="{{o.receiptHref}}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px">{{o.receiptText}}</a></sc-if></span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>'''.replace('@@COLS@@', cols).replace('@@CCOLS@@', 'display: grid; grid-template-columns: 1.3fr 2.2fr 0.6fr 0.8fr 0.9fr 1.3fr; gap: 16px')
     tickets = '''<div style="margin-top: 32px; display: flex; flex-direction: column; gap: 20px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px">
 <p style="max-width: 640px; font-size: 17px; line-height: 1.47; color: #424245">遇到连接、网络或硬件问题，在这里告诉我们。我们按提交顺序处理，有回复时会发邮件通知你。</p>

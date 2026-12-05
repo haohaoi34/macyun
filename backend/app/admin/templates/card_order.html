@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% from "macros.html" import pill, otp, buyer %}
+{% block title %}点卡订单 {{ o.no }}{% endblock %}
+{% block main %}
+<div class="top">
+  <div><a href="/admin/cards/orders">← 点卡订单</a><h1 style="margin-top: 6px" class="mono">{{ o.no }}</h1></div>
+  <div>{{ pill(CARD_STATUS, o.status) }}</div>
+</div>
+<div class="card summary">
+  <div class="facts">
+    <div><span>客户</span><b>{{ buyer(o) }}</b></div>
+    <div><span>商品</span><b>{{ o.product_name }} · {{ o.sku_label }}</b></div>
+    <div><span>数量</span><b class="num">{{ o.qty }} 张</b></div>
+    <div><span>金额</span><b class="num">{{ o.total|usd }}</b>{% if o.refund_amount %} <span class="bad">已退 {{ o.refund_amount|usd }}</span>{% endif %}</div>
+    <div><span>支付方式</span><b>{{ PAY_METHOD.get(o.pay_method, o.pay_method) }}</b></div>
+  </div>
+</div>
+
+{% if o.status == 'preorder' %}
+<div class="card" style="border: 2px solid var(--warning)">
+  <h2>预定订单 · 最晚 {{ o.deadline_at|dt }} 前发货 <span class="{{ 'bad' if o.deadline_at < now else 'warn' }}">（{{ o.deadline_at|left if o.deadline_at > now else '已超时' }}）</span></h2>
+  <p style="margin: 0">排在它前面的预定订单还要 <b>{{ ahead }}</b> 张，这个订单要 <b>{{ o.qty }}</b> 张；这个规格现在货架上有 <b>{{ c.available or 0 }}</b> 张。
+    {% if (c.available or 0) < ahead + o.qty %}再导入 <b>{{ ahead + o.qty - (c.available or 0) }}</b> 张，系统就会给它发卡。{% endif %}</p>
+  <p style="margin: 10px 0 0"><a class="btn" href="/admin/cards/stock?sku={{ o.sku_id }}">去导入卡密</a></p>
+</div>
+{% endif %}
+
+<div class="two">
+  <div class="card">
+    <h2>订单信息</h2>
+    <dl class="kv">
+      <dt>客户</dt><dd>{{ buyer(o) }}</dd>
+      <dt>下单方式</dt><dd>{% if o.guest %}免注册购买（没有登录，只填了邮箱）{% else %}登录后下单{% endif %}</dd>
+      {% if o.contact %}<dt>联系方式</dt><dd>{{ o.contact }}</dd>{% endif %}
+      <dt>商品</dt><dd>{{ o.product_name }} <span class="sub">/ {{ o.product_name_en }}</span>{% if o.sku %} · <a href="/admin/cards/{{ o.sku.product_id }}">商品设置</a>{% endif %}</dd>
+      <dt>规格</dt><dd>{{ o.sku_label }}</dd>
+      <dt>单价 × 数量</dt><dd>{{ o.price|usd }} × {{ o.qty }}</dd>
+      <dt>应付</dt><dd><b>{{ o.total|usd }}</b>{% if o.refund_amount %} <span class="bad">· 已退 {{ o.refund_amount|usd }}</span>{% endif %}</dd>
+      {% if o.pay_method == 'alipay' %}<dt>实收人民币</dt><dd><b>{{ o.total_cny|cny }}</b> <span class="sub">（汇率 {{ o.rate }}）</span></dd>{% endif %}
+      {% if o.refund_ref %}<dt>退款去向</dt><dd class="mono">{{ o.refund_ref }}</dd>{% endif %}
+      <dt>成本</dt><dd>{{ o.cost|usd if o.status in ('delivered', 'refunded') else '—' }}{% if o.status == 'delivered' %} <span class="sub">· 毛利 {{ (o.total - o.cost)|usd }}</span>{% endif %}</dd>
+      <dt>交易号</dt><dd class="mono">{{ o.trade_no or '—' }}</dd>
+      <dt>语言</dt><dd>{{ o.lang }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>时间</h2>
+    <dl class="kv">
+      <dt>下单</dt><dd>{{ o.created_at|dt }}</dd>
+      <dt>付款</dt><dd>{{ o.paid_at|dt }}</dd>
+      <dt>承诺发货</dt><dd>{{ o.deadline_at|dt if o.deadline_at else '—' }}</dd>
+      <dt>发卡</dt><dd>{{ o.delivered_at|dt }}</dd>
+      <dt>客户首次查看</dt><dd>{{ o.revealed_at|dt if o.revealed_at else '还没看过' }}</dd>
+    </dl>
+    <form method="post" style="margin-top: 14px">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="note">
+      <div class="field"><label for="note">内部备注（客户看不到）</label><textarea id="note" name="note" rows="2">{{ o.note or '' }}</textarea></div>
+      <button class="btn ghost small" type="submit">保存备注</button>
+    </form>
+  </div>
+</div>
+
+{% if o.user.status == 'guest' and o.status != 'refunded' %}
+<div class="card">
+  <h2>提货邮箱</h2>
+  <p class="sub" style="margin-top: -6px">这单是免注册购买的，<b>{{ o.user.email }}</b> 还没有注册。客户用这个邮箱注册后，订单会自动进他的账户。客户说邮箱填错了的话，核实付款人身份后可以改成正确的邮箱：订单（连同卡密）会转到新邮箱下，并给新邮箱重新发一封付款成功的邮件。</p>
+  <form method="post" class="bar" style="margin: 0" data-confirm="把这个订单转到新邮箱？转过去之后，原邮箱就看不到它了。">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="move_email">
+    <input type="email" name="email" required placeholder="正确的邮箱" aria-label="正确的邮箱" style="width: 260px">{{ otp(me, verified) }}<button class="btn ghost" type="submit">改提货邮箱</button>
+  </form>
+</div>
+{% endif %}
+
+{% if codes %}
+<div class="card">
+  <h2>卡密</h2>
+  {% if not shown %}
+  <form method="post" class="bar" style="margin: 0 0 12px" data-confirm="查看卡密会写进操作日志。继续？">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reveal">
+    <span class="sub">卡密加密保存，默认不显示。</span>{{ otp(me, verified) }}<button class="btn ghost" type="submit">显示卡密</button>
+  </form>
+  {% endif %}
+  <table>
+    <tr><th>#</th><th>卡密</th><th>状态</th><th>批次</th><th>说明</th><th></th></tr>
+    {% for c in codes %}
+    <tr><td class="mono">{{ c.id }}</td>
+      <td>{% if shown and c.id in shown %}<span class="code-box">{{ shown[c.id] }}</span>{% else %}<span class="sub">••••••••</span>{% endif %}</td>
+      <td>{{ pill(CODE_STATUS, c.status) }}</td><td class="mono">#{{ c.batch_id }}</td><td class="sub">{{ c.void_reason or '' }}</td>
+      <td class="nw">{% if c.status == 'sold' and o.status == 'delivered' %}
+        <form method="post" class="inline" data-confirm="把这张卡作废，并从库存里换一张新的给客户？客户会收到邮件。">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="replace"><input type="hidden" name="code_id" value="{{ c.id }}">
+          <input type="text" name="reason" required placeholder="换卡原因" style="min-height: 30px; width: 140px">{{ otp(me, verified) }}<button class="btn ghost small" type="submit">换一张</button></form>
+      {% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>操作</h2>
+  <div class="actions">
+    {% if o.status in ('unpaid', 'cancelled') and not o.trade_no %}
+    <form class="inline" method="post" data-confirm="只在确认已经收到这笔钱时使用。有货会立即发卡，没货转为预定。继续？">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="mark_paid">
+      <input type="text" name="remark" placeholder="核对依据：支付宝或链上交易号" required style="min-height: 34px; width: 220px">
+      {{ otp(me, verified) }}<button class="btn ghost" type="submit">手动确认收款</button></form>
+    {% endif %}
+    {% if o.status == 'unpaid' %}
+    <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel">
+      <button class="btn ghost" type="submit">取消订单</button></form>
+    {% endif %}
+    {% if o.status in ('preorder', 'delivered') %}
+    <form method="post" style="width: 100%; margin-top: 8px" data-confirm="确定全额退款？退到余额会立即入账；原路退回请先在支付宝或钱包里完成退款。">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="refund">
+      <h3 style="margin: 0 0 8px; font-size: 15px">全额退款 <span class="sub" style="font-weight: 400">· {{ (o.total - (o.refund_amount or 0))|usd }}</span></h3>
+      <p class="sub" style="margin: 0 0 10px">{% if o.status == 'preorder' %}还没发卡，退款后订单结束。{% elif o.revealed_at %}客户已经看过卡密，退款后这些卡密会作废，不再出售。{% else %}客户还没看过卡密，退款后卡密放回库存继续卖。{% endif %}</p>
+      <div class="row">
+        <div class="field"><label for="refund_to">退到</label>
+          {% if o.pay_method == 'balance' %}<input type="hidden" name="refund_to" value="balance"><div style="padding-top: 8px">客户的账户余额（这笔是用余额付的）</div>
+          {% else %}<select id="refund_to" name="refund_to"><option value="balance">客户的账户余额（立即到账）</option><option value="original">原路退回（{{ PAY_METHOD.get(o.pay_method, o.pay_method) }}）</option></select>{% endif %}</div>
+        {% if o.pay_method != 'balance' %}<div class="field"><label for="refund_ref">退款交易号（原路退回时必填）</label><input id="refund_ref" type="text" name="refund_ref" placeholder="支付宝或链上的退款交易号"></div>{% endif %}
+        <div class="field"><label for="remark">原因（记录在日志里）</label><input id="remark" type="text" name="remark" placeholder="例如：缺货太久，客户要求退款"></div>
+      </div>
+      {{ otp(me, verified) }}<button class="btn danger" type="submit">退款</button>
+    </form>
+    {% endif %}
+    {% if o.status in ('refunded',) %}<p class="sub" style="margin: 0">这个订单已经退款。</p>{% endif %}
+  </div>
+</div>
+{% if log %}
+<div class="card">
+  <h2>记录</h2>
+  <table>{% for l in log %}<tr><td style="width: 170px">{{ l.created_at|dt }}</td><td>{{ ACTIONS.get(l.action, l.action) }}</td><td>{{ l.actor.email if l.actor else '系统' }}</td><td>{{ l.detail or '' }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+{% endblock %}

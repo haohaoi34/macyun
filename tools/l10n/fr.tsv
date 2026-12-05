@@ -297,7 +297,7 @@
 @agree_order J’ai lu et j’accepte les <a Terms>Conditions d’utilisation</a>, la <a Refund>Politique de remboursement</a> et la <a Privacy>Politique de confidentialité</a>.
 @agree_hosting J’ai lu et j’accepte les <a Terms>Conditions d’utilisation</a> et la <a Privacy>Politique de confidentialité</a>.
 @agree_register J’ai au moins 18 ans et j’accepte les <a Terms>Conditions d’utilisation</a> et la <a Privacy>Politique de confidentialité</a>.
-@login_hint Pas encore connecté ? <a Login>Connectez-vous</a> ou <a Register>créez un compte</a> avant de commander : la commande sera enregistrée dans votre compte.
+@login_hint Vous avez un compte ? <a Login>Connectez-vous</a> avant de commander pour pouvoir aussi payer avec votre solde. Pas de compte ? Achetez directement, ou <a Register>créez-en un</a> d’abord.
 @auth_foot_login Pas encore de compte ? <a Register>Créez-en un ›</a>
 @auth_foot_register Vous avez déjà un compte ? <a Login>Se connecter ›</a>
 @ssh_step Exécutez <mono>ssh utilisateur@adresse-ip</mono>.
@@ -911,3 +911,201 @@
 @acct.otp_note Ce compte utilise la validation en deux étapes. Saisissez le code à 6 chiffres de votre application d'authentification, ou l'un de vos codes de secours si vous n'avez pas votre téléphone.
 @acct.err_otp_required Saisissez votre code de validation en deux étapes.
 @acct.err_bad_otp Ce code est incorrect ou a déjà été utilisé. Saisissez le dernier code à 6 chiffres de votre application d'authentification, ou un code de secours encore inutilisé.
+
+# card shop (2026-12)
+@agree_cards J’ai lu et j’accepte les <a Terms>Conditions d’utilisation</a> et la <a Refund>Politique de remboursement</a>, et je confirme que le produit est compatible avec mon compte.
+@meta.cards.title Abonnements Claude vendus seuls, livraison automatique – macyun
+@meta.cards.desc Achetez un abonnement Claude sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
+@title.cardbuy Acheter – macyun
+@title.cardorder Détails de la commande – macyun
+@cards.loading Chargement…
+@cards.load_failed Impossible de charger les produits. Actualisez la page pour réessayer.
+@cards.empty Les produits arrivent bientôt. Revenez un peu plus tard.
+@cards.from À partir de {p}
+@cards.st_in En stock
+@cards.st_pre Précommande
+@cards.st_out Épuisé
+@cards.cta_buy Acheter ›
+@cards.cta_view Voir ›
+@cards.eyebrow Abonnements Claude
+@cards.eyebrow_no Commande {no}
+@cards.p_title_loading Chargement du produit.
+@cards.p_title_missing Produit introuvable.
+@cards.p_not_found Elle n’est peut-être plus en vente, ou le lien est incomplet.
+@cards.back_all Voir tous les produits ›
+@cards.balance_signin Disponible une fois connecté
+@cards.left_n En stock, plus que {n}
+@cards.st_in_long En stock, livrée dès le paiement
+@cards.st_pre_long Précommande, livrée sous {h} heures
+@cards.ship_now Livrée dès le paiement
+@cards.ship_pre Précommande, livrée sous {h} heures
+@cards.qty_hint Jusqu’à {n} unités par commande.
+@cards.submitting Envoi en cours…
+@cards.submit_login Se connecter pour acheter
+@cards.err_insufficient_funds Le solde de votre compte est insuffisant. Rechargez-le d’abord ou choisissez un autre moyen de paiement.
+@cards.err_not_for_sale Ce produit n’est plus en vente pour le moment. Actualisez la page pour voir les autres options.
+@cards.err_bad_quantity Cette quantité n’est pas possible. Faites un nouveau choix.
+@cards.err_over_limit Ce produit a une limite d’achat quotidienne et vous l’avez atteinte. Réessayez demain.
+@cards.err_out_of_stock Cette option vient d’être épuisée. Choisissez-en une autre.
+@cards.err_not_delivered Cette commande n’a pas encore été livrée.
+@cards.step_ship Livraison
+@cards.step_view Voir les codes
+@cards.state_wait Précommandée, livrée au plus tard le {time}
+@cards.state_ready Prêts à afficher
+@cards.state_shown Affichés
+@cards.title_sent Votre commande est disponible.
+@cards.sub_sent Vos codes sont prêts ; vous pouvez les afficher ci-dessous.
+@cards.sub_shown Vos codes sont ci-dessous. Utilisez-les rapidement.
+@cards.title_wait Paiement reçu : votre précommande est enregistrée.
+@cards.sub_wait {item} est en rupture de stock pour le moment et sera livré au plus tard le {time}. Nous vous préviendrons par e-mail dès que ce sera prêt.
+@cards.foot_wait Jusqu’à la livraison, vous pouvez demander à tout moment un remboursement intégral à l’assistance.
+@cards.sub_card_refunded Votre argent vous a été rendu. Notre e-mail indique où il a été reversé.
+@cards.copy_all Tout copier
+@cards.download Télécharger en fichier texte
+@cards.codes_note Si un code ne fonctionne pas, contactez l’assistance en indiquant le numéro de commande.
+@cards.reveal Afficher les codes
+@cards.card_view_codes Voir les codes
+@cards.sample_steam Steam Wallet Card (US)
+@cards.sample_steam_eu Steam Wallet Card (EU)
+@cards.sample_apple Apple Gift Card (US)
+@cards.sample_play Google Play Gift Card (US)
+@cards.sample_region US accounts only
+@cards.sample_region_eu Euro-area accounts only
+@cards.sample_intro Claude Pro pour une personne, acheté au mois.
+@cards.sample_how1 Après le paiement, consultez votre code sur la page de la commande.
+@cards.sample_how2 Suivez les indications de la page de la commande pour l’activer.
+@cards.sample_how3 Un problème ? Contactez l’assistance en indiquant votre numéro de commande.
+498 Cartes cadeaux
+499 Commandes de cartes cadeaux
+500 Toutes les cartes cadeaux
+501 Cartes cadeaux pour jeux et boutiques d’applications, livrées automatiquement.
+502 Les cartes en stock sont livrées dès le paiement. En rupture ? Commandez quand même : nous livrons par ordre de paiement dès réception et vous prévenons par e-mail pour que vous puissiez vous connecter et les consulter.
+503 Votre carte en trois étapes.
+504 Choisissez le montant et la quantité
+505 Chaque carte indique la région où elle fonctionne. Les cartes disponibles portent la mention En stock ; les autres, Précommande, avec le délai de livraison maximal.
+506 Payez
+507 Payez avec le solde de votre compte, par Alipay ou en USDT. Certaines cartes n’acceptent qu’une partie de ces moyens.
+508 Connectez-vous pour voir vos codes
+509 Nous vous prévenons par e-mail une fois votre commande livrée. Les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail.
+510 Les cartes cadeaux sont vendues par macyun. Les noms de marque et les marques déposées appartiennent à leurs propriétaires respectifs. Avant d’acheter, vérifiez que la région de la carte correspond à celle de votre compte.
+511 Montant.
+512 Choisissez-en un.
+513 Quantité.
+514 Nombre de cartes dans cette commande.
+515 Produit
+516 Montant
+517 Prix unitaire × quantité
+518 Livraison
+519 Les codes s’affichent uniquement sur la page de la commande et ne sont jamais envoyés par e-mail. Dès que vous cliquez sur Afficher les codes, la commande est considérée comme livrée et ne peut plus être remboursée sans motif valable.
+520 Comment l’utiliser.
+521 Acheter
+522 Une carte de moins
+523 Une carte de plus
+524 Codes
+525 Vos codes sont prêts.
+526 Ces codes ne s’affichent que pour vous. Dès que vous cliquez sur Afficher les codes, la commande est considérée comme livrée et ne peut plus être remboursée sans motif valable. Vous ne comptez pas les utiliser tout de suite ? Revenez plus tard.
+527 Acheter à nouveau
+528 Aucune commande de cartes cadeaux pour l’instant.
+529 Voir les cartes cadeaux ›
+
+# card shop (2026-12)
+530 Quantité
+
+# buying without an account (2026-12)
+@title.gorder Suivi de commande – macyun
+@order.err_email_unavailable Cette adresse e-mail ne peut pas servir à acheter sans compte. Utilisez une autre adresse, ou connectez-vous pour commander.
+@order.err_guest_unpaid Cette adresse e-mail a trop de commandes non payées. Réglez-les d’abord, ou attendez qu’elles soient annulées automatiquement.
+@order.err_signed_in Vous êtes déjà connecté. Actualisez la page, puis commandez à nouveau.
+@gorder.gtitle_none Retrouvez votre commande.
+@gorder.gsub_none Quand vous achetez sans compte, nous écrivons à l’adresse indiquée après le paiement. Créez un compte avec cette adresse (ou connectez-vous si vous en avez déjà un) et la commande apparaîtra dans votre compte.
+@gorder.gtitle_mac Paiement reçu : votre Mac est prêt.
+@gorder.gtitle_card Paiement reçu : votre commande est livrée.
+@gorder.gsub_mac Créez un compte avec {email} (ou connectez-vous si vous en avez déjà un) pour retrouver les informations de connexion dans Mes appareils.
+@gorder.gsub_card Créez un compte avec {email} (ou connectez-vous si vous en avez déjà un) pour voir vos codes sur la page de la commande.
+@gorder.gsub_pending Merci de payer avant le {time}, sinon la commande sera annulée automatiquement. Après le paiement, nous écrirons à {email}.
+@gorder.gsub_pre_mac Cette configuration est en rupture de stock. Nous la préparons d’ici le {time} et écrirons à {email} dès qu’elle sera prête. Vous pouvez déjà créer un compte avec cette adresse.
+@gorder.gsub_pre_card {item} est en rupture de stock. Nous livrons d’ici le {time} et écrirons à {email} dès que c’est fait. Vous pouvez déjà créer un compte avec cette adresse.
+@gorder.gstep_claim Créer un compte et récupérer
+@gorder.gstate_claim Inscrivez-vous ou connectez-vous avec {email}
+@gorder.gfoot L’inscription envoie un code à cette adresse : seule une personne qui reçoit ses e-mails peut récupérer la commande. Vous avez fait une faute dans l’adresse ? Contactez le support.
+@gorder.gfoot_mac La location commence dès que votre Mac est prêt : inscrivez-vous rapidement.
+@gorder.act_register Créer un compte avec cette adresse
+@gorder.act_signup Créer un compte
+@gorder.act_login Vous avez un compte ? Connectez-vous ›
+531 Pas besoin de compte. Après le paiement, nous vous écrivons à cette adresse. Créez un compte avec elle (ou connectez-vous si vous en avez déjà un) pour retrouver les informations de connexion de votre Mac dans Mes appareils.
+532 E-mail.
+533 Pas besoin de compte.
+534 Après le paiement, nous vous écrivons à cette adresse. Créez un compte avec elle (ou connectez-vous si vous en avez déjà un) pour voir vos codes. Les codes ne sont jamais envoyés par e-mail.
+535 E-mail de la commande
+536 Suivi de commande
+
+# Claude memberships sold on their own (2026-12)
+@cards.badge_new Nouveau
+@cards.badge_hot Populaire
+@cards.badge_sale Offre
+@cards.badge_pick Recommandé
+@cards.sample_pro Abonnement individuel, acheté au mois
+@cards.sample_max5 5 fois l’usage de Pro
+@cards.sample_max20 20 fois l’usage de Pro
+@cards.sample_m1 1 mois
+@cards.sample_m3 3 mois
+@cards.sample_m6 6 mois
+@cards.sample_m12 12 mois
+537 Abonnements Claude
+538 Nouveau
+539 À acheter seuls, sans louer de Mac.
+540 Acheter
+541 Ajouter à une location de Mac
+542 Livraison automatique
+543 En stock ? Vous recevez votre achat dès le paiement.
+544 En rupture ? Commandez quand même
+545 Nous livrons par ordre de paiement dès réception et vous prévenons par e-mail.
+546 Pas besoin de compte
+547 Indiquez simplement votre e-mail. Créez ensuite un compte avec cette adresse pour consulter votre commande.
+548 Tous les produits
+549 Acheter un abonnement Claude
+550 Ajouter un abonnement Claude à une location de Mac
+551 Acheter un abonnement Claude seul ›
+552 Abonnements Claude, vendus seuls.
+553 Pas besoin de louer un Mac pour acheter un abonnement Claude. Les produits en stock sont livrés dès le paiement. En rupture ? Commandez quand même : nous livrons par ordre de paiement dès réception et vous prévenons par e-mail pour que vous puissiez vous connecter et consulter votre commande.
+554 Autres cartes cadeaux
+555 Achetez en trois étapes.
+556 Choisissez l’option et la quantité
+557 Chaque produit indique avec quels comptes il fonctionne. Les produits disponibles portent la mention En stock ; les autres, Précommande, avec le délai de livraison maximal.
+558 Payez par Alipay ou en USDT ; une fois connecté, vous pouvez aussi utiliser le solde de votre compte. Pas de compte ? Votre e-mail suffit.
+559 Les abonnements Claude sont vendus par macyun. macyun est un vendeur indépendant et non un canal de vente officiel d’Anthropic. Claude est une marque d’Anthropic ; les autres noms de marque et marques déposées appartiennent à leurs propriétaires respectifs. Avant d’acheter, vérifiez que le produit est compatible avec votre compte.
+560 Vous voulez seulement un abonnement Claude, sans louer de Mac ?
+561 L’acheter seul ›
+562 Option.
+563 Option
+564 Commandes d’abonnements Claude
+565 Nombre d’unités dans cette commande.
+566 Une unité de moins
+567 Une unité de plus
+568 Aucune commande d’abonnement Claude pour l’instant.
+569 Voir la boutique ›
+
+# Claude memberships sold on their own (2026-12)
+570 Indiquez simplement votre e-mail. Créez ensuite un compte avec cette adresse pour consulter votre commande.
+
+# what the shop is called (2026-12)
+@shop.store.name Abonnements et cartes
+@shop.store.title Abonnements et cartes cadeaux, vendus seuls.
+@shop.store.orders Commandes d’abonnements et de cartes
+@meta.shop_store.title Abonnements et cartes cadeaux, livraison automatique – macyun
+@meta.shop_store.desc Achetez abonnements et cartes cadeaux sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
+@shop.ai.name Abonnements IA
+@shop.ai.title Abonnements IA, vendus seuls.
+@shop.ai.orders Commandes d’abonnements IA
+@meta.shop_ai.title Abonnements IA vendus seuls, livraison automatique – macyun
+@meta.shop_ai.desc Achetez un abonnement IA sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
+@shop.claude.name Abonnements Claude
+@shop.claude.title Abonnements Claude, vendus seuls.
+@shop.claude.orders Commandes d’abonnements Claude
+@meta.shop_claude.title Abonnements Claude vendus seuls, livraison automatique – macyun
+@meta.shop_claude.desc Achetez un abonnement Claude sans louer de Mac. Les produits en stock sont livrés dès le paiement ; les autres peuvent être précommandés et sont livrés par ordre de paiement. Paiement par Alipay ou USDT, sans compte.
+571 Mes commandes
+572 Ou l’acheter seul ›
+573 Pas besoin de louer un Mac pour acheter ici. Les produits en stock sont livrés dès le paiement. En rupture ? Commandez quand même : nous livrons par ordre de paiement dès réception et vous prévenons par e-mail pour que vous puissiez vous connecter et consulter votre commande.
+574 Les produits de cette page sont vendus par macyun. macyun est un vendeur indépendant et non un canal de vente officiel d’une marque. Les noms de marque et marques déposées appartiennent à leurs propriétaires respectifs ; par exemple, Claude est une marque d’Anthropic. Avant d’acheter, vérifiez que le produit est compatible avec votre compte.
+575 Vous voulez seulement un abonnement, sans louer de Mac ?

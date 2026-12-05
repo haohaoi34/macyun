@@ -35,7 +35,7 @@ def wallet_json(db: DB, u: User):
 
 
 def txn_json(t: BalanceTxn):
-    return {'id': t.id, 'kind': t.kind, 'amount': t.amount, 'balance_after': t.balance_after, 'order_no': t.order.no if t.order else None,
+    return {'id': t.id, 'kind': t.kind, 'amount': t.amount, 'balance_after': t.balance_after, 'order_no': t.order.no if t.order else t.card_order.no if t.card_order else None,
             'topup_no': t.topup.no if t.topup else None, 'note': t.note, 'created_at': iso(t.created_at)}
 
 

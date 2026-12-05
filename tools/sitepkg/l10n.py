@@ -9,6 +9,12 @@ from .i18n import CODES, HREFLANG, NATIVE
 
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'l10n')
 CJK = re.compile('[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]')
+# What the shop for memberships and cards is called (nav, home page band, shop page, footer, account): one of the
+# ready-made names in every language, chosen in tools/site.config.json "shop". Templates write <!--k:shop_name-->.
+SHOPS = ('store', 'ai', 'claude')
+SHOP = json.load(open(os.path.join(os.path.dirname(DIR), 'site.config.json'), encoding='utf-8')).get('shop') or 'store'
+if SHOP not in SHOPS:
+    raise SystemExit('site.config.json: "shop" must be one of %s, not %r' % (', '.join(SHOPS), SHOP))
 NOSPACE = ('zh-CN', 'zh-TW', 'ja')          # languages written without spaces between sentences
 PRICE = re.compile(r'\$(\d[\d,]*(?:\.\d\d)?)')   # prices in the Chinese source: $79.90, $1,999
 SIZE = re.compile(r'\d{3,4}×\d{3,4}')
@@ -159,6 +165,8 @@ def _token(lang, name):
         return '' if lang in NOSPACE else ' '
     if name == 'lang_name':
         return NATIVE[lang]
+    if name.startswith('shop_'):
+        return key(lang, 'shop.%s.%s' % (SHOP, name[5:]))
     t = key(lang, name)
     t = t.replace('{api_base}', API_BASE)
     t = t.replace('<hi>', '<span style="color: #f5f5f7">').replace('</hi>', '</span>')
@@ -196,6 +204,8 @@ def _preamble(lang, prefixes):
         for k in src:
             if k.startswith('@' + prefix + '.'):
                 L.setdefault(k[len(prefix) + 2:], key(lang, k[1:]))
+        if prefix == 'cards':
+            L['eyebrow'] = key(lang, 'shop.%s.name' % SHOP)
     return JS % json.dumps(L, ensure_ascii=False).replace('</', '<\\/')
 
 

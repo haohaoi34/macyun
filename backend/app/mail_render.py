@@ -108,7 +108,7 @@ def button_label(lang, url):
     if '/admin' in url:
         return '打开后台'
     for part, key in (('tab=balance', 'btn_balance'), ('tab=api', 'btn_api'), ('tab=tickets', 'btn_tickets'), ('/account/', 'btn_devices'),
-                      ('/login/', 'btn_login'), ('/orders/', 'btn_order'), ('/support/', 'btn_support'), ('/developers/', 'btn_docs')):
+                      ('/login/', 'btn_login'), ('/register/', 'btn_register'), ('/orders/', 'btn_order'), ('/cards/order/', 'btn_order'), ('/support/', 'btn_support'), ('/developers/', 'btn_docs')):
         if part in url:
             return u[key]
     return u['btn_site']
@@ -318,14 +318,15 @@ a{color:%(link)s}
 
 # ---------- the whole message ----------
 
-def compose(lang, *, to, subject, hello, body, footer, kind, user_id=None, pref=None, code=None, quote=None, admin=False):
-    """Returns (plain text, HTML). footer: the support sentence from mail_texts (plain text)."""
+def compose(lang, *, to, subject, hello, body, footer, kind, user_id=None, pref=None, code=None, quote=None, admin=False, guest=False):
+    """Returns (plain text, HTML). footer: the support sentence from mail_texts (plain text). guest: the address has only
+    bought without an account, so it is not "your account's address" yet."""
     if admin:
         text = body + '\n'
         html = render_html('zh-CN', subject, None, body, [], admin=True)
         return text, html
     u = U[lang]
-    why = u['why_account' if user_id else 'why_address'].format(email=to)
+    why = u['why_account' if user_id and not guest else 'why_address'].format(email=to)
     plain_body = body.replace(QUOTE, quote or '')
     text_parts = [hello, plain_body, '—\nmacyun', footer, why]
     colon = '：' if lang in ('zh-CN', 'zh-TW', 'ja') else ' : ' if lang == 'fr' else ': '

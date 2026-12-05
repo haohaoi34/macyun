@@ -6,7 +6,7 @@
   if (typeof echarts === 'undefined') return;
   var NUM = '"Barlow SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   var s = getComputedStyle(document.documentElement), v = function (n) { return s.getPropertyValue(n).trim(); };
-  var C = { ink: v('--ink'), sub: v('--sub'), line: v('--line'), soft: v('--line-soft'), panel: v('--panel'), s1: v('--accent'), s2: v('--s2'),
+  var C = { ink: v('--ink'), sub: v('--sub'), line: v('--line'), soft: v('--line-soft'), panel: v('--panel'), s1: v('--accent'), s2: v('--s2'), s3: v('--s3'),
             quiet: v('--quiet'), good: v('--good'), warning: v('--warning'), serious: v('--serious'), critical: v('--critical'), raise: v('--raise') };
   var all = [];
   function axis(extra) {
@@ -35,12 +35,16 @@
     revenue12: function (el) {
       var d = island(el); if (!d) return;
       var peak = 0; d.forEach(function (m, i) { if (m.total > d[peak].total) peak = i; });
+      // Machine rent, AI subscriptions and card sales, stacked; the month's total is written on whichever part is on top.
+      var hasCards = d.some(function (m) { return (m.cards || 0) > 0; });
+      var top = function (key) { return function (m, i) { var v = m[key] || 0; return i === peak || i === d.length - 1 ? { value: v, label: { show: true, position: 'top', formatter: usd(m.total), color: C.ink, fontWeight: 600, fontFamily: NUM } } : v; }; };
       init(el).setOption({ grid: { left: 8, right: 14, top: 28, bottom: 4, containLabel: true }, tooltip: tip('bar', usd), textStyle: { fontFamily: NUM },
         xAxis: axis({ type: 'category', data: d.map(function (m) { return m.year + '年' + m.label; }), axisLabel: { color: C.sub, fontSize: 12, fontFamily: NUM, formatter: function (x) { return x.split('年')[1]; } } }),
         yAxis: axis({ type: 'value', splitNumber: 4, axisLine: { show: false }, axisLabel: { color: C.sub, fontSize: 12, fontFamily: NUM, formatter: usdAxis } }),
         series: [{ name: '机器租金', type: 'bar', stack: 'm', barMaxWidth: 28, itemStyle: { color: C.s1, borderColor: C.panel, borderWidth: 1 }, data: d.map(function (m) { return m.rent; }) },
-                 { name: 'AI 订阅', type: 'bar', stack: 'm', barMaxWidth: 28, itemStyle: { color: C.s2, borderColor: C.panel, borderWidth: 1, borderRadius: [4, 4, 0, 0] },
-                   data: d.map(function (m, i) { return i === peak || i === d.length - 1 ? { value: m.ai, label: { show: true, position: 'top', formatter: usd(m.total), color: C.ink, fontWeight: 600, fontFamily: NUM } } : m.ai; }) }] });
+                 { name: 'AI 订阅', type: 'bar', stack: 'm', barMaxWidth: 28, itemStyle: { color: C.s2, borderColor: C.panel, borderWidth: 1, borderRadius: hasCards ? 0 : [4, 4, 0, 0] },
+                   data: d.map(hasCards ? function (m) { return m.ai; } : top('ai')) }]
+          .concat(hasCards ? [{ name: '点卡', type: 'bar', stack: 'm', barMaxWidth: 28, itemStyle: { color: C.s3, borderColor: C.panel, borderWidth: 1, borderRadius: [4, 4, 0, 0] }, data: d.map(top('cards')) }] : []) });
     },
     machine: function (el) {
       var mid = el.getAttribute('data-machine'), range = el.getAttribute('data-range') || '24h';

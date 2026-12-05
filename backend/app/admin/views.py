@@ -17,10 +17,10 @@ import ipaddress
 import segno
 from markupsafe import Markup
 
-from .. import billing, fleet, fulfill, health, mailer, notify, pricing, ratelimit, store, totp
+from .. import billing, fleet, fulfill, guest, health, mailer, notify, pricing, ratelimit, store, totp
 from ..config import settings
 from ..db import get_db
-from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, Device, DiscountCode, HostingRequest, Machine, Order, Session,
+from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, CardOrder, Device, DiscountCode, HostingRequest, Machine, Order, Session,
                       Setting, TgMessage, TgRecipient, Ticket, TicketMessage, TopUp, User, now, spec_key)
 from ..security import (ADMIN_COOKIE, burn_password_time, check_csrf, check_password, clear_admin_cookie, client_ip, csrf_token,
                         current_admin_session, end_session, hash_password, new_admin_session, seal, set_admin_cookie, unseal)
@@ -109,6 +109,7 @@ def admin(request: Request, db: DB = Depends(get_db)):
     request.state.db = db
     request.state.open_tickets = db.execute(select(func.count()).select_from(Ticket).where(Ticket.status == 'open')).scalar_one()
     request.state.api_pending = db.execute(select(func.count()).select_from(ApiApplication).where(ApiApplication.status == 'pending')).scalar_one()
+    request.state.card_waiting = db.execute(select(func.count()).select_from(CardOrder).where(CardOrder.status == 'preorder')).scalar_one()
     if settings.admin_require_2fa and not user.totp_enabled and request.url.path not in ('/admin/security', '/admin/logout'):
         raise NeedTwoStep()
     return user
@@ -215,7 +216,11 @@ def _hours_left(d):
     return (d - now()).total_seconds() / 3600 if d else None
 
 
-ACTIONS = {'mail_prefs': '客户修改邮件设置', 'mail_unsubscribe': '客户退订邮件', 'mail_suppress': '停止给地址发邮件',
+ACTIONS = {'guest_moved': '改提货邮箱', 'guest_claimed': '免注册的邮箱注册了账户',
+           'card_product': '修改点卡商品', 'card_sku': '修改点卡规格', 'card_import': '导入卡密', 'card_batch_void': '作废一批卡密',
+           'card_reveal': '客户查看卡密', 'card_reveal_admin': '后台查看卡密', 'card_refund': '点卡退款', 'card_replace': '点卡换卡',
+           'card_mark_paid': '点卡手动确认收款', 'card_cancel': '取消点卡订单', 'card_note': '修改点卡订单备注',
+           'mail_prefs': '客户修改邮件设置', 'mail_unsubscribe': '客户退订邮件', 'mail_suppress': '停止给地址发邮件',
            'mail_unsuppress': '恢复给地址发邮件', 'mail_test': '发送测试邮件', 'mail_retry': '重发邮件', 'auto_assign': '自动分配机器', 'manual_assign': '手动分配机器', 'preorder': '无现货转预定', 'renewed': '续费到账',
            'expired': '设备到期', 'released': '自动回收', 'pay_mismatch': '付款金额不符', 'late_payment': '超时后付款',
            'admin_login': '登录后台', 'user_edit': '修改用户资料', 'user_disable': '停用用户', 'user_enable': '恢复用户',
@@ -230,7 +235,7 @@ ACTIONS = {'mail_prefs': '客户修改邮件设置', 'mail_unsubscribe': '客户
            'api_restore': '恢复 API 权限', 'api_key_revoke': '吊销 API 密钥', 'pay_unknown': '收到未知订单的付款回调',
            'tg_settings': '修改 Telegram 设置', 'tg_recipient': '修改 Telegram 接收人', 'api_key_create': '客户创建 API 密钥',
            'machine_wiped': '机器已重装并更换密码', 'reveal_secrets': '查看机器密码', 'reconcile': '对账不平', 'audit_export': '导出操作日志',
-           'agent_register': '代理登记', 'agent_spec': '代理识别出配置', 'agent_listed': '初始化完成自动上架', 'machine_job': '下发机器任务',
+           'agent_register': '代理登记', 'agent_spec': '代理识别出配置', 'agent_ip': '代理上报的公网地址变了', 'agent_listed': '初始化完成自动上架', 'machine_job': '下发机器任务',
            'machine_unbind': '解除代理绑定', 'fleet_settings': '修改代理设置', 'fleet_key': '更换登记密钥', 'job_cancel': '取消机器任务',
            'user_discount': '修改客户专属折扣', 'admin_role': '修改后台角色', 'give_machine': '后台直接分配机器', 'auto_renewed': '自动续费', 'auto_renew_on': '客户开启自动续费',
            'auto_renew_off': '客户关闭自动续费', 'sla_compensated': '故障自动补偿', 'compensation_manual': '手动补偿时长',
@@ -446,8 +451,8 @@ async def security_save(request: Request, db: DB = Depends(get_db), me: User = D
 # ---------- money received (used by the overview and reports) ----------
 
 def _cash(db: DB, since):
-    """Money received since a time: Alipay in CNY and USDT in USD, from orders and top-ups; plus sales (every paid order,
-    whatever paid it, balance included)."""
+    """Money received since a time: Alipay in CNY and USDT in USD, from orders, card orders and top-ups; plus sales
+    (every paid order and card order, whatever paid it, balance included)."""
     paid = Order.status.in_(('preorder', 'delivered'))
     orders = db.execute(select(func.count(), func.coalesce(func.sum(Order.total), 0)).where(Order.paid_at >= since, paid)).one()
     def by(model, cny_col, usd_col, method, extra):
@@ -455,7 +460,11 @@ def _cash(db: DB, since):
                           .where(model.paid_at >= since, model.pay_method == method, extra)).one()
     a1, u1 = by(Order, Order.total_cny, Order.total, 'alipay', paid), by(Order, Order.total_cny, Order.total, 'usdt', paid)
     a2, u2 = by(TopUp, TopUp.amount_cny, TopUp.amount, 'alipay', TopUp.status == 'paid'), by(TopUp, TopUp.amount_cny, TopUp.amount, 'usdt', TopUp.status == 'paid')
-    return {'orders': orders[0], 'sales': orders[1], 'alipay_cny': a1[0] + a2[0], 'usdt': u1[1] + u2[1]}
+    cpaid = CardOrder.status.in_(('preorder', 'delivered'))
+    cards = db.execute(select(func.count(), func.coalesce(func.sum(CardOrder.total), 0)).where(CardOrder.paid_at >= since, cpaid)).one()
+    a3, u3 = by(CardOrder, CardOrder.total_cny, CardOrder.total, 'alipay', cpaid), by(CardOrder, CardOrder.total_cny, CardOrder.total, 'usdt', cpaid)
+    return {'orders': orders[0] + cards[0], 'sales': orders[1] + cards[1], 'card_orders': cards[0], 'card_sales': cards[1],
+            'alipay_cny': a1[0] + a2[0] + a3[0], 'usdt': u1[1] + u2[1] + u3[1]}
 
 
 # ---------- users ----------
@@ -466,7 +475,7 @@ def users(request: Request, q: str = '', status: str = '', page: int = 1, db: DB
     if q:
         like = '%' + q.strip().lower() + '%'
         stmt = stmt.where(or_(User.email.like(like), User.contact.ilike(like)))
-    if status in ('active', 'disabled'):
+    if status in ('active', 'disabled', 'guest'):
         stmt = stmt.where(User.status == status)
     if status == 'admin':
         stmt = stmt.where(User.role == 'admin')
@@ -475,12 +484,18 @@ def users(request: Request, q: str = '', status: str = '', page: int = 1, db: DB
     ids = [u.id for u in rows] or [0]
     n_orders = dict(db.execute(select(Order.user_id, func.count()).where(Order.user_id.in_(ids), Order.status.in_(('preorder', 'delivered')))
                                .group_by(Order.user_id)).all())
+    n_cards = dict(db.execute(select(CardOrder.user_id, func.count()).where(CardOrder.user_id.in_(ids), CardOrder.status.in_(('preorder', 'delivered')))
+                              .group_by(CardOrder.user_id)).all())
     n_devices = dict(db.execute(select(Device.user_id, func.count()).where(Device.user_id.in_(ids), Device.status.in_(('active', 'pending')))
                                 .group_by(Device.user_id)).all())
-    spent = dict(db.execute(select(Order.user_id, func.sum(Order.total_cny)).where(Order.user_id.in_(ids), Order.status.in_(('preorder', 'delivered')))
-                            .group_by(Order.user_id)).all())
+    # Spent: US cents, net of refunds, Macs and cards together (an amount in CNY exists only for Alipay payments).
+    spent = {}
+    for cls in (Order, CardOrder):
+        for uid, v in db.execute(select(cls.user_id, func.sum(cls.total - func.coalesce(cls.refund_amount, 0)))
+                                 .where(cls.user_id.in_(ids), cls.paid_at.is_not(None)).group_by(cls.user_id)).all():
+            spent[uid] = spent.get(uid, 0) + int(v or 0)
     return render(request, 'users.html', nav='users', rows=rows, total=total, page=page, pages=max(1, -(-total // PAGE)), q=q,
-                  status=status, n_orders=n_orders, n_devices=n_devices, spent=spent)
+                  status=status, n_orders=n_orders, n_cards=n_cards, n_devices=n_devices, spent=spent)
 
 
 def _user_page(request, db, u, **extra):
@@ -492,6 +507,7 @@ def _user_page(request, db, u, **extra):
     from .. import console, twostep
     return render(request, 'user.html', nav='users', u=u, sessions=sessions, langs=mailer.LANGS, wallet=billing.state(db, u), txns=txns, give=give,
                   keys=keys, apps=apps, devices=[d for d in u.devices if d.status != 'released'], orders=u.orders[:100],
+                  card_orders=db.execute(select(CardOrder).where(CardOrder.user_id == u.id).order_by(CardOrder.id.desc()).limit(100)).scalars().all(),
                   events=console.user_timeline(db, u), recovery_left=twostep.recovery_left(u), **extra)
 
 
@@ -727,10 +743,10 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
         return back('/admin/orders', err='订单不存在')
     url = '/admin/orders/' + no
     act = f.get('action')
-    bad = deny(me, 'money' if act in ('mark_paid', 'refund') else 'assign' if act == 'assign' else 'support')
+    bad = deny(me, 'money' if act in ('mark_paid', 'refund', 'move_email') else 'assign' if act == 'assign' else 'support')
     if bad:
         return back(url, err=bad)
-    if act in ('mark_paid', 'refund'):
+    if act in ('mark_paid', 'refund', 'move_email'):
         bad = step_up(request, f, me)
         if bad:
             return back(url, err=bad)
@@ -763,7 +779,8 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
             return back(url, err='只有待付款的订单可以取消')
         o.status = 'cancelled'
         audit(db, request, 'cancel', o.no)
-        mailer.send_cancelled(db, o, by_admin=True)
+        if not o.guest:                 # nobody confirmed the address of an unpaid guest order: no email about it
+            mailer.send_cancelled(db, o, by_admin=True)
     elif act == 'refund':
         left = billing.refundable(o)
         if o.status not in ('preorder', 'delivered') or left <= 0:
@@ -809,6 +826,20 @@ async def order_action(no: str, request: Request, db: DB = Depends(get_db), me: 
         db.commit()
         mailer.kick()
         return back(url, ok='已退款 %s%s' % (_usd(amount), ended))
+    elif act == 'move_email':
+        from ..api.auth import clean_email
+        from fastapi import HTTPException
+        try:
+            old, new = o.user.email, guest.move(db, o, clean_email(f.get('email')))
+        except HTTPException:
+            return back(url, err='邮箱格式不对')
+        except guest.GuestError as e:
+            return back(url, err=guest.MOVE_ERRORS.get(e.code, e.code))
+        guest.notice_moved(o)
+        audit(db, request, 'guest_moved', o.no, '%s → %s' % (old, new.email))
+        db.commit()
+        mailer.kick()
+        return back(url, ok='已改成 %s%s' % (new.email, '，并给新邮箱发了付款成功的邮件' if o.status in ('preorder', 'delivered') else ''))
     elif act == 'note':
         o.note = f.get('note') or None
         audit(db, request, 'order_note', o.no)
@@ -968,9 +999,52 @@ def machine_form(request: Request, mid: int | None = None, db: DB = Depends(get_
     if m:
         from .fleet_views import machine_context
         ctx = machine_context(db, m, request.query_params.get('range', '24h'))
+    if not m:
+        ctx.update(enrol(db))
     return render(request, 'machine.html', nav='machines', m=m, dev=dev, specs=specs_for_select(), reveal=reveal,
                   copy=db.get(Machine, int(request.query_params.get('copy'))) if request.query_params.get('copy', '').isdigit() else None,
                   **ctx)
+
+
+def enrol(db: DB):
+    """What the 添加机器 page shows about adding Macs with one command: the command while its key is valid, and the Macs
+    that registered themselves in the last two days (so the person at the Mac sees it arrive)."""
+    from ..models import MachineJob
+    recent = db.execute(select(Machine).where(Machine.agent_token.is_not(None), Machine.created_at > now() - timedelta(hours=48))
+                        .order_by(Machine.id.desc()).limit(12)).scalars().all()
+    ips = [m.ip for m in recent if m.ip]
+    shared = {ip for ip in ips if db.execute(select(func.count()).select_from(Machine).where(Machine.ip == ip)).scalar_one() > 1}
+    last_job = {}
+    for m in recent:
+        j = db.execute(select(MachineJob).where(MachineJob.machine_id == m.id, MachineJob.kind == 'setup').order_by(MachineJob.id.desc()).limit(1)).scalar_one_or_none()
+        if j:
+            last_job[m.id] = j
+    return {'enrol_cmd': fleet.install_command(db), 'enrol_until': fleet.enroll_key_until(db), 'enrol_hours': fleet.KEY_HOURS, 'enrolled': recent,
+            'enrol_shared': shared, 'enrol_job': last_job, 'enrol_auto': store.get(db, 'agent_auto_list') == '1',
+            'enrol_https': settings.site_url.startswith('https://'), 'online': fleet.online, 'off': fleet.offline_minutes(db),
+            'enrol_tenant': store.get(db, 'agent_tenant_user')}
+
+
+@router.post('/machines/enrol')
+async def machine_enrol_key(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    """A new one-line install command from the 添加机器 page. Whoever may add machines may make one; like every action
+    that lets a Mac in, it asks for the authenticator code."""
+    f = await form(request)
+    url = '/admin/machines/new'
+    bad = deny(me, 'fleet') or step_up(request, f, me)
+    if bad:
+        return back(url, err=bad)
+    if f.get('action') == 'expire':
+        store.put(db, 'agent_enroll_key_until', '')
+        audit(db, request, 'fleet_key', None, '作废密钥')
+        db.commit()
+        return back(url, ok='安装命令已作废，已经登记的机器不受影响')
+    hours = int(f.get('key_hours')) if (f.get('key_hours') or '').isdigit() and int(f.get('key_hours')) in fleet.KEY_HOURS else 24
+    fleet.new_enroll_key(db, hours)
+    audit(db, request, 'fleet_key', None, '新密钥，%d 小时有效' % hours)
+    alarm(db, request, '<b>生成了新的 Mac 安装命令</b>（%d 小时有效）' % hours)
+    db.commit()
+    return back(url, ok='已生成安装命令，%d 小时内有效' % hours)
 
 
 @router.post('/machines/new')
@@ -1015,8 +1089,16 @@ async def machine_save(request: Request, mid: int | None = None, db: DB = Depend
         if not f.get('ssh_password') and not unseal(m.ssh_password):
             return back(request.url.path, err='请填写新的 SSH 密码')
         wiped = True
+    typed_ip = (f.get('ip') or '').strip() or None
+    if typed_ip != m.ip:
+        # An address typed here is kept as it is; emptying the field hands it back to the agent, which fills in the
+        # public address the Mac reports from (not while a customer has the Mac: see fleet.learn_ip).
+        m.ip_auto = typed_ip is None and bool(m.agent_token)
+        if typed_ip is None and m.agent_token and m.status != 'rented':
+            typed_ip = fleet.public_ip(m.agent_ip)
     for k in MACHINE_FIELDS:
         setattr(m, k, f.get(k) or None)
+    m.ip = typed_ip
     serial = (f.get('serial') or '').strip().upper() or None
     if serial and not re.fullmatch(r'[A-Z0-9]{6,32}', serial):
         return back(request.url.path, err='序列号只能包含字母和数字（6–32 位）')

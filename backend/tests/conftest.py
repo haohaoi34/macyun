@@ -31,7 +31,7 @@ def clean():
         c.execute(text('ALTER TABLE audit_log DISABLE TRIGGER USER'))      # append-only in production
         c.execute(text('TRUNCATE users, sessions, email_codes, settings, machines, discount_codes, orders, devices, '
                        'hosting_requests, audit_log, out_mail, tickets, ticket_messages, topups, balance_txns, api_keys, api_applications, tg_recipients, tg_messages, '
-                       'machine_jobs, machine_metrics, machine_metrics_hourly, compensations, invoices, webhooks, webhook_deliveries, mail_suppression RESTART IDENTITY CASCADE'))
+                       'machine_jobs, machine_metrics, machine_metrics_hourly, compensations, invoices, webhooks, webhook_deliveries, mail_suppression, card_products, card_skus, card_batches, card_codes, card_orders RESTART IDENTITY CASCADE'))
         c.execute(text('ALTER TABLE audit_log ENABLE TRIGGER USER'))
     from app import ratelimit
     ratelimit._hits.clear()

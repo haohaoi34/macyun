@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros.html" import otp %}
+{% block title %}点卡 · 卡密库存{% endblock %}
+{% block main %}
+{% include "card_head.html" %}
+<div class="two">
+<form method="post" action="/admin/cards/stock" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>导入卡密</h2>
+  <p class="sub" style="margin-top: -6px">每行一张，卡号和密码可以写在同一行。已经导入过的卡密会自动跳过。导入后如果有在等货的预定订单，系统会马上按付款先后发卡并邮件通知客户。</p>
+  <div class="field"><label for="sku_id">规格</label>
+    <select id="sku_id" name="sku_id" required>
+      <option value="">选择商品和规格</option>
+      {% for s in skus %}{% set k = c.get(s.id) %}<option value="{{ s.id }}" {{ 'selected' if s.id == sku }}>{{ s.product.name }} · {{ s.label }}（可售 {{ free(k) }}{% if k and k.waiting %}，预定在等 {{ k.waiting }} 张{% endif %}）</option>{% endfor %}
+    </select>
+    {% if not skus %}<div class="hint">还没有规格。<a href="/admin/cards">先新建商品并添加规格</a>。</div>{% endif %}</div>
+  <div class="field"><label for="codes">卡密</label>
+    <textarea id="codes" name="codes" rows="10" class="mono" required spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX&#10;卡号 1234567890 密码 ABCDEFG"></textarea>
+    <div class="hint">一次最多 {{ max_import }} 张。卡密加密保存，后台列表里不显示。</div></div>
+  <div class="row">
+    <div class="field"><label for="cost">每张进货成本（美元）</label><input type="text" id="cost" name="cost" inputmode="decimal" placeholder="例如 9.2"><div class="hint">用来算毛利，客户看不到。</div></div>
+    <div class="field"><label for="note">备注</label><input type="text" id="note" name="note" maxlength="500" placeholder="例如：供应商、进货单号"></div>
+  </div>
+  <button class="btn" type="submit">导入</button>
+</form>
+<div class="card">
+  <h2>库存</h2>
+  {% if skus %}
+  <table>
+    <tr><th>规格</th><th class="n">可售</th><th class="n">占用</th><th class="n">待发预定</th><th class="n">已售</th></tr>
+    {% for s in skus %}{% set k = c.get(s.id, {}) %}
+    <tr><td><a href="/admin/cards/stock?sku={{ s.id }}">{{ s.product.name }} · {{ s.label }}</a>{% if not (s.active and s.product.active) %} <span class="sub">（不在售）</span>{% endif %}</td>
+      <td class="n num{{ ' bad' if free(k or None) <= s.low_stock }}">{{ free(k or None) }}</td><td class="n num">{{ k.held or 0 }}</td>
+      <td class="n num">{% if k.waiting %}<span class="warn">{{ k.waiting }}</span>{% else %}0{% endif %}</td><td class="n num">{{ k.sold or 0 }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="sub" style="margin-bottom: 0">「可售」已经扣掉预定订单在等的张数；「占用」是客户下单后还没付款、暂时为他保留的卡。</p>
+  {% else %}<div class="empty">还没有规格。</div>{% endif %}
+</div>
+</div>
+<div class="card">
+  <h2>导入记录{% if sku %} <span class="sub" style="font-weight: 400">· 只看这个规格 · <a href="/admin/cards/stock">看全部</a></span>{% endif %}</h2>
+  {% if batches %}
+  <div class="scroll"><table>
+    <tr><th>批次</th><th>时间</th><th>规格</th><th class="n">导入</th><th class="n">还没卖</th><th class="n">每张成本</th><th>导入人</th><th>备注</th><th></th></tr>
+    {% for b in batches %}
+    <tr><td class="mono">#{{ b.id }}</td><td class="nw">{{ b.created_at|dt }}</td><td>{{ b.sku.product.name }} · {{ b.sku.label }}</td>
+      <td class="n num">{{ b.count }}</td><td class="n num">{{ left.get(b.id, 0) }}</td><td class="n num">{{ b.cost|usd }}</td>
+      <td>{{ b.actor.email if b.actor else '—' }}</td><td class="sub">{{ (b.note or '')[:60] }}</td>
+      <td class="nw">{% if left.get(b.id, 0) %}<form method="post" action="/admin/cards/batches/{{ b.id }}/void" class="inline" data-confirm="作废批次 #{{ b.id }} 里还没卖出的 {{ left.get(b.id, 0) }} 张？作废后不能恢复，已经卖出的不受影响。">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="reason" required placeholder="作废原因" style="min-height: 30px; width: 120px">{{ otp(me, verified) }}<button class="btn ghost small" type="submit">作废未售</button></form>{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有导入过卡密。</div>{% endif %}
+</div>
+{% endblock %}

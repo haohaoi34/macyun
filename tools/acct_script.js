@@ -1,5 +1,5 @@
 class Component extends DCLogic {
-  state = { tab: 0, me: null, devices: null, orders: null, methods: null, show: {}, copied: '', renew: null, rterm: 0, rpay: 'alipay',
+  state = { tab: 0, me: null, devices: null, orders: null, cardOrders: null, methods: null, show: {}, copied: '', renew: null, rterm: 0, rpay: 'alipay',
             rbusy: false, rerr: '', pwBusy: false, pwMsg: '', pwOk: false,
             tickets: null, compose: false, tdev: null, tcat: '', tbusy: false, terr: '', tinfo: '', topen: {}, tsend: {},
             wallet: null, txns: null, more: false, wamt: 10000, wpay: null, wbusy: false, werr: '', winfo: '', wok: false, wdev: '',
@@ -55,7 +55,11 @@ class Component extends DCLogic {
   reload() {
     const api = MacyunRT.api;
     this.reloadWallet();
-    Promise.all([api('GET', '/api/devices'), api('GET', '/api/orders'), api('GET', '/api/tickets'), api('GET', '/api/invoices')]).then(([d, o, t, i]) => {
+    api('GET', '/api/cards/orders?lang=' + encodeURIComponent(document.documentElement.lang)).then((c) => {
+        this.setState({ cardOrders: c.ok ? c.data.orders : [] });
+        if (location.hash === '#cards') setTimeout(() => { const n = document.getElementById('cards'); if (n) n.scrollIntoView(); }, 60);
+      });
+      Promise.all([api('GET', '/api/devices'), api('GET', '/api/orders'), api('GET', '/api/tickets'), api('GET', '/api/invoices')]).then(([d, o, t, i]) => {
       this.setState({ devices: d.ok ? d.data.devices : [], orders: o.ok ? o.data.orders : [], tickets: t.ok ? t.data.tickets : [],
                       invoices: i.ok ? i.data.invoices : [] });
       clearTimeout(this.timer);   // a pre-order turns into a running machine, a restart or reset finishes, without a reload
@@ -67,7 +71,7 @@ class Component extends DCLogic {
     });
   }
   renderVals() {
-    /*PRE:acct,order*/
+    /*PRE:acct,order,cards*/
     const s = this.state || {};
     const live = !!this.props.live;
     const P = /*PRICES*/null;
@@ -314,8 +318,20 @@ class Component extends DCLogic {
       refunded: { bg: '#f5f5f7', ink: '#6e6e73', status: L.st_refunded }
     };
     const receipts = {};
-    ((live ? s.invoices : sample.invoices) || []).forEach((i) => { if (i.order_no) receipts['o:' + i.order_no] = i.no; if (i.topup_no) receipts['t:' + i.topup_no] = i.no; });
+    ((live ? s.invoices : sample.invoices) || []).forEach((i) => {
+      if (i.order_no) receipts['o:' + i.order_no] = i.no;
+      if (i.topup_no) receipts['t:' + i.topup_no] = i.no;
+      if (i.card_order_no) receipts['c:' + i.card_order_no] = i.no;
+    });
     const receiptHref = (no) => '/api/invoices/' + encodeURIComponent(no) + '?lang=' + encodeURIComponent(L.lang);
+    const sampleCards = [{ no: 'CD20261205001742', status: 'delivered', product: 'Claude Pro', label: L.sample_m1, qty: 2, total: 4400 },
+                         { no: 'CD20261203004417', status: 'preorder', product: 'Claude Max 5x', label: L.sample_m1, qty: 1, total: 10900 }];
+    const cardRows = ((live ? s.cardOrders : sampleCards) || []).map((o) => {
+      const view = 'CardOrder.dc.html?no=' + encodeURIComponent(o.no);
+      const act = { unpaid: L.act_pay, preorder: L.act_progress, delivered: L.card_view_codes }[o.status] || L.act_view;
+      return { no: o.no, item: o.product + ' · ' + o.label, qty: o.qty, amount: usd(o.total), ...(opill[o.status] || opill.unpaid), action: act, href: view,
+               hasReceipt: !!receipts['c:' + o.no], receiptHref: receipts['c:' + o.no] ? receiptHref(receipts['c:' + o.no]) : '', receiptText: L.receipt };
+    });
     const orderRows = (orders || []).map((o) => {
       const view = 'Pay.dc.html?no=' + encodeURIComponent(o.no);
       const act = {
@@ -594,6 +610,7 @@ class Component extends DCLogic {
       },
       devices: list, noDevices: ready && list.length === 0,
       orders: orderRows, noOrders: ready && orderRows.length === 0,
+      cardOrders: cardRows, hasCardOrders: cardRows.length > 0, noCardOrders: ready && (!live || s.cardOrders !== null) && cardRows.length === 0,
       logout: () => {
         if (!live) { location.href = 'Login.dc.html'; return; }
         MacyunRT.api('POST', '/api/auth/logout').then(() => {

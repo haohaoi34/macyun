@@ -4,10 +4,10 @@
 {% block main %}
 <div class="top">
   <div><a href="/admin/users">← 用户管理</a><h1 style="margin-top: 6px">{{ u.email }}</h1>
-    <div class="sub">{% if u.role == 'admin' %}{{ ROLES[role_of(u)] }}{% else %}客户{% endif %} · 注册于 {{ u.created_at|dt('%Y-%m-%d') }}{% if u.totp_enabled %} · 已开两步验证{% endif %}</div></div>
+    <div class="sub">{% if u.role == 'admin' %}{{ ROLES[role_of(u)] }}{% else %}客户{% endif %} · {% if u.status == 'guest' %}{{ u.created_at|dt('%Y-%m-%d') }} 免注册购买，还没有注册{% else %}注册于 {{ (u.claimed_at or u.created_at)|dt('%Y-%m-%d') }}{% if u.claimed_at %}（之前免注册购买过）{% endif %}{% endif %}{% if u.totp_enabled %} · 已开两步验证{% endif %}</div></div>
   <div class="actions">
-    {% if u.status == 'active' %}
-    <form class="inline" method="post" data-confirm="停用后这个用户将无法登录，正在租用的机器不受影响。确定停用？">
+    {% if u.status in ('active', 'guest') %}
+    <form class="inline" method="post" data-confirm="停用后这个用户将无法登录（未注册的邮箱也不能再注册和免注册购买），正在租用的机器不受影响。确定停用？">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="disable">
       <button class="btn danger" type="submit">停用账户</button></form>
     {% else %}
@@ -20,7 +20,7 @@
 <div class="card summary">
   <div class="facts">
     <div><span>在租设备</span><b class="num">{{ devices|selectattr('status', 'equalto', 'active')|list|length }} 台</b></div>
-    <div><span>已付订单</span><b class="num">{{ orders|selectattr('paid_at')|list|length }} 个</b></div>
+    <div><span>已付订单</span><b class="num">{{ orders|selectattr('paid_at')|list|length + card_orders|selectattr('paid_at')|list|length }} 个</b>{% if card_orders|selectattr('paid_at')|list %} <span class="sub">其中点卡 {{ card_orders|selectattr('paid_at')|list|length }}</span>{% endif %}</div>
     <div><span>余额</span><b class="num {{ 'bad' if wallet.balance < 0 }}">{{ wallet.balance|usd }}</b></div>
     <div><span>最近登录</span><b class="num">{{ u.last_login_at|dt('%Y-%m-%d %H:%M') if u.last_login_at else '—' }}</b></div>
     <div><span>联系方式</span><b>{{ u.contact or '—' }}</b></div>
@@ -59,7 +59,7 @@
     {% endif %}
     {% endif %}
     <dl class="kv">
-      <dt>状态</dt><dd>{% if u.status == 'active' %}<span class="pill green">正常</span>{% else %}<span class="pill red">已停用</span>{% endif %}</dd>
+      <dt>状态</dt><dd>{% if u.status == 'active' %}<span class="pill green">正常</span>{% elif u.status == 'guest' %}<span class="pill orange">未注册</span> <span class="sub">免注册购买时自动建的。客户用这个邮箱注册（或找回密码）后转为正式账户，已买的东西都在里面。</span>{% else %}<span class="pill red">已停用</span>{% endif %}</dd>
       <dt>权限</dt><dd>{{ '管理员' if u.role == 'admin' else '普通用户' }}</dd>
       <dt>两步验证</dt><dd id="twostep">{% if u.totp_enabled %}<span class="good">已开启</span>{% if u.role != 'admin' %} <span class="sub">· 剩 {{ recovery_left }} 个恢复码</span>{% endif %}{% else %}<span class="sub">未开启</span>{% endif %}
         {% if u.totp_enabled and u.role != 'admin' %}
@@ -169,7 +169,7 @@
     {% for t in txns %}
     <tr><td class="nw">{{ t.created_at|dt }}</td><td>{{ pill(TXN_KIND, t.kind) }}</td>
       <td class="nw {{ 'good' if t.amount > 0 else '' }}">{{ '+' if t.amount > 0 }}{{ t.amount|usd }}</td><td class="nw">{{ t.balance_after|usd }}</td>
-      <td class="mono">{% if t.order %}<a href="/admin/orders/{{ t.order.no }}">{{ t.order.no }}</a>{% elif t.topup %}{{ t.topup.no }}{% else %}—{% endif %}</td>
+      <td class="mono">{% if t.order %}<a href="/admin/orders/{{ t.order.no }}">{{ t.order.no }}</a>{% elif t.card_order %}<a href="/admin/cards/orders/{{ t.card_order.no }}">{{ t.card_order.no }}</a>{% elif t.topup %}{{ t.topup.no }}{% else %}—{% endif %}</td>
       <td>{{ t.note or '' }}{% if t.actor %}<div class="sub">{{ t.actor.email }}</div>{% endif %}</td></tr>
     {% endfor %}
   </table></div>
@@ -217,7 +217,22 @@
       <td>{{ pill(ORDER_STATUS, o.status) }}</td><td class="nw">{{ o.created_at|dt }}</td></tr>
     {% endfor %}
   </table></div>
-  {% else %}<div class="empty">还没有订单。</div>{% endif %}
+  {% else %}<div class="empty">还没有 Mac 订单。</div>{% endif %}
+</div>
+
+<div class="card">
+  <h2>点卡订单</h2>
+  {% if card_orders %}
+  <div class="scroll"><table>
+    <tr><th>订单号</th><th>商品</th><th>规格</th><th>数量</th><th>金额</th><th>支付方式</th><th>状态</th><th>客户查看</th><th>下单时间</th></tr>
+    {% for o in card_orders %}
+    <tr><td class="mono"><a href="/admin/cards/orders/{{ o.no }}">{{ o.no }}</a></td><td>{{ o.product_name }}</td><td class="nw">{{ o.sku_label }}</td>
+      <td class="num">{{ o.qty }}</td><td class="num">{{ o.total|usd }}{% if o.refund_amount %} <span class="bad">已退 {{ o.refund_amount|usd }}</span>{% endif %}</td>
+      <td class="nw">{{ PAY_METHOD.get(o.pay_method, o.pay_method) }}</td><td>{{ pill(CARD_STATUS, o.status) }}{% if o.guest %} <span class="pill gray">免注册</span>{% endif %}</td>
+      <td class="nw">{{ o.revealed_at|dt if o.revealed_at else '—' }}</td><td class="nw">{{ o.created_at|dt }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有点卡订单。</div>{% endif %}
 </div>
 <div class="card">
   <h2>时间线</h2>

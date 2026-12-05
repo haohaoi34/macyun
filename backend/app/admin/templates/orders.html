@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pill, pager, paid, chips %}
+{% from "macros.html" import pill, pager, paid, chips, buyer %}
 {% block title %}订单{% endblock %}
 {% block main %}
 <div class="top"><h1>订单</h1></div>
@@ -22,7 +22,7 @@
     <tr data-key="{{ o.no }}">
       <td><input type="checkbox" class="pick" aria-label="选择 {{ o.no }}"></td>
       <td class="mono"><a href="/admin/orders/{{ o.no }}">{{ o.no }}</a></td>
-      <td><a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a></td>
+      <td>{{ buyer(o) }}</td>
       <td class="nw">{{ '续费' if o.kind == 'renew' else '新租' }}</td>
       <td>{{ o|spec }}</td>
       <td class="nw" data-v="{{ o.months }}">{{ o.months }} 个月</td>

@@ -179,12 +179,13 @@ def manual_assign(db: DB, order: Order, machine: Machine, actor_id):
 
 
 def remind_unpaid(db: DB):
-    """Halfway through the payment window, one reminder with the payment link."""
+    """Halfway through the payment window, one reminder with the payment link (not for orders placed without an account)."""
     cutoff = now() - timedelta(minutes=settings.unpaid_minutes / 2)
     rows = db.execute(select(Order).where(Order.status == 'unpaid', Order.pay_reminded.is_(False), Order.created_at < cutoff)).scalars().all()
     for o in rows:
         o.pay_reminded = True
-        mailer.send_unpaid(db, o)
+        if not o.guest:                 # an unpaid guest order: nobody confirmed the address, so no email about it
+            mailer.send_unpaid(db, o)
     return len(rows)
 
 
@@ -194,7 +195,8 @@ def cancel_stale(db: DB):
     rows = db.execute(select(Order).where(Order.status == 'unpaid', Order.created_at < cutoff)).scalars().all()
     for o in rows:
         o.status = 'cancelled'
-        mailer.send_cancelled(db, o)
+        if not o.guest:
+            mailer.send_cancelled(db, o)
     return len(rows)
 
 

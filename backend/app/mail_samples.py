@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from . import mail_render
 from .mail_texts import T
-from .mailer import cny, date, datetime_, link, spec, usd
+from .mailer import _after_first, cny, date, datetime_, link, spec, usd
 from .models import now
 
 PAID = {'paid': True}
@@ -54,10 +54,21 @@ CATALOG = [
     ('totp_off', '关闭两步验证', 'totp_off_subject', 'totp_off_body', 'totp', {}),
     ('totp_reset', '客服关闭两步验证', 'totp_off_subject', 'totp_reset_body', 'totp', {}),
     ('key', '新建 API 密钥', 'key_subject', 'key_body', 'key', {'link': 'api'}),
+    # cards
+    ('card_preorder', '点卡付款成功，转为预定', 'card_pre_subject', 'card_pre_body', 'card_preorder', {'link': 'card', 'paid': True}),
+    ('card_sent', '点卡已发货', 'card_sent_subject', 'card_sent_body', 'card_delivered', {'link': 'card', 'paid': True}),
+    ('card_ready', '预定的点卡已发货', 'card_ready_subject', 'card_ready_body', 'card_delivered', {'link': 'card'}),
+    ('card_replaced', '点卡已换卡', 'card_replaced_subject', 'card_replaced_body', 'card_replaced', {'link': 'card'}),
+    ('card_refund_balance', '点卡退款到余额', 'card_refund_subject', 'card_refund_balance_body', 'card_refund', {'link': 'balance'}),
+    ('card_refund_original', '点卡原路退款', 'card_refund_subject', 'card_refund_original_body', 'card_refund', {'link': 'card'}),
+    # bought without an account
+    ('guest_mac', '免注册购买的 Mac 已开通（邮箱还没注册）', 'delivered_subject', 'delivered_body', 'delivered', {'paid': True, 'guest': True}),
+    ('guest_card', '免注册购买的点卡已发货（邮箱还没注册）', 'card_sent_subject', 'card_sent_body', 'card_delivered', {'link': 'card', 'paid': True, 'guest': True}),
+    ('guest_known', '免注册购买，邮箱已有账户', 'card_sent_subject', 'card_sent_body', 'card_delivered', {'link': 'card', 'paid': True, 'known': True}),
 ]
 BY_ID = {c[0]: c for c in CATALOG}
-GROUPS = [('账户', 0, 4), ('订单与开通', 4, 13), ('租期', 13, 23), ('付款与余额', 23, 27), ('客服', 27, 32), ('安全', 32, len(CATALOG))]
-LINKS = {'': '', 'orders': 'orders/?no=MB202612040042', 'balance': 'account/?tab=balance', 'tickets': 'account/?tab=tickets',
+GROUPS = [('账户', 0, 4), ('订单与开通', 4, 13), ('租期', 13, 23), ('付款与余额', 23, 27), ('客服', 27, 32), ('安全', 32, 39), ('点卡', 39, 45), ('免注册购买', 45, len(CATALOG))]
+LINKS = {'': '', 'orders': 'orders/?no=MB202612040042', 'card': 'cards/order/?no=CD202612050017', 'balance': 'account/?tab=balance', 'tickets': 'account/?tab=tickets',
          'api': 'account/?tab=api', 'support': 'support/'}
 REPLY = {
     'zh-CN': '你好，我们查看了机器的网络，已经恢复正常。请重新连接试试，如果还有问题随时回复这个工单。',
@@ -82,7 +93,8 @@ def values(lang):
                 scope=t['scope_trade'], ips='203.0.113.0/24', balance=usd(lang, 25000), reason=t['reason_funds'], note='',
                 keep=date(lang, n + timedelta(days=37)), start=datetime_(lang, n - timedelta(hours=2)), end=datetime_(lang, n - timedelta(minutes=83)),
                 minutes=37, docs=link(lang, 'developers/'), due=date(lang, n + timedelta(days=3)), ended='', names='ChatGPT Plus',
-                old=datetime_(lang, n + timedelta(days=20)), qty=3, code='482913')
+                old=datetime_(lang, n + timedelta(days=20)), qty=3, code='482913',
+                item='Claude Pro %s × 2' % ('1 个月' if lang == 'zh-CN' else '1 month'))
 
 
 def render(lang, sid, to='customer@example.com', user_id=1):
@@ -95,6 +107,10 @@ def render(lang, sid, to='customer@example.com', user_id=1):
         kw['minutes'] = 30
     if opt.get('code'):
         kw['minutes'] = 10
+    if kind.startswith('card'):
+        kw['no'] = 'CD202612050017'
+        kw['deadline'] = datetime_(lang, now() + timedelta(hours=72))
+        kw['amount'] = usd(lang, 10000)
     if kind.startswith('ticket'):
         kw['no'] = 'T20261204381502'
     if sid == 'wipe_soon':
@@ -103,10 +119,17 @@ def render(lang, sid, to='customer@example.com', user_id=1):
         kw['reply'] = mail_render.QUOTE
     subject = t[subject_key].format(**kw)
     body = t[body_key].format(**kw)
+    if lang == 'ru':
+        body = body.replace('г..', 'г.')
     if opt.get('paid'):
         body += '\n\n' + t['paid_line'].format(amount='%s (%s)' % (cny(lang, 78480), usd(lang, 10900)))
+    if opt.get('guest'):
+        body = _after_first(body, t['guest_note'].format(email=to, link=link(lang, 'register/')))
+    if opt.get('known'):
+        body = _after_first(body, t['guest_known_note'])
     footer = t['footer'].format(support=kw['support'])
     text, html = mail_render.compose(lang, to=to, subject=subject, hello=t['hello'], body=body, footer=footer, kind=kind,
                                      user_id=None if opt.get('account') is False else user_id, pref=opt.get('pref'),
-                                     code=kw['code'] if opt.get('code') else None, quote=REPLY[lang] if opt.get('quote') else None)
+                                     code=kw['code'] if opt.get('code') else None, quote=REPLY[lang] if opt.get('quote') else None,
+                                     guest=bool(opt.get('guest')))
     return subject, text, html

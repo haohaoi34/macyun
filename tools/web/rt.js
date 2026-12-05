@@ -82,10 +82,11 @@
   }
 
   // JSON calls to the site's own back end. Resolves to { ok, status, data } and never rejects.
-  function call(method, path, body) {
+  function call(method, path, body, extra) {
+    var headers = { 'X-MB': '1', 'Accept': 'application/json', 'Content-Type': 'application/json' };
+    if (extra) for (var k in extra) headers[k] = extra[k];
     return fetch(path, {
-      method: method, credentials: 'same-origin',
-      headers: { 'X-MB': '1', 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      method: method, credentials: 'same-origin', headers: headers,
       body: body == null ? undefined : JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d || {} }; });
@@ -224,6 +225,19 @@
     });
   }
 
-  var api = { render: render, DCLogic: DCLogic, mount: mount, api: call, prices: prices, hostPrice: hostPrice, captcha: captcha, captchaWarm: captchaWarm };
+  // Orders bought without an account: the browser that placed one keeps its follow-up token (the last 20 orders), so the
+  // order status page can show it before the buyer has signed up.
+  function guestAll() { try { return JSON.parse(localStorage.getItem('mb_guest') || '{}') || {}; } catch (e) { return {}; } }
+  function guestSave(no, token) {
+    try {
+      var m = guestAll(); delete m[no]; m[no] = token;
+      var keys = Object.keys(m);
+      while (keys.length > 20) delete m[keys.shift()];
+      localStorage.setItem('mb_guest', JSON.stringify(m));
+    } catch (e) {}
+  }
+  function guestToken(no) { return guestAll()[no] || ''; }
+
+  var api = { render: render, guestSave: guestSave, guestToken: guestToken, DCLogic: DCLogic, mount: mount, api: call, prices: prices, hostPrice: hostPrice, captcha: captcha, captchaWarm: captchaWarm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MacyunRT = api;
 })(typeof window !== 'undefined' ? window : this);

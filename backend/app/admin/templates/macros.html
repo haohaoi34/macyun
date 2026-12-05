@@ -1,6 +1,8 @@
 {# Money and security actions ask for the authenticator code again (views.step_up). #}
 {% macro otp(me, verified=False) %}{% if me and me.totp_enabled %}{% if verified %}<span class="sub" title="刚才已经输入过验证码，5 分钟内的敏感操作不用再输">已验证</span>{% else %}<input class="otp mono" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="验证码" required title="验证器 App 里的 6 位验证码；输入一次，接下来 5 分钟内的敏感操作都不用再输">{% endif %}{% endif %}{% endmacro %}
 
+{% macro buyer(o) %}<a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a>{% if o.user.status == 'guest' %} <span class="pill orange" title="免注册购买，这个邮箱还没有注册。客户注册后订单自动进账户">未注册</span>{% elif o.guest %} <span class="pill gray" title="下单时没有登录，只填了邮箱">免注册</span>{% endif %}{% endmacro %}
+
 {% macro pill(map, key) %}{% set v = map.get(key, (key, 'gray')) %}<span class="pill {{ v[1] }}">{{ v[0] }}</span>{% endmacro %}
 
 {% macro pager(page, pages, total, url) %}

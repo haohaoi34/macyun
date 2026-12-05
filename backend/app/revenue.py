@@ -4,13 +4,16 @@ all count), net of refunds: an order counts for total − refund_amount.
 An order's payment is split into machine rent and AI subscriptions in proportion to its parts:
     rent share = net × (rent − discount) ÷ total
 and it is credited to the Mac it paid for (orders.machine_id, set on delivery and renewal; older orders fall back to
-the machine their rental is on now). Fully refunded orders count for nothing. Months follow Beijing time."""
+the machine their rental is on now). Fully refunded orders count for nothing. Months follow Beijing time.
+
+Card sales (card orders, net of refunds) are the third part of every total: total = rent + ai + cards. They belong to
+no machine, so the per-machine and per-model figures leave them out."""
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session as DB
 
-from .models import Device, Order
+from .models import CardOrder, Device, Order
 
 PAID = ('preorder', 'delivered')
 CST = timezone(timedelta(hours=8))
@@ -37,6 +40,32 @@ def _paid(stmt, since=None, until=None):
     return stmt
 
 
+def _card_net():
+    return CardOrder.total - func.coalesce(CardOrder.refund_amount, 0)
+
+
+def _cards_paid(stmt, since=None, until=None):
+    stmt = stmt.select_from(CardOrder).where(CardOrder.status.in_(PAID), CardOrder.paid_at.is_not(None))
+    if since is not None:
+        stmt = stmt.where(CardOrder.paid_at >= since)
+    if until is not None:
+        stmt = stmt.where(CardOrder.paid_at < until)
+    return stmt
+
+
+def cards(db: DB, since=None, until=None):
+    """Paid card orders in a period: {'orders', 'total'} (US cents, net of refunds)."""
+    r = db.execute(_cards_paid(select(func.count(), func.coalesce(func.sum(_card_net()), 0)), since, until)).one()
+    return {'orders': r[0], 'total': int(r[1])}
+
+
+def cards_by(db: DB, unit, since):
+    """Card sales per Beijing-time day or month since a moment: {date: (cents, orders)}."""
+    bucket = func.date_trunc(unit, func.timezone('Asia/Shanghai', CardOrder.paid_at))
+    rows = db.execute(_cards_paid(select(bucket, func.coalesce(func.sum(_card_net()), 0), func.count()), since).group_by(bucket)).all()
+    return {r[0].date(): (int(r[1]), r[2]) for r in rows}
+
+
 def month_start(d=None, back=0):
     """Start of the Beijing-time month `back` months before the one containing d (default now)."""
     d = (d or datetime.now(CST)).astimezone(CST)
@@ -57,15 +86,18 @@ def totals(db: DB):
     def one(since=None, until=None):
         r = db.execute(_paid(select(func.count(), func.coalesce(func.sum(_net()), 0), func.coalesce(func.sum(_rent_share()), 0)),
                              since, until)).one()
-        return {'orders': r[0], 'total': int(r[1]), 'rent': int(r[2]), 'ai': int(r[1]) - int(r[2])}
+        c = cards(db, since, until)
+        return {'orders': r[0] + c['orders'], 'total': int(r[1]) + c['total'], 'rent': int(r[2]), 'ai': int(r[1]) - int(r[2]),
+                'cards': c['total'], 'card_orders': c['orders']}
     day0 = datetime.now(CST).replace(hour=0, minute=0, second=0, microsecond=0)
     return {'all': one(), 'month': one(month_start()), 'last_month': one(month_start(back=1), month_start()), 'today': one(day0),
             'year': one(datetime(day0.year, 1, 1, tzinfo=CST))}
 
 
 def monthly(db: DB, n=12):
-    """The last n months, oldest first: [{'label', 'start', 'total', 'rent', 'ai', 'orders'}]."""
+    """The last n months, oldest first: [{'label', 'start', 'total', 'rent', 'ai', 'cards', 'orders'}]."""
     start = month_start(back=n - 1)
+    sold = cards_by(db, 'month', start)
     bucket = func.date_trunc('month', func.timezone('Asia/Shanghai', Order.paid_at))
     rows = db.execute(_paid(select(bucket, func.count(), func.coalesce(func.sum(_net()), 0),
                                    func.coalesce(func.sum(_rent_share()), 0)), start).group_by(bucket)).all()
@@ -75,8 +107,9 @@ def monthly(db: DB, n=12):
         s = month_start(back=i)
         r = got.get((s.year, s.month))
         total, rent = (int(r[2]), int(r[3])) if r else (0, 0)
-        out.append({'label': '%d月' % s.month, 'year': s.year, 'month': s.month, 'start': s, 'total': total, 'rent': rent,
-                    'ai': total - rent, 'orders': r[1] if r else 0})
+        card, card_n = sold.get(s.date(), (0, 0))
+        out.append({'label': '%d月' % s.month, 'year': s.year, 'month': s.month, 'start': s, 'total': total + card, 'rent': rent,
+                    'ai': total - rent, 'cards': card, 'orders': (r[1] if r else 0) + card_n})
     return out
 
 

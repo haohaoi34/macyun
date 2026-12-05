@@ -21,7 +21,11 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(16), default='user')          # user | admin
     admin_role: Mapped[str | None] = mapped_column(String(16))             # admins: owner (default) | finance | ops | support
-    status: Mapped[str] = mapped_column(String(16), default='active')      # active | disabled
+    # guest: made by a purchase without an account (only an email given). It has no password and cannot sign in; the
+    # first sign-up with this address (the e-mailed code proves the mailbox) turns it into a normal account with the
+    # orders, devices and cards already in it.
+    status: Mapped[str] = mapped_column(String(16), default='active')      # active | disabled | guest
+    claimed_at: Mapped[datetime | None] = mapped_column(TS)                 # a guest account was signed up for
     lang: Mapped[str] = mapped_column(String(8), default='en')
     contact: Mapped[str | None] = mapped_column(String(120))               # WeChat ID or Telegram, from the last order
     note: Mapped[str | None] = mapped_column(Text)                          # internal note, admins only
@@ -104,7 +108,10 @@ class Machine(Base):
     gpu: Mapped[int] = mapped_column(Integer)
     memory_gb: Mapped[int] = mapped_column(Integer)
     storage_gb: Mapped[int] = mapped_column(Integer)
-    ip: Mapped[str | None] = mapped_column(String(64))
+    ip: Mapped[str | None] = mapped_column(String(64))                      # the address customers connect to
+    # True while `ip` is the public address the agent reports from (filled in and kept up to date by itself); an address
+    # typed in the back office switches this off and is never overwritten.
+    ip_auto: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
     ssh_user: Mapped[str | None] = mapped_column(String(64))
     ssh_password: Mapped[str | None] = mapped_column(Text)
     uu_code: Mapped[str | None] = mapped_column(String(64))                 # UU 远程 device code
@@ -213,6 +220,9 @@ class Order(Base):
     refund_ref: Mapped[str | None] = mapped_column(String(120))             # the refund's transaction number or note
     contact: Mapped[str | None] = mapped_column(String(120))
     note: Mapped[str | None] = mapped_column(Text)
+    # Placed without signing in, with only an email (see app/guest.py). Until it is paid nobody sees it in an account
+    # and no email goes out about it.
+    guest: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
     status: Mapped[str] = mapped_column(String(16), default='unpaid', index=True)  # unpaid | cancelled | preorder | delivered | refunded
     trade_no: Mapped[str | None] = mapped_column(String(64))
     pay_raw: Mapped[dict | None] = mapped_column(JSON)
@@ -348,12 +358,14 @@ class BalanceTxn(Base):
     balance_after: Mapped[int] = mapped_column(BigInteger)
     order_id: Mapped[int | None] = mapped_column(ForeignKey('orders.id'))
     topup_id: Mapped[int | None] = mapped_column(ForeignKey('topups.id'))
+    card_order_id: Mapped[int | None] = mapped_column(ForeignKey('card_orders.id'))
     actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'))    # the admin who made an adjustment
     note: Mapped[str | None] = mapped_column(Text)                          # shown to the customer
     created_at: Mapped[datetime] = mapped_column(TS, default=now, index=True)
 
     order: Mapped[Order | None] = relationship()
     topup: Mapped[TopUp | None] = relationship()
+    card_order: Mapped['CardOrder | None'] = relationship()
     actor: Mapped[User | None] = relationship(foreign_keys=[actor_id])
 
 
@@ -544,14 +556,15 @@ class Compensation(Base):
 
 
 class Invoice(Base):
-    """A numbered receipt for money received: a paid order (kind order) or a top-up (kind topup). Numbers run without
-    gaps per year (receipts.next_no). The customer's billing details are copied in when it is issued."""
+    """A numbered receipt for money received: a paid order (kind order), a paid card order (kind card) or a top-up (kind
+    topup). Numbers run without gaps per year (receipts.next_no). The customer's billing details are copied in when it is issued."""
     __tablename__ = 'invoices'
     id: Mapped[int] = mapped_column(primary_key=True)
     no: Mapped[str] = mapped_column(String(32), unique=True, index=True)    # MY-2026-000001
-    kind: Mapped[str] = mapped_column(String(8))                            # order | topup
+    kind: Mapped[str] = mapped_column(String(8))                            # order | card | topup
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), index=True)
     order_id: Mapped[int | None] = mapped_column(ForeignKey('orders.id'), unique=True)
+    card_order_id: Mapped[int | None] = mapped_column(ForeignKey('card_orders.id'), unique=True)
     topup_id: Mapped[int | None] = mapped_column(ForeignKey('topups.id'), unique=True)
     amount: Mapped[int] = mapped_column(BigInteger)                         # US cents received
     billing: Mapped[dict | None] = mapped_column(JSON)                      # {name, company, tax_id, address, email}
@@ -560,6 +573,7 @@ class Invoice(Base):
 
     user: Mapped[User] = relationship()
     order: Mapped[Order | None] = relationship()
+    card_order: Mapped['CardOrder | None'] = relationship()
     topup: Mapped['TopUp | None'] = relationship()
 
 
@@ -601,6 +615,139 @@ class WebhookDelivery(Base):
     webhook: Mapped[Webhook] = relationship()
 
     __table_args__ = (Index('ix_webhook_deliveries_due', 'status', 'next_at'),)
+
+
+# ---------- digital cards (gift cards, game cards) sold with automatic delivery ----------
+
+class CardProduct(Base):
+    """A card the shop sells, e.g. "Steam Wallet card, US". Its face values are CardSku rows. Names and texts are kept in
+    Chinese and English; the eight other site languages show the English ones."""
+    __tablename__ = 'card_products'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True)               # in the page address: /cards/buy/?p=steam-us
+    # How the shop shows it off. featured: one of the main products (the Claude memberships): shown on the home page
+    # and at the top of the shop. badge: the small label on its tile, one of BADGES (the pages word it in ten languages).
+    featured: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
+    badge: Mapped[str | None] = mapped_column(String(12))                   # new | hot | sale | pick
+    brand: Mapped[str] = mapped_column(String(60))                          # groups the shop page, e.g. Steam
+    name: Mapped[str] = mapped_column(String(120))
+    name_en: Mapped[str] = mapped_column(String(120))
+    region: Mapped[str | None] = mapped_column(String(80))                  # where the card can be redeemed
+    region_en: Mapped[str | None] = mapped_column(String(80))
+    intro: Mapped[str | None] = mapped_column(Text)
+    intro_en: Mapped[str | None] = mapped_column(Text)
+    howto: Mapped[str | None] = mapped_column(Text)                         # how to redeem, one step per line
+    howto_en: Mapped[str | None] = mapped_column(Text)
+    pay_methods: Mapped[str | None] = mapped_column(String(40))             # comma list; empty: every method the shop offers
+    daily_limit: Mapped[int] = mapped_column(Integer, default=0, server_default='0')     # US cents per account per 24 h, 0: none
+    new_user_limit: Mapped[int] = mapped_column(Integer, default=0, server_default='0')  # the same for accounts under 3 days old
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default='true')
+    sort: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+
+    skus: Mapped[list['CardSku']] = relationship(back_populates='product', order_by='(CardSku.sort, CardSku.price)')
+
+
+class CardSku(Base):
+    """One option of a product (a membership's length, a card's face value), with its own price and stock."""
+    __tablename__ = 'card_skus'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey('card_products.id', ondelete='CASCADE'), index=True)
+    label: Mapped[str] = mapped_column(String(60))                          # as the Chinese pages show it, e.g. 1 个月 or $10
+    label_en: Mapped[str | None] = mapped_column(String(60), nullable=True)   # for every other language, e.g. 1 month; empty = the same text
+    price: Mapped[int] = mapped_column(Integer)                             # US cents per card
+    max_qty: Mapped[int] = mapped_column(Integer, default=10, server_default='10')   # per order
+    low_stock: Mapped[int] = mapped_column(Integer, default=5, server_default='5')   # a Telegram alert at or below this
+    ship_hours: Mapped[int] = mapped_column(Integer, default=72, server_default='72')  # a pre-order is delivered within
+    preorder: Mapped[bool] = mapped_column(Boolean, default=True, server_default='true')  # may be bought when out of stock
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default='true')
+    sort: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
+    low_alerted: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
+
+    product: Mapped[CardProduct] = relationship(back_populates='skus')
+
+
+class CardBatch(Base):
+    """One import of card codes: how many, what they cost, who added them."""
+    __tablename__ = 'card_batches'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sku_id: Mapped[int] = mapped_column(ForeignKey('card_skus.id'), index=True)
+    count: Mapped[int] = mapped_column(Integer)
+    cost: Mapped[int] = mapped_column(Integer, default=0)                   # US cents per card
+    note: Mapped[str | None] = mapped_column(Text)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+
+    sku: Mapped[CardSku] = relationship()
+    actor: Mapped['User | None'] = relationship()
+
+
+class CardCode(Base):
+    """One card. The code is stored encrypted (FERNET_KEY); fingerprint is a keyed hash of it, so the same card can never
+    be imported twice and the code itself is never stored in the clear.
+    available -> held (an unpaid order keeps it for UNPAID_MINUTES) -> sold, or void (taken out of sale)."""
+    __tablename__ = 'card_codes'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sku_id: Mapped[int] = mapped_column(ForeignKey('card_skus.id'), index=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey('card_batches.id'), index=True)
+    secret: Mapped[str] = mapped_column(Text)
+    fingerprint: Mapped[str] = mapped_column(String(64), unique=True)
+    status: Mapped[str] = mapped_column(String(12), default='available', index=True)   # available | held | sold | void
+    order_id: Mapped[int | None] = mapped_column(ForeignKey('card_orders.id'), index=True)
+    held_until: Mapped[datetime | None] = mapped_column(TS)
+    sold_at: Mapped[datetime | None] = mapped_column(TS)
+    void_reason: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+
+    batch: Mapped[CardBatch] = relationship()
+
+    __table_args__ = (Index('ix_card_codes_sku_status', 'sku_id', 'status'),)
+
+
+class CardOrder(Base):
+    """A card purchase, numbered CD…. Paid like a Mac order (balance, Alipay, USDT). Out of stock it waits as a pre-order
+    and gets its cards, oldest payment first, as soon as codes are imported."""
+    __tablename__ = 'card_orders'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    no: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), index=True)
+    sku_id: Mapped[int] = mapped_column(ForeignKey('card_skus.id'), index=True)
+    product_name: Mapped[str] = mapped_column(String(120))                  # names as they were when ordered
+    product_name_en: Mapped[str] = mapped_column(String(120))
+    sku_label: Mapped[str] = mapped_column(String(60))
+    sku_label_en: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    qty: Mapped[int] = mapped_column(Integer)
+    price: Mapped[int] = mapped_column(Integer)                             # US cents per card
+    total: Mapped[int] = mapped_column(Integer)
+    cost: Mapped[int] = mapped_column(Integer, default=0, server_default='0')   # what the delivered cards cost us
+    rate: Mapped[str] = mapped_column(String(16))
+    total_cny: Mapped[int] = mapped_column(BigInteger, default=0)
+    lang: Mapped[str] = mapped_column(String(8), default='en')
+    pay_method: Mapped[str] = mapped_column(String(16))                     # balance | alipay | usdt
+    pay_ref: Mapped[str | None] = mapped_column(String(64))
+    pay_url: Mapped[str | None] = mapped_column(Text)
+    pay_expires: Mapped[datetime | None] = mapped_column(TS)
+    pay_attempt: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
+    pay_refs: Mapped[str | None] = mapped_column(Text)
+    guest: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')     # placed without signing in
+    contact: Mapped[str | None] = mapped_column(String(120))                # WeChat or Telegram, given at a checkout without an account
+    status: Mapped[str] = mapped_column(String(16), default='unpaid', index=True)   # unpaid | cancelled | preorder | delivered | refunded
+    trade_no: Mapped[str | None] = mapped_column(String(64))
+    pay_raw: Mapped[dict | None] = mapped_column(JSON)
+    refund_amount: Mapped[int | None] = mapped_column(BigInteger)
+    refund_ref: Mapped[str | None] = mapped_column(String(120))
+    note: Mapped[str | None] = mapped_column(Text)                          # back-office note, never shown to the customer
+    created_at: Mapped[datetime] = mapped_column(TS, default=now, index=True)
+    paid_at: Mapped[datetime | None] = mapped_column(TS, index=True)
+    delivered_at: Mapped[datetime | None] = mapped_column(TS)
+    deadline_at: Mapped[datetime | None] = mapped_column(TS)                # pre-orders: delivery promised by
+    alerted: Mapped[bool] = mapped_column(Boolean, default=False, server_default='false')
+    revealed_at: Mapped[datetime | None] = mapped_column(TS)                # first time the customer showed the codes
+
+    user: Mapped['User'] = relationship()
+    sku: Mapped[CardSku] = relationship()
+    codes: Mapped[list[CardCode]] = relationship(primaryjoin='and_(CardCode.order_id == CardOrder.id, CardCode.status == "sold")',
+                                                 viewonly=True, order_by='CardCode.id')
 
 
 UniqueConstraint  # re-exported for migrations

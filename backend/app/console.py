@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session as DB
 
 from . import fleet, health, revenue, stock, store
 from .config import settings
-from .models import (ApiApplication, AuditLog, Device, HostingRequest, Machine, MachineJob, MachineMetric, Order, OutMail, TgMessage, Ticket,
+from .models import (ApiApplication, AuditLog, CardOrder, Device, HostingRequest, Machine, MachineJob, MachineMetric, Order, OutMail, TgMessage, Ticket,
                      TopUp, User, now, spec_key)
 
 CST = timezone(timedelta(hours=8))
@@ -129,6 +129,15 @@ def todo(db: DB, mask_emails=True):
         lv = 'critical' if left <= 0 else 'serious' if left < 24 else 'warning'
         add(lv, 'preorder', '预定订单等待开通' if left > 0 else '预定订单已超时', '%s %s %dGB，%s' % (
             o.model, o.chip, o.memory_gb, '剩 %d 小时' % left if left > 0 else '超时 %d 小时' % -left), '/admin/orders/' + o.no, o.paid_at)
+    # Card pre-orders: one line per face value (an import serves them all at once), as urgent as its oldest order.
+    waiting = db.execute(select(CardOrder.sku_id, func.count(), func.coalesce(func.sum(CardOrder.qty), 0), func.min(CardOrder.deadline_at),
+                                func.min(CardOrder.paid_at), func.min(CardOrder.product_name), func.min(CardOrder.sku_label))
+                         .where(CardOrder.status == 'preorder').group_by(CardOrder.sku_id)).all()
+    for sku_id, n, need, deadline, paid_at, name, label in waiting:
+        left = (deadline - t).total_seconds() / 3600 if deadline else 99
+        lv = 'critical' if left <= 0 else 'serious' if left < 24 else 'warning'
+        add(lv, 'cards', '点卡预定等待发货' if left > 0 else '点卡预定已超时', '%s %s，%d 单共 %d 张，%s' % (
+            name, label, n, need, '最早一单剩 %d 小时' % left if left > 0 else '最早一单超时 %d 小时' % -left), '/admin/cards/stock?sku=%d' % sku_id, paid_at)
     b = health.backup_state(db)
     if b.get('problem') and not settings.dev_mode:
         add('serious', 'backup', '数据库备份有问题', b['problem'][:60], '/admin/ops', b.get('at'))
@@ -200,10 +209,11 @@ def daily(db: DB, days=30):
     since = datetime.now(CST).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days - 1)
     rows = db.execute(revenue._paid(select(day, func.coalesce(func.sum(revenue._net()), 0), func.count()), since).group_by(day)).all()
     got = {r[0].date(): (int(r[1]), r[2]) for r in rows}
+    sold = revenue.cards_by(db, 'day', since)        # card sales count like any other money received
     out = []
     for i in range(days):
         d = (since + timedelta(days=i)).date()
-        out.append({'d': d.strftime('%m-%d'), 'usd': got.get(d, (0, 0))[0], 'n': got.get(d, (0, 0))[1]})
+        out.append({'d': d.strftime('%m-%d'), 'usd': got.get(d, (0, 0))[0] + sold.get(d, (0, 0))[0], 'n': got.get(d, (0, 0))[1] + sold.get(d, (0, 0))[1]})
     return out
 
 
@@ -229,7 +239,7 @@ def kpis(db: DB, rows):
     agents = [m for m in flat if m['online'] is not None]
     rate = stock.renewal_rate(db)
     return {'today': tot['today']['total'], 'today_orders': tot['today']['orders'], 'avg7': sum(x['usd'] for x in d[:-1]) // 7,
-            'month': tot['month']['total'], 'last_month': tot['last_month']['total'], 'year': tot['year']['total'], 'all': tot['all']['total'],
+            'month_cards': tot['month']['cards'], 'month': tot['month']['total'], 'last_month': tot['last_month']['total'], 'year': tot['year']['total'], 'all': tot['all']['total'],
             'mrr': mrr['total'], 'mrr_devices': mrr['devices'], 'machines': len(flat), 'rented': sum(1 for m in flat if m['status'] == 'rented'),
             'online': sum(1 for m in agents if m['online']), 'agents': len(agents), 'rented_offline': sum(1 for m in flat if m['state'] == 'down'),
             'free': sum(1 for m in flat if m['state'] == 'free'), 'renewal_rate': round(rate * 100) if rate is not None else None}
@@ -251,6 +261,9 @@ def _events(db: DB, limit=12):
     for o in db.execute(select(Order).where(Order.status.in_(revenue.PAID)).order_by(Order.paid_at.desc()).limit(limit)).scalars():
         ev.append((o.paid_at, 'pay', '%s %s %s %dGB' % ('续费' if o.kind == 'renew' else '新订单', o.model, o.chip, o.memory_gb),
                    '$%s %s' % ('{:,.0f}'.format(o.total / 100), PAY.get(o.pay_method, o.pay_method)), '/admin/orders/' + o.no))
+    for c in db.execute(select(CardOrder).where(CardOrder.status.in_(revenue.PAID)).order_by(CardOrder.paid_at.desc()).limit(limit)).scalars():
+        ev.append((c.paid_at, 'pay', '点卡 %s %s × %d' % (c.product_name, c.sku_label, c.qty),
+                   '$%s %s' % ('{:,.2f}'.format(c.total / 100), PAY.get(c.pay_method, c.pay_method)), '/admin/cards/orders/' + c.no))
     for tp in db.execute(select(TopUp).where(TopUp.status == 'paid').order_by(TopUp.paid_at.desc()).limit(4)).scalars():
         ev.append((tp.paid_at, 'pay', '充值到账', '$%s %s' % ('{:,.0f}'.format(tp.amount / 100), PAY.get(tp.pay_method, tp.pay_method)), '/admin/billing'))
     for j in db.execute(select(MachineJob).where(MachineJob.status.in_(('done', 'failed'))).order_by(MachineJob.id.desc()).limit(limit)).scalars():
@@ -286,8 +299,8 @@ def _stock(db: DB):
 
 def overview(db: DB):
     rows = machines(db)
-    return {'rows': rows, 'kpi': kpis(db, rows), 'daily': daily(db), 'monthly': [{'label': m['label'], 'rent': m['rent'], 'ai': m['ai'], 'orders': m['orders']}
-                                                                              for m in revenue.monthly(db)],
+    return {'rows': rows, 'kpi': kpis(db, rows), 'daily': daily(db),
+            'monthly': [{'label': m['label'], 'rent': m['rent'], 'ai': m['ai'], 'cards': m['cards'], 'orders': m['orders']} for m in revenue.monthly(db)],
             'load': _load(db), 'events': _events(db), 'expiring': _expiring(db), 'stock': _stock(db)}
 
 
@@ -348,12 +361,14 @@ def business(db: DB):
     pays = db.execute(revenue._paid(select(Order.pay_method, func.coalesce(func.sum(revenue._net()), 0)), since).group_by(Order.pay_method)).all()
     tops = db.execute(select(TopUp.pay_method, func.coalesce(func.sum(TopUp.amount), 0)).where(TopUp.status == 'paid', TopUp.paid_at >= since)
                       .group_by(TopUp.pay_method)).all()
+    sold = db.execute(revenue._cards_paid(select(CardOrder.pay_method, func.coalesce(func.sum(revenue._card_net()), 0)), since)
+                      .group_by(CardOrder.pay_method)).all()
     pm = defaultdict(int)
-    for p, v in list(pays) + list(tops):
+    for p, v in list(pays) + list(tops) + list(sold):
         pm[p] += int(v)
     cost_all = sum(x['cost'] for x in payback)
     k['payback'] = round(sum(x['rent'] for x in payback if x['cost']) * 100 / cost_all) if cost_all else None
-    return {'rows': [], 'kpi': k, 'monthly': [{'label': m['label'], 'rent': m['rent'], 'ai': m['ai'], 'orders': m['orders'],
+    return {'rows': [], 'kpi': k, 'monthly': [{'label': m['label'], 'rent': m['rent'], 'ai': m['ai'], 'cards': m['cards'], 'orders': m['orders'],
                                                'new': nk[(m['year'], m['month'])]['new'], 'renew': nk[(m['year'], m['month'])]['renew']} for m in months],
             'payback': payback, 'renewal': renewal_trend(db), 'pay': [{'name': PAY.get(p, p), 'amount': v} for p, v in sorted(pm.items(), key=lambda x: -x[1])],
             'daily': daily(db)}
@@ -361,7 +376,7 @@ def business(db: DB):
 
 BUILD = {'overview': overview, 'fleet': fleet_scene, 'business': business}
 FLEET_TODO = ('offline', 'jobs', 'alock', 'stock', 'expiring', 'preorder')
-MONEY_KEYS = {'today', 'month', 'last_month', 'year', 'all', 'mrr', 'avg7', 'usd', 'rent', 'ai', 'total', 'amount', 'new', 'renew', 'cost'}
+MONEY_KEYS = {'today', 'month', 'month_cards', 'last_month', 'year', 'all', 'mrr', 'avg7', 'usd', 'rent', 'ai', 'cards', 'total', 'amount', 'new', 'renew', 'cost'}
 
 
 def _strip_money(x):
@@ -426,6 +441,9 @@ def search(db: DB, q):
     for o in db.execute(select(Order).where(or_(Order.no.ilike(like), Order.trade_no.ilike(like), Order.reference.ilike(like)))
                         .order_by(Order.id.desc()).limit(8)).scalars():
         out.append({'kind': '订单', 'title': o.no, 'meta': '%s %s · %s · %s' % (o.model, o.chip, o.user.email, o.status), 'href': '/admin/orders/' + o.no})
+    for c in db.execute(select(CardOrder).where(or_(CardOrder.no.ilike(like), CardOrder.trade_no.ilike(like))).order_by(CardOrder.id.desc()).limit(8)).scalars():
+        out.append({'kind': '点卡订单', 'title': c.no, 'meta': '%s %s × %d · %s · %s' % (c.product_name, c.sku_label, c.qty, c.user.email, c.status),
+                    'href': '/admin/cards/orders/' + c.no})
     for tp in db.execute(select(TopUp).where(TopUp.no.ilike(like)).limit(4)).scalars():
         out.append({'kind': '充值', 'title': tp.no, 'meta': tp.user.email, 'href': '/admin/users/%d' % tp.user_id})
     for u in db.execute(select(User).where(or_(User.email.ilike(like), User.contact.ilike(like), User.bill_company.ilike(like)))
@@ -486,12 +504,20 @@ def device_timeline(db: DB, d: Device):
 
 
 def user_timeline(db: DB, u: User):
-    ev = [_ev(u.created_at, 'start', '注册', u.lang)]
+    if u.status == 'guest':
+        ev = [_ev(u.created_at, 'start', '免注册购买（还没有注册）', u.lang)]
+    elif u.claimed_at:
+        ev = [_ev(u.created_at, 'start', '免注册购买', u.lang), _ev(u.claimed_at, 'ok', '注册', '之前免注册买的订单已归入账户')]
+    else:
+        ev = [_ev(u.created_at, 'start', '注册', u.lang)]
     if u.last_login_at:
         ev.append(_ev(u.last_login_at, 'muted', '最近登录网站', ''))
     for o in db.execute(select(Order).where(Order.user_id == u.id, Order.paid_at.is_not(None)).order_by(Order.paid_at.desc()).limit(20)).scalars():
         ev.append(_ev(o.paid_at, 'pay', ('续费' if o.kind == 'renew' else '下单') + ' ' + o.no, '$%s · %s' % ('{:,.2f}'.format(o.total / 100), PAY.get(o.pay_method, o.pay_method)),
                       '/admin/orders/' + o.no))
+    for c in db.execute(select(CardOrder).where(CardOrder.user_id == u.id, CardOrder.paid_at.is_not(None)).order_by(CardOrder.paid_at.desc()).limit(20)).scalars():
+        ev.append(_ev(c.paid_at, 'pay', '点卡 ' + c.no, '%s %s × %d · $%s · %s' % (c.product_name, c.sku_label, c.qty, '{:,.2f}'.format(c.total / 100),
+                                                                              PAY.get(c.pay_method, c.pay_method)), '/admin/cards/orders/' + c.no))
     for tp in db.execute(select(TopUp).where(TopUp.user_id == u.id, TopUp.status == 'paid').order_by(TopUp.paid_at.desc()).limit(10)).scalars():
         ev.append(_ev(tp.paid_at, 'pay', '充值 ' + tp.no, '$%s · %s' % ('{:,.2f}'.format(tp.amount / 100), PAY.get(tp.pay_method, tp.pay_method))))
     for t in db.execute(select(Ticket).where(Ticket.user_id == u.id).order_by(Ticket.id.desc()).limit(10)).scalars():

@@ -22,6 +22,7 @@ EVENTS = {
     'renew': '续费到账',
     'stock': '预定订单已分配到机器',
     'topup': '充值到账',
+    'card': '点卡订单（付款到账、转为预定、补货后已发卡）',
     'api': '新的 API 申请',
     'ticket': '工单（新建和客户回复）',
     'alert': '异常提醒（预定快超时、付款金额不符、客户欠费逾期、设备到期）',
@@ -86,7 +87,7 @@ def _channel(order):
 
 
 def _customer(user, extra=''):
-    parts = [e(user.email)]
+    parts = [e(user.email) + ('（未注册）' if user.status == 'guest' else '')]
     if user.contact:
         parts.append('联系方式 %s' % e(user.contact))
     return ' · '.join(parts) + extra
@@ -125,8 +126,9 @@ def order_text(order):
         lines.append('折扣码：%s（-%s）' % (e(order.discount_code), _usd(order.discount)))
     lines += ['金额：%s' % _usd(order.total),
               '支付方式：' + _payment(order),
-              '下单方式：' + _channel(order),
-              '客户：' + _customer(order.user, ' · 语言 %s' % e(order.lang))]
+              '下单方式：' + _channel(order) + ('（免注册购买）' if order.guest else ''),
+              '客户：' + _customer(order.user, ' · 语言 %s' % e(order.lang))
+              + (' · 这单留的联系方式 %s' % e(order.contact) if order.contact and order.contact != order.user.contact else '')]
     if order.note:
         lines.append('备注：' + e(order.note[:300]))
     lines.append(_link('orders/' + order.no))
@@ -161,6 +163,39 @@ def topup_paid(topup, user):
     pay = '支付宝 · 实收 %s' % _cny(topup.amount_cny) if topup.pay_method == 'alipay' else '加密货币 USDT'
     queue(object_session(topup), 'topup', '💰 <b>充值到账 %s</b>\n充值单：<code>%s</code>\n支付方式：%s\n客户：%s\n充值后余额：%s\n%s' % (
         _usd(topup.amount), e(topup.no), pay, _customer(user), _usd(user.balance), _link('users/%d' % user.id)))
+
+
+def _card_pay(o):
+    if o.pay_method == 'alipay':
+        return '支付宝 · 实收 %s' % _cny(o.total_cny)
+    return PAY.get(o.pay_method, o.pay_method)
+
+
+def card_paid(o):
+    """A paid card order: delivered from stock, or waiting for cards."""
+    if o.status == 'delivered':
+        head, stock = '🎫 <b>点卡订单 · 有货，已自动发卡</b>', '已发卡'
+    else:
+        head = '🎫 <b>点卡订单 · 没货，已转为预定</b>'
+        stock = '等待补货，最晚 %s 前发货（剩 %d 小时）' % (_time(o.deadline_at), max(0, int((o.deadline_at - now()).total_seconds() // 3600)) if o.deadline_at else 0)
+    queue(object_session(o), 'card', '\n'.join([
+        head, '订单号：<code>%s</code>' % e(o.no), '商品：%s %s × %d' % (e(o.product_name), e(o.sku_label), o.qty),
+        '金额：%s' % _usd(o.total), '支付方式：' + _card_pay(o), '状态：' + stock]
+        + (['下单方式：免注册购买'] if o.guest else [])
+        + ['客户：' + _customer(o.user, ' · 语言 %s' % e(o.lang)) + (' · 这单留的联系方式 %s' % e(o.contact) if o.contact and o.contact != o.user.contact else ''),
+           _link('cards/orders/' + o.no)]))
+
+
+def card_filled(o):
+    queue(object_session(o), 'card', '✅ <b>点卡预定已补货发卡</b>\n订单号：<code>%s</code>\n商品：%s %s × %d\n等了：%s\n客户：%s\n%s' % (
+        e(o.no), e(o.product_name), e(o.sku_label), o.qty, _waited(o), _customer(o.user), _link('cards/orders/' + o.no)))
+
+
+def _waited(o):
+    if not o.paid_at or not o.delivered_at:
+        return '—'
+    m = int((o.delivered_at - o.paid_at).total_seconds() // 60)
+    return '%d 小时 %d 分' % divmod(m, 60) if m >= 60 else '%d 分钟' % m
 
 
 def api_application(db: DB, a):

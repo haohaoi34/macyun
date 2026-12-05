@@ -73,7 +73,7 @@ launchctl enable "system/$LABEL" >/dev/null 2>&1
 launchctl bootstrap system "$PLIST" || die "无法启动代理服务（launchctl bootstrap）"
 
 say ""
-say "安装完成。代理已在后台运行，后台「机群监控」里会看到这台机器。"
+say "安装完成。代理已在后台运行，后台「添加机器」页面的「刚登记的机器」里会看到这台 Mac（序列号、配置和公网 IP 已自动上报）。"
 say "接下来代理会自动：安装远程软件 → 创建客户账户 → 重启并自动登录客户账户。"
 say "重启后请留在这台 Mac 前，给 UU 远程（和向日葵）打开「录屏与系统录音」和「辅助功能」权限。"
 say "日志：/Library/Logs/macyun-agent.log    状态：sudo /bin/bash \"/Library/Application Support/Macyun/agent.sh\" status"

@@ -3,6 +3,26 @@
 
 W = 'max-width: 1080px; margin: 0 auto; padding-left: 22px; padding-right: 22px; box-sizing: border-box'   # the one content container
 
+_NAV_FOLD = '''{H} .gn-in{min-height:48px}
+{H} .gn-menu{display:inline-flex}
+{H} .gn-list{display:none}
+{H}.gn-open{overflow:hidden}
+{H}.gn-open .gn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;overflow-y:auto;background:#fbfbfd;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+{H}.gn-open .gn-in{flex-wrap:wrap;align-content:flex-start}
+{H}.gn-open .gn-list{display:block;width:100%;padding:18px 26px 48px;box-sizing:border-box}
+{H}.gn-open .gn-links,{H}.gn-open .gn-acct{flex-direction:column;align-items:flex-start;gap:0}
+{H}.gn-open .gn-links a{min-height:52px;font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.14;opacity:1;white-space:normal}
+{H}.gn-open .gn-new{margin-left:10px;padding:3px 9px 4px;font-size:12px}
+{H}.gn-open .gn-acct{margin-top:30px}
+{H}.gn-open .gn-acct a{font-size:17px;font-weight:600;color:#333336;opacity:1}
+{H}.gn-open .gn-menu span:before{transform:translateY(3.25px) rotate(45deg)}
+{H}.gn-open .gn-menu span:after{transform:translateY(-3.25px) rotate(-45deg)}'''
+_NAV_ME = '''{H}.gn-open .gn-me-btn{display:none}
+{H}.gn-open .gn-me-menu{display:block;position:static;min-width:0;padding:0;background:none;box-shadow:none}
+{H}.gn-open .gn-me-mail{padding:0 0 10px;border:0;font-size:14px}
+{H}.gn-open .gn .gn-me-menu a,{H}.gn-open .gn-me-menu button{min-height:44px;padding:0;font-size:17px;font-weight:600;color:#333336}
+{H}.gn-open .gn-me-menu .gn-out{border:0;color:#0066cc}'''
+
 CSS = '''body{margin:0;font-family:"SF Pro SC","SF Pro Text","PingFang SC",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Microsoft YaHei",Arial,sans-serif;color:#1d1d1f;background:#fff;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0;padding:0}
 a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}
@@ -32,6 +52,8 @@ input,textarea{font:inherit;color:inherit}
 .gn-list{display:contents}
 .gn-links{display:flex;align-items:center;gap:0 40px}
 .gn-acct{display:flex;align-items:center;gap:0 26px}
+.gn-links a,.gn-acct a,.gn-me-btn{white-space:nowrap}
+.gn-new{margin-left:6px;padding:1px 6px 2px;border-radius:980px;background:#fff1e0;color:#b64400;font-size:11px;font-weight:600;letter-spacing:0;line-height:1.3;white-space:nowrap}
 .gn a.gn-lang{gap:6px}
 .gn-menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-12px;padding:0;background:none;border:0;color:#1d1d1f}
 .gn-menu span{position:relative;display:block;width:18px;height:12px}
@@ -39,19 +61,7 @@ input,textarea{font:inherit;color:inherit}
 .gn-menu span:before{top:2px}.gn-menu span:after{bottom:2px}
 @media(max-width:1068px){.gn-links{gap:0 26px}.gn-acct{gap:0 18px}}
 @media(max-width:833px){
-.gn-in{min-height:48px}
-.gn-menu{display:inline-flex}
-.gn-list{display:none}
-html.gn-open{overflow:hidden}
-html.gn-open .gn{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;overflow-y:auto;background:#fbfbfd;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
-html.gn-open .gn-in{flex-wrap:wrap;align-content:flex-start}
-html.gn-open .gn-list{display:block;width:100%;padding:18px 26px 48px;box-sizing:border-box}
-html.gn-open .gn-links,html.gn-open .gn-acct{flex-direction:column;align-items:flex-start;gap:0}
-html.gn-open .gn-links a{min-height:52px;font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.14;opacity:1}
-html.gn-open .gn-acct{margin-top:30px}
-html.gn-open .gn-acct a{font-size:17px;font-weight:600;color:#333336;opacity:1}
-html.gn-open .gn-menu span:before{transform:translateY(3.25px) rotate(45deg)}
-html.gn-open .gn-menu span:after{transform:translateY(-3.25px) rotate(-45deg)}
+@@FOLD1@@
 .ln-note{display:none}
 .acct-tabs{flex-wrap:nowrap!important;gap:0 26px!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .acct-tabs::-webkit-scrollbar{display:none}
@@ -60,6 +70,8 @@ html.gn-open .gn-menu span:after{transform:translateY(-3.25px) rotate(-45deg)}
 .ph-box{height:clamp(200px,52vw,380px)!important}
 }
 @media(max-width:833px) and (prefers-reduced-motion:no-preference){html.gn-open .gn-list{animation:gn-in .32s ease both}}
+@media(prefers-reduced-motion:no-preference){html.gn-fold.gn-open .gn-list{animation:gn-in .32s ease both}}
+@@FOLD2@@
 @keyframes gn-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .ff{position:relative;display:block;min-width:0}
 .ff>input,.ff>textarea{display:block;width:100%;margin:0;box-sizing:border-box;border:1px solid #86868b;border-radius:12px;background:#fff;font-size:17px;color:#1d1d1f;-webkit-appearance:none;appearance:none}
@@ -116,11 +128,10 @@ html.gn-me-open .gn-me-menu{display:block}
 .gn .gn-me-menu a,.gn-me-menu button{display:flex;align-items:center;width:100%;min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;color:#1d1d1f;opacity:1;background:none;border:0;text-align:left;box-sizing:border-box}
 .gn .gn-me-menu a:hover,.gn-me-menu button:hover{background:#f5f5f7;text-decoration:none}
 .gn-me-menu .gn-out{margin-top:4px;border-top:1px solid #e8e8ed;border-radius:0 0 8px 8px;color:#0066cc}
-@media(max-width:833px){html.gn-open .gn-me-btn{display:none}
-html.gn-open .gn-me-menu{display:block;position:static;min-width:0;padding:0;background:none;box-shadow:none}
-html.gn-open .gn-me-mail{padding:0 0 10px;border:0;font-size:14px}
-html.gn-open .gn .gn-me-menu a,html.gn-open .gn-me-menu button{min-height:44px;padding:0;font-size:17px;font-weight:600;color:#333336}
-html.gn-open .gn-me-menu .gn-out{border:0;color:#0066cc}}'''
+@media(max-width:833px){@@ME1@@}
+@@ME2@@'''
+CSS = (CSS.replace('@@FOLD1@@', _NAV_FOLD.replace('{H}', 'html')).replace('@@FOLD2@@', _NAV_FOLD.replace('{H}', 'html.gn-fold'))
+       .replace('@@ME1@@', _NAV_ME.replace('{H}', 'html')).replace('@@ME2@@', _NAV_ME.replace('{H}', 'html.gn-fold')))
 
 ICONS = {
     'down': '<path d="m6 9 6 6 6-6"/>',
@@ -169,6 +180,7 @@ def nav():
 <a href="MacMini.dc.html">Mac mini</a>
 <a href="MacStudio.dc.html">Mac Studio</a>
 <a href="Hosting.dc.html">@@HOSTING@@</a>
+<a href="Cards.dc.html"><!--k:shop_name--><span class="gn-new">新</span></a>
 <a href="Support.dc.html">@@SUPPORT@@</a>
 </div>
 <div class="gn-acct">
@@ -181,6 +193,7 @@ def nav():
 <a href="Account.dc.html?tab=overview">账户概览</a>
 <a href="Account.dc.html?tab=devices">我的设备</a>
 <a href="Account.dc.html?tab=orders">订单记录</a>
+<a href="Account.dc.html?tab=orders#cards"><!--k:shop_orders--></a>
 <a href="Account.dc.html?tab=balance">余额</a>
 <a href="Account.dc.html?tab=tickets">工单</a>
 <a href="Account.dc.html?tab=settings">账户设置</a>
@@ -237,6 +250,7 @@ def footer(note='', crumbs=None):
 @@NOTE@@@@CRUMBS@@<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 26px 24px">
 <div style="@@COL@@"><p style="@@HEAD@@">@@RENT@@</p><a href="MacMini.dc.html">Mac mini</a><a href="MacStudio.dc.html">Mac Studio</a><a href="Order.dc.html">@@CONF@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@HOST@@</p><a href="Hosting.dc.html">@@HOSTING@@</a><a href="HostingApply.dc.html">@@APPLY@@</a></div>
+<div style="@@COL@@"><p style="@@HEAD@@"><!--k:shop_name--></p><a href="Cards.dc.html">全部商品</a><a href="Account.dc.html?tab=orders#cards">我的订单</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@ACCOUNT@@</p><a href="Account.dc.html">@@DEVICES@@</a><a href="Login.dc.html">@@LOGIN@@</a><a href="Register.dc.html">@@REGISTER@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a><a href="Developers.dc.html">API 文档</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@LEGAL@@</p><a href="Terms.dc.html">@@TERMS@@</a><a href="Privacy.dc.html">@@PRIVACY@@</a><a href="Refund.dc.html">@@REFUND@@</a></div>

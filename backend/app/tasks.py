@@ -9,7 +9,7 @@ from datetime import timedelta
 
 from sqlalchemy import delete, text
 
-from . import billing, fleet, fulfill, health, mailer, monitor, notify, stock, webhooks
+from . import billing, cards, fleet, fulfill, health, mailer, monitor, notify, stock, webhooks
 from .config import settings
 from .db import SessionLocal
 from .models import EmailCode, OutMail, Session, now
@@ -43,7 +43,8 @@ def maintenance():
         out = {'pay_reminded': fulfill.remind_unpaid(db), 'cancelled': fulfill.cancel_stale(db), 'served': fulfill.serve_preorders(db),
                'renewed': fulfill.auto_renew(db), 'wipe_warned': fulfill.warn_wipe(db),
                'expired': fulfill.expire(db), 'reminded': fulfill.remind_expiring(db), 'warned': fulfill.warn_deadlines(db),
-               'topups_cancelled': billing.cancel_stale_topups(db, settings.unpaid_minutes), 'overdue': billing.warn_overdue(db)}
+               'topups_cancelled': billing.cancel_stale_topups(db, settings.unpaid_minutes), 'overdue': billing.warn_overdue(db),
+               'cards_cancelled': cards.cancel_stale(db), 'cards_late': cards.warn_late(db)}
         out.update(fleet.maintenance(db))          # machine jobs that timed out, offline / Activation Lock alerts
         cleanup(db)
         db.commit()

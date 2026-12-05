@@ -53,7 +53,7 @@
     <tr><th>时间</th><th>客户</th><th>类型</th><th>金额</th><th>变动后余额</th><th>关联</th><th>说明</th></tr>
     {% for t in rows %}<tr><td class="nw">{{ t.created_at|dt }}</td><td><a href="/admin/users/{{ t.user_id }}#wallet">#{{ t.user_id }}</a></td><td>{{ pill(TXN_KIND, t.kind) }}</td>
       <td class="nw {{ 'good' if t.amount > 0 }}">{{ '+' if t.amount > 0 }}{{ t.amount|usd }}</td><td class="nw">{{ t.balance_after|usd }}</td>
-      <td class="mono">{% if t.order %}<a href="/admin/orders/{{ t.order.no }}">{{ t.order.no }}</a>{% elif t.topup %}{{ t.topup.no }}{% else %}—{% endif %}</td>
+      <td class="mono">{% if t.order %}<a href="/admin/orders/{{ t.order.no }}">{{ t.order.no }}</a>{% elif t.card_order %}<a href="/admin/cards/orders/{{ t.card_order.no }}">{{ t.card_order.no }}</a>{% elif t.topup %}{{ t.topup.no }}{% else %}—{% endif %}</td>
       <td>{{ t.note or '' }}{% if t.actor %}<div class="sub">{{ t.actor.email }}</div>{% endif %}</td></tr>{% endfor %}
   </table></div>
   {{ pager(page, pages, total, '/admin/billing?view=ledger&') }}

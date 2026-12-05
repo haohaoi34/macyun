@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
 
-from .. import billing, captcha, discounts, fleet, fulfill, mailer, payments, pricing, ratelimit, store
+from .. import billing, captcha, discounts, fleet, fulfill, guest, mailer, payments, pricing, ratelimit, store
 from ..config import settings
 from ..db import get_db
 from ..models import AuditLog, Device, HostingRequest, Machine, Order, TopUp, User, now, spec_key
@@ -63,18 +63,20 @@ class SpecIn(BaseModel):
     code: str = ''
 
 
-def priced(db: DB, s, user, kind='new', strict=False, lock=False):
-    """Quote with the discount code applied. strict: an unusable code is an error instead of being ignored."""
+def priced(db: DB, s, user, kind='new', strict=False, lock=False, personal=True):
+    """Quote with the discount code applied. strict: an unusable code is an error instead of being ignored.
+    personal=False: without the customer's own discount (an order placed without signing in)."""
     code_error = None
     d = None
     if discounts.normalize(s.code):
         try:
-            d = discounts.find(db, s.code, user_id=user.id if user else None, model=s.model, months=s.months, kind=kind, lock=lock)
+            d = discounts.find(db, s.code, user_id=user.id if user else None, model=s.model, months=s.months, kind=kind, lock=lock,
+                               as_guest=not personal)
         except discounts.DiscountError as e:
             if strict:
                 raise HTTPException(400, 'discount_' + e.code)
             code_error = e.code
-    rent_pct, ai_pct = user_discount(user)
+    rent_pct, ai_pct = user_discount(user) if personal else (0, 0)
     try:
         q = pricing.quote(s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb, s.months, s.ai, discounts.amount(d),
                           rent_pct=rent_pct, ai_pct=ai_pct)
@@ -141,21 +143,30 @@ class OrderIn(SpecIn):
 
 
 def create_order(db: DB, user: User, s, kind, pay_method, lang, contact='', note='', device=None, api_key=None, idem=None,
-                 allow_preorder=True):
+                 allow_preorder=True, as_guest=False):
     """Create an order and start its payment. pay_method 'balance' pays at once from the account balance and credit
     line; the others return a payment-gateway link. allow_preorder=False refuses (and rolls back) an order that would
-    have to wait for stock."""
+    have to wait for stock. as_guest: placed without signing in, for the account of the email given (app/guest.py):
+    no balance, no account checks, no personal discount, and only that address's guest orders count."""
     balance = pay_method == 'balance'
     if not balance and pay_method not in store.pay_methods(db):
         raise HTTPException(400, 'bad_pay_method')
-    u = billing.lock(db, user.id)               # one purchase at a time per customer: balance and debt checks stay exact
-    if billing.overdue(db, u):
-        raise HTTPException(402, 'account_overdue')
-    if not balance:
-        unpaid = db.execute(select(func.count()).select_from(Order).where(Order.user_id == u.id, Order.status == 'unpaid')).scalar_one()
-        if unpaid >= 5:
+    if as_guest:
+        if balance:
+            raise HTTPException(400, 'bad_pay_method')
+        u = user
+        if guest.unpaid(db, Order, u.id) >= guest.MAX_UNPAID:
             raise HTTPException(429, 'too_many_unpaid')
-    q, d, _ = priced(db, s, u, kind=kind, strict=True)
+    else:
+        u = billing.lock(db, user.id)           # one purchase at a time per customer: balance and debt checks stay exact
+        if billing.overdue(db, u):
+            raise HTTPException(402, 'account_overdue')
+        if not balance:
+            unpaid = db.execute(select(func.count()).select_from(Order).where(Order.user_id == u.id, Order.status == 'unpaid',
+                                                                              Order.guest.is_(False))).scalar_one()
+            if unpaid >= 5:
+                raise HTTPException(429, 'too_many_unpaid')
+    q, d, _ = priced(db, s, u, kind=kind, strict=True, personal=not as_guest)
     if not allow_preorder and kind == 'new' and spec_key(s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb) not in stock_counts(db):
         raise HTTPException(409, 'out_of_stock')
     rate = store.rate(db)
@@ -166,12 +177,13 @@ def create_order(db: DB, user: User, s, kind, pay_method, lang, contact='', note
               ai_discount=q['ai_discount'], total=q['total'], rate=str(rate),
               total_cny=pricing.to_cny(q['total'], rate) if pay_method == 'alipay' else 0, pay_method=pay_method,
               api_key_id=api_key.id if api_key else None,
-              idempotency_key=idem, contact=(contact or '').strip()[:120] or None, note=(note or '').strip()[:1000] or None)
+              idempotency_key=idem, contact=(contact or '').strip()[:120] or None, note=(note or '').strip()[:1000] or None,
+              guest=as_guest)
     o.user = u
     if device:
         o.device = device
     db.add(o)
-    if o.contact:
+    if o.contact and (not as_guest or u.status == 'guest'):     # a stranger's checkout never rewrites an account's contact
         u.contact = o.contact
     db.flush()
     if o.total == 0:                           # fully covered by a discount: nothing to pay
@@ -200,7 +212,7 @@ def place_order(body: OrderIn, user: User = Depends(require_user), db: DB = Depe
 
 
 def my_order(db: DB, user: User, no: str, lock=False):
-    q = select(Order).where(Order.no == no, Order.user_id == user.id)
+    q = select(Order).where(Order.no == no, Order.user_id == user.id, guest.shown(Order))
     if lock:
         q = q.with_for_update()
     o = db.execute(q).scalar_one_or_none()
@@ -211,7 +223,7 @@ def my_order(db: DB, user: User, no: str, lock=False):
 
 @router.get('/orders')
 def list_orders(user: User = Depends(require_user), db: DB = Depends(get_db)):
-    rows = db.execute(select(Order).where(Order.user_id == user.id).order_by(Order.id.desc()).limit(200)).scalars().all()
+    rows = db.execute(select(Order).where(Order.user_id == user.id, guest.shown(Order)).order_by(Order.id.desc()).limit(200)).scalars().all()
     return {'orders': [order_json(o) for o in rows]}
 
 
@@ -266,11 +278,17 @@ def _lang(code):
     return code if code in [mailer.site_dir(l) for l in mailer.LANGS] else 'en'
 
 
-def _back(lang, no):
-    """Where the customer lands after paying: the order page, or the balance tab for a top-up."""
+def _back(lang, no, signed_in=True):
+    """Where the customer lands after paying: the order page (Mac or card), or the balance tab for a top-up. Someone who
+    is not signed in (a purchase without an account, or a phone's payment app that opened another browser) lands on the
+    order status page, which explains how to see the order."""
     no = no if no.isalnum() else ''
+    if not signed_in and not no.startswith('TU'):
+        return RedirectResponse('/%s/order-status/?no=%s' % (lang, no), status_code=303)
     if no.startswith('TU'):
         return RedirectResponse('/%s/account/?tab=balance&topup=%s' % (lang, no), status_code=303)
+    if no.startswith('CD'):
+        return RedirectResponse('/%s/cards/order/?no=%s' % (lang, no), status_code=303)
     return RedirectResponse('/%s/orders/?no=%s' % (lang, no), status_code=303)
 
 
@@ -281,11 +299,11 @@ async def notify(request: Request, db: DB = Depends(get_db)):
 
 
 @router.get('/pay/return')
-async def back_from_gateway(request: Request, db: DB = Depends(get_db)):
+async def back_from_gateway(request: Request, db: DB = Depends(get_db), user: User | None = Depends(current_user)):
     params = await _params(request)
     lang = _lang(params.pop('l', None))
     _, x = payments.settle_epay(db, params)
-    return _back(lang, x.no if x else str(params.get('out_trade_no') or ''))
+    return _back(lang, x.no if x else str(params.get('out_trade_no') or ''), signed_in=user is not None)
 
 
 @router.post('/pay/usdt/notify')
@@ -295,9 +313,9 @@ async def usdt_notify(request: Request, db: DB = Depends(get_db)):
 
 
 @router.get('/pay/usdt/return')
-def back_from_usdt(no: str = '', l: str = 'en'):
+def back_from_usdt(no: str = '', l: str = 'en', user: User | None = Depends(current_user)):
     """The customer returns from the epusdt checkout. Nothing is settled here: only the signed callback pays."""
-    return _back(_lang(l), no[:32])
+    return _back(_lang(l), no[:32], signed_in=user is not None)
 
 
 # ---------- devices ----------

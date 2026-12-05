@@ -82,10 +82,11 @@
   }
 
   // JSON calls to the site's own back end. Resolves to { ok, status, data } and never rejects.
-  function call(method, path, body) {
+  function call(method, path, body, extra) {
+    var headers = { 'X-MB': '1', 'Accept': 'application/json', 'Content-Type': 'application/json' };
+    if (extra) for (var k in extra) headers[k] = extra[k];
     return fetch(path, {
-      method: method, credentials: 'same-origin',
-      headers: { 'X-MB': '1', 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      method: method, credentials: 'same-origin', headers: headers,
       body: body == null ? undefined : JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d || {} }; });
@@ -224,7 +225,20 @@
     });
   }
 
-  var api = { render: render, DCLogic: DCLogic, mount: mount, api: call, prices: prices, hostPrice: hostPrice, captcha: captcha, captchaWarm: captchaWarm };
+  // Orders bought without an account: the browser that placed one keeps its follow-up token (the last 20 orders), so the
+  // order status page can show it before the buyer has signed up.
+  function guestAll() { try { return JSON.parse(localStorage.getItem('mb_guest') || '{}') || {}; } catch (e) { return {}; } }
+  function guestSave(no, token) {
+    try {
+      var m = guestAll(); delete m[no]; m[no] = token;
+      var keys = Object.keys(m);
+      while (keys.length > 20) delete m[keys.shift()];
+      localStorage.setItem('mb_guest', JSON.stringify(m));
+    } catch (e) {}
+  }
+  function guestToken(no) { return guestAll()[no] || ''; }
+
+  var api = { render: render, guestSave: guestSave, guestToken: guestToken, DCLogic: DCLogic, mount: mount, api: call, prices: prices, hostPrice: hostPrice, captcha: captcha, captchaWarm: captchaWarm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MacyunRT = api;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -302,11 +316,31 @@
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
+  window.addEventListener('pageshow', function () { html.classList.remove('gn-open'); sync(); });
+  // Wider than a phone, but the links don't fit on one line (long labels in some languages, a narrow window):
+  // fold them into the same menu as on phones instead of letting them wrap.
+  var due = false;
+  function fit() {
+    due = false;
+    var bar = document.querySelector('.gn-in');
+    if (!bar) return;
+    var was = html.classList.contains('gn-fold');
+    if (mq && mq.matches) { if (was) html.classList.remove('gn-fold'); return; }
+    if (html.classList.contains('gn-open') && was) return;      // measuring would close the open menu
+    html.classList.remove('gn-fold');
+    var tight = bar.scrollWidth > bar.clientWidth + 1;
+    html.classList.toggle('gn-fold', tight);
+    if (!tight && html.classList.contains('gn-open')) { html.classList.remove('gn-open'); sync(); }
+  }
+  function ask() { if (!due) { due = true; (window.requestAnimationFrame || window.setTimeout)(fit); } }
+  window.addEventListener('resize', ask);
+  document.addEventListener('mb:paint', ask);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ask);
+  fit();
   if (mq) {
-    var off = function () { if (!mq.matches) { html.classList.remove('gn-open'); sync(); } };
+    var off = function () { ask(); };             // fit() closes the menu once the links fit in the bar again
     if (mq.addEventListener) mq.addEventListener('change', off); else if (mq.addListener) mq.addListener(off);
   }
-  window.addEventListener('pageshow', function () { html.classList.remove('gn-open'); sync(); });
   document.addEventListener('mb:paint', sync);
 })();
 

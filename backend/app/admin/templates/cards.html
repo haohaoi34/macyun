@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}点卡 · 商品{% endblock %}
+{% block main %}
+{% include "card_head.html" %}
+<p class="sub" style="margin: -4px 0 14px">客户在网站商店页（/cards/）看到的就是这里上架的商品，按品牌分区，什么商品都可以建：会员、点卡、充值卡……没货的规格也能卖（预售）：客户付款后转为预定，你导入卡密后系统按付款先后自动发卡，并发邮件提醒客户登录查看。</p>
+<div class="card">
+  {% if products %}
+  <div class="scroll"><table>
+    <tr><th>商品</th><th>规格</th><th class="n">售价</th><th class="n">可售</th><th class="n">待付款占用</th><th class="n">待发预定</th><th class="n">已售</th><th>状态</th></tr>
+    {% for p in products %}
+    {% set skus = p.skus %}
+    {% for s in skus or [None] %}
+    <tr>
+      {% if loop.first %}<td rowspan="{{ skus|length or 1 }}"><a href="/admin/cards/{{ p.id }}"><b>{{ p.name }}</b></a>{% if p.featured %} <span class="pill blue" title="显示在首页的会员与点卡板块">首页主推</span>{% endif %}{% if p.badge %} <span class="pill orange">{{ dict(BADGES).get(p.badge, p.badge) }}</span>{% endif %}<div class="sub">{{ p.brand }}{% if p.region %} · {{ p.region }}{% endif %}{% if not p.active %} · <span class="bad">已下架</span>{% endif %}</div></td>{% endif %}
+      {% if s %}{% set k = c.get(s.id, {}) %}
+      <td class="nw">{{ s.label }}{% if not s.active %} <span class="sub">（停售）</span>{% endif %}</td>
+      <td class="n num">{{ s.price|usd }}</td>
+      <td class="n num{{ ' bad' if free(k or None) <= s.low_stock }}"><a href="/admin/cards/stock?sku={{ s.id }}">{{ free(k or None) }}</a></td>
+      <td class="n num">{{ k.held or 0 }}</td>
+      <td class="n num">{% if k.waiting_orders %}<a href="/admin/cards/orders?status=preorder&q={{ p.name|urlencode }}" class="warn">{{ k.waiting_orders }} 单 · {{ k.waiting }} 张</a>{% else %}0{% endif %}</td>
+      <td class="n num">{{ k.sold or 0 }}</td>
+      <td class="nw">{% if not (p.active and s.active) %}<span class="pill gray">不在售</span>{% elif free(k or None) > 0 %}<span class="pill green">现货</span>{% elif s.preorder %}<span class="pill orange">预售</span>{% else %}<span class="pill red">售罄</span>{% endif %}</td>
+      {% else %}<td colspan="7" class="sub">还没有规格。<a href="/admin/cards/{{ p.id }}#skus">添加规格</a></td>{% endif %}
+    </tr>
+    {% endfor %}
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">还没有点卡商品。<a href="/admin/cards/new">新建第一个商品</a></div>{% endif %}
+</div>
+{% endblock %}

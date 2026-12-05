@@ -1,0 +1,228 @@
+# The shop for memberships and cards: the catalog (/cards/), one product with its options (/cards/buy/?p=…) and an
+# order with its codes (/cards/order/?no=CD…). The back office defines the products (memberships, gift cards, anything
+# delivered as a code), sold on their own without renting a Mac. The shop has its own navigation entry and a band on the
+# home page (marketing.shop_band); what it is called comes from site.config.json "shop" (<!--k:shop_name-->).
+# Same building blocks as the configurator and the order page; products come from the back end.
+from .common import *
+from .flow import CARD, GH, GUEST_HINT, ROW, T12, T17, group, grid_cards
+
+PILL = 'flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 980px; font-size: 12px; font-weight: 600'
+MONO = "font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+
+
+def _script(name):
+    return open(__file__.rsplit('/', 2)[0] + '/' + name, encoding='utf-8').read()
+
+
+def tiles(lst, count=3, bg='#f5f5f7'):
+    """Product tiles, the same on the shop page and on the home page: brand and stock state, an optional label
+    (new, popular …) the way apple.com sets "New" over a product name, the name, where it works, price and action."""
+    return '''<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px; text-align: left">
+<sc-for list="{{@@LIST@@}}" as="p" hint-placeholder-count="@@N@@">
+<a href="{{p.href}}" style="display: flex; flex-direction: column; gap: 6px; min-height: 236px; padding: 26px 28px; border-radius: 18px; background: @@BG@@; color: #1d1d1f; box-sizing: border-box">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 14px; font-weight: 600; color: #6e6e73">{{p.brand}}</span><span style="@@PILL@@; background: {{p.bg}}; color: {{p.ink}}">{{p.state}}</span></span>
+<span style="margin-top: 8px; min-height: 16px; font-size: 12px; font-weight: 600; line-height: 1.33; color: #b64400">{{p.badge}}</span>
+<span style="font-size: 21px; font-weight: 600; line-height: 1.19">{{p.name}}</span>
+<span style="font-size: 14px; line-height: 1.43; color: #6e6e73">{{p.region}}</span>
+<span style="margin-top: auto; padding-top: 20px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums">{{p.from}}</span><span style="font-size: 14px; color: #0066cc">{{p.cta}}</span></span>
+</a>
+</sc-for>
+</div>'''.replace('@@LIST@@', lst).replace('@@N@@', str(count)).replace('@@BG@@', bg).replace('@@PILL@@', PILL)
+
+
+def catalog():
+    """Everything for sale, one section per brand (Claude, ChatGPT, Steam …) in the order the back office sets: brands
+    with products shown on the home page first. With a single brand there are no section headings."""
+    body = '\n\n'.join([
+        NAV,
+        page_head('<!--k:shop_name-->', '<!--k:shop_title-->', '不用租 Mac，也能单独购买。有现货的付款后立即发货；没货也能先下单，到货后按付款先后发货，并发邮件提醒你登录查看。'),
+        '''<main style="@@W@@; padding-top: 24px; padding-bottom: 104px">
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}"><p role="status" style="padding: 32px 0; @@LEAD@@">{{wait}}</p></sc-if>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<section aria-label="{{g.brand}}" style="padding-top: 56px">
+<sc-if value="{{g.hasHead}}" hint-placeholder-val="{{ true }}"><h2 style="margin-bottom: 24px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.14">{{g.brand}}</h2></sc-if>
+@@TILES@@
+</section>
+</sc-for>
+</main>'''.replace('@@W@@', W).replace('@@LEAD@@', LEAD).replace('@@TILES@@', tiles('g.items', 3)),
+        steps_section('三步买到。', [
+            ('选规格和数量', '每个商品都标明适用范围。有现货的显示「现货」，没货的显示「预售」和最晚发货时间。'),
+            ('付款', '可以用支付宝或加密货币 USDT 付款，登录后还能用账户余额。没有账户也能买，只填邮箱即可。'),
+            ('登录查看卡密', '发货后我们发邮件提醒你。卡密只显示在订单页，不会通过邮件发送。'),
+        ]),
+        footer('本页商品由 macyun 销售。macyun 是独立商家，不是任何品牌的官方销售渠道；品牌名称和商标归各自所有者所有，例如 Claude 是 Anthropic 的商标。购买前请确认商品的适用范围与你的账户一致。', [('<!--k:shop_name-->', None)]),
+    ])
+    return page('会员与点卡', body, _script('cards_script.js'), '', 1700)
+
+
+def buy():
+    """One card product: face value, quantity, payment method, and the order summary."""
+    summary = '''<aside aria-labelledby="sum-h" style="flex: 1 1 360px; min-width: 0; position: sticky; top: 72px; @@CARD@@">
+<h2 id="sum-h" style="font-size: 21px; font-weight: 600; line-height: 1.19">订单摘要</h2>
+<dl style="margin-top: 18px; font-size: 14px; line-height: 1.43; font-variant-numeric: tabular-nums">
+<div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">商品</dt><dd style="text-align: right">{{sum.name}}</dd></div>
+<div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">规格</dt><dd style="text-align: right">{{sum.label}}</dd></div>
+<div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">单价 × 数量</dt><dd style="text-align: right">{{sum.price}} × {{sum.qty}}</dd></div>
+<div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">发货</dt><dd style="text-align: right; color: {{sum.shipInk}}">{{sum.ship}}</dd></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 0 0; border-top: 1px solid #d2d2d7"><dt style="font-size: 17px; font-weight: 600">应付合计</dt><dd style="font-size: 32px; font-weight: 600; line-height: 1.13; letter-spacing: -0.01em">{{sum.total}}</dd></div>
+</dl>
+<p style="margin-top: 4px; text-align: right; @@T12@@; color: #6e6e73">{{sum.payLine}}</p>
+<div style="margin-top: 24px; display: flex; align-items: flex-start; gap: 10px">
+<input id="agree" type="checkbox" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0071e3">
+<label for="agree" style="font-size: 12px; line-height: 1.67; color: #424245"><!--k:agree_cards--></label>
+</div>
+<button type="button" class="btn lg" onClick="{{submit}}" disabled="{{busy}}" style="margin-top: 20px; width: 100%">{{submitText}}</button>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin-top: 12px; font-size: 14px; line-height: 1.43; color: #b3261e">{{err}}</p>
+</sc-if>
+<p style="margin-top: 16px; @@T12@@; line-height: 1.5; color: #6e6e73">卡密只显示在订单页，不会通过邮件发送。点「显示卡密」即视为已交付，之后不支持无理由退款。</p>
+<p style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #e8e8ed; @@T12@@; line-height: 1.5; color: #6e6e73"><!--k:login_hint--></p>
+</aside>'''.replace('@@CARD@@', CARD.replace('#fff', '#f5f5f7')).replace('@@ROW@@', ROW.replace('#e8e8ed', '#d2d2d7')).replace('@@T12@@', T12)
+
+    qty = '''<div style="margin-top: 18px; display: inline-flex; align-items: center; gap: 4px; padding: 6px; border-radius: 12px; box-shadow: 0 0 0 1px #86868b inset">
+<button type="button" onClick="{{less}}" disabled="{{lessOff}}" aria-label="减少一份" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #f5f5f7; color: #1d1d1f; font-size: 22px; line-height: 1">−</button>
+<output aria-live="polite" style="min-width: 64px; text-align: center; @@T17@@; font-variant-numeric: tabular-nums">{{qty}}</output>
+<button type="button" onClick="{{more}}" disabled="{{moreOff}}" aria-label="增加一份" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #f5f5f7; color: #1d1d1f; font-size: 22px; line-height: 1">+</button>
+</div>
+<p style="margin-top: 10px; @@T12@@; color: #6e6e73">{{qtyHint}}</p>'''.replace('@@T17@@', T17).replace('@@T12@@', T12)
+
+    guest = '''<div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px">
+@@MAIL@@
+@@IM@@
+<p style="@@HINT@@">付款后我们会发邮件到这个邮箱，用它注册（已有账户直接登录）就能查看卡密。卡密不会通过邮件发送。</p>
+</div>'''.replace('@@MAIL@@', field('gmail', '邮箱', 'email', 'autocomplete="email" placeholder="name@example.com"', style='flex: 1 1 220px')).replace(
+        '@@IM@@', field('gim', '微信号或 Telegram', 'text', 'placeholder="方便我们及时联系你"', style='flex: 1 1 220px')).replace('@@HINT@@', GUEST_HINT)
+
+    options = '\n'.join([
+        group('g-value', '规格。', '选一个。', grid_cards('values', 4, cols=2, disabled=True)),
+        group('g-qty', '数量。', '一单买几份。', qty),
+        group('g-pay', '支付方式。', '选一种你常用的。', grid_cards('pays', 3, cols=2, disabled=True, h=76)),
+        '<sc-if value="{{guestMode}}" hint-placeholder-val="{{ false }}">\n%s\n</sc-if>' % group('g-mail', '邮箱。', '不用注册也能买。', guest),
+    ])
+    body = '\n\n'.join([
+        NAV,
+        '''<header style="@@W@@; padding-top: 64px">
+<p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">{{brand}}</p>
+<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">{{title}}</h1>
+<sc-if value="{{hasRegion}}" hint-placeholder-val="{{ true }}"><p style="margin-top: 14px; font-size: 17px; font-weight: 600; line-height: 1.24; color: #b64400">{{region}}</p></sc-if>
+<sc-if value="{{hasIntro}}" hint-placeholder-val="{{ true }}"><p style="margin-top: 10px; max-width: 720px; @@LEAD@@">{{intro}}</p></sc-if>
+</header>'''.replace('@@W@@', W).replace('@@LEAD@@', LEAD),
+        '''<main style="@@W@@; padding-top: 48px; padding-bottom: 104px">
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}"><p role="status" style="@@LEAD@@">{{wait}} <a href="Cards.dc.html">{{back}}</a></p></sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 64px">
+<div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 56px">
+@@OPTIONS@@
+</div>
+@@SUMMARY@@
+</div>
+</sc-if>
+</main>'''.replace('@@W@@', W).replace('@@LEAD@@', LEAD).replace('@@OPTIONS@@', options).replace('@@SUMMARY@@', summary),
+        '''<sc-if value="{{hasHowto}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="howto-h" style="background: #f5f5f7; padding: 88px 0 104px">
+<div style="@@W@@">
+<h2 id="howto-h" style="@@H2@@">怎样使用。</h2>
+<ol style="margin-top: 40px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px">
+<sc-for list="{{howto}}" as="h" hint-placeholder-count="3">
+<li style="background: #fff; border-radius: 28px; padding: 36px 36px 40px">
+<p style="font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: #86868b">{{h.n}}</p>
+<p style="margin-top: 20px; @@BODY@@; color: #1d1d1f">{{h.text}}</p>
+</li>
+</sc-for>
+</ol>
+</div>
+</section>
+</sc-if>'''.replace('@@W@@', W).replace('@@H2@@', H2).replace('@@BODY@@', BODY),
+        footer('', [('<!--k:shop_name-->', 'Cards.dc.html'), ('购买', None)]),
+    ])
+    props = '"stock":{"editor":"enum","options":["in","pre"],"default":"in","section":"Sample stock"}'
+    return page('购买', body, _script('cardbuy_script.js'), props, 1500)
+
+
+def order():
+    """A card order: its progress, payment, and the codes once delivered."""
+    dd = lambda label, val: '<div style="@@ROW@@"><dt style="flex: none; color: #6e6e73">%s</dt><dd style="text-align: right">%s</dd></div>' % (label, val)
+    body = '\n\n'.join([
+        NAV,
+        '''<header style="@@W@@; padding-top: 64px">
+<p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #6e6e73">{{eyebrow}}</p>
+<h1 style="margin-top: 6px; font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">{{title}}</h1>
+<p style="margin-top: 14px; max-width: 720px; @@LEAD@@">{{sub}}</p>
+</header>'''.replace('@@W@@', W).replace('@@LEAD@@', LEAD),
+        '''<main style="@@W@@; padding-top: 48px; padding-bottom: 104px">
+<sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 64px">
+<div style="flex: 999 1 440px; min-width: 0">
+<sc-if value="{{showCodes}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="codes-h" style="margin-bottom: 40px; @@PANEL@@">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<h2 id="codes-h" style="font-size: 24px; font-weight: 600; line-height: 1.17">卡密</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 0 20px">
+<button type="button" onClick="{{copyAll}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 17px">{{copyAllText}}</button>
+<button type="button" onClick="{{download}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 17px">{{downloadText}}</button>
+</div>
+</div>
+<ol style="margin-top: 12px; list-style: none">
+<sc-for list="{{codes}}" as="c" hint-placeholder-count="2">
+<li style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 60px; border-top: 1px solid #d2d2d7">
+<span style="display: flex; align-items: baseline; gap: 14px; min-width: 0"><span style="flex: none; font-size: 14px; color: #86868b; font-variant-numeric: tabular-nums">{{c.n}}</span><span style="@@MONO@@; font-size: 17px; line-height: 1.4; color: #1d1d1f; word-break: break-all; user-select: all">{{c.code}}</span></span>
+<button type="button" onClick="{{c.copy}}" style="min-height: 44px; padding: 0 4px; background: none; border: 0; color: #0066cc; font-size: 14px">{{c.copyText}}</button>
+</li>
+</sc-for>
+</ol>
+<p style="margin-top: 14px; font-size: 14px; line-height: 1.43; color: #6e6e73">{{codesNote}}</p>
+</section>
+</sc-if>
+<sc-if value="{{showReveal}}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="reveal-h" style="margin-bottom: 40px; @@PANEL@@">
+<h2 id="reveal-h" style="font-size: 24px; font-weight: 600; line-height: 1.17">卡密已经准备好。</h2>
+<p style="margin-top: 8px; max-width: 560px; font-size: 17px; line-height: 1.47; color: #424245">卡密只显示给你本人。点「显示卡密」即视为已交付，之后不支持无理由退款；还没打算使用的话，可以晚些再来看。</p>
+<button type="button" class="btn" onClick="{{reveal}}" disabled="{{busy}}" style="margin-top: 18px">{{revealText}}</button>
+</section>
+</sc-if>
+<h2 style="font-size: 24px; font-weight: 600; line-height: 1.2">订单进度</h2>
+<ol style="margin-top: 20px; list-style: none">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="4">
+<li style="display: flex; gap: 18px; padding: 18px 0; border-top: 1px solid #d2d2d7">
+<span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 50%; box-sizing: border-box; border: 2px solid {{st.bar}}; background: {{st.fill}}; color: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{st.mark}}</span>
+<div>
+<p style="font-size: 17px; font-weight: 600; line-height: 1.24; color: {{st.ink}}">{{st.name}}</p>
+<p style="margin-top: 4px; font-size: 14px; line-height: 1.43; color: #6e6e73">{{st.state}}</p>
+</div>
+</li>
+</sc-for>
+</ol>
+<div style="margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+<sc-if value="{{showPay}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{payNow}}" disabled="{{busy}}">{{payText}}</button></sc-if>
+<sc-if value="{{showDev}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn2" onClick="{{devPay}}" disabled="{{busy}}">{{devText}}</button></sc-if>
+<sc-if value="{{showCancel}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{cancel}}" disabled="{{busy}}" style="min-height: 44px; padding: 0; background: none; border: 0; color: #0066cc; font-size: 17px">{{cancelText}}</button></sc-if>
+<sc-if value="{{showAgain}}" hint-placeholder-val="{{ false }}"><a class="btn" href="{{againHref}}">再买一次</a></sc-if>
+<a href="Support.dc.html" style="font-size: 17px; display: inline-flex; align-items: center; min-height: 44px">联系客服 ›</a>
+</div>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin-top: 12px; font-size: 14px; line-height: 1.43; color: #b3261e">{{err}}</p></sc-if>
+<p style="margin-top: 16px; font-size: 14px; line-height: 1.43; color: #6e6e73">{{foot}}</p>
+</div>
+<aside aria-labelledby="od" style="flex: 1 1 360px; min-width: 0; @@CARD@@">
+<h2 id="od" style="font-size: 21px; font-weight: 600; line-height: 1.19">订单详情</h2>
+<dl style="margin-top: 18px; font-size: 14px; line-height: 1.43; font-variant-numeric: tabular-nums">
+@@D1@@
+@@D2@@
+@@D3@@
+@@D4@@
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 0 0; border-top: 1px solid #d2d2d7"><dt style="font-size: 17px; font-weight: 600">{{amountLabel}}</dt><dd style="font-size: 32px; font-weight: 600; line-height: 1.13; letter-spacing: -0.01em">{{d.total}}</dd></div>
+</dl>
+<p style="margin-top: 4px; text-align: right; font-size: 12px; line-height: 1.33; color: #6e6e73">{{d.cny}}</p>
+</aside>
+</div>
+</sc-if>
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="font-size: 17px; line-height: 1.47; color: #6e6e73">{{wait}}</p>
+</sc-if>
+</main>'''.replace('@@W@@', W).replace('@@CARD@@', CARD.replace('#fff', '#f5f5f7')).replace('@@MONO@@', MONO)
+        .replace('@@PANEL@@', 'background: #f5f5f7; border-radius: 18px; padding: 28px 32px 30px; box-sizing: border-box')
+        .replace('@@D1@@', dd('商品', '{{d.product}}')).replace('@@D2@@', dd('规格', '{{d.label}}')).replace('@@D3@@', dd('单价 × 数量', '{{d.price}} × {{d.qty}}'))
+        .replace('@@D4@@', dd('支付方式', '{{d.pay}}')).replace('@@ROW@@', ROW.replace('#e8e8ed', '#d2d2d7')),
+        footer('', [('<!--k:shop_name-->', 'Cards.dc.html'), ('订单详情', None)]),
+    ])
+    props = '"status":{"editor":"enum","options":["delivered","preorder","unpaid","cancelled"],"default":"delivered","section":"Order status"}'
+    return page('订单详情', body, _script('cardorder_script.js'), props, 1300)

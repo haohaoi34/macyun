@@ -297,7 +297,7 @@
 @agree_order 我已閱讀並同意<a Terms>服務條款</a>、<a Refund>退款規則</a>和<a Privacy>隱私權政策</a>。
 @agree_hosting 我已閱讀並同意<a Terms>服務條款</a>和<a Privacy>隱私權政策</a>。
 @agree_register 我已年滿 18 歲，並同意<a Terms>服務條款</a>和<a Privacy>隱私權政策</a>。
-@login_hint 還沒登入？先<a Login>登入</a>或<a Register>註冊</a>再下單，訂單會存在你的帳號裡。
+@login_hint 已有帳號？<a Login>登入</a>後下單，還能用帳號餘額付款。沒有帳號也能直接購買，或先<a Register>註冊</a>。
 @auth_foot_login 還沒有帳號？<a Register>立即註冊 ›</a>
 @auth_foot_register 已經有帳號？<a Login>登入 ›</a>
 @ssh_step 執行 <mono>ssh 使用者名稱@IP 位址</mono>。
@@ -911,3 +911,201 @@
 @acct.otp_note 這個帳號已開啟兩步驟驗證。請輸入驗證器 App 裡的 6 位數字；手機不在身邊時，也可以輸入一組復原碼。
 @acct.err_otp_required 請輸入兩步驟驗證碼。
 @acct.err_bad_otp 驗證碼不正確或已經用過。請輸入驗證器 App 裡新出現的 6 位數字，或一組還沒用過的復原碼。
+
+# card shop (2026-12)
+@agree_cards 我已閱讀並同意<a Terms>服務條款</a>和<a Refund>退款規則</a>，並確認商品的適用範圍與我的帳戶一致。
+@meta.cards.title Claude 會員，單獨購買，付款後自動出貨 – macyun
+@meta.cards.desc 不用租 Mac，也能單獨購買 Claude 會員。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+@title.cardbuy 購買 – macyun
+@title.cardorder 訂單詳情 – macyun
+@cards.loading 正在載入…
+@cards.load_failed 暫時無法載入商品，請重新整理頁面再試。
+@cards.empty 商品正在準備上架，請稍後再來看看。
+@cards.from {p} 起
+@cards.st_in 現貨
+@cards.st_pre 預訂
+@cards.st_out 已售完
+@cards.cta_buy 選購 ›
+@cards.cta_view 查看 ›
+@cards.eyebrow Claude 會員
+@cards.eyebrow_no 訂單 {no}
+@cards.p_title_loading 正在載入商品。
+@cards.p_title_missing 找不到這項商品。
+@cards.p_not_found 它可能已經下架，或是連結不完整。
+@cards.back_all 看看所有商品 ›
+@cards.balance_signin 登入後可用
+@cards.left_n 現貨，只剩 {n} 份
+@cards.st_in_long 現貨，付款後立即出貨
+@cards.st_pre_long 預訂，最晚 {h} 小時內出貨
+@cards.ship_now 付款後立即出貨
+@cards.ship_pre 預訂，最晚 {h} 小時內出貨
+@cards.qty_hint 每筆訂單最多 {n} 份。
+@cards.submitting 正在送出…
+@cards.submit_login 登入後購買
+@cards.err_insufficient_funds 帳戶餘額不足，請先儲值，或改用其他付款方式。
+@cards.err_not_for_sale 這項商品暫停販售，請重新整理頁面看看其他規格。
+@cards.err_bad_quantity 數量有誤，請重新選擇。
+@cards.err_over_limit 這項商品有每日購買上限，你的額度已經用完，請明天再買。
+@cards.err_out_of_stock 這個規格剛剛賣完了，請換一個規格。
+@cards.err_not_delivered 這張訂單還沒有出貨。
+@cards.step_ship 出貨
+@cards.step_view 查看序號
+@cards.state_wait 預訂中，最晚 {time} 前出貨
+@cards.state_ready 可以查看了
+@cards.state_shown 已查看
+@cards.title_sent 你的訂單已經出貨。
+@cards.sub_sent 序號已經準備好，可以在下方查看。
+@cards.sub_shown 序號在下方，請盡快使用。
+@cards.title_wait 付款成功，已為你預訂。
+@cards.sub_wait {item} 目前缺貨，最晚 {time} 前出貨。到貨後我們會寄信提醒你回來查看。
+@cards.foot_wait 出貨前可以隨時聯絡客服申請全額退款。
+@cards.sub_card_refunded 款項已經退回，退款方式請見我們寄給你的信。
+@cards.copy_all 全部複製
+@cards.download 下載為文字檔
+@cards.codes_note 如果序號無法使用，請聯絡客服並提供訂單編號。
+@cards.reveal 顯示序號
+@cards.card_view_codes 查看序號
+@cards.sample_steam Steam Wallet Card (US)
+@cards.sample_steam_eu Steam Wallet Card (EU)
+@cards.sample_apple Apple Gift Card (US)
+@cards.sample_play Google Play Gift Card (US)
+@cards.sample_region US accounts only
+@cards.sample_region_eu Euro-area accounts only
+@cards.sample_intro Claude Pro 個人會員，按月購買。
+@cards.sample_how1 付款後，在訂單頁面查看序號。
+@cards.sample_how2 依訂單頁面上的說明完成開通。
+@cards.sample_how3 遇到問題，請帶著訂單編號聯絡客服。
+498 點數卡
+499 點數卡訂單
+500 所有點數卡
+501 遊戲和應用程式商店點數卡，付款後自動出貨。
+502 有現貨的付款後立即出貨；缺貨也能先下單，到貨後依付款先後出貨，並寄信提醒你登入查看。
+503 三個步驟買到點數卡。
+504 選面額和數量
+505 每張點數卡都標明適用地區。有現貨的標示「現貨」，缺貨的標示「預訂」和最晚出貨時間。
+506 付款
+507 可以用帳戶餘額、支付寶或加密貨幣 USDT 付款，部分點數卡只支援其中幾種。
+508 登入查看序號
+509 出貨後我們會寄信提醒你。序號只顯示在訂單頁面，不會透過電子郵件寄送。
+510 點數卡由 macyun 銷售，品牌名稱和商標歸各自所有者所有。使用前請確認點數卡的適用地區與你的帳戶一致。
+511 面額。
+512 選一個。
+513 數量。
+514 一張訂單買幾張。
+515 商品
+516 面額
+517 單價 × 數量
+518 出貨
+519 序號只顯示在訂單頁面，不會透過電子郵件寄送。點「顯示序號」即視為已交付，之後不接受無理由退款。
+520 使用方式。
+521 購買
+522 減少一張
+523 增加一張
+524 序號
+525 序號已經準備好了。
+526 序號只顯示給你本人。點「顯示序號」即視為已交付，之後不接受無理由退款；還不打算使用的話，可以晚點再來看。
+527 再買一次
+528 還沒有點數卡訂單。
+529 看看點數卡 ›
+
+# card shop (2026-12)
+530 張數
+
+# buying without an account (2026-12)
+@title.gorder 訂單狀態 – macyun
+@order.err_email_unavailable 這個信箱不能用來免註冊購買。請換一個信箱，或登入後再下單。
+@order.err_guest_unpaid 這個信箱有太多尚未付款的訂單。請先付款，或等它們逾時自動取消後再下單。
+@order.err_signed_in 你已經登入了，請重新整理頁面後再下單。
+@gorder.gtitle_none 查看你的訂單。
+@gorder.gsub_none 免註冊購買的訂單，付款後我們會寄信到你填寫的信箱。用那個信箱註冊（已有帳號直接登入），就能在帳號裡看到訂單。
+@gorder.gtitle_mac 付款成功，Mac 已經開通。
+@gorder.gtitle_card 付款成功，已經出貨。
+@gorder.gsub_mac 用 {email} 註冊（已有帳號直接登入），就能在「我的設備」查看連線資訊。
+@gorder.gsub_card 用 {email} 註冊（已有帳號直接登入），就能在訂單頁面查看序號。
+@gorder.gsub_pending 請在 {time} 前完成付款，逾時訂單會自動取消。付款後我們會寄信到 {email}。
+@gorder.gsub_pre_mac 這個規格目前缺貨，最晚 {time} 前開通，開通後會寄信到 {email}。現在就可以用這個信箱註冊。
+@gorder.gsub_pre_card {item} 目前缺貨，最晚 {time} 前出貨，出貨後會寄信到 {email}。現在就可以用這個信箱註冊。
+@gorder.gstep_claim 註冊並取貨
+@gorder.gstate_claim 用 {email} 註冊或登入
+@gorder.gfoot 註冊時會寄驗證碼到這個信箱，所以只有收得到這個信箱的人才能取貨。信箱填錯了？請聯絡客服。
+@gorder.gfoot_mac 租期從開通時開始計算，建議盡快註冊。
+@gorder.act_register 用這個信箱註冊
+@gorder.act_signup 註冊帳號
+@gorder.act_login 已有帳號？登入 ›
+531 不用註冊也能買。付款後我們會寄信到這個信箱，用它註冊（已有帳號直接登入）就能在「我的設備」查看連線資訊。
+532 電子郵件。
+533 不用註冊也能買。
+534 付款後我們會寄信到這個信箱，用它註冊（已有帳號直接登入）就能查看序號。序號不會透過電子郵件寄送。
+535 取貨信箱
+536 訂單狀態
+
+# Claude memberships sold on their own (2026-12)
+@cards.badge_new 新品
+@cards.badge_hot 熱賣
+@cards.badge_sale 優惠
+@cards.badge_pick 推薦
+@cards.sample_pro 個人會員，按月購買
+@cards.sample_max5 用量是 Pro 的 5 倍
+@cards.sample_max20 用量是 Pro 的 20 倍
+@cards.sample_m1 1 個月
+@cards.sample_m3 3 個月
+@cards.sample_m6 6 個月
+@cards.sample_m12 12 個月
+537 Claude 會員
+538 新
+539 不用租 Mac，也能單獨購買。
+540 選購
+541 租 Mac 時一起開通
+542 付款後自動出貨
+543 有現貨的，付款後立即出貨。
+544 缺貨也能先下單
+545 到貨後依付款先後出貨，並寄信提醒你。
+546 不用註冊也能買
+547 只要填電子郵件；之後用這個信箱註冊，就能查看訂單。
+548 所有商品
+549 選購 Claude 會員
+550 租 Mac 時一起開通 Claude 會員
+551 單獨購買 Claude 會員 ›
+552 Claude 會員，單獨購買。
+553 不用租 Mac，也能單獨買 Claude 會員。有現貨的付款後立即出貨；缺貨也能先下單，到貨後依付款先後出貨，並寄信提醒你登入查看。
+554 其他點數卡
+555 三個步驟完成購買。
+556 選規格和數量
+557 每項商品都標明適用範圍。有現貨的標示「現貨」，缺貨的標示「預訂」和最晚出貨時間。
+558 可以用支付寶或加密貨幣 USDT 付款，登入後還能用帳戶餘額。沒有帳戶也能買，只要填電子郵件。
+559 Claude 會員由 macyun 銷售。macyun 是獨立商家，不是 Anthropic 的官方銷售通路；Claude 是 Anthropic 的商標，其他品牌名稱和商標歸各自所有者所有。購買前請確認商品的適用範圍與你的帳戶一致。
+560 只想要 Claude 會員，不租 Mac？
+561 單獨購買 ›
+562 規格。
+563 規格
+564 Claude 會員訂單
+565 一筆訂單買幾份。
+566 減少一份
+567 增加一份
+568 還沒有 Claude 會員訂單。
+569 前往選購 ›
+
+# Claude memberships sold on their own (2026-12)
+570 只要填電子郵件；之後用這個信箱註冊，就能查看訂單。
+
+# what the shop is called (2026-12)
+@shop.store.name 會員與點數卡
+@shop.store.title 會員與點數卡，單獨購買。
+@shop.store.orders 會員與點數卡訂單
+@meta.shop_store.title 會員與點數卡，單獨購買，付款後自動出貨 – macyun
+@meta.shop_store.desc 不用租 Mac，也能單獨購買會員與點數卡。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+@shop.ai.name AI 會員
+@shop.ai.title AI 會員，單獨購買。
+@shop.ai.orders AI 會員訂單
+@meta.shop_ai.title AI 會員，單獨購買，付款後自動出貨 – macyun
+@meta.shop_ai.desc 不用租 Mac，也能單獨購買 AI 會員。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+@shop.claude.name Claude 會員
+@shop.claude.title Claude 會員，單獨購買。
+@shop.claude.orders Claude 會員訂單
+@meta.shop_claude.title Claude 會員，單獨購買，付款後自動出貨 – macyun
+@meta.shop_claude.desc 不用租 Mac，也能單獨購買 Claude 會員。有現貨的付款後立即出貨，缺貨也能預訂，到貨後依付款先後出貨。支援支付寶和 USDT 付款，不用註冊也能買。
+571 我的訂單
+572 不租 Mac，單獨購買 ›
+573 不用租 Mac，也能單獨購買。有現貨的付款後立即出貨；缺貨也能先下單，到貨後依付款先後出貨，並寄信提醒你登入查看。
+574 本頁商品由 macyun 銷售。macyun 是獨立商家，不是任何品牌的官方銷售通路；品牌名稱和商標歸各自所有者所有，例如 Claude 是 Anthropic 的商標。購買前請確認商品的適用範圍與你的帳戶一致。
+575 只想買會員，不租 Mac？

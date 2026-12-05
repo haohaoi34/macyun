@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name if p else '新建点卡商品' }}{% endblock %}
+{% block main %}
+<div class="top"><div><a href="/admin/cards">← 点卡</a><h1 style="margin-top: 6px">{{ p.name if p else '新建点卡商品' }}</h1></div>
+  {% if p %}<a class="btn ghost" href="/admin/cards/stock">导入卡密</a>{% endif %}</div>
+<form method="post" class="card" action="{{ '/admin/cards/%d' % p.id if p else '/admin/cards/new' }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="product">
+  <h2>商品信息</h2>
+  <p class="sub" style="margin-top: -6px">简体中文页面显示中文，其他 9 种语言的页面显示英文。规格（会员的时长，例如「1 个月」；充值卡的面值，例如 $10）在下面单独添加。</p>
+  <div class="row">
+    <div class="field"><label for="brand">品牌</label><input type="text" id="brand" name="brand" required maxlength="60" value="{{ p.brand if p else '' }}" placeholder="例如 Steam"><div class="hint">显示在商品卡片的左上角，例如 Claude。</div></div>
+    <div class="field"><label for="slug">网址标识</label><input type="text" id="slug" name="slug" class="mono" required maxlength="64" pattern="[a-z0-9][a-z0-9-]*" value="{{ p.slug if p else '' }}" placeholder="steam-us"><div class="hint">小写字母、数字和 -，出现在商品页地址里。</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="name">中文名称</label><input type="text" id="name" name="name" required maxlength="120" value="{{ p.name if p else '' }}" placeholder="Steam 钱包充值卡（美区）"></div>
+    <div class="field"><label for="name_en">英文名称</label><input type="text" id="name_en" name="name_en" required maxlength="120" value="{{ p.name_en if p else '' }}" placeholder="Steam Wallet Card (US)"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="region">适用地区（中文）</label><input type="text" id="region" name="region" maxlength="80" value="{{ p.region or '' if p else '' }}" placeholder="仅限美国区账户"></div>
+    <div class="field"><label for="region_en">适用地区（英文）</label><input type="text" id="region_en" name="region_en" maxlength="80" value="{{ p.region_en or '' if p else '' }}" placeholder="US accounts only"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="intro">简介（中文）</label><textarea id="intro" name="intro" rows="3" maxlength="4000">{{ p.intro or '' if p else '' }}</textarea></div>
+    <div class="field"><label for="intro_en">简介（英文）</label><textarea id="intro_en" name="intro_en" rows="3" maxlength="4000">{{ p.intro_en or '' if p else '' }}</textarea></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="howto">使用方法（中文）</label><textarea id="howto" name="howto" rows="4" maxlength="4000" placeholder="每行一步">{{ p.howto or '' if p else '' }}</textarea><div class="hint">每行一步，商品页会按顺序编号显示。</div></div>
+    <div class="field"><label for="howto_en">使用方法（英文）</label><textarea id="howto_en" name="howto_en" rows="4" maxlength="4000" placeholder="One step per line">{{ p.howto_en or '' if p else '' }}</textarea></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>可用的付款方式</label>
+      {% set on = (p.pay_methods or '').split(',') if p and p.pay_methods else [] %}
+      {% for k, v in METHODS %}<label class="check"><input type="checkbox" name="pm_{{ k }}" {{ 'checked' if not on or k in on }}> {{ v }}</label>{% endfor %}
+      <div class="hint">全选表示跟随「汇率与支付」的设置。支付宝有投诉和冻结的风险，容易被盗刷的卡可以只开 USDT 和余额。</div></div>
+    <div class="field"><label for="daily_limit">每个账户 24 小时限额（美元）</label><input type="text" id="daily_limit" name="daily_limit" inputmode="decimal" value="{{ '%.2f'|format(p.daily_limit / 100) if p and p.daily_limit else '' }}" placeholder="不限"><div class="hint">同一账户在这个商品上 24 小时内的下单总额。</div></div>
+    <div class="field"><label for="new_user_limit">注册不满 3 天的账户限额（美元）</label><input type="text" id="new_user_limit" name="new_user_limit" inputmode="decimal" value="{{ '%.2f'|format(p.new_user_limit / 100) if p and p.new_user_limit else '' }}" placeholder="同上"><div class="hint">防止新注册的账户用盗来的支付方式刷卡。</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>首页主推</label><label class="check"><input type="checkbox" name="featured" {{ 'checked' if p and p.featured }}> 显示在首页的会员与点卡板块，并排在商店页最前面</label>
+      <div class="hint">首页最多显示 3 个主推商品，按排序取前 3 个；商店页按品牌分区，有主推商品的品牌排在前面。</div></div>
+    <div class="field"><label for="badge">角标</label>
+      <select id="badge" name="badge"><option value="">不显示</option>{% for k, v in BADGES %}<option value="{{ k }}" {{ 'selected' if p and p.badge == k }}>{{ v }}</option>{% endfor %}</select>
+      <div class="hint">显示在商品卡片上的小标签，10 种语言自动对应。</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="sort">排序</label><input id="sort" name="sort" type="number" value="{{ p.sort if p else 0 }}"><div class="hint">数字小的排在前面。</div></div>
+    <div class="field"><label>上架</label><label class="check"><input type="checkbox" name="active" {{ 'checked' if not p or p.active }}> 在网站上显示并可以购买</label></div>
+  </div>
+  <button class="btn" type="submit">{{ '保存' if p else '创建商品' }}</button>
+</form>
+
+{% if p %}
+<div class="card" id="skus">
+  <h2>规格</h2>
+  <p class="sub" style="margin-top: -6px">每个规格单独定价、单独计库存：会员按时长分（1 个月、3 个月…），充值卡按面值分（$10、$50…）。会员时长写成「1 个月」「3 个月」这样，10 种语言会自动写成当地的说法，英文名称不用填；其他规格（例如「标准版」）请填英文名称，留空时其他语言的页面也显示中文。「允许预售」打开时，没货也能下单，付款后转为预定，最晚在承诺的小时数内发货。</p>
+  <div class="sku-grid">
+  <div class="sku-row head" aria-hidden="true"><span>规格</span><span>英文名称</span><span>售价（美元）</span><span>每单最多</span><span>低库存提醒</span><span>承诺发货（小时）</span><span>排序</span><span>可售</span><span></span></div>
+  {% for s in p.skus %}{% set k = c.get(s.id) %}
+  <form method="post" class="sku-row">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="sku_save"><input type="hidden" name="sku_id" value="{{ s.id }}">
+    <input type="text" name="label" value="{{ s.label }}" maxlength="60" required aria-label="规格">
+    <input type="text" name="label_en" value="{{ s.label_en or '' }}" maxlength="60" aria-label="英文名称" placeholder="例如 1 month">
+    <input type="text" name="price" value="{{ '%.2f'|format(s.price / 100) }}" inputmode="decimal" required aria-label="售价（美元）">
+    <input name="max_qty" type="number" min="1" max="1000" value="{{ s.max_qty }}" aria-label="每单最多">
+    <input name="low_stock" type="number" min="0" value="{{ s.low_stock }}" aria-label="低库存提醒">
+    <input name="ship_hours" type="number" min="1" max="1440" value="{{ s.ship_hours }}" aria-label="承诺发货（小时）">
+    <input name="sort" type="number" value="{{ s.sort }}" aria-label="排序">
+    <span class="num"><a href="/admin/cards/stock?sku={{ s.id }}">{{ free(k) }} 份</a></span>
+    <span class="sku-flags"><label class="check"><input type="checkbox" name="preorder" {{ 'checked' if s.preorder }}> 允许预售</label>
+      <label class="check"><input type="checkbox" name="active" {{ 'checked' if s.active }}> 在售</label>
+      <button class="btn ghost small" type="submit">保存</button></span>
+  </form>
+  {% endfor %}
+  <form method="post" class="sku-row add">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="sku_add">
+    <input type="text" name="label" maxlength="60" required placeholder="例如 1 个月" aria-label="规格">
+    <input type="text" name="label_en" maxlength="60" placeholder="例如 1 month" aria-label="英文名称">
+    <input type="text" name="price" inputmode="decimal" required placeholder="售价，例如 10.5" aria-label="售价">
+    <input name="max_qty" type="number" min="1" max="1000" value="10" aria-label="每单最多">
+    <input name="low_stock" type="number" min="0" value="5" aria-label="低库存提醒">
+    <input name="ship_hours" type="number" min="1" max="1440" value="72" aria-label="承诺发货小时">
+    <input name="sort" type="number" value="0" aria-label="排序">
+    <span></span>
+    <span class="sku-flags"><label class="check"><input type="checkbox" name="preorder" checked> 允许预售</label>
+      <label class="check"><input type="checkbox" name="active" checked> 在售</label>
+      <button class="btn small" type="submit">添加规格</button></span>
+  </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

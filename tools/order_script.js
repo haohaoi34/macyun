@@ -10,7 +10,7 @@ class Component extends DCLogic {
     try { saved = JSON.parse(sessionStorage.getItem('mb_cfg') || 'null'); sessionStorage.removeItem('mb_cfg'); } catch (e) {}
     if (saved && saved.path === location.pathname) {
       this.setState(saved.state);
-      ['im', 'memo', 'promo'].forEach((id) => { const n = document.getElementById(id); if (n && saved[id]) n.value = saved[id]; });
+      ['im', 'memo', 'promo', 'gmail'].forEach((id) => { const n = document.getElementById(id); if (n && saved[id]) n.value = saved[id]; });
       const agree = document.getElementById('agree');
       if (agree) agree.checked = !!saved.agree;
       if (saved.promoCode) this.applyCode(saved.promoCode);
@@ -19,6 +19,7 @@ class Component extends DCLogic {
       this.setState({ stock: st.ok ? st.data.in_stock : null, rate: cf.ok ? cf.data.rate : null, methods: cf.ok ? cf.data.methods : null,
                       me: me.ok ? me.data : false });
       if (me.ok) api('GET', '/api/wallet').then((w) => { if (w.ok) this.setState({ wallet: w.data }); });
+      else MacyunRT.captchaWarm();               // buying without an account goes through the bot check (when it is on)
     });
   }
   body() { return this.cur || {}; }
@@ -146,27 +147,44 @@ class Component extends DCLogic {
     const toLogin = () => {
       try {
         const a = document.getElementById('agree');
-        sessionStorage.setItem('mb_cfg', JSON.stringify({ path: location.pathname, agree: !!(a && a.checked), im: val('im'), memo: val('memo'), promo: val('promo'),
+        sessionStorage.setItem('mb_cfg', JSON.stringify({ path: location.pathname, agree: !!(a && a.checked), im: val('im'), memo: val('memo'), promo: val('promo'), gmail: val('gmail'),
           promoCode: promo ? promo.code : '', state: { prod: prodIdx, chip: chipIdx, variant: varIdx, mem: memIdx, ssd: ssdIdx, term: termIdx, pay: payData[payIdx].key, ai: picked, guard: guarded } }));
       } catch (e) {}
       location.href = 'Login.dc.html?next=' + encodeURIComponent(location.pathname);
+    };
+    const failed = (r) => {
+      const e = r.data.error || '';
+      if (e === 'signed_in') { location.reload(); return; }
+      this.setState({ busy: false, err: e.indexOf('discount_') === 0 ? this.promoText(e.slice(9)) : e === 'too_many_unpaid' && s.me === false ? L.err_guest_unpaid : this.err(e) });
+    };
+    // Signed out: buy without an account. The order goes to the email given; signing up with it later shows the Mac.
+    const guestBuy = () => {
+      const email = val('gmail').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
+        this.setState({ err: L.err_bad_email });
+        const n = document.getElementById('gmail'); if (n) n.focus();
+        return;
+      }
+      this.setState({ busy: true, err: '' });
+      MacyunRT.captcha().then((captcha) => MacyunRT.api('POST', '/api/guest/orders', { ...this.cur, code: promoFits ? promo.code : '', pay_method: payData[payIdx].key,
+                                                                                         contact: val('im'), note: val('memo'), lang: L.lang, email, captcha })).then((r) => {
+        if (!r.ok) { failed(r); return; }
+        MacyunRT.guestSave(r.data.no, r.data.token);
+        location.href = r.data.pay_url || ('GuestOrder.dc.html?no=' + encodeURIComponent(r.data.no));
+      });
     };
     const submit = () => {
       if (s.busy) return;
       const agree = document.getElementById('agree');
       if (!agree || !agree.checked) { this.setState({ err: L.err_agree }); return; }
-      if (s.me === false) { toLogin(); return; }
+      if (s.me === false) { guestBuy(); return; }
       if (!s.me) return;
       if (payData[payIdx].key === 'balance' && wallet && wallet.available < total) { this.setState({ err: L.err_insufficient_funds }); return; }
       this.setState({ busy: true, err: '' });
       MacyunRT.api('POST', '/api/orders', { ...this.cur, code: promoFits ? promo.code : '', pay_method: payData[payIdx].key,
                                               contact: val('im'), note: val('memo'), lang: L.lang }).then((r) => {
         if (r.status === 401) { toLogin(); return; }
-        if (!r.ok) {
-          const e = r.data.error || '';
-          this.setState({ busy: false, err: e.indexOf('discount_') === 0 ? this.promoText(e.slice(9)) : this.err(e) });
-          return;
-        }
+        if (!r.ok) { failed(r); return; }
         location.href = r.data.pay_url || ('Pay.dc.html?no=' + encodeURIComponent(r.data.no));
       });
     };
@@ -252,6 +270,7 @@ class Component extends DCLogic {
       live, sample: !live,
       stockText, stockInk,
       notify: live && s.me ? fmt(L.notify_to, { email: s.me.email }) : L.notify_account,
+      guestMode: live && s.me === false, memberMode: !(live && s.me === false),
       promoOn: !!promo && promoFits,
       promoApplied: fmt(L.promo_applied, { code: promo ? promo.code : '' }),
       promoRemove: L.promo_remove,

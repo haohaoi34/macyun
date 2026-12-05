@@ -1,0 +1,16 @@
+{# shared top of the card pages: tabs and today's numbers #}
+<div class="top"><h1>点卡</h1>{% if tab == 'products' %}<a class="btn" href="/admin/cards/new">新建商品</a>{% elif tab == 'stock' %}<a class="btn ghost" href="/admin/cards">管理商品和面值</a>{% endif %}</div>
+<div class="tabs">
+  <a href="/admin/cards" class="{{ 'on' if tab == 'products' }}">商品</a>
+  <a href="/admin/cards/stock" class="{{ 'on' if tab == 'stock' }}">卡密库存</a>
+  <a href="/admin/cards/orders" class="{{ 'on' if tab == 'orders' }}">点卡订单</a>
+  <a href="/admin/cards/orders?status=preorder" class="{{ 'on' if tab == 'orders' and status == 'preorder' }}">待发预定{% if stats and stats.waiting %} <span class="badge{{ ' red' if stats.late }}">{{ stats.waiting }}</span>{% endif %}</a>
+</div>
+{% if stats %}
+<div class="grid">
+  <div class="stat"><div class="sub">今日销售额</div><b class="num">{{ stats.today.revenue|usd }}</b><div class="sub">{{ stats.today.orders }} 单已付款</div></div>
+  <div class="stat"><div class="sub">本月销售额</div><b class="num">{{ stats.month.revenue|usd }}</b><div class="sub">{{ stats.month.orders }} 单已付款</div></div>
+  <div class="stat"><div class="sub">本月毛利</div><b class="num">{{ stats.month.margin|usd }}</b><div class="sub">已发卡订单，按导入时填的成本</div></div>
+  <div class="stat"><div class="sub">待发预定</div><b class="num {{ 'bad' if stats.late }}">{{ stats.waiting }}</b><div class="sub">{% if stats.waiting %}共需 {{ stats.waiting_cards }} 张{% if stats.late %}，{{ stats.late }} 单已超时{% endif %}{% else %}没有在等货的订单{% endif %}</div></div>
+</div>
+{% endif %}

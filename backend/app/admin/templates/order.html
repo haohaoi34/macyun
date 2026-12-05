@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pill, ai_list, otp, timeline %}
+{% from "macros.html" import pill, ai_list, otp, timeline, buyer %}
 {% block title %}订单 {{ o.no }}{% endblock %}
 {% block main %}
 <div class="top">
@@ -8,7 +8,7 @@
 </div>
 <div class="card summary">
   <div class="facts">
-    <div><span>客户</span><b><a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a></b></div>
+    <div><span>客户</span><b>{{ buyer(o) }}</b></div>
     <div><span>{{ '续费' if o.kind == 'renew' else '新租' }}</span><b>{{ o|spec }}</b></div>
     <div><span>租期</span><b class="num">{{ o.months }} 个月</b></div>
     <div><span>实付</span><b class="num">{{ o.total|usd }}</b>{% if o.refund_amount %} <span class="bad">已退 {{ o.refund_amount|usd }}</span>{% endif %}</div>
@@ -41,7 +41,7 @@
   <div class="card">
     <h2>订单信息</h2>
     <dl class="kv">
-      <dt>客户</dt><dd><a href="/admin/users/{{ o.user_id }}">{{ o.user.email }}</a></dd>
+      <dt>客户</dt><dd>{{ buyer(o) }}</dd>
       <dt>联系方式</dt><dd>{{ o.contact or '—' }}</dd>
       <dt>类型</dt><dd>{{ '续费' if o.kind == 'renew' else '新租' }}{% if o.device_id %} · <a href="/admin/devices/{{ o.device_id }}">设备 #{{ o.device_id }}</a>{% endif %}</dd>
       <dt>配置</dt><dd>{{ o|spec }}</dd>
@@ -62,7 +62,7 @@
       {% if o.refund_ref %}<dt>退款凭证</dt><dd class="mono">{{ o.refund_ref }}</dd>{% endif %}
       {% if o.pay_method in ('alipay', 'wxpay') %}<dt>实收人民币</dt><dd><b>{{ o.total_cny|cny }}</b> <span class="sub">（汇率 {{ o.rate }}）</span></dd>{% endif %}
       <dt>支付方式</dt><dd>{{ PAY_METHOD.get(o.pay_method, o.pay_method) }}{% if o.pay_method == 'usdt' %} <span class="sub">（按美元金额支付等值 USDT）</span>{% endif %}</dd>
-      <dt>下单方式</dt><dd>{% if o.api_key_id %}API{% if o.idempotency_key %} <span class="sub mono">幂等键 {{ o.idempotency_key }}</span>{% endif %}{% else %}网站{% endif %}</dd>
+      <dt>下单方式</dt><dd>{% if o.api_key_id %}API{% if o.idempotency_key %} <span class="sub mono">幂等键 {{ o.idempotency_key }}</span>{% endif %}{% elif o.guest %}网站 · 免注册购买（没有登录，只填了邮箱）{% else %}网站{% endif %}</dd>
       <dt>交易号</dt><dd class="mono">{{ o.trade_no or '—' }}</dd>
       <dt>收据</dt><dd>{% if receipt %}<a class="mono" href="/admin/invoices/{{ receipt.no }}" target="_blank" rel="noopener">{{ receipt.no }}</a> <span class="sub">· <a href="/admin/invoices/{{ receipt.no }}?lang={{ o.lang }}" target="_blank" rel="noopener">客户语言</a></span>{% else %}—{% endif %}</dd>
       <dt>下单</dt><dd>{{ o.created_at|dt }}</dd>
@@ -107,6 +107,17 @@
     {% endif %}
   </div>
 </div>
+
+{% if o.user.status == 'guest' and o.status != 'refunded' %}
+<div class="card">
+  <h2>提货邮箱</h2>
+  <p class="sub" style="margin-top: -6px">这单是免注册购买的，<b>{{ o.user.email }}</b> 还没有注册。客户用这个邮箱注册后，订单会自动进他的账户。客户说邮箱填错了的话，核实付款人身份后可以改成正确的邮箱：订单（连同已开通的设备）会转到新邮箱下，并给新邮箱重新发一封付款成功的邮件。</p>
+  <form method="post" class="bar" style="margin: 0" data-confirm="把这个订单转到新邮箱？转过去之后，原邮箱就看不到它了。">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="move_email">
+    <input type="email" name="email" required placeholder="正确的邮箱" aria-label="正确的邮箱" style="width: 260px">{{ otp(me, verified) }}<button class="btn ghost" type="submit">改提货邮箱</button>
+  </form>
+</div>
+{% endif %}
 
 {% if log %}
 <div class="card">

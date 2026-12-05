@@ -11,7 +11,7 @@
   var C = {};
   function colors() {
     var s = getComputedStyle(document.documentElement), v = function (n) { return s.getPropertyValue(n).trim(); };
-    C = { ink: v('--ink'), sub: v('--sub'), line: v('--line'), soft: v('--line-soft'), panel: v('--panel'), s1: v('--accent'), s2: v('--s2'), quiet: v('--quiet'),
+    C = { ink: v('--ink'), sub: v('--sub'), line: v('--line'), soft: v('--line-soft'), panel: v('--panel'), s1: v('--accent'), s2: v('--s2'), s3: v('--s3'), quiet: v('--quiet'),
           good: v('--good'), warning: v('--warning'), serious: v('--serious'), critical: v('--critical'), raise: v('--raise') };
   }
   colors();
@@ -308,13 +308,19 @@
     },
     monthly: function (d) {
       moneyChart('monthly', d, function () {
-        var peak = 0; d.monthly.forEach(function (m, i) { if (m.rent + m.ai > d.monthly[peak].rent + d.monthly[peak].ai) peak = i; });
-        var lbl = function (m, i) { return (i === peak || i === d.monthly.length - 1) ? { value: m.ai, label: { show: true, position: 'top', formatter: usd(m.rent + m.ai), color: C.ink, fontSize: 13, fontWeight: 600, fontFamily: NUM } } : m.ai; };
+        // Three parts of every month, stacked: machine rent, AI subscriptions, card sales. The total is written over the
+        // best month and the current one, on whichever part is on top.
+        var sum = function (m) { return m.rent + m.ai + (m.cards || 0); };
+        var hasCards = d.monthly.some(function (m) { return (m.cards || 0) > 0; });
+        var peak = 0; d.monthly.forEach(function (m, i) { if (sum(m) > sum(d.monthly[peak])) peak = i; });
+        var top = function (key) { return function (m, i) { var v = m[key] || 0; return (i === peak || i === d.monthly.length - 1) ? { value: v, label: { show: true, position: 'top', formatter: usd(sum(m)), color: C.ink, fontSize: 13, fontWeight: 600, fontFamily: NUM } } : v; }; };
+        var plain = function (key) { return function (m) { return m[key] || 0; }; };
         chart('monthly', { grid: GRID, tooltip: tipStyle(),
           xAxis: axis({ type: 'category', data: d.monthly.map(function (m) { return m.label; }) }),
           yAxis: axis({ type: 'value', splitNumber: 3, axisLine: { show: false }, axisLabel: { color: C.sub, fontSize: 12, fontFamily: NUM, formatter: usdAxis } }),
-          series: [{ name: '机器租金', type: 'bar', stack: 'm', barMaxWidth: 24, itemStyle: { color: C.s1, borderColor: C.panel, borderWidth: 1 }, data: d.monthly.map(function (m) { return m.rent; }), tooltip: { valueFormatter: usd } },
-                   { name: 'AI 订阅', type: 'bar', stack: 'm', barMaxWidth: 24, itemStyle: { color: C.s2, borderColor: C.panel, borderWidth: 1, borderRadius: [4, 4, 0, 0] }, tooltip: { valueFormatter: usd }, data: d.monthly.map(lbl) }] });
+          series: [{ name: '机器租金', type: 'bar', stack: 'm', barMaxWidth: 24, itemStyle: { color: C.s1, borderColor: C.panel, borderWidth: 1 }, data: d.monthly.map(plain('rent')), tooltip: { valueFormatter: usd } },
+                   { name: 'AI 订阅', type: 'bar', stack: 'm', barMaxWidth: 24, itemStyle: { color: C.s2, borderColor: C.panel, borderWidth: 1, borderRadius: hasCards ? 0 : [4, 4, 0, 0] }, tooltip: { valueFormatter: usd }, data: d.monthly.map(hasCards ? plain('ai') : top('ai')) }]
+            .concat(hasCards ? [{ name: '点卡', type: 'bar', stack: 'm', barMaxWidth: 24, itemStyle: { color: C.s3, borderColor: C.panel, borderWidth: 1, borderRadius: [4, 4, 0, 0] }, tooltip: { valueFormatter: usd }, data: d.monthly.map(top('cards')) }] : []) });
       });
     },
     expiring: function (d) {
@@ -405,7 +411,7 @@
     if (scene === 'overview') {
       var c1 = el('div', 'scol c1'), c2 = el('div', 'scol c2'), c3 = el('div', 'scol c3');
       var p1 = panel('', '近 30 天每日收款', '美元', [['当日收款', C.s1], ['7 日均线', C.sub, true]]); chartBox(p1, 'daily');
-      var p2 = panel('', '近 12 个月收款', '美元', [['机器租金', C.s1], ['AI 订阅', C.s2]]); chartBox(p2, 'monthly');
+      var p2 = panel('', '近 12 个月收款', '美元', [['机器租金', C.s1], ['AI 订阅', C.s2], ['点卡', C.s3]]); chartBox(p2, 'monthly');
       var p3 = panel('', '现货还能卖几天'); var sl = el('ul', 'stockl'); sl.id = 'stock'; p3.appendChild(sl);
       add(c1, p1, p2, p3);
       var hero = panel('hero', '机柜态势', ''); hero.querySelector('h2 small') || hero.querySelector('h2').appendChild(el('small'));
@@ -430,7 +436,7 @@
       var ps = panel('', '各配置的机器状态', '台'); chartBox(ps, 'specs');
       add(g, heroF, right, ph, ps);
     } else {
-      var b1 = panel('wide', '近 12 个月收款构成', '美元', [['机器租金', C.s1], ['AI 订阅', C.s2]]); chartBox(b1, 'monthly');
+      var b1 = panel('wide', '近 12 个月收款构成', '美元', [['机器租金', C.s1], ['AI 订阅', C.s2], ['点卡', C.s3]]); chartBox(b1, 'monthly');
       var b2 = panel('', '续费率', '按月'); chartBox(b2, 'renewal');
       var b3 = panel('wide', '新租和续费', '美元，按月', [['新租', C.s1], ['续费', C.s2]]); chartBox(b3, 'newrenew');
       var b4 = panel('', '各机型回本进度', '机器租金 ÷ 采购成本'); chartBox(b4, 'payback');

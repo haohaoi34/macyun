@@ -56,7 +56,7 @@ def state(db: DB, u: User):
             'grace_days': grace_days(db)}
 
 
-def post(db: DB, u: User, kind, amount, order=None, topup=None, actor=None, note=None):
+def post(db: DB, u: User, kind, amount, order=None, topup=None, actor=None, note=None, card_order=None):
     """Change the balance by amount (signed cents) and write the ledger line. u must be locked."""
     u.balance = int(u.balance) + int(amount)
     if u.balance < 0:
@@ -66,7 +66,7 @@ def post(db: DB, u: User, kind, amount, order=None, topup=None, actor=None, note
         u.debt_since = None
         u.overdue_notified = False
     t = BalanceTxn(user_id=u.id, kind=kind, amount=int(amount), balance_after=u.balance, order_id=order.id if order else None,
-                   topup_id=topup.id if topup else None, actor_id=actor.id if actor else None, note=(note or '').strip()[:500] or None)
+                   topup_id=topup.id if topup else None, card_order_id=card_order.id if card_order else None, actor_id=actor.id if actor else None, note=(note or '').strip()[:500] or None)
     db.add(t)
     db.flush()
     return t

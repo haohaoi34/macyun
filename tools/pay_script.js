@@ -12,7 +12,11 @@ class Component extends DCLogic {
   load() {
     if (!this.no) { this.setState({ missing: true }); return; }
     MacyunRT.api('GET', '/api/orders/' + encodeURIComponent(this.no)).then((r) => {
-      if (r.status === 401) { location.href = 'Login.dc.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+      if (r.status === 401) {                      // signed out: an order bought without an account is followed on the status page
+        location.href = MacyunRT.guestToken(this.no) ? 'GuestOrder.dc.html?no=' + encodeURIComponent(this.no)
+          : 'Login.dc.html?next=' + encodeURIComponent(location.pathname + location.search);
+        return;
+      }
       if (!r.ok) { this.setState({ missing: true }); return; }
       this.setState({ order: r.data, busy: false });
       clearTimeout(this.timer);
@@ -23,12 +27,13 @@ class Component extends DCLogic {
   act(path, then) {
     this.setState({ busy: true, err: '' });
     MacyunRT.api('POST', path).then((r) => {
-      if (!r.ok) { this.setState({ busy: false, err: L['err_' + r.data.error] || L.err_generic }); return; }
+      if (!r.ok) { this.setState({ busy: false, err: this.err(r.data.error) }); return; }
       then(r.data);
     });
   }
   renderVals() {
     /*PRE:pay,order,acct*/
+    this.err = (code) => L['err_' + code] || L.err_generic;   // for the methods above, which run outside this function
     const s = this.state || {};
     const live = !!this.props.live;
     const P = /*PRICES*/null;

@@ -1,6 +1,14 @@
 class Component extends DCLogic {
   state = { show: false, mode: null, busy: false, err: '', info: '', wait: 0, otp: false };
-  didMount() { if (this.props.live) MacyunRT.captchaWarm(); }     // the bot check (if on) is ready before the first click
+  didMount() {
+    if (!this.props.live) return;
+    MacyunRT.captchaWarm();                    // the bot check (if on) is ready before the first click
+    // Coming from an order bought without an account: the form starts with the address the order was placed with.
+    try {
+      const e = sessionStorage.getItem('mb_email');
+      if (e) ['login-email', 'reg-email'].forEach((id) => { const n = document.getElementById(id); if (n && !n.value) n.value = e; });
+    } catch (e) {}
+  }
   renderVals() {
     /*PRE:acct*/
     const kind = /*KIND*/;

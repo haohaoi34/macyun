@@ -297,7 +297,7 @@
 @agree_order Ich habe die <a Terms>Nutzungsbedingungen</a>, die <a Refund>Erstattungsregeln</a> und die <a Privacy>Datenschutzerklärung</a> gelesen und stimme ihnen zu.
 @agree_hosting Ich habe die <a Terms>Nutzungsbedingungen</a> und die <a Privacy>Datenschutzerklärung</a> gelesen und stimme ihnen zu.
 @agree_register Ich bin mindestens 18 Jahre alt und stimme den <a Terms>Nutzungsbedingungen</a> und der <a Privacy>Datenschutzerklärung</a> zu.
-@login_hint Noch nicht angemeldet? <a Login>Melde dich an</a> oder <a Register>erstelle ein Konto</a>, bevor du bestellst. Dann wird die Bestellung in deinem Konto gespeichert.
+@login_hint Du hast ein Konto? <a Login>Melde dich an</a>, bevor du bestellst, dann kannst du auch mit deinem Guthaben bezahlen. Kein Konto? Kauf einfach direkt oder <a Register>erstelle zuerst eins</a>.
 @auth_foot_login Noch kein Konto? <a Register>Jetzt erstellen ›</a>
 @auth_foot_register Du hast schon ein Konto? <a Login>Anmelden ›</a>
 @ssh_step Führe <mono>ssh benutzername@ip-adresse</mono> aus.
@@ -911,3 +911,201 @@
 @acct.otp_note Für dieses Konto ist die Zwei-Faktor-Anmeldung aktiv. Gib den 6-stelligen Code aus deiner Authenticator-App ein – oder einen deiner Wiederherstellungscodes, falls du dein Handy nicht zur Hand hast.
 @acct.err_otp_required Gib deinen Zwei-Faktor-Code ein.
 @acct.err_bad_otp Der Code stimmt nicht oder wurde schon verwendet. Gib den neuesten 6-stelligen Code aus deiner Authenticator-App ein oder einen Wiederherstellungscode, den du noch nicht benutzt hast.
+
+# card shop (2026-12)
+@agree_cards Ich habe die <a Terms>Nutzungsbedingungen</a> und die <a Refund>Erstattungsregeln</a> gelesen, stimme ihnen zu und bestätige, dass das Produkt zu meinem Konto passt.
+@meta.cards.title Claude-Abos einzeln kaufen, automatisch geliefert – macyun
+@meta.cards.desc Kauf ein Claude-Abo, ohne einen Mac zu mieten. Produkte auf Lager werden direkt nach der Zahlung geliefert, alle anderen kannst du vorbestellen – geliefert wird in der Reihenfolge der Zahlungen. Bezahl mit Alipay oder USDT, ganz ohne Konto.
+@title.cardbuy Kaufen – macyun
+@title.cardorder Bestelldetails – macyun
+@cards.loading Wird geladen …
+@cards.load_failed Die Produkte konnten nicht geladen werden. Lade die Seite neu und versuch es noch einmal.
+@cards.empty Die Produkte kommen bald. Schau später wieder vorbei.
+@cards.from Ab {p}
+@cards.st_in Auf Lager
+@cards.st_pre Vorbestellung
+@cards.st_out Ausverkauft
+@cards.cta_buy Kaufen ›
+@cards.cta_view Ansehen ›
+@cards.eyebrow Claude-Abos
+@cards.eyebrow_no Bestellung {no}
+@cards.p_title_loading Das Produkt wird geladen.
+@cards.p_title_missing Dieses Produkt gibt es nicht.
+@cards.p_not_found Vielleicht wird sie nicht mehr verkauft, oder der Link ist unvollständig.
+@cards.back_all Alle Produkte ansehen ›
+@cards.balance_signin Nach der Anmeldung verfügbar
+@cards.left_n Auf Lager, nur noch {n}
+@cards.st_in_long Auf Lager, Lieferung direkt nach der Zahlung
+@cards.st_pre_long Vorbestellung, Lieferung innerhalb von {h} Stunden
+@cards.ship_now Lieferung direkt nach der Zahlung
+@cards.ship_pre Vorbestellung, Lieferung innerhalb von {h} Stunden
+@cards.qty_hint Bis zu {n} Stück pro Bestellung.
+@cards.submitting Wird gesendet …
+@cards.submit_login Zum Kaufen anmelden
+@cards.err_insufficient_funds Dein Kontoguthaben reicht nicht. Lade zuerst auf oder wähle eine andere Zahlungsart.
+@cards.err_not_for_sale Dieses Produkt wird gerade nicht verkauft. Lade die Seite neu, um die anderen Varianten zu sehen.
+@cards.err_bad_quantity Diese Anzahl geht nicht. Bitte wähle noch einmal.
+@cards.err_over_limit Für dieses Produkt gibt es ein Tageslimit, und du hast es erreicht. Versuch es morgen wieder.
+@cards.err_out_of_stock Diese Variante ist gerade ausverkauft. Bitte wähle eine andere.
+@cards.err_not_delivered Diese Bestellung ist noch nicht geliefert.
+@cards.step_ship Lieferung
+@cards.step_view Codes ansehen
+@cards.state_wait Vorbestellt, Lieferung bis {time}
+@cards.state_ready Bereit zum Ansehen
+@cards.state_shown Angesehen
+@cards.title_sent Deine Bestellung ist da.
+@cards.sub_sent Deine Codes sind bereit, du kannst sie unten ansehen.
+@cards.sub_shown Deine Codes stehen unten. Nutze sie bald.
+@cards.title_wait Zahlung erhalten – deine Vorbestellung ist vermerkt.
+@cards.sub_wait {item} ist gerade nicht vorrätig und wird bis {time} geliefert. Wir schicken dir eine E-Mail, sobald es so weit ist.
+@cards.foot_wait Bis zur Lieferung bekommst du beim Support jederzeit eine volle Erstattung.
+@cards.sub_card_refunded Dein Geld ist zurück. In unserer E-Mail steht, wohin wir es überwiesen haben.
+@cards.copy_all Alle kopieren
+@cards.download Als Textdatei herunterladen
+@cards.codes_note Falls ein Code nicht funktioniert, wende dich mit deiner Bestellnummer an den Support.
+@cards.reveal Codes anzeigen
+@cards.card_view_codes Codes ansehen
+@cards.sample_steam Steam Wallet Card (US)
+@cards.sample_steam_eu Steam Wallet Card (EU)
+@cards.sample_apple Apple Gift Card (US)
+@cards.sample_play Google Play Gift Card (US)
+@cards.sample_region US accounts only
+@cards.sample_region_eu Euro-area accounts only
+@cards.sample_intro Claude Pro für eine Person, monatsweise erhältlich.
+@cards.sample_how1 Nach der Zahlung findest du deinen Code auf der Bestellseite.
+@cards.sample_how2 Folge den Hinweisen auf der Bestellseite, um das Abo zu aktivieren.
+@cards.sample_how3 Etwas klappt nicht? Schreib dem Support und nenn deine Bestellnummer.
+498 Guthabenkarten
+499 Bestellungen von Guthabenkarten
+500 Alle Guthabenkarten
+501 Guthabenkarten für Games und App-Stores, automatisch geliefert.
+502 Karten auf Lager bekommst du direkt nach der Zahlung. Nicht vorrätig? Bestell trotzdem: Sobald Nachschub da ist, liefern wir in der Reihenfolge der Zahlungen und schicken dir eine E-Mail, damit du dich anmelden und die Codes ansehen kannst.
+503 In drei Schritten zu deiner Karte.
+504 Betrag und Anzahl wählen
+505 Bei jeder Karte steht, in welcher Region sie gilt. Vorrätige Karten sind mit „Auf Lager“ markiert, alle anderen mit „Vorbestellung“ und der spätesten Lieferzeit.
+506 Bezahlen
+507 Bezahl mit deinem Kontoguthaben, mit Alipay oder in USDT. Manche Karten akzeptieren nur einen Teil davon.
+508 Anmelden und Codes ansehen
+509 Sobald deine Bestellung geliefert ist, bekommst du eine E-Mail. Die Codes erscheinen nur auf der Bestellseite und werden nie per E-Mail verschickt.
+510 Guthabenkarten werden von macyun verkauft. Markennamen und Marken gehören ihren jeweiligen Inhabern. Prüfe vor dem Kauf, ob die Region der Karte zu deinem Konto passt.
+511 Betrag.
+512 Wähle einen aus.
+513 Anzahl.
+514 Wie viele Karten in diese Bestellung kommen.
+515 Produkt
+516 Betrag
+517 Einzelpreis × Anzahl
+518 Lieferung
+519 Die Codes erscheinen nur auf der Bestellseite und werden nie per E-Mail verschickt. Sobald du auf „Codes anzeigen“ klickst, gilt die Bestellung als geliefert und kann nicht mehr ohne triftigen Grund erstattet werden.
+520 So löst du sie ein.
+521 Kaufen
+522 Eine Karte weniger
+523 Eine Karte mehr
+524 Codes
+525 Deine Codes sind bereit.
+526 Nur du siehst diese Codes. Sobald du auf „Codes anzeigen“ klickst, gilt die Bestellung als geliefert und kann nicht mehr ohne triftigen Grund erstattet werden. Du brauchst sie noch nicht? Dann schau später wieder vorbei.
+527 Noch einmal kaufen
+528 Noch keine Bestellungen von Guthabenkarten.
+529 Guthabenkarten ansehen ›
+
+# card shop (2026-12)
+530 Anzahl
+
+# buying without an account (2026-12)
+@title.gorder Bestellstatus – macyun
+@order.err_email_unavailable Mit dieser E-Mail-Adresse kannst du nicht ohne Konto kaufen. Nimm eine andere Adresse oder melde dich an und bestelle dann.
+@order.err_guest_unpaid Unter dieser E-Mail-Adresse sind zu viele Bestellungen noch nicht bezahlt. Bezahl sie zuerst oder warte, bis sie automatisch storniert werden.
+@order.err_signed_in Du bist schon angemeldet. Lade die Seite neu und bestelle noch einmal.
+@gorder.gtitle_none Deine Bestellung finden.
+@gorder.gsub_none Wenn du ohne Konto kaufst, schreiben wir nach der Zahlung an die angegebene Adresse. Registriere dich mit dieser Adresse (oder melde dich an, wenn du schon ein Konto hast), dann siehst du die Bestellung in deinem Konto.
+@gorder.gtitle_mac Zahlung erhalten – dein Mac ist bereit.
+@gorder.gtitle_card Zahlung erhalten – deine Bestellung ist geliefert.
+@gorder.gsub_mac Registriere dich mit {email} (oder melde dich an, wenn du schon ein Konto hast), dann findest du die Verbindungsdaten unter „Meine Geräte“.
+@gorder.gsub_card Registriere dich mit {email} (oder melde dich an, wenn du schon ein Konto hast), um deine Codes auf der Bestellseite zu sehen.
+@gorder.gsub_pending Bitte bezahl bis {time}, sonst wird die Bestellung automatisch storniert. Nach der Zahlung schreiben wir an {email}.
+@gorder.gsub_pre_mac Diese Konfiguration ist gerade nicht vorrätig. Wir richten sie bis spätestens {time} ein und schreiben an {email}, sobald sie bereit ist. Du kannst dich jetzt schon mit dieser Adresse registrieren.
+@gorder.gsub_pre_card {item} ist gerade nicht vorrätig. Wir liefern bis spätestens {time} und schreiben an {email}, sobald es so weit ist. Du kannst dich jetzt schon mit dieser Adresse registrieren.
+@gorder.gstep_claim Registrieren und abholen
+@gorder.gstate_claim Mit {email} registrieren oder anmelden
+@gorder.gfoot Bei der Registrierung schicken wir einen Code an diese Adresse. Abholen kann die Bestellung also nur, wer die E-Mails dieser Adresse bekommt. Adresse vertippt? Wende dich an den Support.
+@gorder.gfoot_mac Die Mietzeit beginnt, sobald dein Mac eingerichtet ist – registriere dich also bald.
+@gorder.act_register Mit dieser E-Mail registrieren
+@gorder.act_signup Konto erstellen
+@gorder.act_login Schon ein Konto? Anmelden ›
+531 Kein Konto nötig. Nach der Zahlung schreiben wir dir an diese Adresse. Registriere dich damit (oder melde dich an, wenn du schon ein Konto hast), dann findest du die Verbindungsdaten deines Mac unter „Meine Geräte“.
+532 E-Mail.
+533 Kein Konto nötig.
+534 Nach der Zahlung schreiben wir dir an diese Adresse. Registriere dich damit (oder melde dich an, wenn du schon ein Konto hast), um deine Codes zu sehen. Codes schicken wir nie per E-Mail.
+535 E-Mail für die Bestellung
+536 Bestellstatus
+
+# Claude memberships sold on their own (2026-12)
+@cards.badge_new Neu
+@cards.badge_hot Beliebt
+@cards.badge_sale Angebot
+@cards.badge_pick Empfehlung
+@cards.sample_pro Einzelabo, monatsweise erhältlich
+@cards.sample_max5 5-mal so viel Nutzung wie Pro
+@cards.sample_max20 20-mal so viel Nutzung wie Pro
+@cards.sample_m1 1 Monat
+@cards.sample_m3 3 Monate
+@cards.sample_m6 6 Monate
+@cards.sample_m12 12 Monate
+537 Claude-Abos
+538 Neu
+539 Einzeln kaufen, ganz ohne Mac-Miete.
+540 Kaufen
+541 Zur Mac-Miete dazubuchen
+542 Automatische Lieferung
+543 Auf Lager? Dann bekommst du es direkt nach der Zahlung.
+544 Nicht vorrätig? Trotzdem bestellen
+545 Sobald Nachschub da ist, liefern wir in der Reihenfolge der Zahlungen und schreiben dir eine E-Mail.
+546 Kein Konto nötig
+547 Gib einfach deine E-Mail-Adresse an. Registriere dich später damit, um deine Bestellung zu sehen.
+548 Alle Produkte
+549 Claude-Abos kaufen
+550 Claude-Abo zur Mac-Miete dazubuchen
+551 Claude-Abo einzeln kaufen ›
+552 Claude-Abos, einzeln erhältlich.
+553 Für ein Claude-Abo musst du keinen Mac mieten. Produkte auf Lager bekommst du direkt nach der Zahlung. Nicht vorrätig? Bestell trotzdem: Sobald Nachschub da ist, liefern wir in der Reihenfolge der Zahlungen und schicken dir eine E-Mail, damit du dich anmelden und deine Bestellung ansehen kannst.
+554 Weitere Guthabenkarten
+555 In drei Schritten kaufen.
+556 Variante und Anzahl wählen
+557 Bei jedem Produkt steht, mit welchen Konten es funktioniert. Vorrätige Produkte sind mit „Auf Lager“ markiert, alle anderen mit „Vorbestellung“ und der spätesten Lieferzeit.
+558 Bezahl mit Alipay oder in USDT – nach der Anmeldung auch mit deinem Kontoguthaben. Kein Konto? Deine E-Mail-Adresse genügt.
+559 Claude-Abos werden von macyun verkauft. macyun ist ein unabhängiger Händler und kein offizieller Vertriebskanal von Anthropic. Claude ist eine Marke von Anthropic; alle anderen Markennamen und Marken gehören ihren jeweiligen Inhabern. Prüfe vor dem Kauf, ob das Produkt zu deinem Konto passt.
+560 Du möchtest nur ein Claude-Abo, ohne einen Mac zu mieten?
+561 Einzeln kaufen ›
+562 Variante.
+563 Variante
+564 Bestellungen von Claude-Abos
+565 Wie viele Stück in diese Bestellung kommen.
+566 Ein Stück weniger
+567 Ein Stück mehr
+568 Noch keine Bestellungen von Claude-Abos.
+569 Jetzt kaufen ›
+
+# Claude memberships sold on their own (2026-12)
+570 Gib einfach deine E-Mail-Adresse an. Registriere dich später damit, um deine Bestellung zu sehen.
+
+# what the shop is called (2026-12)
+@shop.store.name Abos & Karten
+@shop.store.title Abos und Guthabenkarten, einzeln erhältlich.
+@shop.store.orders Bestellungen von Abos & Karten
+@meta.shop_store.title Abos und Guthabenkarten einzeln kaufen, automatisch geliefert – macyun
+@meta.shop_store.desc Kauf Abos und Guthabenkarten, ohne einen Mac zu mieten. Produkte auf Lager werden direkt nach der Zahlung geliefert, alle anderen kannst du vorbestellen – geliefert wird in der Reihenfolge der Zahlungen. Bezahl mit Alipay oder USDT, ganz ohne Konto.
+@shop.ai.name KI-Abos
+@shop.ai.title KI-Abos, einzeln erhältlich.
+@shop.ai.orders Bestellungen von KI-Abos
+@meta.shop_ai.title KI-Abos einzeln kaufen, automatisch geliefert – macyun
+@meta.shop_ai.desc Kauf ein KI-Abo, ohne einen Mac zu mieten. Produkte auf Lager werden direkt nach der Zahlung geliefert, alle anderen kannst du vorbestellen – geliefert wird in der Reihenfolge der Zahlungen. Bezahl mit Alipay oder USDT, ganz ohne Konto.
+@shop.claude.name Claude-Abos
+@shop.claude.title Claude-Abos, einzeln erhältlich.
+@shop.claude.orders Bestellungen von Claude-Abos
+@meta.shop_claude.title Claude-Abos einzeln kaufen, automatisch geliefert – macyun
+@meta.shop_claude.desc Kauf ein Claude-Abo, ohne einen Mac zu mieten. Produkte auf Lager werden direkt nach der Zahlung geliefert, alle anderen kannst du vorbestellen – geliefert wird in der Reihenfolge der Zahlungen. Bezahl mit Alipay oder USDT, ganz ohne Konto.
+571 Meine Bestellungen
+572 Oder einzeln kaufen ›
+573 Hier kaufst du, ohne einen Mac zu mieten. Produkte auf Lager bekommst du direkt nach der Zahlung. Nicht vorrätig? Bestell trotzdem: Sobald Nachschub da ist, liefern wir in der Reihenfolge der Zahlungen und schicken dir eine E-Mail, damit du dich anmelden und deine Bestellung ansehen kannst.
+574 Die Produkte auf dieser Seite verkauft macyun. macyun ist ein unabhängiger Händler und kein offizieller Vertriebskanal einer Marke. Markennamen und Marken gehören ihren jeweiligen Inhabern; Claude zum Beispiel ist eine Marke von Anthropic. Prüfe vor dem Kauf, ob das Produkt zu deinem Konto passt.
+575 Du möchtest nur ein Abo, ohne einen Mac zu mieten?

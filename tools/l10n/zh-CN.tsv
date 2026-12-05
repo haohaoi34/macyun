@@ -10,7 +10,7 @@
 @agree_order 我已阅读并同意<a Terms>服务条款</a>、<a Refund>退款规则</a>和<a Privacy>隐私政策</a>。
 @agree_hosting 我已阅读并同意<a Terms>服务条款</a>和<a Privacy>隐私政策</a>。
 @agree_register 我已年满 18 周岁，并同意<a Terms>服务条款</a>和<a Privacy>隐私政策</a>。
-@login_hint 还没登录？<a Login>登录</a>或<a Register>注册</a>后下单，订单会保存在你的账户里。
+@login_hint 已有账户？<a Login>登录</a>后下单，还能用账户余额付款。没有账户也能直接购买，或者先<a Register>注册</a>。
 @auth_foot_login 还没有账户？<a Register>立即注册 ›</a>
 @auth_foot_register 已有账户？<a Login>登录 ›</a>
 @ssh_step 运行 <mono>ssh 用户名@IP 地址</mono>。
@@ -462,3 +462,119 @@
 @acct.otp_note 这个账户开启了两步验证。输入验证器 App 里的 6 位数字；手机不在身边时，可以用一个恢复码。
 @acct.err_otp_required 请输入两步验证码。
 @acct.err_bad_otp 验证码不对或已经用过。请输入验证器 App 里新出现的 6 位数字，或一个没用过的恢复码。
+
+# card shop (2026-12)
+@agree_cards 我已阅读并同意<a Terms>服务条款</a>和<a Refund>退款规则</a>，并确认商品的适用范围与我的账户一致。
+@meta.cards.title Claude 会员，单独购买，付款后自动发货 – macyun
+@meta.cards.desc 不用租 Mac，也能单独购买 Claude 会员。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+@title.cardbuy 购买 – macyun
+@title.cardorder 订单详情 – macyun
+@cards.loading 正在载入…
+@cards.load_failed 暂时无法载入商品，请刷新页面再试。
+@cards.empty 商品正在准备上架，请稍后再来看看。
+@cards.from {p} 起
+@cards.st_in 现货
+@cards.st_pre 预售
+@cards.st_out 售罄
+@cards.cta_buy 选购 ›
+@cards.cta_view 查看 ›
+@cards.sample_steam Steam 钱包充值卡（美区）
+@cards.sample_steam_eu Steam 钱包充值卡（欧元区）
+@cards.sample_apple Apple 礼品卡（美区）
+@cards.sample_play Google Play 礼品卡（美区）
+@cards.sample_region 仅限美国区账户
+@cards.sample_region_eu 仅限欧元区账户
+@cards.sample_intro Claude Pro 个人会员，按月购买。
+@cards.sample_how1 付款后，在订单页查看卡密。
+@cards.sample_how2 按订单页上的说明完成开通。
+@cards.sample_how3 遇到问题，带上订单号联系客服。
+@cards.eyebrow Claude 会员
+@cards.eyebrow_no 订单 {no}
+@cards.p_title_loading 正在载入商品。
+@cards.p_title_missing 找不到这个商品。
+@cards.p_not_found 它可能已经下架，或者链接不完整。
+@cards.back_all 看看全部商品 ›
+@cards.balance_signin 登录后可用
+@cards.left_n 现货，仅剩 {n} 份
+@cards.st_in_long 现货，付款后立即发货
+@cards.st_pre_long 预售，最晚 {h} 小时内发货
+@cards.ship_now 付款后立即发货
+@cards.ship_pre 预售，最晚 {h} 小时内发货
+@cards.qty_hint 每单最多 {n} 份。
+@cards.submitting 正在提交…
+@cards.submit_login 登录后购买
+@cards.err_insufficient_funds 账户余额不够，请先充值，或换一种付款方式。
+@cards.err_not_for_sale 这个商品暂时不卖了，请刷新页面看看其他规格。
+@cards.err_bad_quantity 数量不对，请重新选择。
+@cards.err_over_limit 这个商品有每日购买限额，你的额度已经用完，请明天再买。
+@cards.err_out_of_stock 这个规格刚刚卖完了，请换一个规格。
+@cards.err_not_delivered 这个订单还没有发货。
+@cards.step_ship 发货
+@cards.step_view 查看卡密
+@cards.state_wait 预定中，最晚 {time} 前发货
+@cards.state_ready 可以查看了
+@cards.state_shown 已查看
+@cards.title_sent 你的订单已经发货。
+@cards.sub_sent 卡密已经准备好，可以在下面查看。
+@cards.sub_shown 卡密在下面，请尽快使用。
+@cards.title_wait 付款成功，已为你预定。
+@cards.sub_wait {item} 暂时没有现货，最晚 {time} 前发货。到货后我们会发邮件提醒你回来查看。
+@cards.foot_wait 发货前可以随时联系客服申请全额退款。
+@cards.sub_card_refunded 款项已经退回，退款去向见我们发给你的邮件。
+@cards.copy_all 全部复制
+@cards.download 下载为文本文件
+@cards.codes_note 如果卡密无法使用，请联系客服并提供订单号。
+@cards.reveal 显示卡密
+@cards.card_view_codes 查看卡密
+
+# buying without an account (2026-12)
+@title.gorder 订单状态 – macyun
+@order.err_email_unavailable 这个邮箱不能用来免注册购买。请换一个邮箱，或者登录后再下单。
+@order.err_guest_unpaid 这个邮箱下没付款的订单太多了。请先把它们付完，或者等它们超时自动取消后再下单。
+@order.err_signed_in 你已经登录了，请刷新页面后再下单。
+@gorder.gtitle_none 查看你的订单。
+@gorder.gsub_none 免注册购买的订单，付款后我们会发邮件到你填写的邮箱。用那个邮箱注册（已有账户直接登录），就能在账户里看到订单。
+@gorder.gtitle_mac 付款成功，Mac 已经开通。
+@gorder.gtitle_card 付款成功，已经发货。
+@gorder.gsub_mac 用 {email} 注册（已有账户直接登录），就能在「我的设备」里查看连接信息。
+@gorder.gsub_card 用 {email} 注册（已有账户直接登录），就能在订单页查看卡密。
+@gorder.gsub_pending 请在 {time} 前完成付款，超时订单会自动取消。付款后我们会发邮件到 {email}。
+@gorder.gsub_pre_mac 这台配置暂时没有现货，最晚 {time} 前开通，开通后会发邮件到 {email}。现在就可以用这个邮箱注册。
+@gorder.gsub_pre_card {item} 暂时没有现货，最晚 {time} 前发货，发货后会发邮件到 {email}。现在就可以用这个邮箱注册。
+@gorder.gstep_claim 注册并提货
+@gorder.gstate_claim 用 {email} 注册或登录
+@gorder.gfoot 注册时会给这个邮箱发验证码，所以只有收得到这个邮箱的人才能提货。邮箱填错了？请联系客服。
+@gorder.gfoot_mac 租期从开通时开始计算，建议尽快注册。
+@gorder.act_register 用这个邮箱注册
+@gorder.act_signup 注册账户
+@gorder.act_login 已有账户？登录 ›
+
+# Claude memberships sold on their own (2026-12)
+@cards.badge_new 新品
+@cards.badge_hot 热卖
+@cards.badge_sale 特惠
+@cards.badge_pick 推荐
+@cards.sample_pro 个人会员，按月购买
+@cards.sample_max5 用量是 Pro 的 5 倍
+@cards.sample_max20 用量是 Pro 的 20 倍
+@cards.sample_m1 1 个月
+@cards.sample_m3 3 个月
+@cards.sample_m6 6 个月
+@cards.sample_m12 12 个月
+
+# what the shop is called (2026-12)
+@shop.store.name 会员与点卡
+@shop.store.title 会员与点卡，单独购买。
+@shop.store.orders 会员与点卡订单
+@meta.shop_store.title 会员与点卡，单独购买，付款后自动发货 – macyun
+@meta.shop_store.desc 不用租 Mac，也能单独购买会员和点卡。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+@shop.ai.name AI 会员
+@shop.ai.title AI 会员，单独购买。
+@shop.ai.orders AI 会员订单
+@meta.shop_ai.title AI 会员，单独购买，付款后自动发货 – macyun
+@meta.shop_ai.desc 不用租 Mac，也能单独购买 AI 会员。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。
+@shop.claude.name Claude 会员
+@shop.claude.title Claude 会员，单独购买。
+@shop.claude.orders Claude 会员订单
+@meta.shop_claude.title Claude 会员，单独购买，付款后自动发货 – macyun
+@meta.shop_claude.desc 不用租 Mac，也能单独购买 Claude 会员。有现货的付款后立即发货，没货也能预定，到货后按付款先后发货。支持支付宝和 USDT 付款，不用注册也能买。

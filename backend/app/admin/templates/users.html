@@ -9,26 +9,27 @@
     <option value="">全部用户</option>
     <option value="active" {{ 'selected' if status == 'active' }}>正常</option>
     <option value="disabled" {{ 'selected' if status == 'disabled' }}>已停用</option>
+    <option value="guest" {{ 'selected' if status == 'guest' }}>未注册（免注册购买）</option>
     <option value="admin" {{ 'selected' if status == 'admin' }}>管理员</option>
   </select>
   <button class="btn" type="submit">搜索</button>
 </form>
-{{ chips([(('只看：' ~ {'active': '正常', 'disabled': '已停用', 'admin': '管理员'}.get(status, status)) if status else '', '/admin/users?q=' ~ (q|urlencode)),
+{{ chips([(('只看：' ~ {'active': '正常', 'disabled': '已停用', 'admin': '管理员', 'guest': '未注册'}.get(status, status)) if status else '', '/admin/users?q=' ~ (q|urlencode)),
           (('搜索：' ~ q) if q else '', '/admin/users?status=' ~ status)], total, '个用户') }}
 <div class="card">
   {% if rows %}
   <div class="scroll"><table class="sortable" data-select="users">
-    <tr><th data-nosort><input type="checkbox" class="pick-all" aria-label="全选本页"></th><th>邮箱</th><th>状态</th><th>联系方式</th><th>语言</th><th>在租</th><th>已付订单</th><th>累计付款</th><th>注册时间</th><th>最近登录</th></tr>
+    <tr><th data-nosort><input type="checkbox" class="pick-all" aria-label="全选本页"></th><th>邮箱</th><th>状态</th><th>联系方式</th><th>语言</th><th>在租</th><th>已付订单</th><th>累计消费</th><th>注册时间</th><th>最近登录</th></tr>
     {% for u in rows %}
     <tr data-key="{{ u.email }}">
       <td><input type="checkbox" class="pick" aria-label="选择 {{ u.email }}"></td>
       <td><a href="/admin/users/{{ u.id }}">{{ u.email }}</a>{% if u.role == 'admin' %} <span class="pill blue">{{ ROLES[role_of(u)] }}</span>{% endif %}{% if u.totp_enabled %} <span class="pill gray" title="已开两步验证">2FA</span>{% endif %}</td>
-      <td>{% if u.status == 'active' %}<span class="pill green">正常</span>{% else %}<span class="pill red">已停用</span>{% endif %}</td>
+      <td>{% if u.status == 'active' %}<span class="pill green">正常</span>{% elif u.status == 'guest' %}<span class="pill orange" title="免注册购买时自动建的，客户用这个邮箱注册后转为正式账户">未注册</span>{% else %}<span class="pill red">已停用</span>{% endif %}</td>
       <td>{{ u.contact or '—' }}</td>
       <td>{{ u.lang }}</td>
       <td>{{ n_devices.get(u.id, 0) }}</td>
-      <td>{{ n_orders.get(u.id, 0) }}</td>
-      <td data-v="{{ spent.get(u.id, 0) }}">{{ spent.get(u.id, 0)|cny }}</td>
+      <td data-v="{{ n_orders.get(u.id, 0) + n_cards.get(u.id, 0) }}">{{ n_orders.get(u.id, 0) + n_cards.get(u.id, 0) }}{% if n_cards.get(u.id) %} <span class="sub">其中点卡 {{ n_cards.get(u.id) }}</span>{% endif %}</td>
+      <td data-v="{{ spent.get(u.id, 0) }}">{{ spent.get(u.id, 0)|usd }}</td>
       <td data-v="{{ u.created_at.isoformat() if u.created_at }}">{{ u.created_at|dt('%Y-%m-%d') }}</td>
       <td data-v="{{ u.last_login_at.isoformat() if u.last_login_at else '' }}">{{ u.last_login_at|dt }}</td>
     </tr>

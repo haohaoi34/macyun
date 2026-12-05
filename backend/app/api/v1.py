@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session as DB
 
 import ipaddress
 
-from .. import billing, mailer, pricing, ratelimit
+from .. import billing, guest, mailer, pricing, ratelimit
 from ..config import settings
 from ..db import get_db
 from ..models import ApiKey, BalanceTxn, Device, Order, User, now, spec_key
@@ -220,7 +220,7 @@ def account_json(db: DB, u: User):
 
 
 def txn_json(t: BalanceTxn):
-    return {'id': t.id, 'type': t.kind, 'amount': t.amount, 'balance_after': t.balance_after, 'order_no': t.order.no if t.order else None,
+    return {'id': t.id, 'type': t.kind, 'amount': t.amount, 'balance_after': t.balance_after, 'order_no': t.order.no if t.order else t.card_order.no if t.card_order else None,
             'note': t.note, 'created_at': iso(t.created_at)}
 
 
@@ -426,7 +426,7 @@ def page(q, limit):
 @router.get('/orders')
 def list_orders(limit: int = Query(20), starting_after: str = '', reference: str = '', status: str = '', k: ApiKey = Depends(api_key),
                 db: DB = Depends(get_db)):
-    q = select(Order).where(Order.user_id == k.user_id)
+    q = select(Order).where(Order.user_id == k.user_id, guest.shown(Order))
     if reference:
         q = q.where(Order.reference == clean_reference(reference))
     if status:
@@ -443,7 +443,7 @@ def list_orders(limit: int = Query(20), starting_after: str = '', reference: str
 
 @router.get('/orders/{no}')
 def get_order(no: str, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
-    o = db.execute(select(Order).where(Order.user_id == k.user_id, Order.no == no)).scalar_one_or_none()
+    o = db.execute(select(Order).where(Order.user_id == k.user_id, Order.no == no, guest.shown(Order))).scalar_one_or_none()
     if not o:
         raise HTTPException(404, 'not_found')
     return {'order': order_json(o), 'device': device_json(o.device, k.scope == 'trade') if o.device else None}

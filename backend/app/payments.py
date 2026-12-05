@@ -3,7 +3,7 @@
   alipay  through the 易支付 (EPay) gateway, charged in CNY at the back-office exchange rate
   usdt    through epusdt, charged in US dollars' worth of USDT (or another stablecoin the gateway offers)
 
-Orders are numbered MB…, top-ups TU…. A callback is trusted only when its signature is valid, its merchant id,
+Orders are numbered MB…, top-ups TU…, card orders CD…. A callback is trusted only when its signature is valid, its merchant id,
 amount and order match, and (for USDT) the gateway confirms the trade as paid when asked directly. Repeated
 callbacks are harmless: the first one pays, the rest are acknowledged."""
 import logging
@@ -13,19 +13,19 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DB
 
-from . import billing, epay, epusdt, fulfill, mailer, notify, store
+from . import billing, cards, epay, epusdt, fulfill, mailer, notify, store
 from .config import settings
-from .models import AuditLog, Order, TopUp, now
+from .models import AuditLog, CardOrder, Order, TopUp, now
 
 log = logging.getLogger('macyun.payments')
 
 
 def _cents(x):
-    return x.total if isinstance(x, Order) else x.amount
+    return x.amount if isinstance(x, TopUp) else x.total
 
 
 def _cny(x):
-    return x.total_cny if isinstance(x, Order) else x.amount_cny
+    return x.amount_cny if isinstance(x, TopUp) else x.total_cny
 
 
 def _lock(db: DB, x):
@@ -86,8 +86,8 @@ def link(db: DB, x):
 
 
 def _find(db: DB, no, lock=True):
-    """The order or top-up with this number (locked, unless lock=False)."""
-    cls = TopUp if no.startswith('TU') else Order if no.startswith('MB') else None
+    """The order, card order or top-up with this number (locked, unless lock=False)."""
+    cls = {'TU': TopUp, 'MB': Order, 'CD': CardOrder}.get(no[:2])
     if cls is None:
         return None
     q = select(cls).where(cls.no == no).execution_options(populate_existing=True)
@@ -105,6 +105,9 @@ def _pay(db: DB, x, trade_no, raw):
     if x.status == 'cancelled' and not x.trade_no:
         x.status = 'unpaid'                      # paid after the unpaid window closed: honour it
         db.add(AuditLog(action='late_payment', target=x.no))
+    if isinstance(x, CardOrder):
+        cards.on_paid(db, x, trade_no, raw)     # its held cards went back when it was cancelled: it waits as a pre-order
+        return
     fulfill.on_paid(db, x, trade_no, raw)
 
 

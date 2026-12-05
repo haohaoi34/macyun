@@ -10,13 +10,15 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 
 from . import tasks
-from .admin import console_views, fleet_views, mail_views, ops_views  # noqa: F401  (add their pages to the admin router before it is included)
+from .admin import card_views, console_views, fleet_views, mail_views, ops_views  # noqa: F401  (add their pages to the admin router before it is included)
 from .admin.views import Hidden, NeedLogin, NeedTwoStep, ScreenOnly, router as admin_router
 from .api.account import router as account_router
 from .api.center import router as center_router
 from .api.mailprefs import router as mailprefs_router
 from .api.agent import router as agent_router
 from .api.auth import router as auth_router
+from .api.cards import router as cards_router
+from .api.guest import router as guest_router
 from .api.shop import router as shop_router
 from .api.tickets import router as tickets_router
 from .api.v1 import message as v1_message, router as v1_router, validation_fields
@@ -161,6 +163,8 @@ app.include_router(mailprefs_router)
 app.include_router(agent_router)
 app.include_router(auth_router)
 app.include_router(shop_router)
+app.include_router(cards_router)
+app.include_router(guest_router)
 app.include_router(tickets_router)
 app.include_router(wallet_router)
 app.include_router(v1_router)

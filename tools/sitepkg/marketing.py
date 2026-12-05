@@ -31,8 +31,42 @@ def tile(name, tagline, links, extra='', dark=False):
 </section>''' % (bg, ink, name, sub, tagline, PILLS, links, extra)
 
 
+def shop_band():
+    """Home page band for the memberships and cards sold on their own (the shop at /cards/), named like the shop
+    (site.config.json "shop"). Laid out like the Mac bands: name, one line, actions. Under them up to three products
+    (home_script.js loads the ones marked "show on the home page" in the back office, whatever their brand) and three
+    facts that are in the page's HTML either way. The second action, adding a membership to a Mac rental, is offered
+    only when the shop sells AI memberships, which the configurator also offers."""
+    from .cards import tiles
+    from .l10n import SHOP
+    second = '\n<a class="btn2" href="Order.dc.html">租 Mac 时一起开通</a>' if SHOP in ('ai', 'claude') else ''
+    fact = '<li><p style="font-size: 17px; font-weight: 600; line-height: 1.24">%s</p><p style="margin-top: 4px; font-size: 14px; line-height: 1.43; color: #6e6e73; text-wrap: balance">%s</p></li>'
+    facts = ''.join(fact % f for f in [
+        ('付款后自动发货', '有现货的，付款后立即发货。'),
+        ('没货也能先下单', '到货后按付款先后发货，并发邮件提醒你。'),
+        ('不用注册也能买', '只填邮箱，之后用它注册就能查看订单。'),
+    ])
+    return '''<section aria-labelledby="shop-h" style="background: #fff; color: #1d1d1f; padding: 60px 0 64px; text-align: center">
+<div style="%s">
+<p class="new-tag" style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #b64400">新</p>
+<h2 id="shop-h" style="margin-top: 4px; font-size: clamp(40px, 4.6vw, 56px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.07"><!--k:shop_name--></h2>
+<p style="margin-top: 8px; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.2; text-wrap: balance">不用租 Mac，也能单独购买。</p>
+<div style="%s">
+<a class="btn" href="Cards.dc.html">选购</a>%s
+</div>
+<sc-if value="{{hasPlans}}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 44px">
+%s
+</div>
+</sc-if>
+<ul style="margin: 44px auto 0; max-width: 940px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%%), 1fr)); gap: 24px 32px">%s</ul>
+</div>
+</section>''' % (W, PILLS, second, tiles('plans', 3), facts)
+
+
 def home():
     from .i18n import T
+    from .cards import _script
     t = T['zh-CN']
     chips = lambda names: ''.join('<li style="min-height: 44px; padding: 0 20px; border: 1px solid #86868b; border-radius: 980px; display: inline-flex; align-items: center; font-size: 17px; font-weight: 600">%s</li>' % n for n in names)
     row = 'display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid #d2d2d7'
@@ -55,7 +89,7 @@ def home():
         promo('Mac mini', t['mini_tag'], 'MacMini.dc.html', 'Order.dc.html', t['ph_mini'], '2400×900', rent=t['rent'], slot='home-mac-mini', **kw),
         '<div style="height: 12px"></div>',
         promo('Mac Studio', t['studio_tag'], 'MacStudio.dc.html', 'OrderStudio.dc.html', t['ph_studio'], '2400×900', dark=True, rent=t['rent'], slot='home-mac-studio', **kw),
-        '<div style="height: 12px"></div>',
+        shop_band(),
         promo(t['nav_hosting'], t['hosting_tag'], 'Hosting.dc.html', 'HostingApply.dc.html', t['ph_dc'], '2400×900', rent=t['apply'], slot='home-datacenter', **kw),
         '<div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 12px">\n' + '\n'.join([
             tile(t['net_title'], t['net_tag'], '<a class="btn" href="Support.dc.html" aria-label="%s %s">%s</a>' % (t['more'], t['net_title'], t['more']), net),
@@ -63,7 +97,7 @@ def home():
         ]) + '\n</div>',
         footer(t['f_note']),
     ])
-    return page('首页', body, height=3100)
+    return page('首页', body, _script('home_script.js'), '', 3800)
 
 
 def spec_card(title, rows, price, href, cta='选配这款'):
@@ -108,7 +142,7 @@ def ai_section(order_href):
 <p style="font-size: 21px; font-weight: 600; line-height: 1.19; color: #6e6e73">加购服务</p>
 <h2 style="margin-top: 8px; %s">AI 订阅，一起开通。</h2>
 <p style="margin-top: 14px; max-width: 520px; %s">选配时可以加购 ChatGPT、Claude、Gemini 的官方订阅，由我们直接在你的机器上开通。担心账号被封，还可以加购封号包赔。</p>
-<a href="%s" style="margin-top: 10px; font-size: 21px; display: inline-flex; align-items: center; min-height: 44px">去选配 ›</a>
+<p style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 21px"><a href="%s" style="display: inline-flex; align-items: center; min-height: 44px">去选配 ›</a><a href="Cards.dc.html" style="display: inline-flex; align-items: center; min-height: 44px">不租 Mac，单独购买 ›</a></p>
 </div>
 <ul aria-label="可加购的 AI 订阅" style="flex: 0 1 auto; list-style: none; display: flex; flex-wrap: wrap; gap: 10px">
 <li style="%s">ChatGPT</li><li style="%s">Claude</li><li style="%s">Gemini</li>

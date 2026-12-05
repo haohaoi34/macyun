@@ -297,7 +297,7 @@
 @agree_order I have read and agree to the <a Terms>Terms of Service</a>, <a Refund>Refund Policy</a> and <a Privacy>Privacy Policy</a>.
 @agree_hosting I have read and agree to the <a Terms>Terms of Service</a> and <a Privacy>Privacy Policy</a>.
 @agree_register I am at least 18 years old and agree to the <a Terms>Terms of Service</a> and <a Privacy>Privacy Policy</a>.
-@login_hint Not signed in? <a Login>Sign in</a> or <a Register>create an account</a> before ordering, and the order is saved to your account.
+@login_hint Have an account? <a Login>Sign in</a> before you order and you can pay from your balance too. No account? Buy right away, or <a Register>create one</a> first.
 @auth_foot_login New to macyun? <a Register>Create an account ›</a>
 @auth_foot_register Already have an account? <a Login>Sign in ›</a>
 @ssh_step Run <mono>ssh username@ip-address</mono>.
@@ -911,3 +911,201 @@
 @acct.otp_note This account uses two-step verification. Enter the 6-digit code from your authenticator app, or one of your recovery codes if you don't have your phone.
 @acct.err_otp_required Enter your two-step verification code.
 @acct.err_bad_otp That code is wrong or has already been used. Enter the newest 6-digit code from your authenticator app, or a recovery code you haven't used yet.
+
+# card shop (2026-12)
+@agree_cards I have read and agree to the <a Terms>Terms of Service</a> and <a Refund>Refund Policy</a>, and I confirm this item works with my account.
+@meta.cards.title Buy Claude Plans on Their Own, Delivered Automatically – macyun
+@meta.cards.desc Buy a Claude plan without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
+@title.cardbuy Buy – macyun
+@title.cardorder Order Details – macyun
+@cards.loading Loading…
+@cards.load_failed The shop couldn’t be loaded. Refresh the page to try again.
+@cards.empty New items are on their way. Check back soon.
+@cards.from From {p}
+@cards.st_in In stock
+@cards.st_pre Pre-order
+@cards.st_out Sold out
+@cards.cta_buy Buy ›
+@cards.cta_view View ›
+@cards.eyebrow Claude plans
+@cards.eyebrow_no Order {no}
+@cards.p_title_loading Loading the item.
+@cards.p_title_missing We can’t find this item.
+@cards.p_not_found It may no longer be for sale, or the link is incomplete.
+@cards.back_all Browse all products ›
+@cards.balance_signin Available once you sign in
+@cards.left_n In stock, only {n} left
+@cards.st_in_long In stock, delivered when you pay
+@cards.st_pre_long Pre-order, delivered within {h} hours
+@cards.ship_now Delivered when you pay
+@cards.ship_pre Pre-order, delivered within {h} hours
+@cards.qty_hint Up to {n} per order.
+@cards.submitting Placing your order…
+@cards.submit_login Sign in to buy
+@cards.err_insufficient_funds Your account balance isn’t enough. Top up first, or choose another payment method.
+@cards.err_not_for_sale This item isn’t for sale right now. Refresh the page to see the other options.
+@cards.err_bad_quantity That quantity isn’t available. Please choose again.
+@cards.err_over_limit This item has a daily purchase limit and you’ve reached it. Please try again tomorrow.
+@cards.err_out_of_stock This option just sold out. Please pick another one.
+@cards.err_not_delivered This order hasn’t been delivered yet.
+@cards.step_ship Delivery
+@cards.step_view View codes
+@cards.state_wait Pre-ordered, delivered by {time}
+@cards.state_ready Ready to view
+@cards.state_shown Viewed
+@cards.title_sent Your order is ready.
+@cards.sub_sent Your codes are ready to view below.
+@cards.sub_shown Your codes are below. Use them soon.
+@cards.title_wait Payment received. Your pre-order is confirmed.
+@cards.sub_wait {item} is out of stock right now and will be delivered by {time}. We’ll email you when it’s ready.
+@cards.foot_wait Until delivery, you can contact support for a full refund at any time.
+@cards.sub_card_refunded Your money has been returned. Our email to you says where it went.
+@cards.copy_all Copy all
+@cards.download Download as text file
+@cards.codes_note If a code doesn’t work, contact support with your order number.
+@cards.reveal Show codes
+@cards.card_view_codes View codes
+@cards.sample_steam Steam Wallet Card (US)
+@cards.sample_steam_eu Steam Wallet Card (EU)
+@cards.sample_apple Apple Gift Card (US)
+@cards.sample_play Google Play Gift Card (US)
+@cards.sample_region US accounts only
+@cards.sample_region_eu Euro-area accounts only
+@cards.sample_intro Claude Pro for one person, bought by the month.
+@cards.sample_how1 After you pay, view your code on the order page.
+@cards.sample_how2 Follow the steps on the order page to activate it.
+@cards.sample_how3 Something not working? Contact support with your order number.
+498 Gift cards
+499 Gift card orders
+500 All gift cards
+501 Game and app store gift cards, delivered automatically.
+502 Cards in stock are delivered the moment you pay. Out of stock? Order anyway: we deliver in order of payment as soon as cards arrive, and email you to sign in and view them.
+503 Three steps to your card.
+504 Choose a value and quantity
+505 Every card shows the region it works in. Cards in stock are marked In stock; the rest are marked Pre-order, with the latest delivery time.
+506 Pay
+507 Pay from your account balance, with Alipay or in USDT. Some cards accept only some of these.
+508 Sign in to view your codes
+509 We email you once your order is delivered. Codes are shown only on the order page and never sent by email.
+510 Gift cards are sold by macyun. Brand names and trademarks belong to their respective owners. Before buying, check that the card’s region matches your account.
+511 Value.
+512 Pick one.
+513 Quantity.
+514 How many cards in this order.
+515 Product
+516 Value
+517 Unit price × quantity
+518 Delivery
+519 Codes are shown only on the order page and never sent by email. Once you select Show codes, the order counts as delivered and is no longer eligible for a no-questions-asked refund.
+520 How to redeem.
+521 Buy
+522 One card fewer
+523 One card more
+524 Codes
+525 Your codes are ready.
+526 Only you can see these codes. Once you select Show codes, the order counts as delivered and is no longer eligible for a no-questions-asked refund. Not using them yet? Come back later.
+527 Buy again
+528 No gift card orders yet.
+529 Browse gift cards ›
+
+# card shop (2026-12)
+530 Qty
+
+# buying without an account (2026-12)
+@title.gorder Order Status – macyun
+@order.err_email_unavailable This email address can’t be used to buy without an account. Use a different address, or sign in and order.
+@order.err_guest_unpaid This email address has too many unpaid orders. Pay for them first, or wait until they’re cancelled automatically.
+@order.err_signed_in You’re already signed in. Refresh the page and order again.
+@gorder.gtitle_none Find your order.
+@gorder.gsub_none When you buy without an account, we email the address you gave once you’ve paid. Sign up with that address (or sign in if you already have an account) and the order appears in your account.
+@gorder.gtitle_mac Payment received. Your Mac is ready.
+@gorder.gtitle_card Payment received. Your order is delivered.
+@gorder.gsub_mac Sign up with {email} (or sign in if you already have an account) to find the connection details under My Devices.
+@gorder.gsub_card Sign up with {email} (or sign in if you already have an account) to view your codes on the order page.
+@gorder.gsub_pending Please pay by {time}, or the order is cancelled automatically. Once you’ve paid, we’ll email {email}.
+@gorder.gsub_pre_mac This configuration is out of stock right now. We’ll set it up by {time} and email {email} when it’s ready. You can sign up with that address now.
+@gorder.gsub_pre_card {item} is out of stock right now. We’ll deliver by {time} and email {email} when it’s done. You can sign up with that address now.
+@gorder.gstep_claim Sign up and collect
+@gorder.gstate_claim Sign up or sign in with {email}
+@gorder.gfoot Signing up sends a code to this address, so only someone who can read its email can collect the order. Typed the wrong address? Contact support.
+@gorder.gfoot_mac Your rental starts when your Mac is set up, so sign up soon.
+@gorder.act_register Sign up with this email
+@gorder.act_signup Create an account
+@gorder.act_login Have an account? Sign in ›
+531 No account needed. We’ll email this address once you’ve paid. Sign up with it (or sign in if you already have an account) to find your Mac’s connection details under My Devices.
+532 Email.
+533 No account needed.
+534 We’ll email this address once you’ve paid. Sign up with it (or sign in if you already have an account) to view your codes. Codes are never sent by email.
+535 Email for this order
+536 Order status
+
+# Claude memberships sold on their own (2026-12)
+@cards.badge_new New
+@cards.badge_hot Popular
+@cards.badge_sale Deal
+@cards.badge_pick Our pick
+@cards.sample_pro Individual plan, bought by the month
+@cards.sample_max5 5× the usage of Pro
+@cards.sample_max20 20× the usage of Pro
+@cards.sample_m1 1 month
+@cards.sample_m3 3 months
+@cards.sample_m6 6 months
+@cards.sample_m12 12 months
+537 Claude plans
+538 New
+539 Buy one on its own. No Mac rental needed.
+540 Shop
+541 Add to a Mac rental
+542 Delivered automatically
+543 In stock? You get it the moment you pay.
+544 Out of stock? Order anyway
+545 We deliver in order of payment once stock arrives, and email you.
+546 No account needed
+547 Just enter your email. Sign up with it later to view your order.
+548 All products
+549 Shop Claude plans
+550 Add a Claude plan to a Mac rental
+551 Buy a Claude plan on its own ›
+552 Claude plans, sold on their own.
+553 You don’t need to rent a Mac to buy a Claude plan. Items in stock are delivered the moment you pay. Out of stock? Order anyway: we deliver in order of payment as soon as stock arrives, and email you to sign in and view your order.
+554 Other gift cards
+555 Buy in three steps.
+556 Choose an option and quantity
+557 Every item says which accounts it works with. Items in stock are marked In stock; the rest are marked Pre-order, with the latest delivery time.
+558 Pay with Alipay or in USDT, or from your account balance once you sign in. No account? Your email is all we need.
+559 Claude plans are sold by macyun. macyun is an independent seller, not an official Anthropic sales channel. Claude is a trademark of Anthropic; other brand names and trademarks belong to their respective owners. Before buying, check that the item works with your account.
+560 Just want a Claude plan, without renting a Mac?
+561 Buy it on its own ›
+562 Option.
+563 Option
+564 Claude plan orders
+565 How many in this order.
+566 One fewer
+567 One more
+568 No Claude plan orders yet.
+569 Shop now ›
+
+# Claude memberships sold on their own (2026-12)
+570 Just enter your email. Sign up with it later to view your order.
+
+# what the shop is called (2026-12)
+@shop.store.name Plans & Gift Cards
+@shop.store.title Plans and gift cards, sold on their own.
+@shop.store.orders Plan and gift card orders
+@meta.shop_store.title Plans and Gift Cards, Delivered Automatically – macyun
+@meta.shop_store.desc Buy plans and gift cards without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
+@shop.ai.name AI Plans
+@shop.ai.title AI plans, sold on their own.
+@shop.ai.orders AI plan orders
+@meta.shop_ai.title Buy AI Plans on Their Own, Delivered Automatically – macyun
+@meta.shop_ai.desc Buy an AI plan without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
+@shop.claude.name Claude Plans
+@shop.claude.title Claude plans, sold on their own.
+@shop.claude.orders Claude plan orders
+@meta.shop_claude.title Buy Claude Plans on Their Own, Delivered Automatically – macyun
+@meta.shop_claude.desc Buy a Claude plan without renting a Mac. Items in stock are delivered the moment you pay; others can be pre-ordered and are delivered in order of payment. Pay with Alipay or USDT. No account needed.
+571 My orders
+572 Or buy one on its own ›
+573 You don’t need to rent a Mac to buy here. Items in stock are delivered the moment you pay. Out of stock? Order anyway: we deliver in order of payment as soon as stock arrives, and email you to sign in and view your order.
+574 Products on this page are sold by macyun. macyun is an independent seller, not an official sales channel of any brand. Brand names and trademarks belong to their respective owners; for example, Claude is a trademark of Anthropic. Before buying, check that the item works with your account.
+575 Just want a plan, without renting a Mac?

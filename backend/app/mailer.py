@@ -144,19 +144,35 @@ def queue(db, to, subject, body, kind, html=None, user_id=None, pref=None):
 
 def _body(lang, key, **kw):
     kw.setdefault('support', link(lang, 'support/'))
-    return T[lang][key].format(**kw)
+    text = T[lang][key].format(**kw)
+    if lang == 'ru':
+        text = text.replace('г..', 'г.')      # a date ("4 января 2027 г.") at the end of a sentence
+    return text
+
+
+GUEST_SKIP = ('code', 'exists', 'welcome')
+
+
+def _after_first(body, note):
+    """note as the second paragraph: the opening one stays first (and stays the inbox preview)."""
+    first, _, rest = body.partition('\n\n')
+    return first + '\n\n' + note + ('\n\n' + rest if rest else '')
 
 
 def _send(db, to, lang, subject, body, kind, user=None, pref=None, code=None, quote=None):
-    """One customer email: plain text and HTML, with the account's email-settings link when there is an account."""
+    """One customer email: plain text and HTML, with the account's email-settings link when there is an account. To an
+    address that has only bought without an account, the email also says how to sign up and find what it bought."""
     uid = None
+    guest = user is not None and user.status == 'guest'
     if user is not None:
         if user.id is None:
             db.flush()
         uid = user.id
+        if guest and kind not in GUEST_SKIP:
+            body = _after_first(body, T[lang]['guest_note'].format(email=to, link=link(lang, 'register/')))   # before "sign in to see…"
     footer = T[lang]['footer'].format(support=link(lang, 'support/'))
     text, html = mail_render.compose(lang, to=to, subject=subject, hello=T[lang]['hello'], body=body, footer=footer, kind=kind,
-                                     user_id=uid, pref=pref, code=code, quote=quote)
+                                     user_id=uid, pref=pref, code=code, quote=quote, guest=guest)
     queue(db, to, subject, text, kind, html=html, user_id=uid, pref=pref)
 
 
@@ -180,6 +196,8 @@ def _order_mail(order, kind, subject_key=None, body_key=None):
     if order.deadline_at:
         kw['deadline'] = datetime_(lang, order.deadline_at)
     body = _body(lang, body_key or kind + '_body', **kw)
+    if order.guest and user.status != 'guest' and kind in ('delivered', 'preorder'):
+        body = _after_first(body, t['guest_known_note'])
     if order.pay_method == 'balance':
         paid = t['paid_balance'].format(amount=usd(lang, order.total))
     else:
@@ -197,6 +215,54 @@ def send_delivered(order, preorder=False):
 
 def send_preorder(order):
     _order_mail(order, 'preorder')
+
+
+# ---------- card orders: the codes themselves never go by email ----------
+
+def _card_item(o, lang):
+    from . import optlabel
+    return '%s %s × %d' % (o.product_name if lang == 'zh-CN' else o.product_name_en, optlabel.label(o.sku_label, o.sku_label_en, lang), o.qty)
+
+
+def _card_mail(o, subject_key, body_key, kind, paid=False, **kw):
+    db = object_session(o)
+    lang = lang_of(o.lang)
+    t = T[lang]
+    kw = dict({'no': o.no, 'item': _card_item(o, lang), 'link': link(lang, 'cards/order/?no=' + o.no)}, **kw)
+    if o.deadline_at:
+        kw.setdefault('deadline', datetime_(lang, o.deadline_at))
+    body = _body(lang, body_key, **kw)
+    if o.guest and o.user.status != 'guest' and kind in ('card_preorder', 'card_delivered'):
+        body = _after_first(body, t['guest_known_note'])
+    if paid:
+        if o.pay_method == 'balance':
+            body += '\n\n' + t['paid_balance'].format(amount=usd(lang, o.total))
+        elif o.pay_method == 'alipay':
+            body += '\n\n' + t['paid_line'].format(amount='%s (%s)' % (cny(lang, o.total_cny), usd(lang, o.total)))
+        else:
+            body += '\n\n' + t['paid_line'].format(amount=usd(lang, o.total))
+    _send(db, o.user.email, lang, t[subject_key].format(**kw), body, kind, user=o.user)
+
+
+def send_card_preorder(o):
+    _card_mail(o, 'card_pre_subject', 'card_pre_body', 'card_preorder', paid=True)
+
+
+def send_card_delivered(o, preorder=False):
+    if preorder:
+        _card_mail(o, 'card_ready_subject', 'card_ready_body', 'card_delivered')
+    else:
+        _card_mail(o, 'card_sent_subject', 'card_sent_body', 'card_delivered', paid=True)
+
+
+def send_card_replaced(o):
+    _card_mail(o, 'card_replaced_subject', 'card_replaced_body', 'card_replaced')
+
+
+def send_card_refunded(o, amount, to_balance):
+    lang = lang_of(o.lang)
+    _card_mail(o, 'card_refund_subject', 'card_refund_balance_body' if to_balance else 'card_refund_original_body', 'card_refund',
+               amount=usd(lang, amount), **({'link': link(lang, 'account/?tab=balance')} if to_balance else {}))
 
 
 def send_renewed(order):

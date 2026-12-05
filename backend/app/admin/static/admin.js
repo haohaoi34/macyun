@@ -5,6 +5,7 @@
    - sortable tables: <table class="sortable">, every header with text sorts its column (data-v on a cell overrides its text)
    - picking rows: <table data-select="orders"> with <input type="checkbox" class="pick">; a bar offers CSV export and copy
    - auto refresh: <div data-autorefresh="30"> reloads the page while nobody is typing or picking
+   - copy: <button data-copy="#id"> copies that element's text
    - charts: <div data-chart="name" data-src="island-id">, drawn by charts.js when the page loads it */
 (function () {
   'use strict';
@@ -164,6 +165,21 @@
     });
   });
 
+  /* ---------- copy buttons: <button data-copy="#id"> copies that element's text ---------- */
+  $$('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var src = $(btn.getAttribute('data-copy')), label = btn.textContent;
+      if (!src) return;
+      var done = function () { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = label; }, 1600); };
+      var text = src.textContent.trim();
+      try { navigator.clipboard.writeText(text).then(done, function () { select(src); }); } catch (err) { select(src); }
+    });
+    function select(node) {            // no clipboard access (http, old browser): select it so Ctrl/⌘+C works
+      var r = document.createRange(); r.selectNodeContents(node);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+  });
+
   /* ---------- auto refresh ---------- */
   var ar = $('[data-autorefresh]');
   if (ar) {
@@ -176,7 +192,7 @@
     var busy = function () {
       var a = document.activeElement;
       return (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a !== cb && a.type !== 'checkbox') || $$('input[type=checkbox]:checked').some(function (c) { return c !== cb; }) ||
-             String(window.getSelection ? window.getSelection() : '').length > 0;
+             String(window.getSelection ? window.getSelection() : '').length > 0 || !!$('details[open] form');   // a form someone opened to fill in
     };
     var tick = function () { out.textContent = on ? left + ' 秒后' : ''; };
     setInterval(function () {

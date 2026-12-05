@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DB
 
-from .. import captcha, mailer, notify, ratelimit, twostep
+from .. import captcha, guest, mailer, notify, ratelimit, twostep
 from ..db import get_db
 from ..models import ApiKey, AuditLog, EmailCode, OutMail, Session, User, now
 from ..security import (burn_password_time, check_password, clear_cookie, client_ip, end_session, hash_code, hash_password, new_code, new_session,
@@ -64,7 +64,8 @@ def send_code(body: CodeIn, request: Request, db: DB = Depends(get_db)):
         raise HTTPException(503, 'try_later')
     u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
     # The answer is the same whether or not the address has an account, so nobody can find out who is registered.
-    if body.purpose == 'register' and u:
+    # An address that only bought without an account (a guest account) signs up like a new one.
+    if body.purpose == 'register' and u and u.status != 'guest':
         mailer.send_account_exists(db, email, body.lang)
         db.commit()
         mailer.kick()
@@ -126,17 +127,26 @@ def register(body: RegisterIn, request: Request, response: Response, db: DB = De
     if not password_ok(body.password):
         raise HTTPException(400, 'weak_password')
     use_code(db, email, 'register', body.code)      # first: an address that has an account never got a sign-up code
-    if db.execute(select(User.id).where(User.email == email)).first():
+    u = db.execute(select(User).where(User.email == email).with_for_update()).scalar_one_or_none()
+    claimed = None
+    if u is not None and u.status != 'guest':
         raise HTTPException(409, 'email_taken')
-    u = User(email=email, password_hash=hash_password(body.password), lang=mailer.lang_of(body.lang), role='user')
-    db.add(u)
-    db.flush()
+    if u is not None:
+        # Bought without an account before: the code proved the mailbox, so the guest account (with the Macs and cards
+        # bought under this address) becomes this customer's account.
+        u.password_hash = hash_password(body.password)
+        u.lang = mailer.lang_of(body.lang)
+        claimed = guest.claim(db, u)
+    else:
+        u = User(email=email, password_hash=hash_password(body.password), lang=mailer.lang_of(body.lang), role='user')
+        db.add(u)
+        db.flush()
     token, days = new_session(db, u, request, remember=True)
     mailer.send_welcome(db, u)
     db.commit()
     mailer.kick()
     set_cookie(response, token, days)
-    return me_json(u)
+    return dict(me_json(u), claimed=claimed)
 
 
 class LoginIn(BaseModel):
@@ -171,7 +181,7 @@ def login(body: LoginIn, request: Request, response: Response, db: DB = Depends(
     ratelimit.hit('login:mail:' + email, 60, 900)
     captcha.check(db, request, body.captcha, 'login')
     u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
-    if not u:
+    if not u or not u.password_hash:                 # no account, or a guest account (bought without one): no password
         burn_password_time(body.password)
         raise HTTPException(401, 'bad_login')
     if not check_password(u.password_hash, (body.password or '')[:256]):
@@ -224,13 +234,19 @@ def reset(body: ResetIn, request: Request, response: Response, db: DB = Depends(
         if not twostep.check(u, body.otp):
             raise HTTPException(401, 'bad_otp')
     use_code(db, email, 'reset', body.code)
+    was_guest = u.status == 'guest'                 # "forgot password" after buying without an account: same as signing up
     u.password_hash = hash_password(body.password)
     db.query(Session).filter(Session.user_id == u.id).delete()       # sign out everywhere
     # Whoever reset the password may not be the person who made the API keys: every key stops working.
     revoked = db.query(ApiKey).filter(ApiKey.user_id == u.id, ApiKey.revoked_at.is_(None)).update({ApiKey.revoked_at: now()})
     if revoked:
         db.add(AuditLog(actor_id=u.id, action='api_key_revoke', target=u.email, detail='%d keys, password reset' % revoked))
-    mailer.send_password_changed(db, u, client_ip(request), reset=True)
+    claimed = None
+    if was_guest:
+        claimed = guest.claim(db, u)
+        mailer.send_welcome(db, u)
+    else:
+        mailer.send_password_changed(db, u, client_ip(request), reset=True)
     if u.status != 'active':
         db.commit()
         raise HTTPException(403, 'disabled')
@@ -238,7 +254,7 @@ def reset(body: ResetIn, request: Request, response: Response, db: DB = Depends(
     db.commit()
     mailer.kick()
     set_cookie(response, token, days)
-    return me_json(u)
+    return dict(me_json(u), claimed=claimed)
 
 
 @router.get('/me')
