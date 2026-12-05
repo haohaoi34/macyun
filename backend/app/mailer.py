@@ -16,6 +16,7 @@ from sqlalchemy.orm import object_session
 
 from . import mail_render
 from .config import settings
+from .mail_template import BRAND, render as render_legacy_mail
 from .mail_texts import CNY, MONTHS, SIZE, T, USD, ZONE
 from .models import MailSuppression, OutMail, now
 
@@ -144,7 +145,7 @@ def queue(db, to, subject, body, kind, html=None, user_id=None, pref=None):
 
 def _body(lang, key, **kw):
     kw.setdefault('support', link(lang, 'support/'))
-    text = T[lang][key].format(**kw)
+    text = re.sub(r'\bmacyun\b(?![.])', BRAND, T[lang][key]).format(**kw)
     if lang == 'ru':
         text = text.replace('г..', 'г.')      # a date ("4 января 2027 г.") at the end of a sentence
     return text
@@ -606,10 +607,13 @@ def wait(seconds):
 def _smtp():
     if settings.smtp_tls == 'ssl':
         s = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=20, context=ssl.create_default_context())
-    else:
+    elif settings.smtp_tls == 'starttls':
         s = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=20)
-        if settings.smtp_tls == 'starttls':
-            s.starttls(context=ssl.create_default_context())
+        s.starttls(context=ssl.create_default_context())
+    elif settings.dev_mode and settings.smtp_tls == 'none':
+        s = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=20)
+    else:
+        raise RuntimeError('Invalid SMTP_TLS configuration')
     if settings.smtp_user:
         s.login(settings.smtp_user, settings.smtp_password or '')
     return s
@@ -624,10 +628,11 @@ def scrub(m):
 
 def message(m):
     """The MIME message for one out_mail row: plain text first, HTML as the alternative clients prefer."""
+    subject = re.sub(r'\bmacyun\b(?![.])', BRAND, m.subject)
     msg = EmailMessage()
-    msg['From'] = formataddr(('macyun', settings.smtp_from or 'no-reply@macyun.top'))
+    msg['From'] = formataddr((BRAND, settings.smtp_from or 'no-reply@macyun.top'))
     msg['To'] = m.to
-    msg['Subject'] = m.subject
+    msg['Subject'] = subject
     msg['Date'] = formatdate(usegmt=True)
     msg['Message-ID'] = make_msgid(domain=(settings.smtp_from or 'macyun.top').split('@')[-1])
     msg['Auto-Submitted'] = 'auto-generated'                # RFC 3834: no out-of-office replies to these
@@ -637,8 +642,8 @@ def message(m):
         msg['List-Unsubscribe'] = '<%s>' % mail_render.unsubscribe_url(m.user_id, m.pref)
         msg['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
     msg.set_content(m.body)
-    if m.html:
-        msg.add_alternative(m.html, subtype='html')
+    html = m.html or render_legacy_mail(subject, m.body, m.kind, settings.site_url)
+    msg.add_alternative(html, subtype='html')
     return msg
 
 

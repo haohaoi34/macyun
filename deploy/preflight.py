@@ -4,14 +4,18 @@ It reads deploy/.env, tools/site.config.json and tools/build-report.json (writte
 the Caddyfile with the same Caddy image that will serve the site, and refuses (exit code 1) while anything that
 would break the site, leak data or show placeholder text is still open. Warnings do not stop the launch.
 Only the Python standard library is used."""
-import base64, binascii, json, os, shutil, subprocess, sys
+import argparse, base64, binascii, json, os, re, shutil, subprocess, sys
+from ipaddress import ip_network
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV = os.path.join(ROOT, 'deploy', '.env')
 CFG = os.path.join(ROOT, 'tools', 'site.config.json')
-REPORT = os.path.join(ROOT, 'tools', 'build-report.json')
-DIST = os.path.join(ROOT, 'dist')
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--directory', help='Validate this versioned site build instead of dist.')
+args = parser.parse_args()
+DIST = os.path.abspath(args.directory) if args.directory else os.path.join(ROOT, 'dist')
+REPORT = DIST + '.build-report.json' if args.directory else os.path.join(ROOT, 'tools', 'build-report.json')
 errors, warnings, ok = [], [], []
 
 
@@ -45,8 +49,8 @@ if not os.path.exists(ENV):
 else:
     env = read_env(ENV)
     mode = os.stat(ENV).st_mode & 0o777
-    if mode & 0o077:
-        warn('deploy/.env 其他用户可读（权限 %o），建议执行 chmod 600 deploy/.env。' % mode)
+    if os.name == 'posix' and mode & 0o077:
+        fail('deploy/.env 其他用户可访问（权限 %o），请执行 chmod 600 deploy/.env。' % mode)
 
 host, alt, url = env.get('SITE_HOST', ''), env.get('SITE_ALT_HOST', ''), env.get('SITE_URL', '')
 if env:
@@ -57,18 +61,23 @@ if env:
     if alt and alt == host:
         fail('SITE_ALT_HOST 不能和 SITE_HOST 相同。')
     u = urlparse(url)
-    if u.scheme != 'https' or u.netloc != host or u.path not in ('', '/'):
+    if u.scheme != 'https' or u.netloc != host or u.path not in ('', '/') or u.query or u.fragment:
         fail('SITE_URL 必须是 https://%s（现在是 %r）。' % (host or 'SITE_HOST', url))
     key = env.get('SECRET_KEY', '')
     if len(key) < 32 or 'change' in key.lower():
         fail('SECRET_KEY 太短或还没生成。生成命令：python3 -c "import secrets; print(secrets.token_urlsafe(48))"')
     try:
-        if len(base64.urlsafe_b64decode(env.get('FERNET_KEY', '').encode())) != 32:
+        if any(len(base64.b64decode(k.strip(), altchars=b'-_', validate=True)) != 32
+               for k in env.get('FERNET_KEY', '').split(',')):
             raise ValueError
     except (ValueError, binascii.Error):
         fail('FERNET_KEY 无效。生成命令见 .env 里的注释；生成后务必另外备份。')
-    if len(env.get('POSTGRES_PASSWORD', '')) < 16:
-        fail('POSTGRES_PASSWORD 至少 16 位。')
+    db_keys = ('POSTGRES_PASSWORD', 'POSTGRES_APP_PASSWORD', 'POSTGRES_MIGRATOR_PASSWORD')
+    for k in db_keys:
+        if len(env.get(k, '')) < 16:
+            fail('%s 至少 16 位。' % k)
+    if len({env.get(k) for k in db_keys}) != len(db_keys):
+        fail('数据库初始化、迁移与应用账户须使用不同的密码。')
     for k in ('SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'):
         if not env.get(k) or 'example.com' in env.get(k, ''):
             fail('发信设置 %s 还没填（验证码、开通通知都靠它）。' % k)
@@ -78,8 +87,16 @@ if env:
         fail('DEV_MODE 必须是 0（1 会开启「模拟付款」）。')
     if env.get('ADMIN_REQUIRE_2FA', '1') != '1':
         fail('ADMIN_REQUIRE_2FA 必须是 1，后台必须开启两步验证。')
+    if env.get('RUN_TASKS', '1') != '1':
+        fail('RUN_TASKS 必须是 1。本部署需要后台任务处理订单、续费和通知。')
     if not env.get('ADMIN_ALLOW_IPS'):
         warn('ADMIN_ALLOW_IPS 为空：任何 IP 都能打开后台登录页（仍需密码和两步验证）。有固定办公 IP 的话建议填上。')
+    else:
+        try:
+            for n in env['ADMIN_ALLOW_IPS'].split(','):
+                ip_network(n.strip(), strict=False)
+        except ValueError:
+            fail('ADMIN_ALLOW_IPS 包含无效的地址或 CIDR 网段。')
     rcpt = env.get('BACKUP_AGE_RECIPIENT', '')
     if not rcpt.startswith('age1') or len(rcpt) < 50:
         fail('BACKUP_AGE_RECIPIENT 没填或格式不对：数据库备份必须加密。在你自己的电脑上执行 age-keygen -o macyun-backup.key，'
@@ -92,8 +109,8 @@ if env:
              '按 .env 里的说明填好 Cloudflare R2；实在暂时没有，才设 BACKUP_LOCAL_ONLY=1 先上线。' % '、'.join(s3))
     elif s3:
         warn('BACKUP_LOCAL_ONLY=1：备份只存在这台服务器上。请尽快设置异地备份。')
-    if env.get('SMTP_TLS', 'ssl') == 'none':
-        warn('SMTP_TLS=none：邮件以明文发送到发信服务器，建议改成 ssl 或 starttls。')
+    if env.get('SMTP_TLS', 'ssl') not in ('ssl', 'starttls'):
+        fail('正式环境的 SMTP_TLS 必须是 ssl 或 starttls。')
     if not errors:
         good('deploy/.env 已填好')
 
@@ -142,14 +159,19 @@ docker = shutil.which('docker')
 if not docker:
     warn('这台机器上没有 docker，跳过 Caddy 配置检查（在服务器上运行时会检查）。')
 elif host and alt:
-    r = subprocess.run([docker, 'run', '--rm', '-e', 'SITE_HOST=' + host, '-e', 'SITE_ALT_HOST=' + alt,
-                        '-v', os.path.join(ROOT, 'deploy', 'Caddyfile') + ':/etc/caddy/Caddyfile:ro', 'caddy:2',
-                        'caddy', 'validate', '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile'],
-                       capture_output=True, text=True, timeout=300)
-    if r.returncode == 0:
-        good('Caddy 配置检查通过')
+    compose = open(os.path.join(ROOT, 'deploy', 'docker-compose.yml'), encoding='utf-8').read()
+    caddy_image = re.search(r'^  caddy:\s*\n    image: (\S+@sha256:[0-9a-f]{64})\s*$', compose, re.MULTILINE)
+    if caddy_image is None:
+        fail('docker-compose.yml 里的 Caddy 服务必须使用固定镜像摘要。')
     else:
-        fail('Caddy 配置检查没通过：\n' + (r.stderr or r.stdout)[-1500:])
+        r = subprocess.run([docker, 'run', '--rm', '-e', 'SITE_HOST=' + host, '-e', 'SITE_ALT_HOST=' + alt,
+                            '-v', os.path.join(ROOT, 'deploy', 'Caddyfile') + ':/etc/caddy/Caddyfile:ro', caddy_image.group(1),
+                            'caddy', 'validate', '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile'],
+                           capture_output=True, text=True, timeout=300)
+        if r.returncode == 0:
+            good('Caddy 配置检查通过')
+        else:
+            fail('Caddy 配置检查没通过：\n' + (r.stderr or r.stdout)[-1500:])
 
 # ---------------------------------------------------------------- the server itself
 if sys.platform.startswith('linux'):

@@ -8,7 +8,8 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DB
 
-from .. import captcha, guest, mailer, notify, ratelimit, twostep
+from .. import captcha, guest, legal, mailer, notify, ratelimit, twostep
+from ..config import settings
 from ..db import get_db
 from ..models import ApiKey, AuditLog, EmailCode, OutMail, Session, User, now
 from ..security import (burn_password_time, check_password, clear_cookie, client_ip, end_session, hash_code, hash_password, new_code, new_session,
@@ -53,9 +54,9 @@ def send_code(body: CodeIn, request: Request, db: DB = Depends(get_db)):
         raise HTTPException(400, 'bad_request')
     ip = client_ip(request)
     ratelimit.hit('code:ip:' + ratelimit.ip_key(ip), 10, 3600)
+    captcha.check(db, request, body.captcha, 'code')
     ratelimit.hit('code:mail:' + email, 1, 60)
     ratelimit.hit('code:mail-day:' + email, 8, 86400)      # no mail bombing of one address
-    captcha.check(db, request, body.captcha, 'code')
     recent = db.execute(select(func.count()).select_from(OutMail).where(OutMail.kind.in_(('code', 'exists')),
                                                                         OutMail.created_at > now() - timedelta(hours=1))).scalar_one()
     if recent >= MAIL_PER_HOUR:
@@ -118,6 +119,8 @@ class RegisterIn(BaseModel):
     code: str
     password: str
     lang: str = 'en'
+    terms_accepted: bool = False
+    terms_version: str = ''
 
 
 @router.post('/auth/register')
@@ -126,6 +129,9 @@ def register(body: RegisterIn, request: Request, response: Response, db: DB = De
     ratelimit.hit('register:ip:' + ratelimit.ip_key(client_ip(request)), 20, 3600)
     if not password_ok(body.password):
         raise HTTPException(400, 'weak_password')
+    accepted = body.terms_accepted and body.terms_version == legal.terms_version()
+    if not accepted and not settings.dev_mode:
+        raise HTTPException(400, 'terms_required')
     use_code(db, email, 'register', body.code)      # first: an address that has an account never got a sign-up code
     u = db.execute(select(User).where(User.email == email).with_for_update()).scalar_one_or_none()
     claimed = None
@@ -141,6 +147,9 @@ def register(body: RegisterIn, request: Request, response: Response, db: DB = De
         u = User(email=email, password_hash=hash_password(body.password), lang=mailer.lang_of(body.lang), role='user')
         db.add(u)
         db.flush()
+    if accepted:
+        u.terms_version = body.terms_version
+        u.terms_accepted_at = now()
     token, days = new_session(db, u, request, remember=True)
     mailer.send_welcome(db, u)
     db.commit()

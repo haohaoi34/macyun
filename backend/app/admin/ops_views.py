@@ -15,8 +15,9 @@ from sqlalchemy.orm import Session as DB
 
 from .. import monitor, pricing, receipts, revenue, sla, stock, store, webhooks
 from ..db import get_db
-from ..models import (BalanceTxn, CardOrder, Compensation, Device, Invoice, Machine, Order, TopUp, User, Webhook, WebhookDelivery, now)
-from .views import CST, PAY_METHOD, _dt, _speclabel, _usd, admin, alarm, audit, back, deny, form, render, router, step_up
+from ..models import (AuditLog, BalanceTxn, CardOrder, Compensation, Device, FinancialApproval, Invoice, Machine, Order, TopUp, User, Webhook,
+                      WebhookDelivery, now)
+from .views import CST, PAY_METHOD, _dt, _speclabel, _usd, admin, alarm, audit, back, deny, form, render, require_area, router, step_up
 
 
 # ---------- 运营设置 ----------
@@ -317,6 +318,7 @@ def invoice_view(no: str, lang: str = 'zh-CN', db: DB = Depends(get_db), me: Use
 
 @router.get('/webhooks', response_class=HTMLResponse)
 def webhooks_page(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'owner')
     hooks = db.execute(select(Webhook).order_by(Webhook.enabled, Webhook.fails.desc(), Webhook.id)).scalars().all()
     failed = db.execute(select(WebhookDelivery).where(WebhookDelivery.status != 'sent').order_by(WebhookDelivery.id.desc()).limit(50)).scalars().all()
     queued = db.execute(select(func.count()).select_from(WebhookDelivery).where(WebhookDelivery.status == 'queued')).scalar_one()
@@ -325,17 +327,29 @@ def webhooks_page(request: Request, db: DB = Depends(get_db), me: User = Depends
 
 @router.post('/webhooks/{hid:int}')
 async def webhook_action(hid: int, request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'owner')
     f = await form(request)
-    w = db.get(Webhook, hid)
+    w = db.get(Webhook, hid, with_for_update=True)
     if not w:
         return back('/admin/webhooks', err='不存在')
+    bad = step_up(request, f, me)
+    if bad:
+        return back('/admin/webhooks', err=bad)
+    if f.get('action') == 'replay':
+        from ..api.v1 import message
+        try:
+            webhooks.replay(db, w.user_id, w.id, f.get('event_id') or '', actor_id=me.id)
+        except webhooks.WebhookError as exc:
+            return back('/admin/webhooks', err=message(str(exc)))
+        db.commit()
+        return back('/admin/webhooks', ok='已用原投递编号重新排队')
     if f.get('action') == 'disable':
         w.enabled, w.disabled_reason = False, '后台停用'
     elif f.get('action') == 'enable':
         w.enabled, w.disabled_reason, w.fails = True, None, 0
     else:
         return back('/admin/webhooks', err='未知操作')
-    audit(db, request, 'webhook_' + f['action'], 'webhook:%d' % w.id, w.url[:200])
+    audit(db, request, 'webhook_' + f['action'], 'webhook:%d' % w.id)
     db.commit()
     return back('/admin/webhooks', ok='已%s' % ('停用' if not w.enabled else '启用'))
 
@@ -453,13 +467,26 @@ def report_csv(kind: str, request: Request, since: str = '', until: str = '', db
                                        '%.2f' % (tp.amount_cny / 100) if tp.amount_cny else '', tp.rate, tp.trade_no or '', tinv.get(tp.id, '')]))
         rows = [[_dt(t, '%Y-%m-%d %H:%M:%S')] + r for t, r in sorted(items, key=lambda x: x[0])]
     elif kind == 'refunds':
-        header = ['order_no', 'email', 'paid_at', 'pay_method', 'total_usd', 'refunded_usd', 'status', 'refund_ref']
-        for o in db.execute(select(Order).where(Order.refund_amount > 0, Order.paid_at >= t0, Order.paid_at < t1).order_by(Order.id)).scalars():
-            rows.append([o.no, o.user.email, _dt(o.paid_at, '%Y-%m-%d %H:%M:%S'), PAY_METHOD.get(o.pay_method, o.pay_method), _money(o.total),
-                         _money(o.refund_amount), o.status, o.refund_ref or ''])
-        for c in db.execute(select(CardOrder).where(CardOrder.refund_amount > 0, CardOrder.paid_at >= t0, CardOrder.paid_at < t1).order_by(CardOrder.id)).scalars():
-            rows.append([c.no, c.user.email, _dt(c.paid_at, '%Y-%m-%d %H:%M:%S'), PAY_METHOD.get(c.pay_method, c.pay_method), _money(c.total),
-                         _money(c.refund_amount), c.status, c.refund_ref or ''])
+        header = ['refund_id', 'order_no', 'email', 'refunded_at', 'pay_method', 'refund_usd', 'destination', 'refund_ref']
+        items = []
+        q = (select(FinancialApproval, Order.no, User.email, Order.pay_method)
+             .join(Order, Order.no == FinancialApproval.target).join(User, Order.user_id == User.id)
+             .where(FinancialApproval.action == 'refund', FinancialApproval.approved_at >= t0, FinancialApproval.approved_at < t1)
+             .order_by(FinancialApproval.approved_at, FinancialApproval.id))
+        for approval, no, email, method in db.execute(q):
+            details = approval.details
+            items.append((approval.approved_at, [approval.id, no, email, _dt(approval.approved_at, '%Y-%m-%d %H:%M:%S'),
+                          PAY_METHOD.get(method, method), _money(details['amount']), details['to'], details['ref']]))
+        card_refunds = (select(AuditLog, CardOrder, User.email)
+                        .join(CardOrder, CardOrder.no == AuditLog.target).join(User, User.id == CardOrder.user_id)
+                        .where(AuditLog.action == 'card_refund', AuditLog.created_at >= t0, AuditLog.created_at < t1,
+                               CardOrder.refund_amount > 0).order_by(AuditLog.created_at, AuditLog.id))
+        for entry, card, email in db.execute(card_refunds):
+            to_balance = card.refund_ref == '余额'
+            items.append((entry.created_at, ['card-%d' % entry.id, card.no, email, _dt(entry.created_at, '%Y-%m-%d %H:%M:%S'),
+                          PAY_METHOD.get(card.pay_method, card.pay_method), _money(card.refund_amount),
+                          'balance' if to_balance else 'original', '' if to_balance else card.refund_ref or '']))
+        rows = [row for _, row in sorted(items, key=lambda item: item[0])]
     elif kind == 'ledger':
         header = ['id', 'time', 'email', 'type', 'amount_usd', 'balance_after_usd', 'order_no', 'topup_no', 'admin', 'note']
         for x in db.execute(select(BalanceTxn).where(BalanceTxn.created_at >= t0, BalanceTxn.created_at < t1).order_by(BalanceTxn.id)).scalars():
@@ -475,13 +502,22 @@ def report_csv(kind: str, request: Request, since: str = '', until: str = '', db
         for o in db.execute(select(Order).where(Order.paid_at >= t0, Order.paid_at < t1, Order.status.in_(revenue.PAID + ('refunded',)))).scalars():
             k = o.paid_at.astimezone(CST).strftime('%Y-%m')
             r = months.setdefault(k, blank())
-            net = o.total - (o.refund_amount or 0)
-            rent = (net * (o.rent - o.discount)) // o.total if o.total > 0 else 0
-            r[0] += net
+            rent = o.rent - o.discount
+            r[0] += o.total
             r[1] += rent
-            r[2] += net - rent
+            r[2] += o.total - rent
             r[3 if o.kind == 'new' else 4] += 1
-            r[5] += o.refund_amount or 0
+        refunds = (select(FinancialApproval, Order)
+                   .join(Order, Order.no == FinancialApproval.target)
+                   .where(FinancialApproval.action == 'refund', FinancialApproval.approved_at >= t0, FinancialApproval.approved_at < t1))
+        for approval, order in db.execute(refunds):
+            r = months.setdefault(approval.approved_at.astimezone(CST).strftime('%Y-%m'), blank())
+            amount = approval.details['amount']
+            rent = amount * (order.rent - order.discount) // order.total if order.total > 0 else 0
+            r[0] -= amount
+            r[1] -= rent
+            r[2] -= amount - rent
+            r[5] += amount
         for tp in db.execute(select(TopUp).where(TopUp.paid_at >= t0, TopUp.paid_at < t1, TopUp.status == 'paid')).scalars():
             months.setdefault(tp.paid_at.astimezone(CST).strftime('%Y-%m'), blank())[6] += tp.amount
         for c in db.execute(select(CardOrder).where(CardOrder.paid_at >= t0, CardOrder.paid_at < t1,

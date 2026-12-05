@@ -6,6 +6,11 @@
   function sync() {
     var b = btn(), open = html.classList.contains('gn-open');
     if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var nav = document.querySelector('.gn');
+    if (nav) {
+      for (var sibling of nav.parentElement.children) if (sibling !== nav) sibling.inert = open;
+    }
+    for (var element of document.querySelectorAll('.skip-content,.language-suggestion')) element.inert = open;
   }
   function set(open, focusBack) {
     html.classList.toggle('gn-open', open);
@@ -20,7 +25,7 @@
     var t = e.target.closest ? e.target.closest('.gn-menu, .gn-list a') : null;
     if (!t) return;
     if (t.classList.contains('gn-menu')) set(!html.classList.contains('gn-open'), true);
-    else html.classList.remove('gn-open');
+    else if (html.classList.contains('gn-open')) set(false, false);
   });
   document.addEventListener('keydown', function (e) {
     if (!html.classList.contains('gn-open')) return;
@@ -59,6 +64,7 @@
     if (mq.addEventListener) mq.addEventListener('change', off); else if (mq.addListener) mq.addListener(off);
   }
   document.addEventListener('mb:paint', sync);
+  html.classList.add('mb-nav-ready');
 })();
 
 /* Configuration page: once the price at the top has scrolled away, a bar at the bottom keeps the monthly price and the way

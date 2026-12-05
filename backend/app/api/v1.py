@@ -41,11 +41,13 @@ MESSAGES = {
     'api_suspended': 'API access for this account is suspended. Contact support.',
     'account_disabled': 'This account is disabled. Contact support.',
     'ip_not_allowed': 'This API key cannot be used from your IP address.',
-    'insufficient_scope': 'This API key is read-only. Create a key with the "trade" scope to order or renew.',
+    'insufficient_scope': 'This API key does not have the permission required by this operation.',
     'rate_limited': 'Too many requests. Wait a little and try again.',
     'bad_request': 'The request body or a parameter is missing or invalid.',
     'bad_idempotency_key': 'Idempotency-Key must be 1 to 64 characters: letters, digits, "-", "_", ".", ":".',
     'idempotency_conflict': 'This Idempotency-Key was already used for a different request.',
+    'price_changed': 'The current USD total exceeds max_total. Quote again and obtain approval before retrying.',
+    'missing_max_total': 'Send max_total in integer USD cents for a real purchase or renewal.',
     'bad_sku': 'Unknown sku. Get valid values from GET /api/v1/catalog.',
     'bad_model': 'Unknown model.', 'bad_chip': 'This chip is not available for this model.',
     'bad_variant': 'This CPU/GPU combination is not available for this chip.', 'bad_memory': 'This memory size is not available.',
@@ -76,6 +78,10 @@ MESSAGES = {
     'webhook_private_address': 'Webhook URLs must point to a public address (not a private, loopback or link-local one).',
     'webhook_unresolvable': 'The webhook host name does not resolve.',
     'webhook_limit': 'An account can have at most 5 webhook endpoints. Delete one first.',
+    'webhook_bad_event': 'Use event names from GET /webhooks. An empty list subscribes to all events.',
+    'webhook_disabled': 'Enable the endpoint before replaying a failed delivery.',
+    'webhook_delivery_not_failed': 'Only failed deliveries can be replayed.',
+    'webhook_replay_limit': 'This delivery has already reached its replay limit.',
 }
 IDEM = re.compile(r'^[A-Za-z0-9_.:\-]{1,64}$')
 REF = re.compile(r'^[A-Za-z0-9_.:/#\-]{1,64}$')
@@ -158,14 +164,25 @@ def api_key(request: Request, db: DB = Depends(get_db)) -> ApiKey:
     return k
 
 
-def trade_key(k: ApiKey = Depends(api_key)) -> ApiKey:
-    if k.scope != 'trade':
-        raise HTTPException(403, 'insufficient_scope')
-    try:
-        ratelimit.hit('v1:trade:%d' % k.user_id, 30, 60)
-    except HTTPException:
-        raise HTTPException(429, 'rate_limited', headers={'Retry-After': '30'})
-    return k
+def scoped_key(scope):
+    def require_scope(k: ApiKey = Depends(api_key)) -> ApiKey:
+        if k.scope not in (scope, 'trade'):
+            raise HTTPException(403, 'insufficient_scope')
+        try:
+            ratelimit.hit('v1:trade:%d' % k.user_id, 30, 60)
+        except HTTPException:
+            raise HTTPException(429, 'rate_limited', headers={'Retry-After': '30'})
+        return k
+    return require_scope
+
+
+order_key = scoped_key('order')
+device_key = scoped_key('device')
+hook_key = scoped_key('hooks')
+
+
+def can_read_secrets(key):
+    return key.scope in ('secret', 'trade')
 
 
 # ---------- serialisation ----------
@@ -314,6 +331,7 @@ class OrderV1(SpecV1):
     note: str = Field('', max_length=1000)
     reference: str | None = None                  # your own id for this order: your customer, your job
     dry_run: bool = False                         # check everything, charge nothing
+    max_total: int | None = Field(None, ge=0, strict=True, description='Maximum approved charge in integer USD cents')
 
 
 def clean_reference(value):
@@ -365,7 +383,7 @@ def idem_key(value, required=True):
             raise HTTPException(400, 'missing_idempotency_key')
         return None
     value = value.strip()
-    if not IDEM.match(value):
+    if not IDEM.fullmatch(value):
         raise HTTPException(400, 'bad_idempotency_key')
     return value
 
@@ -379,15 +397,28 @@ def placed(db: DB, o: Order, secrets_ok, response: Response, status):
     return {'order': order_json(o), 'device': device_json(o.device, secrets_ok) if o.device else None, 'account': account_json(db, o.user)}
 
 
-def _same(o: Order, s, kind, h, device_id=None):
-    if o.idempotency_hash:
-        return o.idempotency_hash == h
-    return (o.kind == kind and o.months == s.months and (o.model, o.chip, o.cpu, o.gpu, o.memory_gb, o.storage_gb) ==
-            (s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb) and (device_id is None or o.device_id == device_id))
+def purchase_fingerprint(max_total, **intent):
+    if max_total is not None:          # preserve fingerprints of previously accepted requests
+        intent['max_total'] = max_total
+    return request_hash(**intent)
+
+
+def replay_purchase(db, key, api_key, fingerprint, response, legacy=None):
+    old = replay(db, api_key.user_id, key)
+    if old is None:
+        return None
+    if not old.idempotency_hash or old.idempotency_hash not in (fingerprint, legacy):
+        raise HTTPException(409, 'idempotency_conflict')
+    return placed(db, old, can_read_secrets(api_key), response, 200)
+
+
+def require_max_total(max_total):
+    if not settings.dev_mode and max_total is None:
+        raise HTTPException(400, 'missing_max_total')
 
 
 @router.post('/orders')
-def place_order(body: OrderV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(trade_key),
+def place_order(body: OrderV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(order_key),
                 db: DB = Depends(get_db)):
     s = to_spec(body)
     ref = clean_reference(body.reference)
@@ -396,27 +427,28 @@ def place_order(body: OrderV1, response: Response, idempotency_key: str | None =
         code_attempt(k, s)
         return dry_run_result(db, k, s, 'new', allow_preorder=body.allow_preorder)
     key = idem_key(idempotency_key)
-    h = request_hash(kind='new', allow_preorder=body.allow_preorder, note=body.note, reference=ref, **spec_parts(s))
-    old = replay(db, k.user_id, key)
-    if not old:
-        code_attempt(k, s)
-    if old:
-        if not _same(old, s, 'new', h):
-            raise HTTPException(409, 'idempotency_conflict')
-        return placed(db, old, True, response, 200)
+    account_id = k.user_id
+    billing.lock(db, account_id)
+    h = purchase_fingerprint(body.max_total, kind='new', allow_preorder=body.allow_preorder, note=body.note,
+                             reference=ref, **spec_parts(s))
+    cached = replay_purchase(db, key, k, h, response)
+    if cached is not None:
+        return cached
+    require_max_total(body.max_total)
+    code_attempt(k, s)
     try:
         o, _ = create_order(db, k.user, s, 'new', 'balance', k.user.lang, note=body.note, api_key=k, idem=key,
-                            allow_preorder=body.allow_preorder)
+                            allow_preorder=body.allow_preorder, max_total=body.max_total)
         o.idempotency_hash, o.reference = h, ref
         db.commit()
-    except IntegrityError:                    # the same Idempotency-Key arrived twice at the same moment
+    except IntegrityError:
         db.rollback()
-        old = replay(db, k.user_id, key)
-        if not old:
+        cached = replay_purchase(db, key, k, h, response)
+        if cached is None:
             raise
-        return placed(db, old, True, response, 200)
+        return cached
     mailer.kick()
-    return placed(db, o, True, response, 201)
+    return placed(db, o, can_read_secrets(k), response, 201)
 
 
 def page(q, limit):
@@ -446,7 +478,7 @@ def get_order(no: str, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
     o = db.execute(select(Order).where(Order.user_id == k.user_id, Order.no == no, guest.shown(Order))).scalar_one_or_none()
     if not o:
         raise HTTPException(404, 'not_found')
-    return {'order': order_json(o), 'device': device_json(o.device, k.scope == 'trade') if o.device else None}
+    return {'order': order_json(o), 'device': device_json(o.device, can_read_secrets(k)) if o.device else None}
 
 
 @router.get('/devices')
@@ -455,7 +487,7 @@ def list_devices(status: str = '', k: ApiKey = Depends(api_key), db: DB = Depend
     if status:
         q = q.where(Device.status == status)
     rows = db.execute(q.order_by(Device.id.desc())).scalars().all()
-    return {'data': [device_json(d, k.scope == 'trade') for d in rows]}
+    return {'data': [device_json(d, can_read_secrets(k)) for d in rows]}
 
 
 def my_device(db: DB, k: ApiKey, device_id):
@@ -467,7 +499,7 @@ def my_device(db: DB, k: ApiKey, device_id):
 
 @router.get('/devices/{device_id}')
 def get_device(device_id: int, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
-    return device_json(my_device(db, k, device_id), k.scope == 'trade')
+    return device_json(my_device(db, k, device_id), can_read_secrets(k))
 
 
 class RenewV1(BaseModel):
@@ -476,10 +508,11 @@ class RenewV1(BaseModel):
     discount_code: str = ''
     reference: str | None = None
     dry_run: bool = False
+    max_total: int | None = Field(None, ge=0, strict=True, description='Maximum approved charge in integer USD cents')
 
 
 @router.post('/devices/{device_id}/renew')
-def renew(device_id: int, body: RenewV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(trade_key),
+def renew(device_id: int, body: RenewV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(order_key),
           db: DB = Depends(get_db)):
     d = my_device(db, k, device_id)
     ref = clean_reference(body.reference)
@@ -493,32 +526,35 @@ def renew(device_id: int, body: RenewV1, response: Response, idempotency_key: st
         code_attempt(k, s)
         return dry_run_result(db, k, s, 'renew', device=d)
     key = idem_key(idempotency_key)
-    h = request_hash(kind='renew', device=d.id, reference=ref, **spec_parts(s))
-    old = replay(db, k.user_id, key)
-    if not old:
-        code_attempt(k, s)
-    if old:
-        if not _same(old, s, 'renew', h, d.id):
-            raise HTTPException(409, 'idempotency_conflict')
-        return placed(db, old, True, response, 200)
+    account_id = k.user_id
+    billing.lock(db, account_id)
+    h = purchase_fingerprint(body.max_total, kind='renew', device=d.id, reference=ref, months=body.months,
+                             code=(body.discount_code or '').strip().upper())
+    legacy = request_hash(kind='renew', device=d.id, reference=ref, **spec_parts(s)) if body.max_total is None else None
+    cached = replay_purchase(db, key, k, h, response, legacy=legacy)
+    if cached is not None:
+        return cached
+    require_max_total(body.max_total)
+    code_attempt(k, s)
     if d.status not in ('active', 'expired') or not d.machine_id:
         raise HTTPException(409, 'cannot_renew')
     try:
-        o, _ = create_order(db, k.user, s, 'renew', 'balance', k.user.lang, device=d, api_key=k, idem=key)
+        o, _ = create_order(db, k.user, s, 'renew', 'balance', k.user.lang, device=d, api_key=k, idem=key,
+                            max_total=body.max_total)
         o.idempotency_hash, o.reference = h, ref
         db.commit()
     except IntegrityError:
         db.rollback()
-        old = replay(db, k.user_id, key)
-        if not old:
+        cached = replay_purchase(db, key, k, h, response)
+        if cached is None:
             raise
-        return placed(db, old, True, response, 200)
+        return cached
     mailer.kick()
-    return placed(db, o, True, response, 201)
+    return placed(db, o, can_read_secrets(k), response, 201)
 
 
 @router.post('/devices/{device_id}/reboot')
-def reboot(device_id: int, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+def reboot(device_id: int, k: ApiKey = Depends(device_key), db: DB = Depends(get_db)):
     """Restart the Mac (about 2 minutes). Rate-limited to 5 per hour per device."""
     from .account import start_job
     d = db.execute(select(Device).where(Device.id == device_id, Device.user_id == k.user_id).with_for_update()).scalar_one_or_none()
@@ -527,7 +563,7 @@ def reboot(device_id: int, k: ApiKey = Depends(trade_key), db: DB = Depends(get_
     ratelimit.hit('reboot:device:%d' % d.id, 5, 3600)
     start_job(db, d, 'reboot', k.user_id)
     db.commit()
-    return {'ok': True, 'device': device_json(d, k.scope == 'trade')}
+    return {'ok': True, 'device': device_json(d, can_read_secrets(k))}
 
 
 class ResetV1(BaseModel):
@@ -536,7 +572,7 @@ class ResetV1(BaseModel):
 
 
 @router.post('/devices/{device_id}/reset')
-def reset(device_id: int, body: ResetV1, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+def reset(device_id: int, body: ResetV1, k: ApiKey = Depends(device_key), db: DB = Depends(get_db)):
     """Delete the user account on the Mac with every file in it and create a fresh one with new passwords (about 10
     minutes; the device.reset webhook says when). Rate-limited to 2 per day per device."""
     from .account import start_job
@@ -548,7 +584,7 @@ def reset(device_id: int, body: ResetV1, k: ApiKey = Depends(trade_key), db: DB 
     ratelimit.hit('reset:device:%d' % d.id, 2, 86400)
     start_job(db, d, 'reset', k.user_id)
     db.commit()
-    return {'ok': True, 'device': device_json(d, k.scope == 'trade')}
+    return {'ok': True, 'device': device_json(d, can_read_secrets(k))}
 
 
 # ---------- webhooks ----------
@@ -576,7 +612,7 @@ def list_webhooks(k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
 
 
 @router.post('/webhooks', status_code=201)
-def create_webhook(body: WebhookV1, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+def create_webhook(body: WebhookV1, k: ApiKey = Depends(hook_key), db: DB = Depends(get_db)):
     """The answer includes the signing secret; it is never shown again."""
     from .. import webhooks
     ratelimit.hit('webhook:user:%d' % k.user_id, 20, 3600)
@@ -589,7 +625,7 @@ def create_webhook(body: WebhookV1, k: ApiKey = Depends(trade_key), db: DB = Dep
 
 
 @router.delete('/webhooks/{hid}')
-def delete_webhook(hid: int, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+def delete_webhook(hid: int, k: ApiKey = Depends(hook_key), db: DB = Depends(get_db)):
     from ..models import AuditLog
     w = _hook(db, k, hid)
     db.add(AuditLog(actor_id=k.user_id, action='webhook_delete', target='webhook:%d' % w.id, detail=w.url[:200]))
@@ -599,7 +635,7 @@ def delete_webhook(hid: int, k: ApiKey = Depends(trade_key), db: DB = Depends(ge
 
 
 @router.post('/webhooks/{hid}/test')
-def test_webhook(hid: int, k: ApiKey = Depends(trade_key), db: DB = Depends(get_db)):
+def test_webhook(hid: int, k: ApiKey = Depends(hook_key), db: DB = Depends(get_db)):
     from .. import webhooks
     ratelimit.hit('webhook-test:user:%d' % k.user_id, 10, 600)
     w = _hook(db, k, hid)
@@ -615,6 +651,18 @@ def test_webhook(hid: int, k: ApiKey = Depends(trade_key), db: DB = Depends(get_
 def webhook_deliveries(hid: int, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
     from .. import webhooks
     return {'data': webhooks.deliveries_of(db, _hook(db, k, hid), 50)}
+
+
+@router.post('/webhooks/{hid}/deliveries/{event_id}/replay')
+def replay_webhook_delivery(hid: int, event_id: str, k: ApiKey = Depends(hook_key), db: DB = Depends(get_db)):
+    from .. import webhooks
+    ratelimit.hit('webhook-replay:user:%d' % k.user_id, 10, 600)
+    try:
+        result = webhooks.replay(db, k.user_id, hid, event_id)
+    except webhooks.WebhookError as error:
+        raise HTTPException(404 if str(error) == 'not_found' else 409, str(error)) from error
+    db.commit()
+    return result
 
 
 @router.get('/transactions')
@@ -661,25 +709,46 @@ def openapi_spec():
         schemas[m.__name__] = js
     comps['securitySchemes'] = {'apiKey': {'type': 'http', 'scheme': 'bearer', 'description': 'An API key: mcy_live_…'}}
     spec['security'] = [{'apiKey': []}]
+    for name in ('SpecV1', 'OrderV1'):
+        schemas[name]['properties']['ai']['items'] = {
+            'type': 'object',
+            'properties': {
+                'provider': {'type': 'string', 'enum': ['gpt', 'claude', 'gemini']},
+                'tier': {'type': 'integer', 'description': 'Use the tier for this provider from the catalog'},
+                'ban_protection': {'type': 'boolean', 'default': False},
+            },
+            'required': ['provider', 'tier'],
+            'additionalProperties': False,
+        }
     err = {'description': 'Error: see the "error" code', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/Error'}}}}
     for (method, path), (status, model, summary) in S.RESPONSES.items():
         op = spec['paths'][path][method]
         op['summary'] = summary
         op['responses'] = {str(status): {'description': 'OK', 'content': {'application/json': {'schema': {'$ref': '#/components/schemas/' + model.__name__}}}}}
         if method == 'post' and path in ('/api/v1/orders', '/api/v1/devices/{device_id}/renew'):
+            op['x-required-unless-dry-run'] = {'header': ['Idempotency-Key'], 'body': ['max_total']}
             op['responses']['200'] = {'description': 'A repeat of an earlier request with the same Idempotency-Key, or a dry_run',
                                       'content': {'application/json': {'schema': {'oneOf': [{'$ref': '#/components/schemas/' + model.__name__},
                                                                                             {'$ref': '#/components/schemas/DryRun'}]}}}}
             for prm in op.get('parameters', []):
                 if prm['name'].lower() == 'idempotency-key':
                     prm['description'] = 'Required unless dry_run is true. A new UUID per purchase; the same value when retrying it.'
-        for code in ('400', '401', '402', '403', '404', '409', '429'):
+        if method == 'get' or path.endswith('/quote'):
+            op['x-macyun-scope'] = 'read'
+        elif '/webhooks' in path:
+            op['x-macyun-scope'] = 'hooks'
+        elif path.endswith(('/reset', '/reboot')):
+            op['x-macyun-scope'] = 'device'
+        else:
+            op['x-macyun-scope'] = 'order'
+        for code in ('400', '401', '402', '403', '404', '405', '409', '429', '500'):
             op['responses'].setdefault(code, err)
     _docs['openapi'] = spec
     return spec
 
 
 @router.get('/openapi.json', include_in_schema=False)
+@router.head('/openapi.json', include_in_schema=False)
 def openapi_json(request: Request):
     ratelimit.hit('v1:docs:' + ratelimit.ip_key(client_ip(request)), 60, 60)
     from fastapi.responses import JSONResponse
@@ -687,6 +756,7 @@ def openapi_json(request: Request):
 
 
 @router.get('/llms.txt', include_in_schema=False)
+@router.head('/llms.txt', include_in_schema=False)
 def llms_txt(request: Request):
     ratelimit.hit('v1:docs:' + ratelimit.ip_key(client_ip(request)), 60, 60)
     from fastapi.responses import PlainTextResponse

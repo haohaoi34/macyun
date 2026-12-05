@@ -3,13 +3,14 @@ import logging
 import secrets
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
+from starlette.concurrency import run_in_threadpool
 
-from .. import billing, captcha, discounts, fleet, fulfill, guest, mailer, payments, pricing, ratelimit, store
+from .. import billing, captcha, discounts, fleet, fulfill, guest, legal, mailer, payments, pricing, ratelimit, store
 from ..config import settings
 from ..db import get_db
 from ..models import AuditLog, Device, HostingRequest, Machine, Order, TopUp, User, now, spec_key
@@ -27,7 +28,7 @@ def iso(dt):
 def config(db: DB = Depends(get_db)):
     return {'rate': str(store.rate(db)), 'methods': store.pay_methods(db), 'pay_ready': store.epay_ready(db) or settings.dev_mode,
             'dev': settings.dev_mode, 'preorder_hours': settings.preorder_hours, 'unpaid_minutes': settings.unpaid_minutes,
-            'turnstile': captcha.site_key(db)}
+            'turnstile': captcha.site_key(db), 'terms_version': legal.terms_version()}
 
 
 @router.get('/prices')
@@ -135,7 +136,7 @@ def pay_link(db: DB, o: Order):
     return payments.link(db, o)
 
 
-class OrderIn(SpecIn):
+class OrderIn(SpecIn, payments.CheckoutAmount):
     pay_method: str = 'alipay'
     contact: str = ''
     note: str = ''
@@ -143,7 +144,7 @@ class OrderIn(SpecIn):
 
 
 def create_order(db: DB, user: User, s, kind, pay_method, lang, contact='', note='', device=None, api_key=None, idem=None,
-                 allow_preorder=True, as_guest=False):
+                 allow_preorder=True, max_total=None, expected_total_cny=None, open_checkout=True, as_guest=False):
     """Create an order and start its payment. pay_method 'balance' pays at once from the account balance and credit
     line; the others return a payment-gateway link. allow_preorder=False refuses (and rolls back) an order that would
     have to wait for stock. as_guest: placed without signing in, for the account of the email given (app/guest.py):
@@ -166,16 +167,18 @@ def create_order(db: DB, user: User, s, kind, pay_method, lang, contact='', note
                                                                               Order.guest.is_(False))).scalar_one()
             if unpaid >= 5:
                 raise HTTPException(429, 'too_many_unpaid')
-    q, d, _ = priced(db, s, u, kind=kind, strict=True, personal=not as_guest)
+    q, d, _ = priced(db, s, u, kind=kind, strict=True, lock=True, personal=not as_guest)
     if not allow_preorder and kind == 'new' and spec_key(s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb) not in stock_counts(db):
         raise HTTPException(409, 'out_of_stock')
     rate = store.rate(db)
+    total_cny = pricing.to_cny(q['total'], rate) if pay_method == 'alipay' else 0
+    payments.check_amount(q['total'], total_cny, max_total, expected_total_cny)
     o = Order(no=new_no(db), user_id=u.id, kind=kind, device_id=device.id if device else None, lang=mailer.lang_of(lang),
               model=s.model, chip=s.chip, cpu=s.cpu, gpu=s.gpu, memory_gb=s.memory_gb, storage_gb=s.storage_gb, months=s.months,
               ai=q['ai'], machine_monthly=q['machine_monthly'], ai_monthly=q['ai_monthly'], rent=q['rent'],
               discount_code=d.code if d else None, discount=q['discount'], discount_source=q['discount_source'],
               ai_discount=q['ai_discount'], total=q['total'], rate=str(rate),
-              total_cny=pricing.to_cny(q['total'], rate) if pay_method == 'alipay' else 0, pay_method=pay_method,
+              total_cny=total_cny, pay_method=pay_method,
               api_key_id=api_key.id if api_key else None,
               idempotency_key=idem, contact=(contact or '').strip()[:120] or None, note=(note or '').strip()[:1000] or None,
               guest=as_guest)
@@ -186,26 +189,42 @@ def create_order(db: DB, user: User, s, kind, pay_method, lang, contact='', note
     if o.contact and (not as_guest or u.status == 'guest'):     # a stranger's checkout never rewrites an account's contact
         u.contact = o.contact
     db.flush()
-    if o.total == 0:                           # fully covered by a discount: nothing to pay
-        fulfill.on_paid(db, o, 'FREE', {})
-        url = None
-    elif balance:
-        try:
+    url = None
+    try:
+        if o.total == 0:
+            fulfill.on_paid(db, o, 'FREE', {})
+        elif balance:
             billing.pay_with_balance(db, u, o)
-        except billing.BillingError as e:
-            raise HTTPException(e.status, e.code)
-        url = None
-    else:
-        url = pay_link(db, o)
+        elif open_checkout:
+            url = pay_link(db, o)
+    except billing.BillingError as e:
+        raise HTTPException(e.status, e.code) from e
+    except fulfill.FulfillmentError as e:
+        raise HTTPException(409, 'cannot_renew') from e
     if not allow_preorder and o.status == 'preorder':
         raise HTTPException(409, 'out_of_stock')   # the last machine went to someone else a moment ago: nothing is charged
     return o, url
 
 
 @router.post('/orders')
-def place_order(body: OrderIn, user: User = Depends(require_user), db: DB = Depends(get_db)):
+def place_order(body: OrderIn, idempotency_key: str | None = Header(None), user: User = Depends(require_user), db: DB = Depends(get_db)):
     ratelimit.hit('order:user:%d' % user.id, 20, 3600)
-    o, url = create_order(db, user, body, 'new', body.pay_method, body.lang, body.contact, body.note)
+    return _browser_order(db, user, body, 'new', idempotency_key)
+
+
+def _browser_order(db, user, body, kind, idempotency_key, device=None):
+    user, key, fingerprint, local_no = payments.browser_intent(db, user, idempotency_key, body, kind,
+                                                                device.id if device else None)
+    if local_no:
+        o = my_order(db, user, local_no)
+    else:
+        s = body if device is None else _renew_spec(device, body)
+        o, _ = create_order(db, user, s, kind, body.pay_method, body.lang, getattr(body, 'contact', ''),
+                            getattr(body, 'note', ''), device=device, max_total=body.max_total,
+                            expected_total_cny=body.expected_total_cny, open_checkout=False)
+        payments.record_intent(db, user, key, fingerprint, o.no)
+    db.commit()                                 # keep the original intent when the gateway times out
+    url = pay_link(db, o) if o.status == 'unpaid' else None
     db.commit()
     mailer.kick()
     return {'no': o.no, 'pay_url': url, 'status': o.status}
@@ -252,7 +271,6 @@ def cancel(no: str, user: User = Depends(require_user), db: DB = Depends(get_db)
     return order_json(o)
 
 
-@router.post('/dev/pay/{no}')
 def dev_pay(no: str, user: User = Depends(require_user), db: DB = Depends(get_db)):
     """Development only: behave as if the payment gateway confirmed the payment."""
     if not settings.dev_mode:
@@ -264,13 +282,22 @@ def dev_pay(no: str, user: User = Depends(require_user), db: DB = Depends(get_db
     return order_json(o)
 
 
+if settings.dev_mode:
+    router.add_api_route('/dev/pay/{no}', dev_pay, methods=['POST'])
+
+
 # ---------- payment gateway callbacks ----------
 
 async def _params(request: Request):
-    params = dict(request.query_params)
+    items = list(request.query_params.multi_items())
     if request.method == 'POST':
         form = await request.form()
-        params.update({k: v for k, v in form.items() if isinstance(v, str)})
+        items.extend(form.multi_items())
+    if len(items) > 32 or any(not isinstance(value, str) or len(value) > 1024 for _, value in items):
+        return {}
+    params = dict(items)
+    if len(params) != len(items):
+        return {}
     return params
 
 
@@ -294,21 +321,18 @@ def _back(lang, no, signed_in=True):
 
 @router.api_route('/pay/notify', methods=['GET', 'POST'])
 async def notify(request: Request, db: DB = Depends(get_db)):
-    ok, _ = payments.settle_epay(db, await _params(request))
+    ok, _ = await run_in_threadpool(payments.settle_epay, db, await _params(request))
     return PlainTextResponse('success' if ok else 'fail')
 
 
 @router.get('/pay/return')
-async def back_from_gateway(request: Request, db: DB = Depends(get_db), user: User | None = Depends(current_user)):
-    params = await _params(request)
-    lang = _lang(params.pop('l', None))
-    _, x = payments.settle_epay(db, params)
-    return _back(lang, x.no if x else str(params.get('out_trade_no') or ''), signed_in=user is not None)
+def back_from_gateway(out_trade_no: str = '', l: str = 'en', user: User | None = Depends(current_user)):
+    return _back(_lang(l), out_trade_no[:32], signed_in=user is not None)
 
 
 @router.post('/pay/usdt/notify')
 async def usdt_notify(request: Request, db: DB = Depends(get_db)):
-    ok = payments.settle_usdt(db, await request.body())
+    ok = await run_in_threadpool(payments.settle_usdt, db, await request.body())
     return PlainTextResponse('ok' if ok else 'fail', status_code=200 if ok else 400)
 
 
@@ -359,28 +383,45 @@ def devices(user: User = Depends(require_user), db: DB = Depends(get_db)):
     return {'devices': [device_json(d) for d in rows]}
 
 
-class RenewIn(BaseModel):
+class RenewQuoteIn(BaseModel):
     months: int = 1
-    pay_method: str = 'alipay'
     code: str = ''
+
+
+class RenewIn(RenewQuoteIn, payments.CheckoutAmount):
+    pay_method: str = 'alipay'
     lang: str = 'en'
 
 
-@router.post('/devices/{device_id}/renew')
-def renew(device_id: int, body: RenewIn, user: User = Depends(require_user), db: DB = Depends(get_db)):
-    ratelimit.hit('order:user:%d' % user.id, 20, 3600)
+def _renew_device(db, user, device_id):
     d = db.execute(select(Device).where(Device.id == device_id, Device.user_id == user.id)).scalar_one_or_none()
     if not d:
         raise HTTPException(404, 'not_found')
+    return d
+
+
+def _renew_spec(d, body):
     if d.status not in ('active', 'expired') or not d.machine_id:
         raise HTTPException(409, 'cannot_renew')
     ai = {a['provider']: {'tier': a.get('tier'), 'guard': a.get('guard')} for a in d.ai or [] if a.get('tier')}
-    s = SpecIn(model=d.model, chip=d.chip, cpu=d.cpu, gpu=d.gpu, memory_gb=d.memory_gb, storage_gb=d.storage_gb,
-               months=body.months, ai=ai, code=body.code)
-    o, url = create_order(db, user, s, 'renew', body.pay_method, body.lang, device=d)
-    db.commit()
-    mailer.kick()
-    return {'no': o.no, 'pay_url': url, 'status': o.status}
+    return SpecIn(model=d.model, chip=d.chip, cpu=d.cpu, gpu=d.gpu, memory_gb=d.memory_gb, storage_gb=d.storage_gb,
+                  months=body.months, ai=ai, code=body.code)
+
+
+@router.post('/devices/{device_id}/renew/quote')
+def renewal_quote(device_id: int, body: RenewQuoteIn, request: Request, user: User = Depends(require_user), db: DB = Depends(get_db)):
+    if discounts.normalize(body.code):
+        ratelimit.hit('quote:ip:' + ratelimit.ip_key(client_ip(request)), 60, 600)
+    s = _renew_spec(_renew_device(db, user, device_id), body)
+    q, _, _ = priced(db, s, user, kind='renew', strict=True)
+    rate = store.rate(db)
+    return {'total': q['total'], 'total_cny': pricing.to_cny(q['total'], rate), 'rate': str(rate)}
+
+
+@router.post('/devices/{device_id}/renew')
+def renew(device_id: int, body: RenewIn, idempotency_key: str | None = Header(None), user: User = Depends(require_user), db: DB = Depends(get_db)):
+    ratelimit.hit('order:user:%d' % user.id, 20, 3600)
+    return _browser_order(db, user, body, 'renew', idempotency_key, _renew_device(db, user, device_id))
 
 
 class AutoRenewIn(BaseModel):

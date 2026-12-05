@@ -13,6 +13,7 @@
   <a href="/admin/billing?view=debt" class="{{ 'on' if view == 'debt' }}">欠费客户</a>
   <a href="/admin/billing?view=topups" class="{{ 'on' if view == 'topups' }}">充值记录</a>
   <a href="/admin/billing?view=ledger" class="{{ 'on' if view == 'ledger' }}">全部余额明细</a>
+  <a href="/admin/billing?view=exceptions" class="{{ 'on' if view == 'exceptions' }}">待处理交易</a>
 </div>
 <div class="card">
 {% if view == 'debt' %}
@@ -33,6 +34,15 @@
       <td class="{{ 'bad' if u.balance < 0 }}">{{ u.balance|usd }}</td><td>{{ (u.balance + u.credit_limit)|usd }}</td></tr>{% endfor %}
   </table></div>
   {% endif %}
+{% elif view == 'exceptions' %}
+  {% if rows %}
+  <div class="scroll"><table>
+    <tr><th>时间</th><th>本地单号</th><th>网关</th><th>交易号</th><th>状态</th><th>核对原因</th></tr>
+    {% for r in rows %}<tr><td>{{ r.created_at|dt }}</td><td class="mono">{{ r.local_no }}</td>
+      <td>{{ r.provider }}</td><td class="mono">{{ r.trade_no }}</td><td>{{ r.state }}</td><td>{{ r.reason or '等待查单' }}</td></tr>{% endfor %}
+  </table></div>
+  {{ pager(page, pages, total, '/admin/billing?view=exceptions&') }}
+  {% else %}<div class="empty">暂无待核对交易。</div>{% endif %}
 {% elif view == 'topups' %}
   {% if rows %}
   <div class="scroll"><table>
@@ -41,9 +51,11 @@
       <td>{{ t.amount|usd }}{% if t.pay_method == 'alipay' %}<div class="sub">{{ t.amount_cny|cny }}</div>{% endif %}</td>
       <td>{{ PAY_METHOD.get(t.pay_method, t.pay_method) }}</td><td>{{ pill(TOPUP_STATUS, t.status) }}</td>
       <td class="nw">{{ t.created_at|dt }}</td><td class="nw">{{ t.paid_at|dt }}<div class="sub mono">{{ t.trade_no or '' }}</div></td>
-      <td>{% if t.status != 'paid' %}<form method="post" action="/admin/topups/{{ t.no }}" data-confirm="只有在支付宝或链上确认收到这笔钱之后才手动确认。确认后余额会增加 {{ t.amount|usd }}。继续？" style="display: flex; gap: 6px">
+      <td>{% set pending = approvals.get(t.no, [])|first|default(none) %}
+      {% if t.status != 'paid' and (not pending or pending.submitted_by != me.id) %}<form method="post" action="/admin/topups/{{ t.no }}" class="bar">
         <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="mark_paid">
-        <input type="text" name="remark" placeholder="交易号" required style="min-height: 30px; width: 130px">{{ otp(me, verified) }}<button class="btn ghost small" type="submit">确认到账</button></form>{% endif %}</td></tr>{% endfor %}
+        <input type="text" name="remark" aria-label="交易号" placeholder="交易号" required maxlength="128" value="{{ pending.details.remark if pending else '' }}" {{ 'readonly' if pending }} style="min-height: 30px; width: 130px">{{ otp(me, verified) }}<button class="btn ghost small" type="submit">{{ '核对并批准' if pending else '提交到账申请' }}</button></form>
+      {% elif pending and t.status != 'paid' %}<p class="sub">等待复核</p>{% endif %}</td></tr>{% endfor %}
   </table></div>
   {{ pager(page, pages, total, '/admin/billing?view=topups&') }}
   {% else %}<div class="empty">还没有充值记录。</div>{% endif %}

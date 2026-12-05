@@ -4,7 +4,7 @@
 # What it implements from the "多语言与 SEO 规范" document: one URL per language, self canonical, hreflang sets with x-default,
 # titles and descriptions per language, JSON-LD (Organization, Product, Service, BreadcrumbList), noindex on account pages,
 # sitemap.xml, robots.txt, root redirect, a language chooser and a non-forcing language suggestion bar.
-import base64, datetime, hashlib, html as H, json, os, posixpath, re, shutil, subprocess, sys, tempfile
+import argparse, base64, datetime, hashlib, html as H, json, os, posixpath, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sitepkg import biz, common, i18n, l10n, prices
@@ -12,13 +12,20 @@ from sitepkg.pages import PAGES, LEGAL, PATH, templates
 
 CFG = json.load(open(os.path.join(HERE, 'site.config.json'), encoding='utf-8'))
 DOMAIN = CFG['domain'].rstrip('/')
-REL = '--preview' in sys.argv
-OUT = os.path.join(os.path.dirname(HERE), 'preview' if REL else 'dist')
-TODAY = datetime.date.today().isoformat()
+parser = argparse.ArgumentParser()
+parser.add_argument('--preview', action='store_true')
+parser.add_argument('--output', help='Build into a new directory, leaving the live site untouched.')
+args = parser.parse_args()
+REL = args.preview
+OUT = os.path.abspath(args.output or os.path.join(os.path.dirname(HERE), 'preview' if REL else 'dist'))
 LANGS = [c for c in i18n.CODES if c == 'zh-CN' or os.path.exists(os.path.join(l10n.DIR, c + '.tsv'))]
 DIRS = {c: i18n.DIR[c].strip('/') for c in LANGS}
 XDEF = CFG['x_default']
 META = {p[0]: (p[4], p[5]) for p in PAGES}          # name -> (indexable, key)
+GALLERY_PAGES = {'Order', 'OrderStudio'}
+GALLERY_FILES = ('configurator-gallery.css', 'configurator-gallery.js')
+ICON_DIR = os.path.join(HERE, 'web', 'icons')
+BRAND_MARK = 'brand-mark.png'
 
 
 def exists(lang, name):
@@ -42,7 +49,8 @@ def link(target, cur, frag=''):
 
 
 def site_js():
-    banner = {DIRS[c]: {'lang': i18n.HREFLANG[c], 'msg': l10n.key(c, 'banner'), 'yes': l10n.key(c, 'banner_yes'), 'no': l10n.key(c, 'banner_no')} for c in LANGS}
+    banner = {DIRS[c]: {'lang': i18n.HREFLANG[c], 'msg': l10n.key(c, 'banner'), 'yes': l10n.key(c, 'banner_yes'), 'no': l10n.key(c, 'banner_no'),
+                        'routes': [p[3] for p in PAGES if exists(c, p[0])]} for c in LANGS}
     rt = open(os.path.join(HERE, 'web', 'rt.js'), encoding='utf-8').read()
     bn = open(os.path.join(HERE, 'web', 'banner.js'), encoding='utf-8').read().replace('/*BANNER*/{}', json.dumps(banner, ensure_ascii=False))
     nv = open(os.path.join(HERE, 'web', 'nav.js'), encoding='utf-8').read()
@@ -53,14 +61,15 @@ def site_css():
     return common.CSS + EXTRA_CSS
 
 
-# Stylesheet and script links carry a content hash, so the server can let browsers cache them for a year
-# and a new build is picked up at once.
+# Bundles use immutable filenames in production. Other assets keep query-string versions.
+SITE_BUNDLES = {}
 VERSION = {}
 
 
 def asset(name, cur):
-    path = '/assets/' + name + (('?v=' + VERSION[name]) if name in VERSION else '')
-    return posixpath.relpath('/assets/' + name, cur) + path[len('/assets/' + name):] if REL else path
+    filename = name if REL else SITE_BUNDLES.get(name, name)
+    path = url_of('/assets/' + filename, cur)
+    return path + ('?v=' + VERSION[name] if name in VERSION else '')
 
 
 def map_links(text, lang, cur):
@@ -82,6 +91,11 @@ GLYPH = {'home-mac-mini': 'box', 'mac-mini-hero': 'box', 'home-mac-studio': 'tow
 PANEL = {'white': ('linear-gradient(160deg, #ffffff 0%, #ececf0 100%)', '#86868b'),
          'light': ('linear-gradient(160deg, #f5f5f7 0%, #e3e3e8 100%)', '#86868b'),
          'dark': ('linear-gradient(160deg, #2c2c2e 0%, #161617 100%)', '#6e6e73')}
+PHOTO_CREDITS_PATH = os.path.join(PHOTO_DIR, 'credits.json')
+PHOTO_CREDITS = {}
+if os.path.exists(PHOTO_CREDITS_PATH):
+    with open(PHOTO_CREDITS_PATH, encoding='utf-8') as photo_credits_file:
+        PHOTO_CREDITS = json.load(photo_credits_file)
 
 
 def photo_source(slot):
@@ -102,12 +116,12 @@ def photo_files(slot, size):
     if src_path:
         from PIL import Image, ImageOps
         w, h = (int(x) for x in size.split('×'))
-        digest = hashlib.sha256(open(src_path, 'rb').read() + size.encode()).hexdigest()[:10]
+        digest = hashlib.sha256(open(src_path, 'rb').read() + (size + '|responsive-v2').encode()).hexdigest()[:10]
         img = ImageOps.exif_transpose(Image.open(src_path)).convert('RGB')
         files = []
-        for width in (w // 2, w):
-            if width > img.width * 1.15 and files:
-                break       # never blow a small original up to twice its size
+        max_width = min(w, img.width)
+        widths = [n for n in (360, 480, 720, 960, 1200, 1600, 2000) if n < max_width]
+        for width in widths + [max_width]:
             out = ImageOps.fit(img, (width, round(width * h / w)), Image.LANCZOS)
             base = '/assets/photos/%s-%s-%d' % (slot, digest, width)
             os.makedirs(os.path.join(OUT, 'assets', 'photos'), exist_ok=True)
@@ -129,10 +143,11 @@ def picture(slot, size, alt, cur, radius, cls='', eager=False):
         return None
     w, h = (int(x) for x in size.split('×'))
     srcset = lambda i: ', '.join('%s %dw' % (url_of(f[i], cur), f[0]) for f in files)
-    return ('<picture%s><source type="image/webp" srcset="%s" sizes="(max-width: 1080px) 100vw, 1036px">'
-            '<img src="%s" srcset="%s" sizes="(max-width: 1080px) 100vw, 1036px" alt="%s" width="%d" height="%d"%s decoding="async" '
+    sizes = '(max-width: 1080px) calc(100vw - 44px), 1036px'
+    return ('<picture%s><source type="image/webp" srcset="%s" sizes="%s">'
+            '<img src="%s" srcset="%s" sizes="%s" alt="%s" width="%d" height="%d"%s decoding="async" '
             'style="display: block; width: 100%%; height: auto; border-radius: %dpx"></picture>') % (
-        (' class="%s"' % cls) if cls else '', srcset(1), url_of(files[0][2], cur), srcset(2), alt, w, h,
+        (' class="%s"' % cls) if cls else '', srcset(1), sizes, url_of(files[0][2], cur), srcset(2), sizes, alt, w, h,
         ' fetchpriority="high"' if eager else ' loading="lazy"', radius)
 
 
@@ -140,7 +155,13 @@ def glyph(name, color, cls=''):
     return '<span%s aria-hidden="true">%s</span>' % ((' class="%s"' % cls) if cls else '', common.icon(name, 120, color, '0.8'))
 
 
-def photos(tpl, cur):
+def credit_line(credit, lang):
+    return '<a href="%s">%s</a> · %s · <a href="%s">%s</a> · %s' % (
+        H.escape(credit['source']), H.escape(credit['title']), H.escape(credit['author']),
+        H.escape(credit['license_url']), H.escape(credit['license']), H.escape(l10n.key(lang, 'photo_crop')))
+
+
+def photos(tpl, cur, lang):
     def box(m):
         attrs, inner = m.group(1), m.group(2)
         slot, size, tone = (re.search(r'data-%s="([^"]*)"' % a, attrs).group(1) for a in ('photo', 'size', 'tone'))
@@ -150,6 +171,14 @@ def photos(tpl, cur):
         radius = int(re.search(r'border-radius: (\d+)px', style).group(1))
         pic = picture(slot, size, alt, cur, radius, eager=slot.endswith('-hero') or slot == 'home-mac-mini')
         if pic:
+            credit = PHOTO_CREDITS.get(slot)
+            if credit and not credit.get('page') and os.path.basename(photo_source(slot)) == credit['filename']:
+                caption = '<span aria-hidden="true">%s · </span>%s' % (alt, credit_line(credit, lang))
+                return (
+                    '<figure style="margin: 0">%s'
+                    '<figcaption style="margin-top: 10px; color: #6e6e73; font-size: 12px; line-height: 1.5">'
+                    '%s</figcaption></figure>'
+                ) % (pic, caption)
             return pic
         bg, ink = PANEL[tone]
         return ('<div class="ph ph-box" aria-hidden="true" style="height: %dpx; border-radius: %dpx; background: %s; '
@@ -183,9 +212,9 @@ def share_image(path):
                 return ImageFont.truetype(n, size)
             except OSError:
                 pass
-        return ImageFont.load_default()
-    big = font(['InterDisplay-SemiBold.otf', '/System/Library/Fonts/SFNS.ttf', 'HelveticaNeue.ttc', 'Arial Bold.ttf', 'DejaVuSans-Bold.ttf'], 124)
-    small = font(['Inter-Regular.otf', '/System/Library/Fonts/SFNS.ttf', 'HelveticaNeue.ttc', 'Arial.ttf', 'DejaVuSans.ttf'], 42)
+        return ImageFont.load_default(size=size)
+    big = font(['InterDisplay-SemiBold.otf', '/System/Library/Fonts/SFNS.ttf', 'HelveticaNeue.ttc', 'arialbd.ttf', 'DejaVuSans-Bold.ttf'], 124)
+    small = font(['Inter-Regular.otf', '/System/Library/Fonts/SFNS.ttf', 'HelveticaNeue.ttc', 'arial.ttf', 'DejaVuSans.ttf'], 42)
     S = 2                                                # drawn at twice the size, then reduced, for smooth edges
     img = Image.new('RGB', (1200 * S, 630 * S), '#ffffff')
     d = ImageDraw.Draw(img)
@@ -262,21 +291,16 @@ def structured(lang, name, cur, desc, body):
     if name in ('MacMini', 'MacStudio'):
         k = 'mini' if name == 'MacMini' else 'studio'
         model = 'Mac mini' if name == 'MacMini' else 'Mac Studio'
-        usd = lambda c: '%.2f' % (c / 100)
-        p = {'@context': 'https://schema.org', '@type': 'Product', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body), 'description': desc,
-             'offers': {'@type': 'AggregateOffer', 'priceCurrency': prices.CURRENCY, 'lowPrice': usd(prices.model_from(model)), 'highPrice': usd(prices.model_max(model)),
-                        'offerCount': str(prices.model_count(model)), 'availability': 'https://schema.org/InStock',
-                        'url': DOMAIN + path_of(lang, 'Order' if name == 'MacMini' else 'OrderStudio'), 'seller': org}}
+        p = {'@context': 'https://schema.org', '@type': 'Product', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body),
+             'description': desc, 'url': DOMAIN + cur}
         if CFG.get('images', {}).get(k):
             p['image'] = [DOMAIN + u for u in CFG['images'][k]]
         elif PHOTO_URLS.get(model.lower().replace(' ', '-') + '-hero'):
             p['image'] = [DOMAIN + PHOTO_URLS[model.lower().replace(' ', '-') + '-hero']]
         out.append(p)
     if name == 'Hosting':
-        out.append({'@context': 'https://schema.org', '@type': 'Service', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body), 'description': desc,
-                    'provider': org,
-                    'offers': {'@type': 'AggregateOffer', 'priceCurrency': prices.CURRENCY, 'lowPrice': '%.2f' % (prices.hosting('Mac mini') / 100),
-                               'url': DOMAIN + path_of(lang, 'HostingApply')}})
+        out.append({'@context': 'https://schema.org', '@type': 'Service', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body),
+                    'description': desc, 'provider': org, 'url': DOMAIN + cur})
     if name != 'Main':
         c = crumbs(body, cur)
         if c:
@@ -293,8 +317,7 @@ def head(lang, name, cur, body):
     e = lambda t: H.escape(t, quote=True)
     h = ['<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', '<title>%s</title>' % e(title),
          '<meta name="theme-color" content="#ffffff">', '<meta name="format-detection" content="telephone=no">',
-         '<link rel="icon" href="%s" sizes="32x32">' % asset('favicon.ico', cur), '<link rel="icon" href="%s" type="image/svg+xml">' % asset('icon.svg', cur),
-         '<link rel="apple-touch-icon" href="%s">' % asset('apple-touch-icon.png', cur), '<link rel="manifest" href="%s">' % asset('site.webmanifest', cur)]
+         icon_links(cur), '<link rel="manifest" href="%s">' % asset('site.webmanifest', cur)]
     if desc:
         h.append('<meta name="description" content="%s">' % e(desc))
     h.append('<link rel="canonical" href="%s">' % (DOMAIN + cur))
@@ -315,14 +338,16 @@ def head(lang, name, cur, body):
         h.append('<meta name="robots" content="noindex, follow">')
     h.append('<script>%s</script>' % HEADJS)
     h.append('<link rel="stylesheet" href="%s">' % asset('site.css', cur))
+    if name in GALLERY_PAGES:
+        h.append('<link rel="stylesheet" href="%s">' % asset(GALLERY_FILES[0], cur))
     for block in (structured(lang, name, cur, desc, body) if index else []):
         h.append('<script type="application/ld+json">%s</script>' % json.dumps(block, ensure_ascii=False).replace('</', '<\\/'))
     return '\n'.join(h)
 
 
 def icon_links(cur):
-    return '<link rel="icon" href="%s" sizes="32x32">\n<link rel="icon" href="%s" type="image/svg+xml">\n<link rel="apple-touch-icon" href="%s">' % (
-        asset('favicon.ico', cur), asset('icon.svg', cur), asset('apple-touch-icon.png', cur))
+    return '<link rel="icon" href="%s" sizes="16x16 32x32 48x48" type="image/x-icon">\n<link rel="apple-touch-icon" href="%s">' % (
+        asset('favicon.ico', cur), asset('apple-touch-icon.png', cur))
 
 
 # Runs before the stylesheet paints the header: a visitor who is signed in sees the account menu, not "Sign in".
@@ -363,39 +388,55 @@ def baked_prices(lang):
 
 def document(lang, name, cur, body, tpl, script, props, dynamic):
     have = ' '.join(DIRS[c] for c in LANGS if exists(c, name))
-    tail = ['<script src="%s"></script>' % asset('site.js', cur)]
+    tail = ['<script src="%s" defer></script>' % asset('site.js', cur)]
     if name in PRICE_PAGES and not REL:
         tail.insert(0, baked_prices(lang))
     inline = [HEADJS]
+    fallback = ''
     if dynamic:
-        tail.append('<script type="application/json" id="tpl">%s</script>' % json.dumps(tpl, ensure_ascii=False).replace('<', '\\u003c'))
-        code = '(function () {\nvar DCLogic = MacyunRT.DCLogic;\n%s\nMacyunRT.mount(Component, %s, JSON.parse(document.getElementById("tpl").textContent), document.getElementById("app"));\n})();' % (
-            script, json.dumps(props, ensure_ascii=False))
+        page_js = '(function () {\nvar DCLogic = MacyunRT.DCLogic;\n%s\nMacyunRT.mount(Component, %s, %s, document.getElementById("app"));\ndocument.documentElement.classList.add("mb-page-ready");\n})();' % (
+            script, json.dumps(props, ensure_ascii=False), json.dumps(tpl, ensure_ascii=False))
+        digest = hashlib.sha256(page_js.encode('utf-8')).hexdigest()[:10]
+        route_script = 'page.%s.%s.%s.js' % (DIRS[lang], name.lower(), digest)
+        write('/assets/' + route_script, page_js, newline='\n')
+        tail.append('<script src="%s" defer></script>' % asset(route_script, cur))
+        code = '''(function () {
+  function showFallback() {
+    if (!document.documentElement.classList.contains('mb-page-ready')) document.getElementById('script-fallback').hidden = false;
+  }
+  document.addEventListener('DOMContentLoaded', showFallback);
+  setTimeout(showFallback, 8000);
+})();'''
         inline.append(code)
         tail.append('<script>%s</script>' % code)
+        msg = '<p style="%s; padding-block: 12px"><a href="%s">%s</a></p>' % (
+            common.W, link(path_of(lang, 'Support'), cur), H.escape(l10n.key(lang, 'ui.script_unavailable')))
+        fallback = '<div id="script-fallback" hidden role="status">%s</div><noscript>%s</noscript>\n' % (msg, msg)
+    if name in GALLERY_PAGES:
+        tail.append('<script src="%s" defer></script>' % asset(GALLERY_FILES[1], cur))
     hd = head(lang, name, cur, body)
     if not REL:
         hd = hd.replace('<meta name="viewport"', csp(inline, name in CAPTCHA_PAGES) + '\n<meta name="viewport"', 1)
-    return '<!doctype html>\n<html lang="%s" dir="ltr" data-lang="%s" data-langs="%s">\n<head>\n%s\n</head>\n<body>\n<div id="app">\n%s\n</div>\n%s\n</body>\n</html>\n' % (
-        i18n.HREFLANG[lang], DIRS[lang], have, hd, body, '\n'.join(tail))
+    skip = '<a class="skip-content" href="#main">%s</a>\n' % H.escape(l10n.key(lang, 'ui.skip_content'))
+    return '<!doctype html>\n<html lang="%s" dir="ltr" data-lang="%s" data-langs="%s" data-route="%s">\n<head>\n%s\n</head>\n<body>\n%s%s<div id="app">\n%s\n</div>\n%s\n</body>\n</html>\n' % (
+        i18n.HREFLANG[lang], DIRS[lang], have, PATH[name], hd, skip, fallback, body, '\n'.join(tail))
 
 
 def landmark(tpl):
     """Pages made of sections get one <main> around everything between the site navigation and the footer, so screen
     readers and "skip to content" can find the page's own content."""
-    if '<main' in tpl:
-        return tpl
     a, b = tpl.find('</nav>'), tpl.rfind('<footer')
     if a < 0 or b < a:
         return tpl
     a += len('</nav>')
-    return tpl[:a] + '\n<main id="main">' + tpl[a:b] + '</main>\n' + tpl[b:]
+    content = re.sub(r'<main(?=[ >])', '<section', tpl[a:b]).replace('</main>', '</section>')
+    return tpl[:a] + '\n<main id="main" tabindex="-1">' + content + '</main>\n' + tpl[b:]
 
 
-def write(path, text):
+def write(path, text, *, newline='\n'):
     full = os.path.join(OUT, path.lstrip('/'))
     os.makedirs(os.path.dirname(full), exist_ok=True)
-    open(full, 'w', encoding='utf-8').write(text)
+    open(full, 'w', encoding='utf-8', newline=newline).write(text)
 
 
 def chooser():
@@ -409,53 +450,66 @@ def chooser():
     avail = {DIRS[c]: [PATH[p[0]] for p in PAGES if exists(c, p[0])] for c in LANGS}
     js = '''(function () {
   var want = location.hash.slice(1), avail = %s, links = document.querySelectorAll('a[data-dir]');
-  if (!/^[a-z0-9\\/-]+$/.test(want)) return;
+  if (!/^[a-z0-9\\/-]*$/.test(want)) return;
   for (var i = 0; i < links.length; i++) {
     var dir = links[i].getAttribute('data-dir');
-    if (avail[dir] && avail[dir].indexOf(want) >= 0) links[i].href = links[i].getAttribute('href').replace(/index\\.html$/, '') + want + %s;
+    if (avail[dir] && avail[dir].indexOf(want) >= 0) {
+      var state = MacyunRT.languageState(location.search, '', want, function (path) { return avail[dir].indexOf(path) >= 0; }, dir);
+      links[i].href = links[i].getAttribute('href').replace(/index\\.html$/, '') + want + %s + state;
+    }
   }
 })();''' % (json.dumps(avail), json.dumps('index.html' if REL else ''))
     body = '''<nav aria-label="Main" style="background: rgba(251,251,253,0.8); border-bottom: 1px solid rgba(0,0,0,0.08)">
-<div style="%s; display: flex; align-items: center; min-height: 44px"><a href="%s" style="font-size: 19px; font-weight: 600; letter-spacing: -0.01em; opacity: 1">macyun</a></div>
+<div style="%s; display: flex; align-items: center; min-height: 44px">%s</div>
 </nav>
 <main style="%s; padding-top: 64px; padding-bottom: 104px">
-<h1 style="font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Choose your language.</h1>
+<h1 style="font-size: clamp(34px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08">Choose your language</h1>
 <div style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%%), 1fr)); gap: 20px">
 %s
 </div>
-</main>''' % (common.W, link('/%s/' % DIRS[XDEF], cur), common.W, cards)
+</main>''' % (common.W, common.brand_link(link('/%s/' % DIRS[XDEF], cur)).replace('@@BRAND_MARK@@', asset(BRAND_MARK, cur)), common.W, cards)
     write(cur + 'index.html', '<!doctype html>\n<html lang="en" dir="ltr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-          '<title>Choose your language – %s</title>\n<meta name="robots" content="noindex, follow">\n<link rel="canonical" href="%s">\n<link rel="stylesheet" href="%s">\n%s\n</head>\n<body>\n%s\n<script>%s</script>\n</body>\n</html>\n'
-          % (CFG['brand'], DOMAIN + cur, asset('site.css', cur), icon_links(cur) + ('' if REL else '\n' + csp([js])), body, js))
+          '<title>Choose your language – %s</title>\n<meta name="robots" content="noindex, follow">\n<link rel="canonical" href="%s">\n<link rel="stylesheet" href="%s">\n%s\n</head>\n<body>\n%s\n<script src="%s"></script>\n<script>%s</script>\n</body>\n</html>\n'
+          % (CFG['brand'], DOMAIN + cur, asset('site.css', cur), icon_links(cur) + ('' if REL else '\n' + csp([js])), body, asset('site.js', cur), js))
 
 
-def extras():
+def extras(bundles):
     home = link('/%s/' % DIRS[XDEF], '/')
+    for credit in PHOTO_CREDITS.values():
+        if page := credit.get('page'):
+            directory = posixpath.dirname(page)
+            write(page, '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+                  '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+                  '<meta name="robots" content="noindex, follow">\n<title>Photo credit – MacYun</title>\n'
+                  '<link rel="stylesheet" href="%s">\n</head>\n<body>\n'
+                  '<main style="%s; padding-top: 64px"><h1>Photo credit</h1>'
+                  '<p style="margin-top: 16px">%s</p></main>\n</body>\n</html>\n'
+                  % (asset('site.css', directory), common.W, credit_line(credit, 'en')))
     if REL:   # the preview opens on a review index: every language and every page, one click away
         names = {p[0]: p[1] for p in PAGES}
         rows = ''.join('<tr><th scope="row" style="text-align: left; padding: 10px 16px 10px 0; white-space: nowrap">%s</th>%s</tr>' % (
             i18n.NATIVE[c], ''.join('<td style="padding: 10px 14px 10px 0">%s</td>' % (('<a href="%s">%s</a>' % (link(path_of(c, p[0]), '/'), names[p[0]])) if exists(c, p[0]) else '<span style="color: #86868b">英文版</span>') for p in PAGES)) for c in LANGS)
-        write('/index.html', '<!doctype html>\n<html lang="zh-Hans">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>macyun 多语言网站预览</title>\n<meta name="robots" content="noindex">\n<link rel="stylesheet" href="assets/site.css">\n</head>\n<body>\n'
-              '<main style="max-width: 1400px; margin: 0 auto; padding: 48px 22px 80px">\n<h1 style="font-size: 40px; font-weight: 600; line-height: 1.1">macyun 多语言网站预览</h1>\n'
+        write('/index.html', '<!doctype html>\n<html lang="zh-Hans">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>MacYun 多语言网站预览</title>\n<meta name="robots" content="noindex">\n<link rel="stylesheet" href="assets/site.css">\n</head>\n<body>\n'
+              '<main style="max-width: 1400px; margin: 0 auto; padding: 48px 22px 80px">\n<h1 style="font-size: 40px; font-weight: 600; line-height: 1.1">MacYun 多语言网站预览</h1>\n'
               '<p style="margin-top: 12px; font-size: 17px; line-height: 1.47; color: #6e6e73">10 种语言的全部页面。点任意一格打开对应页面；页面里的导航、按钮和语言入口都可以继续点。这一页只用于预览，不属于正式网站。</p>\n'
               '<div style="margin-top: 32px; overflow-x: auto"><table style="border-collapse: collapse; font-size: 14px; line-height: 1.43">%s</table></div>\n</main>\n</body>\n</html>\n' % rows)
     if not REL:
         write('/index.html', '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>%s</title>\n<link rel="canonical" href="%s/%s/">\n'
-              '<meta http-equiv="refresh" content="0; url=%s">\n<meta name="robots" content="noindex, follow">\n</head>\n<body>\n<p><a href="%s">macyun</a></p>\n</body>\n</html>\n'
+              '<meta http-equiv="refresh" content="0; url=%s">\n<meta name="robots" content="noindex, follow">\n</head>\n<body>\n<p><a href="%s">MacYun</a></p>\n</body>\n</html>\n'
               % (CFG['brand'], DOMAIN, DIRS[XDEF], home, home))
     links = ' · '.join('<a href="%s" lang="%s" hreflang="%s">%s</a>' % (link('/%s/' % DIRS[c], '/'), i18n.HREFLANG[c], i18n.HREFLANG[c], i18n.NATIVE[c]) for c in LANGS)
     page404 = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Page not found – %s</title>\n'
                '<meta name="robots" content="noindex">\n@@HEAD@@\n<link rel="stylesheet" href="%s">\n</head>\n<body>\n<main style="%s; padding-top: 104px; padding-bottom: 104px; text-align: center">\n'
-               '<h1 style="font-size: 40px; font-weight: 600; line-height: 1.1">Page not found.</h1>\n<p style="margin-top: 14px; font-size: 21px; line-height: 1.38; color: #6e6e73">The page you are looking for does not exist or has moved.</p>\n'
+               '<h1 style="font-size: 40px; font-weight: 600; line-height: 1.1">Page not found</h1>\n<p style="margin-top: 14px; font-size: 21px; line-height: 1.38; color: #6e6e73">The page you are looking for does not exist or has moved.</p>\n'
                '<p style="margin-top: 32px; font-size: 17px; line-height: 2">%s</p>\n</main>\n</body>\n</html>\n' % (CFG['brand'], asset('site.css', '/'), common.W, links))
     write('/404.html', page404.replace('@@HEAD@@', icon_links('/') + ('' if REL else '\n' + csp([]))))
     urls = []
     for name, _, _, path, index, _, _ in PAGES:
         if index:
-            urls += ['  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>' % (DOMAIN, path_of(c, name), TODAY) for c in LANGS if exists(c, name)]
+            urls += ['  <url><loc>%s%s</loc></url>' % (DOMAIN, path_of(c, name)) for c in LANGS if exists(c, name)]
     if not REL:
         write('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % '\n'.join(urls))
-        write('/robots.txt', 'User-agent: *\nDisallow: /api/\nDisallow: /admin\n\nSitemap: %s/sitemap.xml\n' % DOMAIN)
+        write('/robots.txt', 'User-agent: *\nDisallow: /api/\nAllow: /api/v1/llms.txt\nAllow: /api/v1/openapi.json\nDisallow: /admin\n\nSitemap: %s/sitemap.xml\n' % DOMAIN)
         write('/_redirects', '/  /%s/  301\n' % DIRS[XDEF])
         # RFC 9116: where to report a security problem. Expires must be within a year; every deploy rebuilds it.
         mail = (CFG.get('business', {}).get('support_email') or '').strip()
@@ -464,12 +518,16 @@ def extras():
                 'Expires: %sT00:00:00Z' % (datetime.date.today() + datetime.timedelta(days=360)).isoformat(),
                 'Preferred-Languages: en, zh', 'Canonical: %s/.well-known/security.txt' % DOMAIN]
         write('/.well-known/security.txt', '\n'.join(sec) + '\n')
-    write('/assets/site.js', site_js())
-    write('/assets/site.css', site_css())
-    icons = os.path.join(HERE, 'web', 'icons')
-    for f in os.listdir(icons):
-        shutil.copy(os.path.join(icons, f), os.path.join(OUT, 'assets', f))
-    shutil.copy(os.path.join(icons, 'favicon.ico'), os.path.join(OUT, 'favicon.ico'))   # browsers ask for /favicon.ico on their own
+    for name, contents in bundles.items():
+        write('/assets/' + name, contents, newline='\n')
+        if not REL:
+            write('/assets/' + SITE_BUNDLES[name], contents, newline='\n')
+    for file in GALLERY_FILES:
+        shutil.copyfile(os.path.join(HERE, 'web', file), os.path.join(OUT, 'assets', file))
+    shutil.copytree(os.path.join(HERE, 'web', 'gallery'), os.path.join(OUT, 'assets', 'gallery'))
+    for f in os.listdir(ICON_DIR):
+        shutil.copy(os.path.join(ICON_DIR, f), os.path.join(OUT, 'assets', f))
+    shutil.copy(os.path.join(ICON_DIR, 'favicon.ico'), os.path.join(OUT, 'favicon.ico'))   # browsers ask for /favicon.ico on their own
     write('/assets/site.webmanifest', json.dumps({'name': CFG['brand'], 'short_name': CFG['brand'], 'start_url': '/', 'display': 'browser',
                                                    'background_color': '#ffffff', 'theme_color': '#ffffff',
                                                    'icons': [{'src': '/assets/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
@@ -490,7 +548,9 @@ def report():
     out = {'domain': DOMAIN, 'domain_is_placeholder': 'example.com' in DOMAIN, 'business_missing': need,
            'unknown_labels': {k: sorted(v) for k, v in biz.UNKNOWN.items()}, 'photos_missing': photos, 'preview': REL}
     if not REL:
-        json.dump(out, open(os.path.join(HERE, 'build-report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        report_file = OUT + '.build-report.json' if args.output else os.path.join(HERE, 'build-report.json')
+        with open(report_file, 'w', encoding='utf-8', newline='\n') as output:
+            json.dump(out, output, ensure_ascii=False, indent=1)
     blockers = need + (['正式域名 domain'] if out['domain_is_placeholder'] else []) + ['未知占位 %s: %s' % kv for kv in out['unknown_labels'].items()]
     if blockers:
         print('未就绪，上线前需要补齐（tools/site.config.json）：\n  - ' + '\n  - '.join(blockers))
@@ -499,10 +559,17 @@ def report():
 
 
 def main():
-    if os.path.exists(OUT):
-        shutil.rmtree(OUT)
-    VERSION['site.js'] = hashlib.sha256(site_js().encode()).hexdigest()[:10]
-    VERSION['site.css'] = hashlib.sha256(site_css().encode()).hexdigest()[:10]
+    bundles = {'site.js': site_js(), 'site.css': site_css()}
+    for name, contents in bundles.items():
+        stem, ext = name.split('.')
+        digest = hashlib.sha256(contents.encode('utf-8')).hexdigest()[:10]
+        SITE_BUNDLES[name] = f'{stem}.{digest}.{ext}'
+    for file in (BRAND_MARK, 'favicon.ico', 'apple-touch-icon.png'):
+        with open(os.path.join(ICON_DIR, file), 'rb') as source:
+            VERSION[file] = hashlib.sha256(source.read()).hexdigest()[:10]
+    for file in GALLERY_FILES:
+        with open(os.path.join(HERE, 'web', file), 'rb') as source:
+            VERSION[file] = hashlib.sha256(source.read()).hexdigest()[:10]
     tpls = templates()
     jobs, meta = [], {}
     for lang in LANGS:
@@ -515,17 +582,20 @@ def main():
                 tpl = re.sub(r'<span class="gn-new">[^<]*</span>|<p class="new-tag"[^>]*>[^<]*</p>\n?', '', tpl)
             if not REL:      # the deployed site talks to the back end; the preview keeps the sample data
                 props = dict(props, live=True)
+                if name == 'Register':
+                    props['termsVersion'] = CFG.get('business', {}).get('effective_date') or 'initial'
             tpl, script = map_links(tpl, lang, cur), map_links(script, lang, cur)
-            tpl = landmark(photos(tpl, cur))
+            tpl = tpl.replace('@@BRAND_MARK@@', asset(BRAND_MARK, cur))
+            tpl = tpl.replace('@@CODE_EXAMPLE@@', H.escape(l10n.key(lang, 'ui.code_example'), quote=True))
+            if name in GALLERY_PAGES:
+                tpl = tpl.replace('@@GALLERY_ASSETS@@', url_of('/assets/gallery', cur))
+            tpl = landmark(photos(tpl, cur, lang))
             dynamic = '{{' in tpl or '<sc-' in tpl
             jid = lang + '|' + name
             jobs.append({'id': jid, 'tpl': tpl, 'script': script if dynamic else '', 'props': props})
             meta[jid] = (lang, name, cur, tpl, script, props, dynamic)
-    if l10n.MISSING:
-        print('MISSING STRINGS:', {k: sorted(v)[:12] for k, v in l10n.MISSING.items()})
     for jid, (lang, name, cur, tpl, script, props, dynamic) in meta.items():
         biz.unknown(tpl, lang)
-    report()
     with tempfile.TemporaryDirectory() as tmp:
         a, b = os.path.join(tmp, 'jobs.json'), os.path.join(tmp, 'out.json')
         json.dump(jobs, open(a, 'w', encoding='utf-8'), ensure_ascii=False)
@@ -534,8 +604,29 @@ def main():
     for jid, (lang, name, cur, tpl, script, props, dynamic) in meta.items():
         write(cur + 'index.html', document(lang, name, cur, rendered[jid], tpl, script, props, dynamic))
     chooser()
-    n = extras()
+    n = extras(bundles)
+    if l10n.MISSING:
+        raise SystemExit('MISSING STRINGS: ' + repr({k: sorted(v)[:12] for k, v in l10n.MISSING.items()}))
     print('%s: %d pages in %d languages, %d sitemap URLs%s' % (os.path.basename(OUT), len(meta), len(LANGS), n, ' (relative links)' if REL else ''))
 
 
-main()
+if __name__ == '__main__':
+    destination = OUT
+    parent = os.path.dirname(destination)
+    if args.output and os.path.exists(destination):
+        parser.error('--output must name a new directory')
+    os.makedirs(parent, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.macyun-build-', dir=parent) as staging:
+        OUT = os.path.join(staging, os.path.basename(destination))
+        main()
+        previous = os.path.join(staging, '.previous')
+        if os.path.exists(destination):
+            os.replace(destination, previous)
+        try:
+            os.replace(OUT, destination)
+        except OSError:
+            if os.path.exists(previous):
+                os.replace(previous, destination)
+            raise
+        OUT = destination
+    report()

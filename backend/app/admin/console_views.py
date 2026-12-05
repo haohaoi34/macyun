@@ -10,7 +10,7 @@ from .. import console, fleet, health, store
 from ..config import settings
 from ..db import get_db
 from ..models import Device, Machine, MachineJob, MachineMetric, MachineMetricHourly, Order, User, now, spec_key
-from .views import CST, _cash, _size, admin, render, role_of, router
+from .views import CST, _cash, _size, admin, render, require_area, role_of, router
 
 SCENE_NAMES = {'overview': '运营总览', 'fleet': '机群', 'business': '经营'}
 
@@ -109,6 +109,7 @@ def _rows(db: DB, mid, since, step, source):
 def machine_metrics(mid: int, range: str = '24h', db: DB = Depends(get_db), me: User = Depends(admin)):
     """Points [ms, cpu, cpu_max, mem, disk, gpu, rx, tx] for the machine page charts, plus what happened on the machine
     (jobs, and the gaps where it did not report) to mark on them."""
+    require_area(me, 'fleet')
     m = db.get(Machine, mid)
     if not m:
         raise HTTPException(404, 'not_found')

@@ -25,6 +25,7 @@ DEFAULTS = {
     # Fleet agent (see app/fleet.py and the 代理设置 page)
     'agent_enroll_key': '',         # secret the installer needs to register a Mac; stored encrypted
     'agent_enroll_key_until': '',   # the key stops working at this time (ISO); a new one is made in 代理设置
+    'agent_enroll_serial': '',      # serial approved for the current one-time production token
     'agent_tenant_user': 'mac',     # macOS account the customer uses (SSH user, desktop)
     'agent_tenant_admin': '0',      # give that account administrator rights (then the agent's lock cannot be enforced)
     'agent_auto_list': '1',         # a Mac that finished set-up becomes 空闲 (deliverable) by itself

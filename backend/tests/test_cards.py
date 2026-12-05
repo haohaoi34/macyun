@@ -149,9 +149,9 @@ def test_unpaid_order_holds_cards_then_lets_them_go(client, db):
     assert cards.counts(db, [s.id])[s.id]['available'] == 1
 
 
-def test_alipay_callback_pays_a_card_order_late_payment_becomes_preorder(client, db):
+def test_alipay_callback_pays_a_card_order_late_payment_becomes_preorder(client, db, epay_gateway):
     for k, v in (('pay_alipay', '1'), ('epay_gateway', 'https://pay.example.com/'), ('epay_pid', '1001'), ('epay_key', 'k'),
-                 ('epay_verify', '0'), ('rate', '7.10')):
+                 ('rate', '7.10')):
         store.put(db, k, v)
     db.commit()
     _, s = product(db)
@@ -164,6 +164,7 @@ def test_alipay_callback_pays_a_card_order_late_payment_becomes_preorder(client,
     # paid in time: the held card is delivered
     cb = {'pid': '1001', 'trade_no': 'T-1', 'out_trade_no': o.no, 'money': '77.39', 'trade_status': 'TRADE_SUCCESS'}
     cb['sign'] = epay.sign(cb, 'k')
+    epay_gateway['trade_no'] = cb['trade_no']
     assert client.get('/api/pay/notify', params=cb, headers={'X-MB': ''}).text == 'success'
     assert order(db, o.no).status == 'delivered'
     back = client.get('/api/pay/return', params=dict(cb, l='en'), follow_redirects=False)
@@ -177,6 +178,7 @@ def test_alipay_callback_pays_a_card_order_late_payment_becomes_preorder(client,
     db.commit()
     cb2 = {'pid': '1001', 'trade_no': 'T-2', 'out_trade_no': o2.no, 'money': '77.39', 'trade_status': 'TRADE_SUCCESS'}
     cb2['sign'] = epay.sign(cb2, 'k')
+    epay_gateway['trade_no'] = cb2['trade_no']
     assert client.get('/api/pay/notify', params=cb2, headers={'X-MB': ''}).text == 'success'
     assert order(db, o2.no).status == 'preorder'
 

@@ -5,12 +5,14 @@
 # Start it with deploy.sh, not "docker compose up" alone: the database is migrated only there.
 services:
   db:
-    image: postgres:16
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     restart: unless-stopped
     environment:
       POSTGRES_USER: minibay
       POSTGRES_DB: minibay
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in deploy/.env}
+      POSTGRES_MIGRATOR_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?set POSTGRES_MIGRATOR_PASSWORD in deploy/.env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     shm_size: 256m
@@ -31,13 +33,30 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+    image: ${MACYUN_APP_IMAGE:-macyun/app:local}
     restart: unless-stopped
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql+psycopg://minibay:${POSTGRES_PASSWORD}@db:5432/minibay
+    environment: &app_environment
+      DB_USER: macyun_app
+      DB_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in deploy/.env}
+      SITE_URL: ${SITE_URL:?set SITE_URL in deploy/.env}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in deploy/.env}
+      FERNET_KEY: ${FERNET_KEY:?set FERNET_KEY in deploy/.env}
+      DEV_MODE: '0'
+      RUN_TASKS: '1'
+      ADMIN_REQUIRE_2FA: '1'
+      ADMIN_ALLOW_IPS: ${ADMIN_ALLOW_IPS:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in deploy/.env}
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in deploy/.env}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_TLS: ${SMTP_TLS:-ssl}
+      SMTP_USER: ${SMTP_USER:?set SMTP_USER in deploy/.env}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?set SMTP_PASSWORD in deploy/.env}
+      SMTP_FROM: ${SMTP_FROM:?set SMTP_FROM in deploy/.env}
+      PREORDER_HOURS: ${PREORDER_HOURS:-72}
+      UNPAID_MINUTES: ${UNPAID_MINUTES:-30}
+      RETENTION_DAYS: ${RETENTION_DAYS:-7}
       AGENT_PACKAGES_DIR: /srv/agent-packages
     volumes:
-      - ../tools/prices.json:/srv/tools/prices.json:ro    # edit prices without rebuilding; read again on change
       - ./agent-packages:/srv/agent-packages:ro           # installers for the Mac agent (UU 远程, 向日葵 ...)
     depends_on:
       db:
@@ -64,8 +83,24 @@ services:
         max-size: 20m
         max-file: "5"
 
+  migrate:
+    profiles: [operations]
+    image: ${MACYUN_APP_IMAGE:-macyun/app:local}
+    environment:
+      <<: *app_environment
+      DB_USER: macyun_migrate
+      DB_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?set POSTGRES_MIGRATOR_PASSWORD in deploy/.env}
+    entrypoint: [alembic]
+    command: [upgrade, head]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
   caddy:
-    image: caddy:2
+    image: caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
     restart: unless-stopped
     ports:
       - "80:80"
@@ -75,14 +110,15 @@ services:
       SITE_HOST: ${SITE_HOST:?set SITE_HOST in deploy/.env}
       SITE_ALT_HOST: ${SITE_ALT_HOST:?set SITE_ALT_HOST in deploy/.env}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ../dist:/srv/dist:ro
+      - ${MACYUN_CADDY_FILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro
+      - ${MACYUN_STATIC_DIR:-../dist}:/srv/dist:ro
       - ./agent-packages:/srv/agent-files:ro              # served at /agent-files/ for the Mac agents
       - caddy_data:/data
       - caddy_config:/config
       - caddy_logs:/var/log/caddy
     depends_on:
-      - app
+      app:
+        condition: service_healthy
     security_opt:
       - no-new-privileges:true
     logging:

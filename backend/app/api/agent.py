@@ -2,13 +2,12 @@
 can stay a shell script: requests are form-encoded, answers are lines of space-separated words (base64 where a
 value could contain spaces). Authentication: the enrolment key once, then a per-machine bearer token.
 These paths are exempt from the X-MB header check in main.py: no browser cookie is involved."""
-import hmac
-
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session as DB
 
 from .. import fleet, mailer, notify, ratelimit
+from ..config import settings
 from ..db import get_db
 from ..security import client_ip
 
@@ -40,11 +39,15 @@ def bearer(request: Request):
 
 @router.get('/install.sh')
 def install_sh():
+    if not settings.dev_mode:
+        raise HTTPException(404)
     return PlainTextResponse(fleet.install_script(), media_type='text/x-shellscript', headers={'Cache-Control': 'no-store'})
 
 
 @router.get('/agent.sh')
 def agent_sh():
+    if not settings.dev_mode:
+        raise HTTPException(404)
     body, version, sha = fleet.agent_script()
     return PlainTextResponse(body, media_type='text/x-shellscript',
                              headers={'Cache-Control': 'no-store', 'X-Agent-Version': version, 'X-Agent-Sha256': sha})
@@ -58,8 +61,7 @@ async def register(request: Request, db: DB = Depends(get_db)):
     except HTTPException:
         return text(['error too_many'], 429)
     f = await fields(request)
-    key = fleet.enroll_key(db)
-    if not key or not hmac.compare_digest((f.get('key') or '').encode(), key.encode()):
+    if not fleet.authorize_enrollment(db, f):
         try:
             ratelimit.hit('agent-badkey:' + ip, 10, 3600)
         except HTTPException:

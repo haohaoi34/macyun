@@ -42,7 +42,8 @@ def query(gateway: str, pid: str, key: str, out_trade_no: str):
     """Ask the gateway itself about an order (act=order). The order dict, or None when the gateway cannot be reached or
     does not know the order. A paid order has code 1 and status 1."""
     try:
-        j = net.fetch_json('GET', api_url(gateway) + '?' + urlencode({'act': 'order', 'pid': pid, 'key': key, 'out_trade_no': out_trade_no}))
+        j = net.fetch_json('POST', api_url(gateway), form={'act': 'order', 'pid': pid, 'key': key, 'out_trade_no': out_trade_no},
+                           require_success=True)
     except net.NetError:
         return None
     if not isinstance(j, dict) or str(j.get('code')) != '1':
@@ -54,6 +55,7 @@ def fen(money: str) -> int:
     """'856.80' -> 85680; raises ValueError on anything else."""
     money = str(money).strip()
     whole, _, frac = money.partition('.')
-    if not whole.isdigit() or (frac and (not frac.isdigit() or len(frac) > 2)):
+    if not whole.isascii() or not whole.isdigit() or len(whole) > 10 or (frac and
+            (not frac.isascii() or not frac.isdigit() or len(frac) > 2)):
         raise ValueError(money)
     return int(whole) * 100 + int((frac + '00')[:2])

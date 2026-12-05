@@ -4,14 +4,14 @@
 # home page (marketing.shop_band); what it is called comes from site.config.json "shop" (<!--k:shop_name-->).
 # Same building blocks as the configurator and the order page; products come from the back end.
 from .common import *
-from .flow import CARD, GH, GUEST_HINT, ROW, T12, T17, group, grid_cards
+from .flow import CARD, GH, GUEST_HINT, ROW, T12, T17, TOOLS_DIR, group, grid_cards
 
 PILL = 'flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 980px; font-size: 12px; font-weight: 600'
 MONO = "font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
 
 
 def _script(name):
-    return open(__file__.rsplit('/', 2)[0] + '/' + name, encoding='utf-8').read()
+    return (TOOLS_DIR / name).read_text(encoding='utf-8')
 
 
 def tiles(lst, count=3, bg='#f5f5f7'):

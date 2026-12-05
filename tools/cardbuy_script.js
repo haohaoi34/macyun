@@ -91,7 +91,7 @@ class Component extends DCLogic {
         return;
       }
       this.setState({ busy: true, err: '' });
-      MacyunRT.captcha().then((captcha) => MacyunRT.api('POST', '/api/guest/cards', { sku_id: pick.id, qty, pay_method: payKey, lang: L.lang, email,
+      MacyunRT.captcha('guest').then((captcha) => MacyunRT.api('POST', '/api/guest/cards', { sku_id: pick.id, qty, pay_method: payKey, lang: L.lang, email,
                                                                                          contact: val('gim'), captcha })).then((r) => {
         if (!r.ok) {
           const e = r.data.error || '';

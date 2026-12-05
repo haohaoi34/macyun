@@ -16,40 +16,36 @@
 {% if m %}{% include "machine_agent.html" %}{% endif %}
 
 {% if not m %}
-{# Adding a Mac takes one command on the Mac itself: it reads its own serial number and hardware and registers. #}
+{% if can_enrol %}
 <div class="card">
-  <h2>在这台 Mac 上运行一条命令 <span class="pill blue">推荐</span></h2>
-  <p class="sub" style="margin-top: -6px; max-width: 860px">不用在后台填任何东西。在要上架的 Mac 上用你们自己的管理员账户登录，打开「终端」，粘贴下面这一行，输入这个账户的开机密码。它会自己读取这台 Mac 的信息并登记进来。</p>
+  <h2>登记 Mac 代理</h2>
+  {% if dev_fleet %}
+  <p class="sub">本地测试密钥可用于隔离测试环境。</p>
+  {% else %}
+  <p class="sub">使用设备管理分发的签名代理和发布公钥。在已核验的 Mac 上运行本地安装程序，并在提示时输入登记密钥。密钥绑定序列号，有效期一小时，成功登记后失效。</p>
+  {% endif %}
+  {% if not enrol_https %}<div class="flash err">网站地址不是 HTTPS，仅用于本地测试。</div>{% endif %}
   {% if enrol_cmd %}
-  {% if not enrol_https %}<div class="flash err">网站地址不是 https，这条命令只适合本地测试。</div>{% endif %}
   <code class="cmd" id="enrol-cmd">{{ enrol_cmd }}</code>
   <div class="bar" style="margin: 12px 0 0">
-    <button class="btn" type="button" data-copy="#enrol-cmd">复制命令</button>
-    <span class="sub">{{ enrol_until|dt }} 之前有效，可以在多台 Mac 上重复使用。命令会留在 Mac 的终端历史里，装完这批机器后让它过期即可。</span>
+    <button class="btn" type="button" data-copy="#enrol-cmd">复制登记密钥</button>
+    <span class="sub">有效至 {{ enrol_until|dt }}</span>
   </div>
-  <form method="post" action="/admin/machines/enrol" class="bar" style="margin: 12px 0 0" data-confirm="旧的安装命令会立刻失效（已经登记的机器不受影响）。继续？">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <select name="key_hours" style="width: auto" aria-label="有效期">{% for h in enrol_hours %}<option value="{{ h }}" {{ 'selected' if h == 24 }}>{{ h }} 小时有效</option>{% endfor %}</select>
-    {{ otp(me, verified) }}
-    <button class="btn ghost small" type="submit">换一条新命令</button>
-    <button class="btn ghost small" type="submit" name="action" value="expire" formnovalidate>立即作废</button>
-  </form>
-  {% else %}
-  <form method="post" action="/admin/machines/enrol" class="bar" style="margin: 0">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <select name="key_hours" style="width: auto" aria-label="有效期">{% for h in enrol_hours %}<option value="{{ h }}" {{ 'selected' if h == 24 }}>{{ h }} 小时有效</option>{% endfor %}</select>
-    {{ otp(me, verified) }}
-    <button class="btn" type="submit">生成安装命令</button>
-    <span class="sub">{% if enrol_until %}上一条命令已经过期。{% endif %}命令只在你选的时间内有效。</span>
-  </form>
   {% endif %}
-  <dl class="kv" style="margin-top: 18px">
-    <dt>自动读取</dt><dd>序列号、机型、芯片、CPU 和 GPU 核心数、内存、硬盘容量、系统版本、公网 IP 地址、内网地址、电脑名称。</dd>
-    <dt>自动完成</dt><dd>安装远程软件，创建客户账户「{{ enrol_tenant }}」并设置开机自动登录，生成 SSH 密码和 UU 远程连接密码并回报到后台，然后重启。{% if enrol_auto %}检查通过后自动变成「空闲」，有预定订单会立刻分配。{% else %}初始化完成后停在「维护中」，由你改成「空闲」（在 <a href="/admin/fleet/settings">代理设置</a> 可以打开自动上架）。{% endif %}</dd>
-    <dt>需要人做的</dt><dd>重启后在这台 Mac 的屏幕上给 UU 远程（和向日葵）点一次「录屏」和「辅助功能」授权：这是 macOS 的规定，程序不能代点。采购成本想统计回本的话，之后在机器页面填。</dd>
-    <dt>运行前</dt><dd>这台 Mac 应该刚抹掉并走完开机向导，没有登录 Apple 账户，没有开启 FileVault。远程软件的安装包在 <a href="/admin/fleet/settings">代理设置</a> 里配置。</dd>
-  </dl>
+  <form method="post" action="/admin/machines/enrol" class="bar" style="margin: 12px 0 0">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if dev_fleet %}
+    <select name="key_hours" style="width: auto" aria-label="有效期">{% for h in enrol_hours %}<option value="{{ h }}" {{ 'selected' if h == 24 }}>{{ h }} 小时有效</option>{% endfor %}</select>
+    {% else %}
+    <label for="enroll_serial">已核验的序列号</label>
+    <input name="enroll_serial" id="enroll_serial" required pattern="[A-Za-z0-9]{6,32}" maxlength="32" autocomplete="off" class="mono">
+    {% endif %}
+    {{ otp(me, verified) }}
+    <button class="btn" type="submit">生成登记密钥</button>
+    {% if enrol_cmd %}<button class="btn ghost small" type="submit" name="action" value="expire" formnovalidate>作废密钥</button>{% endif %}
+  </form>
 </div>
+{% endif %}
 
 <div class="card">
   <h2>刚登记的机器 <small>最近 48 小时{% if enrolled|length >= 12 %}，只显示最新的 12 台{% endif %}</small><span style="margin-left: auto; font-size: 13px; font-weight: 400" data-autorefresh="15"></span></h2>
@@ -68,7 +64,7 @@
       <td class="nw">{{ x.created_at|dt }}</td></tr>
     {% endfor %}
   </table></div>
-  {% else %}<div class="empty">还没有。在 Mac 上运行命令后，一分钟内它会出现在这里，这个页面每 15 秒自动刷新。</div>{% endif %}
+  {% else %}<div class="empty">还没有。Mac 完成登记后会出现在这里，页面每 15 秒刷新一次。</div>{% endif %}
 </div>
 
 <details class="card" {{ 'open' if copy or request.query_params.get('spec') or request.query_params.get('err') or request.query_params.get('manual') }}>
@@ -148,16 +144,10 @@
       <div class="hint">在向日葵里开启「长期验证码」或设置访问密码。</div></div>
   </div>
   {% if m and (m.ssh_password or m.uu_password or m.sunlogin_code) %}
-  {% if not reveal %}<p class="sub" style="margin-bottom: 16px">已保存的密码不直接显示。<a href="?reveal=1">查看或清除已保存的密码</a>（每次查看都会记进操作日志）</p>
-  {% else %}
-  <details open style="margin-bottom: 16px"><summary class="sub">已保存的密码（这次查看已记进操作日志）</summary>
-    <dl class="kv mono" style="margin-top: 10px">
-      <dt>SSH 密码</dt><dd>{{ m.ssh_password|unseal or '—' }} {% if m.ssh_password %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_ssh_password"> 清除</label>{% endif %}</dd>
-      <dt>UU 连接密码</dt><dd>{{ m.uu_password|unseal or '—' }} {% if m.uu_password %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_uu_password"> 清除</label>{% endif %}</dd>
-      <dt>向日葵验证码</dt><dd>{{ m.sunlogin_code|unseal or '—' }} {% if m.sunlogin_code %}<label class="check" style="display: inline-flex"><input type="checkbox" name="clear_sunlogin_code"> 清除</label>{% endif %}</dd>
-    </dl>
-  </details>
-  {% endif %}
+  <p class="sub">已保存的密码可留空保留，填写新密码可替换。</p>
+  {% if m.ssh_password %}<label class="check"><input type="checkbox" name="clear_ssh_password">清除 SSH 密码</label>{% endif %}
+  {% if m.uu_password %}<label class="check"><input type="checkbox" name="clear_uu_password">清除 UU 连接密码</label>{% endif %}
+  {% if m.sunlogin_code %}<label class="check"><input type="checkbox" name="clear_sunlogin_code">清除向日葵验证码</label>{% endif %}
   {% endif %}
   <div class="field"><label for="note">备注</label><textarea id="note" name="note" placeholder="机柜位置、采购日期等，只有后台可见">{{ m.note or '' if m else '' }}</textarea></div>
   <div class="actions">
@@ -166,6 +156,19 @@
   </div>
 </form>
 {% if not m %}</details>{% endif %}
+{% if m and (m.ssh_password or m.uu_password or m.sunlogin_code) %}
+<form class="card" method="post" action="/admin/machines/{{ m.id }}/credentials">
+  <h2>查看远程凭据</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="field"><label for="credential-reason">工单编号及查看原因</label>
+    <input required minlength="4" maxlength="200" name="reason" id="credential-reason" type="text">
+  </div>
+  {% if me.totp_enabled and not verified %}<div class="field"><label for="credential-otp">动态验证码</label>
+    <input required name="otp" id="credential-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}">
+  </div>{% endif %}
+  <button class="btn ghost" type="submit">验证并查看</button>
+</form>
+{% endif %}
 
 {% if m and m.status != 'rented' %}
 <form method="post" data-confirm="确定删除这台机器？">

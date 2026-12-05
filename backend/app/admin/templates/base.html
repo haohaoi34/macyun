@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light">
-<title>{% block title %}后台{% endblock %} · macyun 后台</title>
+<title>{% block title %}后台{% endblock %} · MacYun 后台</title>
 <link rel="icon" href="/admin/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ static_url('admin.css') }}">
 {% block head %}{% endblock %}
@@ -42,42 +42,59 @@
   'site': '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
 } %}
 {% macro item(key, href, label, badge=None, red=False, target=None) %}<a href="{{ href }}" class="{{ 'on' if nav == key }}"{% if target %} target="{{ target }}" rel="noopener"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ I[key]|safe }}</svg>{{ label }}{% if badge %}<span class="badge{{ ' red' if red }}">{{ badge }}</span>{% endif %}</a>{% endmacro %}
-{% set tc = todo_counts(request) %}
+{% set staff_role = role_of(me) %}
+{% if staff_role != 'screen' %}{% set tc = todo_counts(request) %}{% endif %}
 <div class="shell">
 <aside>
-  <div class="brand"><b>macyun</b><span>运营后台</span></div>
+  <div class="brand"><b>MacYun</b><span>运营后台</span></div>
   <nav class="side" aria-label="后台导航">
+    {% if staff_role != 'screen' %}
     <div class="grp">总览</div>
     {{ item('home', '/admin/', '运营中控') }}
     {{ item('todo', '/admin/todo', '待办', tc.total or None, tc.critical) }}
+    {% endif %}
     {{ item('screen', '/admin/screen?wall=1', '挂屏模式', target='_blank') }}
+    {% if staff_role != 'screen' %}
     <div class="grp">交易</div>
     {{ item('orders', '/admin/orders', '订单') }}
     {{ item('cards', '/admin/cards', '点卡', request.state.card_waiting or None) }}
+    {% if staff_role in ('owner', 'finance') %}
     {{ item('billing', '/admin/billing', '余额与欠费') }}
+    {% endif %}
     {{ item('discounts', '/admin/discounts', '折扣码') }}
     {{ item('prices', '/admin/prices', '价格') }}
     {{ item('reports', '/admin/reports', '报表导出') }}
     <div class="grp">机器</div>
+    {% if staff_role in ('owner', 'ops') %}
     {{ item('fleet', '/admin/fleet', '机群监控') }}
     {{ item('machines', '/admin/machines', '机器库存') }}
+    {% endif %}
     {{ item('devices', '/admin/devices', '租用中的设备') }}
     {{ item('stock', '/admin/stock', '库存预测') }}
+    {% if staff_role == 'owner' %}
     {{ item('fleet_settings', '/admin/fleet/settings', '代理设置') }}
+    {% endif %}
     <div class="grp">客户</div>
     {{ item('users', '/admin/users', '用户管理') }}
     {{ item('tickets', '/admin/tickets', '工单', request.state.open_tickets or None) }}
     {{ item('hosting', '/admin/hosting', '托管申请') }}
     {{ item('api', '/admin/api', 'API 申请', request.state.api_pending or None) }}
+    {% if staff_role == 'owner' %}
     {{ item('webhooks', '/admin/webhooks', 'Webhook') }}
+    {% endif %}
     <div class="grp">系统</div>
+    {% if staff_role == 'owner' %}
     {{ item('settings', '/admin/settings', '汇率与支付') }}
     {{ item('notify', '/admin/notify', 'Telegram 通知') }}
     {{ item('ops', '/admin/ops', '运营设置') }}
     {{ item('mail', '/admin/mail', '邮件') }}
     {{ item('audit', '/admin/audit', '操作日志') }}
+    {% endif %}
+    {% endif %}
     {{ item('security', '/admin/security', '账户安全', '未开启' if not me.totp_enabled else None, True) }}
+    {% if staff_role != 'screen' %}
     {{ item('site', '/', '打开网站', target='_blank') }}
+    {% endif %}
   </nav>
   <div class="side-foot">
     <div class="who">{{ me.email }} · {{ ROLES[role_of(me)] }}</div>
@@ -86,6 +103,7 @@
 </aside>
 <div class="main-col">
   <header class="topbar">
+    {% if staff_role != 'screen' %}
     <form class="search" method="get" action="/admin/search" role="search" autocomplete="off">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" name="q" id="gsearch" placeholder="搜索订单号、邮箱、机器编号、IP、序列号、工单号" aria-label="全局搜索" value="{{ q or '' }}">
@@ -93,10 +111,13 @@
       <kbd>Ctrl K</kbd>
       <div class="search-pop" id="gsearch-pop" hidden></div>
     </form>
+    {% endif %}
     <div class="tb-right">
+      {% if staff_role != 'screen' %}
       <a class="icon-btn" href="/admin/todo" title="待办：{{ tc.total }} 件{% if tc.critical %}，其中 {{ tc.critical }} 件紧急{% endif %}" aria-label="待办 {{ tc.total }} 件">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>
         {% if tc.total %}<span class="badge{{ ' red' if tc.critical }}">{{ tc.total }}</span>{% endif %}</a>
+      {% endif %}
     </div>
   </header>
   <main id="main">

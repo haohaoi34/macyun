@@ -47,7 +47,7 @@
         {{ job_button('lock', '锁定远程', confirm='关闭客户的远程访问？' + (' 这台机器正租给 ' + dev.user.email + '，到期时间还没到。' if dev and dev.status == 'active' else '')) }}
         {{ job_button('unlock', '解锁远程') }}
         {{ job_button('probe', '诊断') }}
-        {{ job_button('update', '更新代理') }}
+        {% if dev_fleet %}{{ job_button('update', '更新代理') }}{% endif %}
       </div>
       <div class="actions" style="margin-bottom: 10px">
         {{ job_button('setup', '重新初始化', 'danger', '重新安装软件、重建客户账户并更换所有连接信息？出租中的机器请勿使用。') }}

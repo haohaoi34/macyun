@@ -2,7 +2,7 @@
 # how to get it (sign up with the email given). The browser that placed the order follows it with its token; any other
 # browser gets the explanation and the sign-up and sign-in buttons. Same building blocks as the order pages.
 from .common import *
-from .flow import CARD, ROW
+from .flow import CARD, ROW, TOOLS_DIR
 
 
 def status():
@@ -86,7 +86,7 @@ def status():
         .replace('@@ROW@@', ROW.replace('#e8e8ed', '#d2d2d7')),
         footer('', [('订单状态', None)]),
     ])
-    script = open(__file__.rsplit('/', 2)[0] + '/guestorder_script.js', encoding='utf-8').read()
+    script = (TOOLS_DIR / 'guestorder_script.js').read_text(encoding='utf-8')
     props = ('"status":{"editor":"enum","options":["delivered","preorder","unpaid","cancelled","none"],"default":"delivered","section":"Order status"},'
              '"kind":{"editor":"enum","options":["mac","card"],"default":"mac","section":"Order kind"}')
     return page('订单状态', body, script, props, 1100)

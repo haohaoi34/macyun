@@ -194,7 +194,8 @@ def test_web_order_paid_from_balance_and_refund(client, db):
     assert client.get('/api/wallet').json()['balance'] == 10000
 
 
-def test_topup_rules_and_gateway_callback(client, db):
+def test_topup_rules_and_gateway_callback(client, db, epay_gateway):
+    epay_gateway['trade_no'] = 'G1'
     from app import epay, store
     signup(client, db)
     assert client.post('/api/wallet/topups', json={'amount': 500}).json()['error'] == 'bad_amount'

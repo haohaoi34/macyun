@@ -25,7 +25,7 @@
 13 Mac Studio 正面
 14 自己的電腦，也能進駐機房。
 15 申請代管
-16 金邊機房實景
+16 機房機櫃（示意圖）
 17 獨享 1G 家用寬頻，獨立 IP。
 18 每台機器各有一條線路、一個位址，不和別人共用。
 19 寬頻
@@ -49,8 +49,8 @@
 37 服務條款
 38 隱私權政策
 39 退款規則
-40 macyun 是獨立經營的設備租用與代管服務，與 Apple、OpenAI、Anthropic、Google 皆無關聯，也未經其認可或贊助。文中的產品名稱與商標屬於各自的所有人。
-41 © 2026 macyun · [公司名稱 / 統一編號]
+40 MacYun 是獨立經營的設備租用與代管服務，與 Apple、OpenAI、Anthropic、Google 皆無關聯，也未經其認可或贊助。文中的產品名稱與商標屬於各自的所有人。
+41 © 2026 MacYun · [公司名稱 / 統一編號]
 42 主要導覽
 43 選擇語言
 44 進一步瞭解 Mac mini
@@ -132,7 +132,7 @@
 124 讓你的電腦，進駐金邊機房。
 125 Mac 和桌上型電腦都能代管。獨享家用寬頻，獨立 IP，全天候運作。
 126 {p1}/月起，寬頻、IP 和電費全包
-127 機房內代管中的設備
+127 資料中心通道（示意圖）
 128 這些設備，都能代管。
 129 Mac mini、Mac Studio 等桌上型機種。體積小、耗電低，最適合長時間開機運作。
 130 桌上型電腦
@@ -351,7 +351,7 @@
 @apply.hint_quote 送出後由客服為你報價
 @apply.units other={n} 台
 @pay.amount_paid 實付金額
-@pay.title_pending 等待付款。
+@pay.title_pending 等待付款
 @pay.sub_pending 請在 30 分鐘內完成付款。逾時訂單會自動取消。
 @pay.amount_due 應付金額
 @pay.foot_pending 已經付款了？收到付款結果後，頁面會自動更新。
@@ -393,31 +393,31 @@
 @faq.8.a 可以，詳細條件請見「退款規則」頁面。交付前取消和交付後退款的處理方式不同。
 @faq.9.q 可以代管我自己的電腦嗎？
 @faq.9.a 可以。Mac 和桌上型電腦都能寄到金邊機房代管，同樣附獨享家用寬頻和獨立 IP，在「主機代管」頁面送出申請即可。
-@meta.home.title 獨享裸機 Mac mini 租用，雲端 Mac 實體機 – macyun
-@meta.home.desc macyun 提供 Mac mini 租用與 Mac Studio 租賃：柬埔寨金邊機房裡的獨享實體機，不是虛擬機。每台雲端 Mac 附專屬家用寬頻和獨立 IP，按月計費，可當成 Mac 雲端主機使用。
-@meta.mini.title Mac mini 租用：獨享裸機實體機，M4 / M6 / M5 Pro – macyun
+@meta.home.title 獨享裸機 Mac mini 租用，雲端 Mac 實體機 – MacYun
+@meta.home.desc MacYun 提供 Mac mini 租用與 Mac Studio 租賃：柬埔寨金邊機房裡的獨享實體機，不是虛擬機。每台雲端 Mac 附專屬家用寬頻和獨立 IP，按月計費，可當成 Mac 雲端主機使用。
+@meta.mini.title Mac mini 租用：獨享裸機實體機，M4 / M6 / M5 Pro – MacYun
 @meta.mini.desc 按月租用獨享 Mac mini：裸機實體機，不是虛擬機。可選 M4、M6、M5 Pro 晶片，記憶體和儲存空間自選。每台雲端 Mac 附專屬家用寬頻和獨立 IP，電費與網路全包。
-@meta.studio.title Mac Studio 租用：獨享裸機實體機，M5 Max / M5 Ultra – macyun
+@meta.studio.title Mac Studio 租用：獨享裸機實體機，M5 Max / M5 Ultra – MacYun
 @meta.studio.desc 按月租用獨享 Mac Studio：裸機實體機，最高 512GB 統一記憶體，適合本地跑大型語言模型、算圖和大型專案建置。每台附專屬家用寬頻和獨立 IP，柬埔寨金邊機房。
-@meta.hosting.title Mac mini 主機代管：柬埔寨金邊機房，1G 寬頻 – macyun
+@meta.hosting.title Mac mini 主機代管：柬埔寨金邊機房，1G 寬頻 – MacYun
 @meta.hosting.desc 把自己的 Mac mini、Mac Studio 或桌上型電腦放進柬埔寨金邊機房代管。每台設備附專屬家用寬頻和獨立 IP，電費全包，專人看顧，按月計費。
-@meta.support.title 技術支援：雲端 Mac 連線方式與常見問題 – macyun
+@meta.support.title 技術支援：雲端 Mac 連線方式與常見問題 – MacYun
 @meta.support.desc 用螢幕共享、SSH、UU 遠程或向日葵連線到你租用的 Mac mini 和 Mac Studio。也整理了獨立 IP、付款、開通、退款和主機代管的常見問題。
-@meta.cfg_mini.title 自訂規格 Mac mini：晶片、記憶體、儲存空間逐項選 – macyun
+@meta.cfg_mini.title 自訂規格 Mac mini：晶片、記憶體、儲存空間逐項選 – MacYun
 @meta.cfg_mini.desc 逐項選好你要租的 Mac mini：M4、M6 或 M5 Pro 晶片，再選記憶體、儲存空間和租期，月租即時顯示。獨享實體機，獨享家用寬頻，獨立 IP。
-@meta.cfg_studio.title 自訂規格 Mac Studio：M5 Max 或 M5 Ultra – macyun
+@meta.cfg_studio.title 自訂規格 Mac Studio：M5 Max 或 M5 Ultra – MacYun
 @meta.cfg_studio.desc 逐項選好你要租的 Mac Studio：M5 Max 或 M5 Ultra 晶片、處理器核心、記憶體、儲存空間和租期，月租即時顯示。獨享實體機，獨享家用寬頻，獨立 IP。
-@meta.terms.title 服務條款 – macyun
-@meta.terms.desc macyun 的 Mac mini、Mac Studio 租用與主機代管服務條款：帳號、訂單與付款、開通交付、續約到期、使用規範與責任。
-@meta.privacy.title 隱私權政策 – macyun
-@meta.privacy.desc macyun 隱私權政策：我們蒐集哪些資訊、如何使用與保存，以及你對自己的資料擁有哪些權利。
-@meta.refund.title 退款規則 – macyun
-@meta.refund.desc macyun 退款規則：交付前取消、交付後退款、AI 訂閱和主機代管各自的退款條件與辦理方式。
-@title.apply 申請代管 – macyun
-@title.pay 訂單進度 – macyun
-@title.account 我的設備 – macyun
-@title.login 登入 – macyun
-@title.register 註冊 – macyun
+@meta.terms.title 服務條款 – MacYun
+@meta.terms.desc MacYun 的 Mac mini、Mac Studio 租用與主機代管服務條款：帳號、訂單與付款、開通交付、續約到期、使用規範與責任。
+@meta.privacy.title 隱私權政策 – MacYun
+@meta.privacy.desc MacYun 隱私權政策：我們蒐集哪些資訊、如何使用與保存，以及你對自己的資料擁有哪些權利。
+@meta.refund.title 退款規則 – MacYun
+@meta.refund.desc MacYun 退款規則：交付前取消、交付後退款、AI 訂閱和主機代管各自的退款條件與辦理方式。
+@title.apply 申請代管 – MacYun
+@title.pay 訂單進度 – MacYun
+@title.account 我的設備 – MacYun
+@title.login 登入 – MacYun
+@title.register 註冊 – MacYun
 @banner 這個頁面有繁體中文版。
 @banner_yes 切換到繁體中文
 @banner_no 不用了
@@ -496,7 +496,7 @@
 @acct.err_not_found 找不到相關資料，請重新整理頁面。
 @acct.submitting 送出中…
 @acct.loading 載入中…
-@acct.reset_title 重設密碼。
+@acct.reset_title 重設密碼
 @acct.reset_sub 用電子郵件收到的驗證碼設定新密碼。
 @acct.signing_in 登入中…
 @acct.reset_go 重設密碼並登入
@@ -529,18 +529,18 @@
 @acct.pw_saved 密碼已更新，其他裝置上的登入都已登出。
 @pay.eyebrow 訂單 {no}
 @pay.eyebrow_plain 訂單
-@pay.title_loading 正在載入訂單。
-@pay.title_missing 找不到這筆訂單。
+@pay.title_loading 正在載入訂單
+@pay.title_missing 找不到這筆訂單
 @pay.not_found 請確認連結是否完整，或到「我的設備」的訂單紀錄查看。
-@pay.title_delivered 你的 Mac 已經開通。
+@pay.title_delivered 你的 Mac 已經開通
 @pay.sub_delivered 連線資訊已經顯示在「我的設備」中，我們也寄了信通知你。
 @pay.foot_delivered 租期從今天開始計算。到期前可以在「我的設備」續約。
-@pay.title_pre 付款成功，已為你預訂。
+@pay.title_pre 付款成功，已為你預訂
 @pay.sub_pre 這個配置暫時沒有現貨，我們會在 {time} 前為你開通，開通後立刻寄信通知你。
 @pay.foot_pre 租期從開通當天開始計算，等待的時間不計入租期。
-@pay.title_cancelled 訂單已取消。
+@pay.title_cancelled 訂單已取消
 @pay.sub_cancelled 這筆訂單沒有付款，已經取消，不會產生任何費用。需要的話可以重新下單。
-@pay.title_refunded 訂單已退款。
+@pay.title_refunded 訂單已退款
 @pay.sub_refunded 款項會依原付款方式退回，入帳時間以付款服務為準。
 @pay.state_cancelled 已取消
 @pay.state_pre 預訂中，最晚 {time} 前開通
@@ -558,7 +558,7 @@
 @faq.10.a 在下單頁的訂單摘要填入折扣碼，按「使用」就能看到折扣後的金額。折扣碼只折抵機器租金，不折抵 AI 訂閱和停權包賠，每筆訂單只能用一組。
 @faq.11.q 付款用什麼貨幣結算？
 @faq.11.a 網站價格以美元標示。用支付寶付款時，依下單頁顯示的匯率換算成人民幣收款；用 USDT 付款時，依美元金額支付等值的 USDT；帳號餘額也以美元扣款。下單後金額就不會再變動。
-@acct.login_title 登入。
+@acct.login_title 登入
 @acct.login_sub 管理你的設備和訂單。
 @acct.sign_in 登入
 @acct.register 註冊
@@ -583,7 +583,7 @@
 @acct.st_t_closed 已關閉
 @acct.ticket_meta 工單 {no} · 更新於 {time}
 @acct.who_me 你
-@acct.who_staff macyun 技術支援
+@acct.who_staff MacYun 技術支援
 @acct.colon ：
 @acct.view_thread 查看對話
 @acct.hide_thread 收合
@@ -605,7 +605,7 @@
 # balance, crypto payments, API (2026-12)
 362 API 文件
 363 開發者
-364 macyun API。
+364 MacYun API。
 365 用程式查詢規格和庫存、從帳號餘額下單開通 Mac、續約，並讀取連線資訊。適合 CI 流程、大量開通和自動化維運。
 366 開始使用。
 367 第 1 步
@@ -774,8 +774,8 @@
 @acct.err_too_many_keys 有效金鑰已達上限，請先撤銷不用的金鑰。
 @acct.err_key_name 請幫金鑰取個名稱。
 @acct.err_bad_ip IP 白名單裡有無法辨識的位址，請檢查格式。
-@meta.developers.title API 文件：用程式開通雲端 Mac、續約與查詢 – macyun
-@meta.developers.desc macyun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。
+@meta.developers.title API 文件：用程式開通雲端 Mac、續約與查詢 – MacYun
+@meta.developers.desc MacYun API 讓你的程式查詢 Mac mini 與 Mac Studio 的規格和庫存，從帳號餘額下單開通、續約，並讀取連線資訊。含認證、扣款規則、範例與錯誤代碼。
 @dev_auth 在每個請求的 <mono>Authorization</mono> 標頭裡帶上金鑰，格式是 <mono>Bearer 你的金鑰</mono>：
 @dev_base 所有 API 都在 <mono>{api_base}</mono> 底下，只接受 HTTPS。
 @dev_json 請求和回應都是 UTF-8 編碼的 JSON。有請求主體時，請加上 <mono>Content-Type: application/json</mono>。
@@ -802,7 +802,7 @@
 @dev_ai_guide AI 串接說明（llms.txt）
 @dev_ai_spec 介面規格（OpenAPI）
 @dev_ai_prompt_label 可以直接複製給 AI 的一段話，把括號裡的內容換成你要做的事：
-@dev_ai_prompt 請先完整閱讀這份 macyun API 說明：{api_base}/llms.txt<br>然後用 Python 寫一支程式：（例如：執行時輸入客戶編號，下單一台 Mac mini M4，租 1 個月，把 IP 和 SSH 密碼印出來）。API 金鑰從環境變數 MACYUN_KEY 讀取。嚴格遵守說明裡「Rules your code must follow」的每一條。先用 "dry_run": true 試跑，把結果給我看過之後再真正下單。
+@dev_ai_prompt 請先完整閱讀這份 MacYun API 說明：{api_base}/llms.txt<br>然後用 Python 寫一支程式：（例如：執行時輸入客戶編號，下單一台 Mac mini M4，租 1 個月，把 IP 和 SSH 密碼印出來）。API 金鑰從環境變數 MACYUN_KEY 讀取。嚴格遵守說明裡「Rules your code must follow」的每一條。先用 "dry_run": true 試跑，把結果給我看過之後再真正下單。
 @dev_ai_note 說明是英文的，AI 讀起來最準確，你用中文和它溝通就好。讓 AI 先用 <mono>"dry_run": true</mono> 試跑：價格、庫存、餘額都照常檢查，但不扣款，也不佔用機器。
 @dev_err_400 參數缺少、無效或無法辨識（欄位名稱拼錯也會報錯，不會被默默忽略）。回應裡的 <mono>fields</mono> 會指出是哪個欄位。
 @dev_f_ref 你自己的編號，選填，例如你的客戶編號或工作編號。之後可以用 <mono>GET /orders?reference=…</mono> 找到這筆訂單。
@@ -900,6 +900,26 @@
 489 這個網址最近 50 次推送紀錄
 490 現在無法重新啟動或重設：裝置不在使用中、租期已結束、機器聯繫不上、不支援，或上一次還沒完成。
 491 重設時沒有帶 {"confirm": "erase"}；或是 Webhook 網址無法使用（必須是公開的 https 網址，最多 5 個）。
+@photo_crop 已裁切
+@gallery_label 產品圖片
+@gallery_previous 上一張圖片
+@gallery_next 下一張圖片
+@gallery_front 正面
+@gallery_rear 背面
+@gallery_top 頂部
+@gallery_bottom 底部
+@gallery_setup 搭配顯示器
+@gallery_play 播放圖片
+@gallery_pause 暫停輪播
+@ui.skip_content 跳至主要內容
+@ui.code_example 程式碼範例
+@ui.script_unavailable 此功能需要載入指令碼。請重新整理頁面，或聯絡支援。
+@ui.retry 重試
+@ui.status_unavailable 暫時無法取得最新狀態。
+@ui.checking_payment 正在確認付款。若已付款，請稍後重試查詢。
+@ui.confirm_payment 確認本次應付金額：{amount}。
+@ui.price_changed 目前報價已變更。請再次提交以查看並確認最新金額。
+@ui.billing_duplicate_unknown 暫時無法確認操作結果。請重試目前操作，或先查看你的訂單與餘額。
 
 # signed-in header, two-step sign-in (2026-12)
 492 帳號總覽

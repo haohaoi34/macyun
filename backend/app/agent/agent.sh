@@ -14,7 +14,7 @@
 #
 # 兼容 macOS 自带的 bash 3.2，只用系统自带的命令。
 
-AGENT_VERSION="1.2.0"
+AGENT_VERSION="1.3.0"
 
 ROOT="${MACYUN_ROOT:-}"                        # 仅供测试：把所有文件放到另一个根目录下
 APPS="${MACYUN_APPS:-/Applications}"
@@ -394,6 +394,11 @@ write_kcpassword() {   # 自动登录用的 /etc/kcpassword：密码与固定密
 }
 
 set_autologin() {   # set_autologin <用户> <密码>
+  if [ -z "$ROOT" ]; then
+    defaults delete /Library/Preferences/com.apple.loginwindow autoLoginUser >/dev/null 2>&1 || true
+    rm -f /etc/kcpassword
+    return 0
+  fi
   sysadminctl -autologin set -userName "$1" -password "$2" >/dev/null 2>&1
   if [ "$(defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>/dev/null)" != "$1" ] || [ ! -f "$ROOT/etc/kcpassword" ]; then
     write_kcpassword "$2" && defaults write /Library/Preferences/com.apple.loginwindow autoLoginUser -string "$1"
@@ -438,6 +443,7 @@ install_from_dir() {   # 目录里有 .pkg 就用 installer 装，否则把 .app
 }
 
 install_pkg() {   # install_pkg <名称> <下载地址> <sha256 或 ->
+  [ -n "$ROOT" ] || return 1
   local id="$1" url="$2" sha="$3" f got mp tmpd kind rc
   if [ "$(state_get "pkg_$id")" = "$url|$sha" ] && [ "$sha" != "-" ]; then DETAIL="$DETAIL\n$id：已是最新，跳过"; return 0; fi
   f="$STATE/download.$id"
@@ -751,6 +757,7 @@ job_reset() {
 }
 
 job_update() {
+  if [ -z "$ROOT" ]; then post_result 0 "请通过设备管理安装独立签名的版本"; return; fi
   local sha tmp got
   sha=$(arg sha256)
   tmp="$HOME_DIR/agent.sh.new"

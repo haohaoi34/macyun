@@ -20,6 +20,11 @@ PRICE = re.compile(r'\$(\d[\d,]*(?:\.\d\d)?)')   # prices in the Chinese source:
 SIZE = re.compile(r'\d{3,4}×\d{3,4}')
 TEXT = re.compile(r'>([^<>]+)<')
 ATTR = re.compile(r'(placeholder|aria-label)="([^"]+)"')
+HEADING_LABEL = re.compile(r'(<span data-heading-label>)([^<]*)(</span>)')
+HEADING = re.compile(r'(<(h[1-6]|p(?= data-heading-phrases[\s>]))\b[^>]*>)(.*?)(</\2>)', re.S)
+HEADING_PHRASES = re.compile(r'(<(h2|p|span) data-heading-phrases\b[^>]*>)([^<]*)(</\2>)')
+PHRASE_STOP = re.compile(r'[。．]\s*(?=\S)|(?<![.\d])\.[ \t]+(?=\S)')
+HEADING_STOP = re.compile(r'(?<![.。．])[.。．](?=(?:\s|</[a-z][\w-]*>)*\Z)')
 MISSING = {}
 API_BASE = json.load(open(os.path.join(os.path.dirname(DIR), 'site.config.json'), encoding='utf-8'))['domain'].rstrip('/') + '/api/v1'
 _cache = {}
@@ -220,6 +225,10 @@ def localize(html, lang):
     body = re.sub(r'<!--k:(\w+)-->', lambda m: _token(lang, m.group(1)), body)
     from . import biz
     body = biz.fill(body, lang)          # company, contacts, legal venue and time limits from site.config.json
+    # Format the translated titles before static rendering and browser-side templating.
+    body = HEADING_PHRASES.sub(lambda m: m[1] + PHRASE_STOP.sub(' · ', m[3]) + m[4], body)
+    body = HEADING_LABEL.sub(lambda m: m[1] + HEADING_STOP.sub('', m[2]) + m[3], body)
+    body = HEADING.sub(lambda m: m[1] + HEADING_STOP.sub('', m[3]) + m[4], body)
     tail = re.sub(r'/\*PRE:([\w,]+)\*/', lambda m: _preamble(lang, m.group(1)), tail)
     head = head.replace('<html lang="zh-CN">', '<html lang="%s">' % HREFLANG[lang], 1)
     return head + body + tail

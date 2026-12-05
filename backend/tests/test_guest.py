@@ -187,9 +187,9 @@ def test_sign_up_code_for_a_guest_address_is_a_real_code(client, db):
     assert kinds == ['code']                        # not "you already have an account", and nothing about the unpaid order
 
 
-def test_gateway_return_without_session_goes_to_status_page(client, db):
+def test_gateway_return_without_session_goes_to_status_page(client, db, epay_gateway):
     for k, v in (('pay_alipay', '1'), ('epay_gateway', 'https://pay.example.com/'), ('epay_pid', '1001'), ('epay_key', 'k'),
-                 ('epay_verify', '0'), ('rate', '7.00')):
+                 ('rate', '7.00')):
         store.put(db, k, v)
     db.commit()
     add_machine(db)
@@ -200,6 +200,9 @@ def test_gateway_return_without_session_goes_to_status_page(client, db):
     cb['sign'] = epay.sign(cb, 'k')
     back = client.get('/api/pay/return', params=dict(cb, l='ja'), follow_redirects=False)
     assert back.headers['location'] == '/ja/order-status/?no=' + o.no
+    assert db.execute(select(Order.status).where(Order.no == o.no)).scalar_one() == 'unpaid'
+    epay_gateway['trade_no'] = cb['trade_no']
+    assert client.get('/api/pay/notify', params=cb, headers={'X-MB': ''}).text == 'success'
     db.expire_all()
     assert db.execute(select(Order.status).where(Order.no == o.no)).scalar_one() == 'delivered'
     assert client.get('/api/pay/usdt/return', params={'no': o.no, 'l': 'en'}, follow_redirects=False).headers['location'] == '/en/order-status/?no=' + o.no

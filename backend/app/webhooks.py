@@ -22,6 +22,7 @@ import secrets
 import socket
 import ssl
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import timedelta
 from urllib.parse import urlsplit
 
@@ -48,7 +49,9 @@ EVENTS = {
 RETRY = (60, 300, 1800, 7200, 21600, 43200, 86400)
 DISABLE_AFTER = 50
 MAX_PER_USER = 5
+MAX_REPLAYS = 3
 TIMEOUT = 10
+DELIVERY_LEASE = timedelta(minutes=5)
 
 
 class WebhookError(ValueError):
@@ -139,7 +142,6 @@ def post(url, secret, body: bytes, event, event_id):
     try:
         conn.request('POST', path, body=body, headers=headers)
         r = conn.getresponse()
-        r.read(65536)
         return r.status, None if 200 <= r.status < 300 else 'HTTP %d' % r.status
     except (OSError, http.client.HTTPException, ssl.SSLError) as e:
         return None, type(e).__name__ + (': ' + str(e)[:120] if str(e) else '')
@@ -159,7 +161,9 @@ def create(db: DB, user: User, url, events):
     n = db.execute(select(Webhook.id).where(Webhook.user_id == user.id)).all()
     if len(n) >= MAX_PER_USER:
         raise WebhookError('webhook_limit')
-    events = sorted({e for e in (events or []) if e in EVENTS})
+    if any(event not in EVENTS for event in events or []):
+        raise WebhookError('webhook_bad_event')
+    events = sorted(set(events or []))
     url = check_url(url)
     secret = new_secret()
     w = Webhook(user_id=user.id, url=url, secret=seal(secret), events=events, enabled=True)
@@ -178,9 +182,37 @@ def json_of(w: Webhook):
 
 def deliveries_of(db: DB, w: Webhook, limit=20):
     rows = db.execute(select(WebhookDelivery).where(WebhookDelivery.webhook_id == w.id).order_by(WebhookDelivery.id.desc()).limit(limit)).scalars()
-    return [{'id': x.event_id, 'event': x.event, 'status': x.status, 'attempts': x.attempts, 'response_code': x.response_code,
-             'error': x.error, 'created_at': x.created_at.isoformat(), 'sent_at': x.sent_at.isoformat() if x.sent_at else None}
-            for x in rows]
+    return [delivery_json(x) for x in rows]
+
+
+def delivery_json(x):
+    return {'id': x.event_id, 'event': x.event, 'status': x.status, 'attempts': x.attempts, 'response_code': x.response_code,
+            'error': x.error, 'created_at': x.created_at.isoformat(), 'sent_at': x.sent_at.isoformat() if x.sent_at else None,
+            'replays': x.replays}
+
+
+def replay(db: DB, user_id, hook_id, event_id, actor_id=None):
+    """Queue a failed delivery for its original receiver and preserve the signed payload."""
+    hook = db.execute(select(Webhook).where(Webhook.id == hook_id, Webhook.user_id == user_id)
+                      .with_for_update().execution_options(populate_existing=True)).scalar_one_or_none()
+    if hook is None:
+        raise WebhookError('not_found')
+    delivery = db.execute(select(WebhookDelivery).filter_by(webhook_id=hook_id, event_id=event_id)
+                          .with_for_update().execution_options(populate_existing=True)).scalar_one_or_none()
+    if delivery is None:
+        raise WebhookError('not_found')
+    if not hook.enabled or hook.user.status != 'active' or hook.user.api_access != 'approved':
+        raise WebhookError('webhook_disabled')
+    if delivery.status != 'failed':
+        raise WebhookError('webhook_delivery_not_failed')
+    if delivery.replays >= MAX_REPLAYS:
+        raise WebhookError('webhook_replay_limit')
+    delivery.replays += 1
+    delivery.status, delivery.attempts, delivery.next_at = 'queued', 0, now()
+    delivery.lease_id = delivery.error = delivery.response_code = None
+    db.add(AuditLog(actor_id=actor_id or user_id, action='webhook_replay',
+                    target='webhook:%d' % hook_id, detail=delivery.event_id))
+    return delivery_json(delivery)
 
 
 # ---------- events ----------
@@ -209,11 +241,13 @@ def emit(db: DB, user_id, event, data):
     hooks = db.execute(select(Webhook).join(User, User.id == Webhook.user_id).where(
         Webhook.user_id == user_id, Webhook.enabled.is_(True), User.api_access == 'approved')).scalars().all()
     n = 0
+    business_id = 'evt_' + secrets.token_hex(12)
+    created_at = now().isoformat()
     for w in hooks:
         if w.events and event not in w.events:
             continue
         eid = 'evt_' + secrets.token_hex(12)
-        payload = json.dumps({'id': eid, 'type': event, 'created_at': now().isoformat(), 'data': data}, ensure_ascii=False,
+        payload = json.dumps({'id': eid, 'event_id': business_id, 'type': event, 'created_at': created_at, 'data': data}, ensure_ascii=False,
                              separators=(',', ':'))
         db.add(WebhookDelivery(webhook_id=w.id, event_id=eid, event=event, payload=payload, status='queued', attempts=0, next_at=now()))
         n += 1
@@ -223,42 +257,70 @@ def emit(db: DB, user_id, event, data):
 def test(db: DB, w: Webhook):
     """A 'ping' event, sent at the next delivery round (within a few seconds)."""
     eid = 'evt_' + secrets.token_hex(12)
-    payload = json.dumps({'id': eid, 'type': 'ping', 'created_at': now().isoformat(), 'data': {'webhook_id': w.id}}, separators=(',', ':'))
+    payload = json.dumps({'id': eid, 'event_id': eid, 'type': 'ping', 'created_at': now().isoformat(),
+                          'data': {'webhook_id': w.id}}, separators=(',', ':'))
     db.add(WebhookDelivery(webhook_id=w.id, event_id=eid, event='ping', payload=payload, status='queued', attempts=0, next_at=now()))
     return eid
 
 
 def deliver(db: DB, limit=20):
-    """Send due deliveries. Returns how many were attempted."""
+    """Lease due rows, send outside the database transaction, and persist each result."""
     q = (select(WebhookDelivery).where(WebhookDelivery.status == 'queued', WebhookDelivery.next_at <= now())
-         .order_by(WebhookDelivery.next_at).limit(limit))
+         .order_by(WebhookDelivery.next_at, WebhookDelivery.id).limit(limit).execution_options(populate_existing=True))
     if db.bind.dialect.name == 'postgresql':
         q = q.with_for_update(skip_locked=True)
     rows = db.execute(q).scalars().all()
+    work = []
     for x in rows:
         w = x.webhook
-        if not w.enabled:
+        if not w.enabled or w.user.status != 'active' or w.user.api_access != 'approved':
             x.status, x.error = 'failed', 'endpoint disabled'
+            x.lease_id = None
             continue
-        code, err = post(w.url, unseal(w.secret), x.payload.encode(), x.event, x.event_id)
+        if x.attempts > len(RETRY):
+            x.status, x.error, x.lease_id = 'failed', 'delivery result unavailable', None
+            continue
+        x.lease_id = secrets.token_hex(16)
+        x.next_at = now() + DELIVERY_LEASE
         x.attempts += 1
+        work.append((x.id, w.id, x.lease_id, (w.url, unseal(w.secret), x.payload.encode(), x.event, x.event_id)))
+    db.commit()
+    if work:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            jobs = {pool.submit(post, *job[3]): job[:3] for job in work}
+            for future in as_completed(jobs):
+                row_id, hook_id, lease_id = jobs[future]
+                try:
+                    code, error = future.result()
+                except Exception:
+                    log.error('webhook transport failed for delivery %s', row_id)
+                    code, error = None, 'transport unavailable'
+                _finish(db, row_id, hook_id, lease_id, code, error)
+    return len(rows)
+
+
+def _finish(db, row_id, hook_id, lease_id, code, err):
+    w = db.get(Webhook, hook_id, with_for_update=True, populate_existing=True)
+    x = db.get(WebhookDelivery, row_id, with_for_update=True, populate_existing=True)
+    if w and x and x.lease_id == lease_id:
+        x.lease_id = None
         x.response_code = code
         x.error = (err or '')[:300] or None
         if err is None:
             x.status, x.sent_at = 'sent', now()
             w.fails, w.last_ok_at, w.last_error = 0, now(), None
-            continue
-        w.fails += 1
-        w.last_error = ('%s · %s' % (x.event, err))[:300]
-        if x.attempts > len(RETRY):
-            x.status = 'failed'
         else:
-            x.next_at = now() + timedelta(seconds=RETRY[x.attempts - 1])
-        if w.fails >= DISABLE_AFTER and w.enabled:
-            w.enabled = False
-            w.disabled_reason = 'failed %d deliveries in a row' % w.fails
-            db.add(AuditLog(action='webhook_disabled', target='webhook:%d' % w.id, detail=w.last_error))
-    return len(rows)
+            w.fails += 1
+            w.last_error = ('%s · %s' % (x.event, err))[:300]
+            if x.attempts > len(RETRY):
+                x.status = 'failed'
+            else:
+                x.next_at = now() + timedelta(seconds=RETRY[x.attempts - 1])
+            if w.fails >= DISABLE_AFTER and w.enabled:
+                w.enabled = False
+                w.disabled_reason = 'failed %d deliveries in a row' % w.fails
+                db.add(AuditLog(action='webhook_disabled', target='webhook:%d' % w.id, detail=w.last_error))
+    db.commit()
 
 
 def cleanup(db: DB):

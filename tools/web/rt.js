@@ -51,18 +51,37 @@
 
   function mount(Comp, props, tpl, el) {
     var c = new Comp(), H = [];
+    var markup, composing = false, queued = false;
+    var tree = parse(tpl);
     c.props = props || {};
     c.__paint = function () {
+      if (composing) { queued = true; return; }
+      queued = false;
+      H = [];
+      var next = out(tree, [c.renderVals()], H);
+      if (next === markup) return;
+      markup = next;
       var keep = {}, i, id, nodes = el.querySelectorAll('input[id],textarea[id]');
       for (i = 0; i < nodes.length; i++) keep[nodes[i].id] = nodes[i].type === 'checkbox' ? nodes[i].checked : nodes[i].value;
-      var act = document.activeElement, focus = null;
+      var act = document.activeElement, focus = null, selection = null;
       if (act && el.contains(act)) focus = act.id ? '#' + act.id : act.hasAttribute('data-on-click') ? '[data-on-click="' + act.getAttribute('data-on-click') + '"]' : null;
-      H = [];
-      el.innerHTML = render(tpl, c.renderVals(), H);
+      if (focus && typeof act.selectionStart === 'number') selection = [act.selectionStart, act.selectionEnd, act.selectionDirection];
+      el.innerHTML = next;
       for (id in keep) { var n = document.getElementById(id); if (n) { if (n.type === 'checkbox') n.checked = keep[id]; else n.value = keep[id]; } }
-      if (focus) { var f = el.querySelector(focus); if (f) f.focus({ preventScroll: true }); }
+      if (focus) {
+        var f = el.querySelector(focus);
+        if (f) {
+          f.focus({ preventScroll: true });
+          if (selection && typeof f.selectionStart === 'number') f.setSelectionRange.apply(f, selection);
+        }
+      }
       if (typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent('mb:paint'));
     };
+    el.addEventListener('compositionstart', function () { composing = true; });
+    el.addEventListener('compositionend', function () {
+      composing = false;
+      if (queued) setTimeout(function () { if (queued) c.__paint(); }, 0);
+    });
     el.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('[data-on-click]') : null;
       if (!t || !el.contains(t) || t.disabled) return;
@@ -82,15 +101,85 @@
   }
 
   // JSON calls to the site's own back end. Resolves to { ok, status, data } and never rejects.
-  function call(method, path, body, extra) {
-    var headers = { 'X-MB': '1', 'Accept': 'application/json', 'Content-Type': 'application/json' };
-    if (extra) for (var k in extra) headers[k] = extra[k];
+  function call(method, path, body, headers) {
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 15000);
     return fetch(path, {
-      method: method, credentials: 'same-origin', headers: headers,
+      method: method, credentials: 'same-origin', signal: controller.signal,
+      headers: Object.assign({ 'X-MB': '1', 'Accept': 'application/json', 'Content-Type': 'application/json' }, headers),
       body: body == null ? undefined : JSON.stringify(body)
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d || {} }; });
-    }, function () { return { ok: false, status: 0, data: { error: 'network' } }; });
+      var retryHeader = r.headers.get('Retry-After');
+      var retryAfter = /^\d+$/.test(retryHeader || '') ? Number(retryHeader) : 0;
+      return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d || {}, retryAfter: retryAfter }; }, function (err) {
+        if (err.name === 'AbortError' || r.ok) throw err;
+        return { ok: false, status: r.status, data: {}, retryAfter: retryAfter };
+      });
+    }).catch(function () { return { ok: false, status: 0, data: { error: 'network' } }; })
+      .finally(function () { clearTimeout(timeout); });
+  }
+
+  function languageState(query, hash, route, hasPage, dir) {
+    var original = new URLSearchParams(query), out = new URLSearchParams();
+    var allowed = {
+      'orders/': { no: /^MB\d+$/ },
+      'account/': { tab: /^(overview|devices|orders|balance|tickets|api|settings)$/, topup: /^TU\d+$/ },
+      'cards/buy/': { p: /^[a-z0-9][a-z0-9-]{0,62}$/ },
+      'cards/order/': { no: /^CD\d+$/ },
+      'order-status/': { no: /^(MB|CD)\d+$/ }
+    }[route] || {};
+    Object.keys(allowed).forEach(function (name) {
+      var value = original.get(name);
+      if (value && allowed[name].test(value)) out.set(name, value);
+    });
+    var next = original.get('next');
+    if ((route === 'login/' || route === 'register/') && next) {
+      var parsed = next.match(/^\/[a-z-]+\/([a-z0-9/-]*)(?:\?([^#]*))?(#[-\w]*)?$/);
+      if (parsed && parsed[1] !== 'login/' && parsed[1] !== 'register/' && hasPage(parsed[1])) {
+        out.set('next', '/' + dir + '/' + parsed[1] + languageState(parsed[2], parsed[3], parsed[1], hasPage, dir));
+      }
+    }
+    var search = out.toString();
+    return (search ? '?' + search : '') + (hash && /^#[\w-]+$/.test(hash) ? hash : '');
+  }
+
+  var pendingCheckouts = new Map();
+  // Retain the approved amount and opaque request ID while a response is uncertain. The storage key is a digest
+  // of the account, route and submitted fields. Raw input and customer identifiers are not persisted here.
+  async function checkout(path, quotePath, body, quoteBody, userId, approve) {
+    try {
+      var intent = new TextEncoder().encode(JSON.stringify([userId, path, body]));
+      var digest = await crypto.subtle.digest('SHA-256', intent);
+      var key = 'mb_checkout_' + Array.from(new Uint8Array(digest), function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+      async function send() {
+        var approved = pendingCheckouts.get(key);
+        try { approved = JSON.parse(localStorage.getItem(key)) || approved; } catch (e) {}
+        if (!approved) {
+          var quote = await call('POST', quotePath, quoteBody);
+          if (!quote.ok) return quote;
+          var caps = { max_total: quote.data.total };
+          if (body.pay_method === 'alipay') caps.expected_total_cny = quote.data.total_cny;
+          if (!Number.isSafeInteger(caps.max_total) || caps.max_total < 0 ||
+              (body.pay_method === 'alipay' && (!Number.isSafeInteger(caps.expected_total_cny) || caps.expected_total_cny < 0))) {
+            return { ok: false, data: { error: 'pay_unavailable' } };
+          }
+          if (!approve(quote.data)) return { ok: false, cancelled: true };
+          approved = { id: crypto.randomUUID(), caps: caps };
+          pendingCheckouts.set(key, approved);
+          try { localStorage.setItem(key, JSON.stringify(approved)); } catch (e) {}
+        }
+        var result = await call('POST', path, Object.assign({}, body, approved.caps), { 'Idempotency-Key': approved.id });
+        result.uncertain = !result.status || result.status >= 500;
+        if (result.ok || result.data.error === 'price_changed' || [400, 402, 422].includes(result.status)) {
+          pendingCheckouts.delete(key);
+          try { localStorage.removeItem(key); } catch (e) {}
+        }
+        return result;
+      }
+      return await (navigator.locks ? navigator.locks.request(key, send) : send());
+    } catch (e) {
+      return { ok: false, data: { error: 'pay_unavailable' } };
+    }
   }
 
   // Prices. A page carries the prices of the last build; the live site replaces them with the ones in force (the back
@@ -99,8 +188,8 @@
   var live = { data: null, wait: null };
   function loadPrices() {
     if (!live.wait) {
-      live.wait = typeof fetch !== 'function' ? Promise.resolve(null) : fetch('/api/prices', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-        .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.mac) live.data = d; return live.data; }, function () { return null; });
+      live.wait = typeof fetch !== 'function' ? Promise.resolve(null) : call('GET', '/api/prices')
+        .then(function (r) { if (r.ok && r.data.mac) live.data = r.data; return live.data; });
     }
     return live.wait;
   }
@@ -169,12 +258,15 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshStatic); else refreshStatic();
   }
 
-  // Cloudflare Turnstile (when switched on in the back office): captcha() resolves to a one-time token, or '' when the
-  // check is off or could not run. The widget lives outside the page template (repaints would remove it) and only
-  // shows itself when Cloudflare wants the visitor to click.
-  var ts = { cfg: null, wid: null, ready: null, waiters: [] };
+  // Return a one-time Turnstile token or an empty string when the check is off.
+  // Auth forms provide an inline slot and receive null if the provider could not run.
+  var ts = { cfg: null, ready: null, pending: Promise.resolve() };
   function tsKey() {
-    if (!ts.cfg) ts.cfg = call('GET', '/api/config').then(function (r) { return r.ok ? r.data.turnstile || null : null; });
+    if (!ts.cfg) ts.cfg = call('GET', '/api/config').then(function (r) {
+      if (r.ok) return r.data.turnstile || null;
+      ts.cfg = null;
+      return undefined;
+    });
     return ts.cfg;
   }
   function tsLang() {
@@ -182,45 +274,89 @@
     var map = { 'zh-hans': 'zh-cn', 'zh-cn': 'zh-cn', 'zh-hant': 'zh-tw', 'zh-tw': 'zh-tw', 'pt': 'pt-br', 'pt-br': 'pt-br' };
     return map[l] || (/^(en|ja|ko|es|fr|de|ru)$/.test(l) ? l : 'auto');
   }
-  function tsBoot(key) {
+  function tsBoot() {
     if (ts.ready) return ts.ready;
     ts.ready = new Promise(function (resolve) {
-      var box = document.createElement('div');
-      box.id = 'mb-captcha';
-      box.setAttribute('style', 'position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000');
-      document.body.appendChild(box);
-      window.mbTurnstileLoaded = function () {
-        try {
-          ts.wid = window.turnstile.render(box, {
-            sitekey: key, execution: 'execute', appearance: 'interaction-only', language: tsLang(),
-            callback: function (t) { var w = ts.waiters; ts.waiters = []; w.forEach(function (f) { f(t); }); },
-            'error-callback': function () { var w = ts.waiters; ts.waiters = []; w.forEach(function (f) { f(''); }); return true; },
-            'expired-callback': function () {}
-          });
-        } catch (e) { ts.wid = null; }
-        resolve(ts.wid);
-      };
       var sc = document.createElement('script');
+      var timeout = setTimeout(function () { finish(false); }, 15000);
+      function finish(ready) {
+        clearTimeout(timeout);
+        if (!ready) {
+          sc.remove();
+          ts.ready = null;
+        }
+        resolve(ready);
+      }
+      window.mbTurnstileLoaded = function () { finish(Boolean(window.turnstile)); };
       sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mbTurnstileLoaded';
       sc.async = true;
-      sc.onerror = function () { resolve(null); };
+      sc.onerror = function () { finish(false); };
       document.head.appendChild(sc);
     });
     return ts.ready;
   }
-  function captchaWarm() { if (typeof document === 'undefined') return; tsKey().then(function (k) { if (k) tsBoot(k); }); }
-  function captcha() {
+
+  function captchaChallenge(key, action, slot) {
+    return new Promise(function (resolve) {
+      var container = slot && document.querySelector(slot);
+      if (slot && !container) { resolve(null); return; }
+      var box = document.createElement('div');
+      box.id = 'mb-captcha';
+      if (container) {
+        container.hidden = false;
+        container.appendChild(box);
+      } else {
+        box.setAttribute('style', 'position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000');
+        document.body.appendChild(box);
+      }
+      var widget = null;
+      var unavailable = slot ? null : '';
+      var timer = setTimeout(function () { finish(unavailable); }, 120000);
+      var done = false;
+      function onPaint() {
+        if (!box.isConnected) finish(unavailable);
+      }
+      function finish(token) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        document.removeEventListener('mb:paint', onPaint);
+        if (widget !== null) {
+          try { window.turnstile.remove(widget); } catch (e) { /* widget may already be gone */ }
+        }
+        box.remove();
+        if (container) container.hidden = true;
+        resolve(token);
+      }
+      if (container) document.addEventListener('mb:paint', onPaint);
+      try {
+        widget = window.turnstile.render(box, {
+          sitekey: key, execution: 'execute', appearance: container ? 'always' : 'interaction-only',
+          size: container && container.clientWidth < 300 ? 'compact' : 'normal', language: tsLang(), action: action,
+          'response-field': false,
+          callback: finish,
+          'error-callback': function () { finish(unavailable); return true; },
+          'expired-callback': function () { finish(unavailable); }
+        });
+        if (done) window.turnstile.remove(widget);
+        else {
+          if (container) box.scrollIntoView({ block: 'nearest' });
+          window.turnstile.execute(box);
+        }
+      } catch (e) { finish(unavailable); }
+    });
+  }
+
+  function captchaWarm() { if (typeof document !== 'undefined') tsKey().then(function (k) { if (k) tsBoot(); }); }
+  function captcha(action, slot) {
     if (typeof document === 'undefined') return Promise.resolve('');
     return tsKey().then(function (key) {
+      if (key === undefined && slot) return null;
       if (!key) return '';
-      return tsBoot(key).then(function (wid) {
-        if (wid === null || !window.turnstile) return '';
-        return new Promise(function (resolve) {
-          var done = false, finish = function (t) { if (!done) { done = true; resolve(t); } };
-          ts.waiters.push(finish);
-          setTimeout(function () { finish(''); }, 120000);
-          try { window.turnstile.reset(wid); window.turnstile.execute(wid); } catch (e) { finish(''); }
-        });
+      return tsBoot().then(function (ready) {
+        if (!ready) return slot ? null : '';
+        ts.pending = ts.pending.then(function () { return captchaChallenge(key, action, slot); });
+        return ts.pending;
       });
     });
   }
@@ -238,6 +374,8 @@
   }
   function guestToken(no) { return guestAll()[no] || ''; }
 
-  var api = { render: render, guestSave: guestSave, guestToken: guestToken, DCLogic: DCLogic, mount: mount, api: call, prices: prices, hostPrice: hostPrice, captcha: captcha, captchaWarm: captchaWarm };
+  var api = { render: render, DCLogic: DCLogic, mount: mount, api: call, checkout: checkout, languageState: languageState,
+              prices: prices, hostPrice: hostPrice, captcha: captcha, captchaWarm: captchaWarm,
+              guestSave: guestSave, guestToken: guestToken };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MacyunRT = api;
 })(typeof window !== 'undefined' ? window : this);

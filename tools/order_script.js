@@ -1,11 +1,10 @@
 class Component extends DCLogic {
   state = { prod: null, chip: null, variant: 0, mem: 0, ssd: 0, term: 0, pay: 'alipay', ai: {}, guard: {},
-            stock: null, rate: null, methods: null, me: null, wallet: null, promo: null, promoErr: '', promoBusy: false, busy: false, err: '' };
+            stock: null, rate: null, methods: null, me: null, wallet: null, configErr: false, promo: null, promoErr: '', promoBusy: false, busy: false, err: '' };
   // On the live site: stock, exchange rate, payment methods and the signed-in user come from the back end.
   // A configuration saved before a sign-in redirect is restored here.
   didMount() {
     if (!this.props.live) return;
-    const api = MacyunRT.api;
     let saved = null;
     try { saved = JSON.parse(sessionStorage.getItem('mb_cfg') || 'null'); sessionStorage.removeItem('mb_cfg'); } catch (e) {}
     if (saved && saved.path === location.pathname) {
@@ -15,11 +14,21 @@ class Component extends DCLogic {
       if (agree) agree.checked = !!saved.agree;
       if (saved.promoCode) this.applyCode(saved.promoCode);
     }
-    Promise.all([api('GET', '/api/stock'), api('GET', '/api/config'), api('GET', '/api/me')]).then(([st, cf, me]) => {
-      this.setState({ stock: st.ok ? st.data.in_stock : null, rate: cf.ok ? cf.data.rate : null, methods: cf.ok ? cf.data.methods : null,
-                      me: me.ok ? me.data : false });
-      if (me.ok) api('GET', '/api/wallet').then((w) => { if (w.ok) this.setState({ wallet: w.data }); });
-      else MacyunRT.captchaWarm();               // buying without an account goes through the bot check (when it is on)
+    this.loadOptions();
+  }
+  loadOptions() {
+    if (this.loadingOptions) return;
+    this.loadingOptions = true;
+    const api = MacyunRT.api;
+    api('GET', '/api/stock').then((r) => { if (r.ok) this.setState({ stock: r.data.in_stock }); });
+    Promise.all([api('GET', '/api/config'), api('GET', '/api/me')]).then(([cf, me]) => {
+      this.loadingOptions = false;
+      this.setState({ rate: cf.ok ? cf.data.rate : null, methods: cf.ok ? cf.data.methods : null,
+                      me: me.ok ? me.data : me.status === 401 ? false : null, configErr: !cf.ok || (!me.ok && me.status !== 401) });
+      if (me.ok) api('GET', '/api/wallet').then((w) => {
+        this.setState(w.ok ? { wallet: w.data } : { configErr: true });
+      });
+      if (me.status === 401) MacyunRT.captchaWarm();
     });
   }
   body() { return this.cur || {}; }
@@ -35,7 +44,7 @@ class Component extends DCLogic {
     });
   }
   renderVals() {
-    /*PRE:order,acct*/
+    /*PRE:order,acct,ui*/
     const s = this.state || {};
     const size = (gb) => (gb >= 1024 ? fmt(L.size_tb, { n: gb / 1024 }) : fmt(L.size_gb, { n: gb }));
     const C = (c) => cap(fmt(L.chip, { c }));
@@ -73,7 +82,7 @@ class Component extends DCLogic {
     const payData = [
       { key: 'alipay', title: L.pay_alipay, sub: L.pay_alipay_sub },
       { key: 'usdt', title: L.pay_usdt, sub: L.pay_usdt_sub }
-    ].filter((p) => !live || !s.methods || s.methods.indexOf(p.key) >= 0)
+    ].filter((p) => !live || (Array.isArray(s.methods) && s.methods.includes(p.key)))
       .concat(wallet ? [{ key: 'balance', title: L.pay_balance, sub: fmt(L.pay_balance_sub, { n: usd(wallet.available) }) }] : []);
     const at = (list, i) => (i >= 0 && i < list.length ? i : 0);
     const ok = (m, v) => !m.only || m.only.indexOf(v) >= 0;
@@ -99,6 +108,7 @@ class Component extends DCLogic {
     const termIdx = at(termData, s.term);
     const term = termData[termIdx];
     const payIdx = Math.max(0, payData.findIndex((p) => p.key === s.pay));
+    const payment = payData[payIdx];
 
     // AI subscriptions: 0 means none for that provider, 1 and up is the tier.
     const picked = s.ai || {};
@@ -148,14 +158,17 @@ class Component extends DCLogic {
       try {
         const a = document.getElementById('agree');
         sessionStorage.setItem('mb_cfg', JSON.stringify({ path: location.pathname, agree: !!(a && a.checked), im: val('im'), memo: val('memo'), promo: val('promo'), gmail: val('gmail'),
-          promoCode: promo ? promo.code : '', state: { prod: prodIdx, chip: chipIdx, variant: varIdx, mem: memIdx, ssd: ssdIdx, term: termIdx, pay: payData[payIdx].key, ai: picked, guard: guarded } }));
+          promoCode: promo ? promo.code : '', state: { prod: prodIdx, chip: chipIdx, variant: varIdx, mem: memIdx, ssd: ssdIdx, term: termIdx, pay: payment ? payment.key : s.pay, ai: picked, guard: guarded } }));
       } catch (e) {}
       location.href = 'Login.dc.html?next=' + encodeURIComponent(location.pathname);
     };
     const failed = (r) => {
       const e = r.data.error || '';
       if (e === 'signed_in') { location.reload(); return; }
-      this.setState({ busy: false, err: e.indexOf('discount_') === 0 ? this.promoText(e.slice(9)) : e === 'too_many_unpaid' && s.me === false ? L.err_guest_unpaid : this.err(e) });
+      const message = e === 'price_changed' ? L.price_changed : r.uncertain ? L.billing_duplicate_unknown
+        : e.startsWith('discount_') ? this.promoText(e.slice(9))
+        : e === 'too_many_unpaid' && s.me === false ? L.err_guest_unpaid : this.err(e);
+      this.setState({ busy: false, err: message });
     };
     // Signed out: buy without an account. The order goes to the email given; signing up with it later shows the Mac.
     const guestBuy = () => {
@@ -166,7 +179,7 @@ class Component extends DCLogic {
         return;
       }
       this.setState({ busy: true, err: '' });
-      MacyunRT.captcha().then((captcha) => MacyunRT.api('POST', '/api/guest/orders', { ...this.cur, code: promoFits ? promo.code : '', pay_method: payData[payIdx].key,
+      MacyunRT.captcha('guest').then((captcha) => MacyunRT.api('POST', '/api/guest/orders', { ...this.cur, code: promoFits ? promo.code : '', pay_method: payment.key,
                                                                                          contact: val('im'), note: val('memo'), lang: L.lang, email, captcha })).then((r) => {
         if (!r.ok) { failed(r); return; }
         MacyunRT.guestSave(r.data.no, r.data.token);
@@ -174,15 +187,19 @@ class Component extends DCLogic {
       });
     };
     const submit = () => {
-      if (s.busy) return;
+      if (s.busy || !payment) return;
       const agree = document.getElementById('agree');
       if (!agree || !agree.checked) { this.setState({ err: L.err_agree }); return; }
       if (s.me === false) { guestBuy(); return; }
       if (!s.me) return;
-      if (payData[payIdx].key === 'balance' && wallet && wallet.available < total) { this.setState({ err: L.err_insufficient_funds }); return; }
+      const quoteSpec = { ...this.cur, code: promoFits ? promo.code : '' };
+      const request = { ...quoteSpec, pay_method: payment.key, contact: val('im'), note: val('memo'), lang: L.lang };
       this.setState({ busy: true, err: '' });
-      MacyunRT.api('POST', '/api/orders', { ...this.cur, code: promoFits ? promo.code : '', pay_method: payData[payIdx].key,
-                                              contact: val('im'), note: val('memo'), lang: L.lang }).then((r) => {
+      const approve = (quote) => window.confirm(fmt(L.confirm_payment, {
+        amount: payment.key === 'alipay' ? cnyText(quote.total_cny) : usd(quote.total)
+      }));
+      MacyunRT.checkout('/api/orders', '/api/quote', request, quoteSpec, s.me.id, approve).then((r) => {
+        if (r.cancelled) { this.setState({ busy: false }); return; }
         if (r.status === 401) { toLogin(); return; }
         if (!r.ok) { failed(r); return; }
         location.href = r.data.pay_url || ('Pay.dc.html?no=' + encodeURIComponent(r.data.no));
@@ -281,6 +298,9 @@ class Component extends DCLogic {
       submit, busy: !!s.busy, err: s.err, hasErr: !!s.err,
       agreed: () => { if (s.err === L.err_agree) this.setState({ err: '' }); },
       submitText: s.busy ? L.submitting : L.submit,
+      submitDisabled: !!(s.busy || !payment || s.me === null),
+      paymentNotice: !payment && live ? (s.methods === null && !s.configErr ? L.loading : L.err_pay_unavailable) : '',
+      retryOptions: !!s.configErr, retry: () => this.loadOptions(), retryText: L.retry,
       sum: {
         product: prod.name,
         chip: cap(chip.name),
@@ -305,10 +325,10 @@ class Component extends DCLogic {
         aiDiscount: usd(aiDiscount),
         aiDiscountLabel: L.member_ai_row,
         total: usd(total),
-        pay: payData[payIdx].title,
-        payLine: payData[payIdx].key === 'usdt' ? fmt(L.pay_usdt_line, { usd: usd(total) })
-          : payData[payIdx].key === 'balance' ? fmt(L.pay_balance_line, { usd: usd(total) })
-          : fen != null ? fmt(L.pay_cny, { method: payData[payIdx].title, cny: cnyText(fen), rate }) : fmt(L.pay_via, { method: payData[payIdx].title }),
+        pay: payment ? payment.title : '',
+        payLine: !payment ? '' : payment.key === 'usdt' ? fmt(L.pay_usdt_line, { usd: usd(total) })
+          : payment.key === 'balance' ? fmt(L.pay_balance_line, { usd: usd(total) })
+          : fen != null ? fmt(L.pay_cny, { method: payment.title, cny: cnyText(fen), rate }) : fmt(L.pay_via, { method: payment.title }),
         delivery: stockText
       }
     };

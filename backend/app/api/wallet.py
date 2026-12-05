@@ -4,7 +4,7 @@ import hashlib
 import ipaddress
 import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DB
@@ -64,31 +64,57 @@ def wallet_txns(before: int, user: User = Depends(require_user), db: DB = Depend
     return {'txns': [txn_json(t) for t in rows[:50]], 'more': len(rows) > 50}
 
 
-class TopUpIn(BaseModel):
+class TopUpQuoteIn(BaseModel):
     amount: int                 # US cents
     pay_method: str = 'alipay'
+
+
+class TopUpIn(TopUpQuoteIn, payments.CheckoutAmount):
     lang: str = 'en'
 
 
-@router.post('/wallet/topups')
-def new_topup(body: TopUpIn, user: User = Depends(require_user), db: DB = Depends(get_db)):
-    ratelimit.hit('topup:user:%d' % user.id, 20, 3600)
+def _topup_quote(db, body):
     if body.pay_method not in store.pay_methods(db):
         raise HTTPException(400, 'bad_pay_method')
     if not billing.TOPUP_MIN <= body.amount <= billing.TOPUP_MAX or body.amount % 100:
-        raise HTTPException(400, 'bad_amount')          # whole dollars, $10 to $10,000
+        raise HTTPException(400, 'bad_amount')
+    rate = store.rate(db)
+    return {'total': body.amount, 'total_cny': pricing.to_cny(body.amount, rate) if body.pay_method == 'alipay' else 0,
+            'rate': str(rate)}
+
+
+@router.post('/wallet/topups/quote')
+def topup_quote(body: TopUpQuoteIn, user: User = Depends(require_user), db: DB = Depends(get_db)):
+    return _topup_quote(db, body)
+
+
+@router.post('/wallet/topups')
+def new_topup(body: TopUpIn, idempotency_key: str | None = Header(None), user: User = Depends(require_user), db: DB = Depends(get_db)):
+    ratelimit.hit('topup:user:%d' % user.id, 20, 3600)
+    user, key, fingerprint, local_no = payments.browser_intent(db, user, idempotency_key, body, 'topup')
+    if local_no:
+        t = my_topup(db, user, local_no)
+    else:
+        t = _create_topup(db, user, body)
+        payments.record_intent(db, user, key, fingerprint, t.no)
+    db.commit()
+    url = payments.link(db, t) if t.status == 'unpaid' else None
+    db.commit()
+    return dict(topup_json(t), pay_url=url)
+
+
+def _create_topup(db, user, body):
+    quote = _topup_quote(db, body)
+    payments.check_amount(quote['total'], quote['total_cny'], body.max_total, body.expected_total_cny)
     unpaid = db.execute(select(func.count()).select_from(TopUp).where(TopUp.user_id == user.id, TopUp.status == 'unpaid')).scalar_one()
     if unpaid >= 5:
         raise HTTPException(429, 'too_many_unpaid')
-    rate = store.rate(db)
-    t = TopUp(no=billing.new_topup_no(db), user_id=user.id, amount=body.amount, rate=str(rate),
-              amount_cny=pricing.to_cny(body.amount, rate) if body.pay_method == 'alipay' else 0, pay_method=body.pay_method,
+    t = TopUp(no=billing.new_topup_no(db), user_id=user.id, amount=body.amount, rate=quote['rate'],
+              amount_cny=quote['total_cny'], pay_method=body.pay_method,
               lang=mailer.lang_of(body.lang))
     db.add(t)
     db.flush()
-    url = payments.link(db, t)
-    db.commit()
-    return dict(topup_json(t), pay_url=url)
+    return t
 
 
 @router.post('/wallet/topups/{no}/pay')
@@ -114,7 +140,6 @@ def get_topup(no: str, user: User = Depends(require_user), db: DB = Depends(get_
     return topup_json(my_topup(db, user, no))
 
 
-@router.post('/dev/topups/{no}/pay')
 def dev_pay_topup(no: str, user: User = Depends(require_user), db: DB = Depends(get_db)):
     """Development only: behave as if the payment gateway confirmed the top-up."""
     if not settings.dev_mode:
@@ -123,6 +148,10 @@ def dev_pay_topup(no: str, user: User = Depends(require_user), db: DB = Depends(
     billing.credit_topup(db, t, 'DEV-' + t.no, {'dev': True})
     db.commit()
     return topup_json(t)
+
+
+if settings.dev_mode:
+    router.add_api_route('/dev/topups/{no}/pay', dev_pay_topup, methods=['POST'])
 
 
 # ---------- API access ----------
@@ -219,13 +248,13 @@ def new_key(body: KeyIn, request: Request, user: User = Depends(require_user), d
     u = billing.lock(db, user.id)
     if u.api_access != 'approved':
         raise HTTPException(403, 'api_not_approved')
-    if body.scope == 'trade' and not check_password(u.password_hash, body.password or ''):
+    if body.scope not in ('read', 'trade', 'order', 'device', 'secret', 'hooks'):
+        raise HTTPException(400, 'bad_request')
+    if body.scope != 'read' and not check_password(u.password_hash, (body.password or '')[:256]):
         raise HTTPException(400, 'bad_password')
     name = body.name.strip()[:60]
     if not name:
         raise HTTPException(400, 'key_name')
-    if body.scope not in ('read', 'trade'):
-        raise HTTPException(400, 'bad_request')
     active = db.execute(select(func.count()).select_from(ApiKey).where(ApiKey.user_id == u.id, ApiKey.revoked_at.is_(None))).scalar_one()
     if active >= MAX_KEYS:
         raise HTTPException(409, 'too_many_keys')

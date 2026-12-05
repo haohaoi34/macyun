@@ -1,38 +1,68 @@
 class Component extends DCLogic {
-  state = { order: null, missing: false, busy: false, err: '', dev: false };
+  state = { order: null, missing: false, stale: false, busy: false, err: '', dev: false };
   // Live site: the order number comes from ?no=, the order from the back end. While the order waits for payment
   // or for a machine, the page checks again by itself.
   didMount() {
     if (!this.props.live) return;
     this.no = new URLSearchParams(location.search).get('no') || '';
     this.started = Date.now();
+    this.retryDelay = 0;
+    document.addEventListener('visibilitychange', () => {
+      clearTimeout(this.timer);
+      if (!document.hidden && this.nextCheck) this.load();
+    });
     MacyunRT.api('GET', '/api/config').then((r) => { if (r.ok) this.setState({ dev: !!r.data.dev }); });
     this.load();
   }
-  load() {
+  load(manual = false) {
+    clearTimeout(this.timer);
+    if (manual) this.started = Date.now();
+    if (document.hidden || this.loadingOrder || this.state.busy) return;
     if (!this.no) { this.setState({ missing: true }); return; }
+    this.loadingOrder = true;
     MacyunRT.api('GET', '/api/orders/' + encodeURIComponent(this.no)).then((r) => {
+      this.loadingOrder = false;
+      if (this.state.busy) return;
       if (r.status === 401) {                      // signed out: an order bought without an account is followed on the status page
         location.href = MacyunRT.guestToken(this.no) ? 'GuestOrder.dc.html?no=' + encodeURIComponent(this.no)
           : 'Login.dc.html?next=' + encodeURIComponent(location.pathname + location.search);
         return;
       }
-      if (!r.ok) { this.setState({ missing: true }); return; }
-      this.setState({ order: r.data, busy: false });
-      clearTimeout(this.timer);
-      const wait = r.data.status === 'unpaid' ? 4000 : r.data.status === 'preorder' ? 30000 : 0;
-      if (wait && Date.now() - this.started < 30 * 60 * 1000) this.timer = setTimeout(() => this.load(), wait);
+      if (r.status === 404) {
+        this.nextCheck = 0;
+        this.setState({ order: null, missing: true, stale: false });
+        return;
+      }
+      if (r.ok) {
+        this.retryDelay = 0;
+        this.setState({ order: r.data, missing: false, stale: false });
+        this.nextCheck = r.data.status === 'unpaid' ? 4000 : r.data.status === 'preorder' ? 30000 : 0;
+      } else {
+        this.retryDelay = Math.min(this.retryDelay ? this.retryDelay * 2 : 4000, 30000);
+        this.nextCheck = this.retryDelay;
+        this.setState({ stale: true });
+      }
+      if (this.nextCheck && !document.hidden && Date.now() - this.started < 30 * 60 * 1000) {
+        this.timer = setTimeout(() => this.load(), this.nextCheck);
+      }
     });
   }
   act(path, then) {
+    if (this.state.busy || this.state.stale || this.loadingOrder) return;
+    clearTimeout(this.timer);
     this.setState({ busy: true, err: '' });
     MacyunRT.api('POST', path).then((r) => {
-      if (!r.ok) { this.setState({ busy: false, err: this.err(r.data.error) }); return; }
+      if (!r.ok) {
+        if (r.status === 401) { location.href = 'Login.dc.html?next=' + encodeURIComponent(location.pathname + location.search); return; }
+        this.setState({ busy: false, err: this.err(r.data.error) });
+        if (this.nextCheck) this.load();
+        return;
+      }
       then(r.data);
     });
   }
   renderVals() {
-    /*PRE:pay,order,acct*/
+    /*PRE:pay,order,acct,ui*/
     this.err = (code) => L['err_' + code] || L.err_generic;   // for the methods above, which run outside this function
     const s = this.state || {};
     const live = !!this.props.live;
@@ -55,9 +85,13 @@ class Component extends DCLogic {
             deadline_at: st === 'preorder' ? '2026-12-05T09:14:00+08:00' : null, delivered_at: st === 'delivered' ? '2026-12-02T09:14:00+08:00' : null,
             pay_before: '2026-12-02T09:42:00+08:00' };
     }
+    const manual = { retryStatus: live && !s.missing && !!(s.stale || (o && (o.status === 'unpaid' || o.status === 'preorder'))),
+      retry: () => this.load(true), retryText: L.retry, statusUnavailable: !!s.stale,
+      statusText: L.status_unavailable + ' ' + L.checking_payment };
     if (!o) {
-      return { ready: false, waiting: true, wait: s.missing ? L.not_found : L.loading, eyebrow: L.eyebrow_plain, title: s.missing ? L.title_missing : L.title_loading,
-               sub: '', steps: [], d: {}, hasErr: false };
+      return { ...manual, ready: false, waiting: !s.stale, wait: s.missing ? L.not_found : L.loading,
+               eyebrow: this.no ? fmt(L.eyebrow, { no: this.no }) : L.eyebrow_plain,
+               title: s.missing ? L.title_missing : L.title_loading, sub: '', steps: [], d: {}, hasErr: false };
     }
 
     const st = o.status;
@@ -91,17 +125,21 @@ class Component extends DCLogic {
     const paid = st !== 'unpaid' && st !== 'cancelled';
     const no = o.no;
     return {
-      ready: true, waiting: false,
+      ...manual, ready: true, waiting: false,
       eyebrow: fmt(L.eyebrow, { no }), title: copy[0], sub: copy[1], foot: copy[2], steps,
       amountLabel: paid ? L.amount_paid : L.amount_due,
       showDevices: st === 'delivered' || st === 'preorder',
       showPay: st === 'unpaid', showCancel: st === 'unpaid' && live, showReorder: st === 'cancelled',
       showDev: st === 'unpaid' && live && !!s.dev,
-      busy: !!s.busy, err: s.err, hasErr: !!s.err,
+      busy: !!(s.busy || s.stale), err: s.err, hasErr: !!s.err,
       payText: L.act_pay_now, devText: L.dev_pay, cancelText: L.act_cancel,
       payNow: () => { if (!live) return; this.act('/api/orders/' + encodeURIComponent(no) + '/pay', (d) => { if (d.pay_url) location.href = d.pay_url; else this.setState({ busy: false, err: L.err_pay_unavailable }); }); },
-      devPay: () => this.act('/api/dev/pay/' + encodeURIComponent(no), () => this.load()),
-      cancel: () => this.act('/api/orders/' + encodeURIComponent(no) + '/cancel', (d) => this.setState({ busy: false, order: d })),
+      devPay: () => this.act('/api/dev/pay/' + encodeURIComponent(no), () => { this.setState({ busy: false }); this.load(true); }),
+      cancel: () => this.act('/api/orders/' + encodeURIComponent(no) + '/cancel', (d) => {
+        clearTimeout(this.timer);
+        this.nextCheck = 0;
+        this.setState({ busy: false, order: d });
+      }),
       d: {
         product: o.model + ' · ' + cap(fmt(L.chip, { c: o.chip })),
         cores: cap(fmt(L.chip_sub, { cpu: fmt(L.cpu, { n: o.cpu }), gpu: fmt(L.gpu, { n: o.gpu }) })),

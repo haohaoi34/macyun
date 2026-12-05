@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pill, otp %}
+{% from "macros.html" import pager, pill, otp %}
 {% block title %}机群监控{% endblock %}
 {% macro tool(name, state) %}{% if state == 'running' %}<span class="good">{{ name }}</span>{% elif state == 'installed' %}<span class="warn" title="已安装，未运行">{{ name }}</span>{% elif state == 'on' %}<span class="good">{{ name }}</span>{% elif state %}<span class="sub" title="{{ state }}"><s>{{ name }}</s></span>{% endif %}{% endmacro %}
 {% block main %}
@@ -104,7 +104,8 @@
     </tr>
     {% endfor %}
   </table></div>
-  {% else %}<div class="empty">没有符合条件的机器。{% if counts.all == 0 %}到 <a href="/admin/machines/new">添加机器</a> 复制安装命令，在 Mac 上运行后会自动出现在这里。{% endif %}</div>{% endif %}
+  {{ pager(page, pages, total, '/admin/fleet?f=' ~ (f|urlencode) ~ '&sort=' ~ (sort|urlencode) ~ '&q=' ~ (q|urlencode) ~ '&') }}
+  {% else %}<div class="empty">没有符合条件的机器。{% if counts.all == 0 and role_of(me) == 'owner' %}可在<a href="/admin/machines/new">添加机器</a>按设备发放登记密钥。{% endif %}</div>{% endif %}
 </form>
 
 <div class="card">
