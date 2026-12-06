@@ -7,7 +7,7 @@
 import argparse, base64, datetime, hashlib, html as H, json, os, posixpath, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from sitepkg import biz, common, i18n, l10n, prices
+from sitepkg import biz, blog, common, i18n, l10n, prices
 from sitepkg.pages import PAGES, LEGAL, PATH, templates
 
 CFG = json.load(open(os.path.join(HERE, 'site.config.json'), encoding='utf-8'))
@@ -30,6 +30,12 @@ ICON_DIR = os.path.join(HERE, 'web', 'icons')
 VERIFY_DIR = os.path.join(HERE, 'web', 'verify')     # search engine ownership files (Baidu, Google, Yandex, Bing), copied to the root
 STATE = args.state or os.path.join(HERE, '.build-state.json')
 BRAND_MARK = 'brand-mark.png'
+try:      # the articles under content/blog (sitepkg/blog.py); the preview also shows drafts and articles dated ahead
+    BLOG = blog.Blog(preview=REL)
+except blog.BlogError as err:
+    raise SystemExit(str(err))
+BLOG_LANGS = [c for c in BLOG.langs() if c in LANGS]
+BLOG_LINK = re.compile(r'<a href="@@BLOG_HREF@@" data-blog-link>.*?</a>')
 
 
 def exists(lang, name):
@@ -54,7 +60,7 @@ def link(target, cur, frag=''):
 
 def site_js():
     banner = {DIRS[c]: {'lang': i18n.HREFLANG[c], 'msg': l10n.key(c, 'banner'), 'yes': l10n.key(c, 'banner_yes'), 'no': l10n.key(c, 'banner_no'),
-                        'routes': [p[3] for p in PAGES if exists(c, p[0])]} for c in LANGS}
+                        'routes': [p[3] for p in PAGES if exists(c, p[0])] + BLOG.routes(c)} for c in LANGS}
     rt = open(os.path.join(HERE, 'web', 'rt.js'), encoding='utf-8').read()
     bn = open(os.path.join(HERE, 'web', 'banner.js'), encoding='utf-8').read().replace('/*BANNER*/{}', json.dumps(banner, ensure_ascii=False))
     nv = open(os.path.join(HERE, 'web', 'nav.js'), encoding='utf-8').read()
@@ -62,7 +68,7 @@ def site_js():
 
 
 def site_css():
-    return common.CSS + EXTRA_CSS
+    return common.CSS + EXTRA_CSS + blog.CSS
 
 
 # Bundles use immutable filenames in production. Other assets keep query-string versions.
@@ -331,9 +337,21 @@ def structured(lang, name, cur, desc, body):
                        'lowPrice': '%.2f' % (prices.model_from(model) / 100), 'highPrice': '%.2f' % (prices.model_max(model) / 100),
                        'url': DOMAIN + path_of(lang, 'Order' if name == 'MacMini' else 'OrderStudio'), 'seller': org}
         out.append(p)
-    if name == 'Hosting':
+    if name in ('Hosting', 'UseClaude', 'UseIOS', 'UseAuto'):
         out.append({'@context': 'https://schema.org', '@type': 'Service', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body),
                     'description': desc, 'provider': org, 'url': DOMAIN + cur})
+    if name == 'About':
+        o = {'@type': 'Organization', 'name': CFG['brand'], 'url': DOMAIN + path_of(lang, 'Main'),
+             'logo': DOMAIN + (CFG.get('logo') or '/assets/icon-512.png')}
+        if biz.config().get('company_name'):
+            o['legalName'] = biz.config()['company_name_latin' if lang not in ('zh-CN', 'zh-TW', 'ja') else 'company_name'] or biz.config()['company_name']
+        email = biz.config().get('support_email') or CFG.get('support_email')
+        if email:
+            o['email'] = email
+            o['contactPoint'] = {'@type': 'ContactPoint', 'contactType': 'customer support', 'email': email,
+                                 'availableLanguage': [i18n.HREFLANG[c] for c in LANGS]}
+        out.append({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body),
+                    'description': desc, 'url': DOMAIN + cur, 'inLanguage': i18n.HREFLANG[lang], 'mainEntity': o})
     if name in FAQS:      # the page's questions, as shown on it (Bing and Yandex use them; Google keeps FAQ results for a few sites)
         qa = l10n.strings_for(lang, FAQS[name])[FAQS[name] + 's']
         out.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': i18n.HREFLANG[lang],
@@ -347,7 +365,8 @@ def structured(lang, name, cur, desc, body):
 
 
 # page -> its questions' prefix. Not the shop's landing page: its product pages carry their own FAQPage (shop_pages.py)
-FAQS = {'MacMini': 'minifaq', 'MacStudio': 'studiofaq', 'Support': 'faq'}
+FAQS = {'MacMini': 'minifaq', 'MacStudio': 'studiofaq', 'Support': 'faq', 'Compare': 'cmpfaq', 'Providers': 'prvfaq',
+        'UseClaude': 'ccfaq', 'UseIOS': 'iosfaq', 'UseAuto': 'autofaq', 'Pricing': 'pricefaq', 'Security': 'secfaq'}
 
 
 def content_language(lang):
@@ -540,7 +559,7 @@ def chooser():
                       'display: flex; flex-direction: column; gap: 6px; min-height: 108px; color: #1d1d1f"><span style="font-size: 24px; font-weight: 600; line-height: 1.17">%s</span>'
                       '<span lang="en" style="font-size: 14px; line-height: 1.43; color: #6e6e73">%s</span></a>'
                       % (link('/%s/' % DIRS[c], cur), i18n.HREFLANG[c], i18n.HREFLANG[c], DIRS[c], i18n.NATIVE[c], english[c]) for c in LANGS)
-    avail = {DIRS[c]: [PATH[p[0]] for p in PAGES if exists(c, p[0])] for c in LANGS}
+    avail = {DIRS[c]: [PATH[p[0]] for p in PAGES if exists(c, p[0])] + BLOG.routes(c) for c in LANGS}
     js = '''(function () {
   var want = location.hash.slice(1), avail = %s, links = document.querySelectorAll('a[data-dir]');
   if (!/^[a-z0-9\\/-]*$/.test(want)) return;
@@ -568,6 +587,234 @@ def chooser():
           % (CFG['brand'], DOMAIN + cur, asset('site.css', cur), icon_links(cur) + ('' if REL else '\n' + csp([js])), body, asset('site.js', cur), js))
 
 
+# ---- the blog (sitepkg/blog.py) ----------------------------------------------------------------------------------------
+# /<language>/blog/ and its pages, /<language>/blog/<category>/, /<language>/blog/<address>/ and /<language>/blog/feed.xml,
+# in each language that has articles. The site's own navigation and footer go around them, translated like every page.
+BLOG_SITEMAP = []      # (url, path, date or None) of every blog page
+BLOG_IMAGES = {}       # (address, file) -> (site path, version, width, height)
+BAND = {'Main': None, 'MacMini': 'mac', 'MacStudio': 'mac', 'Compare': 'mac', 'Providers': 'mac', 'Hosting': 'mac', 'Cards': 'claude',
+        'Pricing': 'mac', 'About': 'mac'}   # pages that show the latest articles
+# Pages that show chosen articles instead (the ones the language has, in this order; the category's latest fill the rest).
+BAND_POSTS = {
+    'UseClaude': ('mac', ['claude-code-on-a-rented-mac', 'claude-code-24-7-on-a-remote-mac', 'claude-code-errors-on-macos', 'claude-code-vs-claude-app']),
+    'UseIOS': ('mac', ['ios-apps-with-claude-code-on-a-remote-mac', 'remote-access-mac-from-windows', 'mac-mini-or-mac-studio']),
+    'UseAuto': ('mac', ['mac-mini-running-24-7', 'claude-code-24-7-on-a-remote-mac', 'inside-our-phnom-penh-data-center']),
+    'Security': ('mac', ['is-a-rented-mac-safe', 'remote-mac-security-checklist', 'bare-metal-vs-virtual-mac']),
+    'Pricing': ('mac', ['mac-rental-pricing', 'rent-vs-buy-mac', 'short-term-mac-rental']),
+}
+_FRAMES = {}
+
+
+def blog_path(lang, category='', page=1):
+    return '/%s/blog/%s%s' % (DIRS[lang], (category + '/') if category else '', ('page/%d/' % page) if page > 1 else '')
+
+
+def blog_key(lang):
+    return lambda k: l10n.key(lang, k)
+
+
+def blog_asset(slug, name):
+    """A picture of an article, copied to /assets/blog/<address>/ (pictures wider than 1440 pixels are reduced)."""
+    if (slug, name) not in BLOG_IMAGES:
+        src = os.path.join(blog.ROOT, slug, name)
+        dest = '/assets/blog/%s/%s' % (slug, name)
+        full = os.path.join(OUT, dest.lstrip('/'))
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        w = h = None
+        try:
+            from PIL import Image
+            with Image.open(src) as im:
+                w, h = im.size
+                if w > 1440 and not name.lower().endswith('.gif'):
+                    w, h = 1440, round(h * 1440 / w)
+                    small = im.convert('RGB') if name.lower().endswith(('.jpg', '.jpeg')) else im
+                    small.resize((w, h), Image.LANCZOS).save(full, quality=86, optimize=True)
+                else:
+                    shutil.copyfile(src, full)
+        except ImportError:
+            shutil.copyfile(src, full)
+        with open(full, 'rb') as f:
+            BLOG_IMAGES[(slug, name)] = (dest, hashlib.sha256(f.read()).hexdigest()[:10], w, h)
+    return BLOG_IMAGES[(slug, name)]
+
+
+def blog_img(slug, name, alt, cur, eager=False):
+    dest, v, w, h = blog_asset(slug, name)
+    size = ' width="%d" height="%d"' % (w, h) if w else ''
+    return '<img src="%s?v=%s"%s alt="%s"%s decoding="async">' % (url_of(dest, cur), v, size, alt, '' if eager else ' loading="lazy"')
+
+
+def blog_links(html, lang, cur, slug=None):
+    """The blog's address tokens (sitepkg/blog.py) -> links for the page at cur."""
+    def one(m):
+        kind, arg = m.group(1), m.group(2)
+        if kind == 'PAGE':
+            return link(path_of(lang, arg), cur)
+        if kind == 'POST':
+            return link('/%s/blog/%s/' % (DIRS[lang], arg), cur)
+        category, _, page = arg.partition('|')
+        return link(blog_path(lang, category, int(page or 1)), cur)
+    html = re.sub(r'@@(PAGE|POST|BLOG):([^@]*)@@', one, html)
+    html = re.sub('@@IMG:([^@\x01]+)\x01([^@\x01]*)(\x01eager)?@@', lambda m: blog_img(slug, m.group(1), m.group(2), cur, bool(m.group(3))), html)
+    return html.replace('@@W@@', common.W).replace('@@BLOG_HREF@@', link(blog_path(lang), cur))
+
+
+def blog_band(tpl, lang, name, cur):
+    """The latest articles above the footer of the home, Mac and Claude pages, in languages that have some."""
+    if lang not in BLOG_LANGS:
+        return tpl
+    if name in BAND_POSTS and BLOG.in_category(lang, BAND_POSTS[name][0]):
+        key, (category, slugs) = blog_key(lang), BAND_POSTS[name]
+        by_slug = {p.slug: p for p in BLOG.in_category(lang, None)}
+        posts = [by_slug[s] for s in slugs if s in by_slug]
+        posts = (posts + [p for p in BLOG.in_category(lang, category) if p not in posts])[:3]
+        html = blog.band(posts, key, key('blog.section.' + category), '@@BLOG:%s@@' % category)
+        at = tpl.rfind('<footer')
+        tpl = tpl[:at] + html + '\n' + tpl[at:]
+    elif name in BAND and BLOG.in_category(lang, BAND[name]):
+        key, category = blog_key(lang), BAND[name]
+        title = key('blog.latest') if category is None else key('blog.section.' + category)
+        html = blog.band(BLOG.in_category(lang, category)[:3], key, title, '@@BLOG:%s@@' % (category or ''))
+        at = tpl.rfind('<footer')
+        tpl = tpl[:at] + html + '\n' + tpl[at:]
+    return blog_links(tpl, lang, cur)
+
+
+def blog_frame(lang, depth):
+    """The site's navigation and footer (with a breadcrumb of depth items) around @@BLOG_MAIN@@, in one language."""
+    if (lang, depth) not in _FRAMES:
+        crumbs = [('@@CRUMB%d@@' % k, '@@CRUMB%d_HREF@@' % k if k < depth else None) for k in range(1, depth + 1)]
+        src = common.page('blog', '\n\n'.join([common.NAV, '@@BLOG_MAIN@@', common.footer('', crumbs)]))
+        _FRAMES[(lang, depth)] = split(l10n.localize(src, lang))[0]
+    return _FRAMES[(lang, depth)]
+
+
+def blog_head(lang, cur, info, body):
+    e = lambda t: H.escape(t, quote=True)
+    key = blog_key(lang)
+    h = ['<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', '<title>%s</title>' % e(info['title']),
+         '<meta http-equiv="content-language" content="%s">' % content_language(lang),
+         '<meta name="applicable-device" content="pc,mobile">', '<meta http-equiv="Cache-Control" content="no-transform">',
+         '<meta name="theme-color" content="#ffffff">', '<meta name="format-detection" content="telephone=no">',
+         icon_links(cur), '<link rel="manifest" href="%s">' % asset('site.webmanifest', cur),
+         '<meta name="description" content="%s">' % e(info['desc'])]
+    if info.get('kw'):
+        h.append('<meta name="keywords" content="%s">' % e(info['kw']))
+    h.append('<link rel="canonical" href="%s">' % (DOMAIN + cur))
+    alts = info['alternates']
+    if alts:
+        for c in LANGS:
+            if c in alts:
+                h.append('<link rel="alternate" hreflang="%s" href="%s">' % (i18n.HREFLANG[c], DOMAIN + alts[c]))
+        h.append('<link rel="alternate" hreflang="x-default" href="%s">' % (DOMAIN + alts[XDEF if XDEF in alts else next(c for c in LANGS if c in alts)]))
+    image, iw, ih = info['image']
+    h += ['<meta property="og:type" content="%s">' % info['og_type'], '<meta property="og:site_name" content="%s">' % e(CFG['brand']),
+          '<meta property="og:title" content="%s">' % e(info.get('og_title') or info['title']), '<meta property="og:description" content="%s">' % e(info['desc']),
+          '<meta property="og:url" content="%s">' % (DOMAIN + cur), '<meta property="og:image" content="%s">' % (DOMAIN + image),
+          '<meta property="og:locale" content="%s">' % i18n.OG[lang]]
+    if iw:
+        h += ['<meta property="og:image:width" content="%d">' % iw, '<meta property="og:image:height" content="%d">' % ih]
+    h += ['<meta property="og:locale:alternate" content="%s">' % i18n.OG[c] for c in LANGS if c != lang and c in alts]
+    for prop, value in info.get('article', []):
+        h.append('<meta property="article:%s" content="%s">' % (prop, e(value)))
+    h += ['<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:title" content="%s">' % e(info.get('og_title') or info['title']),
+          '<meta name="twitter:description" content="%s">' % e(info['desc'])]
+    h.append('<link rel="alternate" type="application/rss+xml" title="%s" href="%s">' % (e(key('blog.meta.title')), url_of(blog_path(lang) + 'feed.xml', cur)))
+    h.append('<script>%s</script>' % HEADJS)
+    h.append('<link rel="stylesheet" href="%s">' % asset('site.css', cur))
+    for block in info['ld'] + [b for b in [crumbs(body, cur)] if b]:
+        h.append('<script type="application/ld+json">%s</script>' % json.dumps(block, ensure_ascii=False).replace('</', '<\\/'))
+    return '\n'.join(h)
+
+
+def blog_write(lang, cur, trail, main, info):
+    """One blog page: the content in the site's frame, its links made, written, and listed for the sitemap."""
+    tpl = blog_frame(lang, len(trail)).replace('@@BLOG_MAIN@@', main)
+    for k, (label, href) in enumerate(trail, 1):
+        tpl = tpl.replace('@@CRUMB%d@@' % k, H.escape(label, quote=False))
+        if href:
+            tpl = tpl.replace('@@CRUMB%d_HREF@@' % k, href)
+    tpl = blog_links(map_links(tpl, lang, cur), lang, cur, info.get('slug'))
+    body = landmark(tpl.replace('@@BRAND_MARK@@', asset(BRAND_MARK, cur)))
+    hd = blog_head(lang, cur, info, body)
+    if not REL:
+        hd = hd.replace('<meta name="viewport"', csp([HEADJS]) + '\n<meta name="viewport"', 1)
+    skip = '<a class="skip-content" href="#main">%s</a>\n' % H.escape(l10n.key(lang, 'ui.skip_content'))
+    have = ' '.join(DIRS[c] for c in LANGS if c in (info['alternates'] or {lang: 1}))
+    write(cur + 'index.html', '<!doctype html>\n<html lang="%s" dir="ltr" data-lang="%s" data-langs="%s" data-route="%s">\n<head>\n%s\n</head>\n<body>\n%s'
+          '<div id="app">\n%s\n</div>\n<script src="%s" defer></script>\n</body>\n</html>\n' % (
+              i18n.HREFLANG[lang], DIRS[lang], have, cur.split('/', 2)[2], hd, skip, body, asset('site.js', cur)))
+    BLOG_SITEMAP.append((DOMAIN + cur, cur, info.get('lastmod')))
+
+
+def blog_pages():
+    publisher = {'@type': 'Organization', 'name': CFG['brand'], 'logo': {'@type': 'ImageObject', 'url': DOMAIN + (CFG.get('logo') or '/assets/icon-512.png')}}
+    for lang in BLOG_LANGS:
+        key, d, hl = blog_key(lang), DIRS[lang], i18n.HREFLANG[lang]
+        own = l10n.strings(lang)
+        cat_image = {'mac': CFG['og_image'], 'claude': og_image('Cards')}
+        for category in [None] + BLOG.categories(lang):
+            posts = BLOG.in_category(lang, category)
+            for page in range(1, max(1, -(-len(posts) // blog.PER_PAGE)) + 1):
+                cur = blog_path(lang, category or '', page)
+                if category:
+                    title, desc = key('blog.cat.%s.title' % category), key('blog.cat.%s.desc' % category)
+                    kw = own.get('@blog.cat.%s.kw' % category)
+                    trail = [(key('blog.nav'), '@@BLOG:@@'), (key('blog.cat.' + category), None)]
+                else:
+                    title, desc, kw = key('blog.meta.title'), key('blog.meta.desc'), own.get('@blog.meta.kw')
+                    trail = [(key('blog.nav'), None)]
+                if page > 1:      # each further page of a list stands alone: its own title, no language versions
+                    label = key('blog.page').format(n=page)
+                    title, desc, alternates = '%s – %s' % (title, label), '%s – %s' % (label, desc), {}
+                else:
+                    alternates = {c: blog_path(c, category or '') for c in BLOG_LANGS if category is None or category in BLOG.categories(c)}
+                shown = posts[(page - 1) * blog.PER_PAGE:page * blog.PER_PAGE]
+                items = [{'@type': 'BlogPosting', 'headline': p.title, 'url': DOMAIN + '/%s/blog/%s/' % (d, p.slug), 'datePublished': p.date.isoformat()} for p in shown]
+                if category:
+                    ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': title, 'description': desc, 'url': DOMAIN + cur, 'inLanguage': hl,
+                          'mainEntity': {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': it['url']} for i, it in enumerate(items)]}}
+                else:
+                    ld = {'@context': 'https://schema.org', '@type': 'Blog', 'name': title, 'description': desc, 'url': DOMAIN + cur, 'inLanguage': hl,
+                          'publisher': publisher, 'blogPost': items}
+                blog_write(lang, cur, trail, blog.listing(BLOG, lang, category, page, key),
+                           {'title': title, 'desc': desc, 'kw': kw, 'alternates': alternates, 'og_type': 'website', 'ld': [ld],
+                            'image': (cat_image.get(category, CFG['og_image']), 1200, 630)})
+        for post in BLOG.posts[lang]:
+            cur = '/%s/blog/%s/' % (d, post.slug)
+            url = DOMAIN + cur
+            if post.cover:
+                path, v, w, h = blog_asset(post.slug, post.cover)
+                image = (path + '?v=' + v, w, h)
+            else:
+                image = (cat_image[post.category], 1200, 630)
+            author = {'@type': 'Person', 'name': post.author, **({'url': post.author_url} if post.author_url else {})} if post.author else {'@type': 'Organization', 'name': CFG['brand'], 'url': DOMAIN + path_of(lang, 'Main')}
+            ld = [{'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': post.title[:110], 'description': post.description,
+                   'datePublished': post.date.isoformat(), 'dateModified': post.updated.isoformat(), 'author': author, 'publisher': publisher,
+                   'mainEntityOfPage': {'@type': 'WebPage', '@id': url}, 'url': url, 'inLanguage': hl, 'image': [DOMAIN + image[0]],
+                   'articleSection': key('blog.cat.' + post.category), **({'keywords': post.keywords} if post.keywords else {})}]
+            if post.faq:
+                ld.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': hl,
+                           'mainEntity': [{'@type': 'Question', 'name': f['q'], 'acceptedAnswer': {'@type': 'Answer', 'text': f['a']}} for f in post.faq]})
+            trail = [(key('blog.nav'), '@@BLOG:@@'), (key('blog.cat.' + post.category), '@@BLOG:%s@@' % post.category), (post.title, None)]
+            blog_write(lang, cur, trail, blog.article(BLOG, post, key),
+                       {'title': post.seo_title or '%s – %s' % (post.title, CFG['brand']), 'og_title': post.title, 'desc': post.description,
+                        'kw': post.keywords, 'alternates': {c: '/%s/blog/%s/' % (DIRS[c], post.slug) for c in BLOG.versions(post.slug) if c in LANGS},
+                        'og_type': 'article', 'ld': ld, 'image': image, 'slug': post.slug, 'lastmod': post.updated.isoformat(),
+                        'article': [('published_time', post.date.isoformat()), ('modified_time', post.updated.isoformat()),
+                                    ('section', key('blog.cat.' + post.category))]})
+        x = lambda t: H.escape(t, quote=False)
+        items = ''.join('<item><title>%s</title><link>%s</link><guid isPermaLink="true">%s</guid><pubDate>%s</pubDate><category>%s</category>'
+                        '<description>%s</description></item>\n' % (x(p.title), DOMAIN + '/%s/blog/%s/' % (d, p.slug), DOMAIN + '/%s/blog/%s/' % (d, p.slug),
+                                                                     blog.rss_date(p.date), x(key('blog.cat.' + p.category)), x(p.description))
+                        for p in BLOG.posts[lang][:20])
+        write(blog_path(lang) + 'feed.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+              '<title>%s</title>\n<link>%s</link>\n<description>%s</description>\n<language>%s</language>\n<lastBuildDate>%s</lastBuildDate>\n'
+              '<atom:link href="%s" rel="self" type="application/rss+xml"/>\n%s</channel>\n</rss>\n' % (
+                  x(key('blog.meta.title')), DOMAIN + blog_path(lang), x(key('blog.meta.desc')), hl.lower(),
+                  blog.rss_date(max(p.updated for p in BLOG.posts[lang])), DOMAIN + blog_path(lang) + 'feed.xml', items))
+
+
 def fingerprint(path):
     """What a reader of the page sees (text, links, images), without the asset hashes that change with every build."""
     h = open(os.path.join(OUT, path.lstrip('/') + 'index.html'), encoding='utf-8').read()
@@ -578,21 +825,21 @@ def fingerprint(path):
 
 def dates(pages):
     """The sitemap date of each page: the day its content last changed, compared with the last published build
-    (STATE). The new state and the list of changed addresses (for tools/push_urls.py) go to /_srv/."""
+    (STATE), or for an article the date it says it was updated. The new state and the list of changed addresses (for tools/push_urls.py) go to /_srv/."""
     try:
         old = json.load(open(STATE, encoding='utf-8'))
     except (OSError, ValueError):
         old = {}
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     new, changed, out = {}, [], []
-    for url, path in pages:
+    for url, path, written in pages:      # written: an article's own date (its updated date), used as it is
         fp = fingerprint(path)
         if url in old and old[url][0] == fp:
             new[url] = old[url]
         else:
             new[url] = [fp, today]
             changed.append(url)
-        out.append((url, new[url][1]))
+        out.append((url, written or new[url][1]))
     if not REL:
         write('/_srv/build-state.json', json.dumps(new, indent=0, sort_keys=True))
         write('/_srv/changed-urls.txt', ''.join(u + '\n' for u in changed))
@@ -618,7 +865,9 @@ def extras(bundles):
         write('/index.html', '<!doctype html>\n<html lang="zh-Hans">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>MacYun 多语言网站预览</title>\n<meta name="robots" content="noindex">\n<link rel="stylesheet" href="assets/site.css">\n</head>\n<body>\n'
               '<main style="max-width: 1400px; margin: 0 auto; padding: 48px 22px 80px">\n<h1 style="font-size: 40px; font-weight: 600; line-height: 1.1">MacYun 多语言网站预览</h1>\n'
               '<p style="margin-top: 12px; font-size: 17px; line-height: 1.47; color: #6e6e73">10 种语言的全部页面。点任意一格打开对应页面；页面里的导航、按钮和语言入口都可以继续点。这一页只用于预览，不属于正式网站。</p>\n'
-              '<div style="margin-top: 32px; overflow-x: auto"><table style="border-collapse: collapse; font-size: 14px; line-height: 1.43">%s</table></div>\n</main>\n</body>\n</html>\n' % rows)
+              '<div style="margin-top: 32px; overflow-x: auto"><table style="border-collapse: collapse; font-size: 14px; line-height: 1.43">%s</table></div>\n'
+              '<p style="margin-top: 32px; font-size: 17px; line-height: 2">博客：%s</p>\n</main>\n</body>\n</html>\n' % (
+                  rows, ' · '.join('<a href="%s">%s</a>' % (link(blog_path(c), '/'), i18n.NATIVE[c]) for c in BLOG_LANGS) or '还没有文章'))
     if not REL:
         write('/index.html', '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>%s</title>\n<link rel="canonical" href="%s/%s/">\n'
               '<meta http-equiv="refresh" content="0; url=%s">\n<meta name="robots" content="noindex, follow">\n</head>\n<body>\n<p><a href="%s">MacYun</a></p>\n</body>\n</html>\n'
@@ -645,7 +894,8 @@ def extras(bundles):
     pages = []
     for name, _, _, path, index, _, _ in PAGES:
         if index:
-            pages += [(DOMAIN + path_of(c, name), path_of(c, name)) for c in LANGS if exists(c, name)]
+            pages += [(DOMAIN + path_of(c, name), path_of(c, name), None) for c in LANGS if exists(c, name)]
+    pages += BLOG_SITEMAP
     urls = ['  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (url, day) for url, day in dates(pages)]
     if not REL:
         write('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % '\n'.join(urls))
@@ -729,7 +979,8 @@ def main():
             if not exists(lang, name):
                 continue
             cur = path_of(lang, name)
-            tpl, script, props = split(l10n.localize(tpls[name], lang))
+            source = tpls[name] if lang in BLOG_LANGS else BLOG_LINK.sub('', tpls[name])     # the footer's blog link
+            tpl, script, props = split(l10n.localize(source, lang))
             if not CFG.get('claude_new_badge', True):      # the "new" label beside the Claude entry and on the home page band
                 tpl = re.sub(r'<span class="gn-new">[^<]*</span>|<p class="new-tag"[^>]*>[^<]*</p>\n?', '', tpl)
             if not REL:      # the deployed site talks to the back end; the preview keeps the sample data
@@ -737,6 +988,7 @@ def main():
                 if name == 'Register':
                     props['termsVersion'] = CFG.get('business', {}).get('effective_date') or 'initial'
             tpl, script = map_links(tpl, lang, cur), map_links(script, lang, cur)
+            tpl = blog_band(tpl, lang, name, cur)
             tpl = tpl.replace('@@BRAND_MARK@@', asset(BRAND_MARK, cur))
             tpl = tpl.replace('@@CODE_EXAMPLE@@', H.escape(l10n.key(lang, 'ui.code_example'), quote=True))
             if name in GALLERY_PAGES:
@@ -755,6 +1007,7 @@ def main():
         rendered = json.load(open(b, encoding='utf-8'))
     for jid, (lang, name, cur, tpl, script, props, dynamic) in meta.items():
         write(cur + 'index.html', document(lang, name, cur, rendered[jid], tpl, script, props, dynamic))
+    blog_pages()
     chooser()
     if not REL:
         shop_export()

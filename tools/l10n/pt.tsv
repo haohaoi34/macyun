@@ -1350,3 +1350,515 @@
 @studiofaq.4.a No nosso data center em Phnom Penh, no Camboja, no Sudeste Asiático. Cada Mac Studio tem sua própria linha e um IP dedicado. A velocidade depende de onde você se conecta; fale com a gente antes de pedir, se quiser conferir.
 @studiofaq.5.q É uma máquina física dedicada? Como me conecto?
 @studiofaq.5.a É uma máquina física inteira, não virtual, e você recebe uma conta de administrador. Quando estiver pronta, Meus dispositivos mostra os dados para conectar por Compartilhamento de Tela, SSH, UU Remote ou Sunlogin.
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@blog.nav Blog
+
+# comparison page (2026-12)
+@meta.compare.title Mac mini x Mac Studio: especificações e preços de aluguel – MacYun
+@meta.compare.desc Mac mini x Mac Studio em uma página: especificações e aluguel de M4, M6, M5 Pro, M5 Max e M5 Ultra, preços por prazo, alugar, hospedar ou comprar, e 4 formas de ter o Claude.
+@meta.compare.kw Mac mini x Mac Studio,diferença Mac mini Mac Studio,qual Mac mini escolher,M4 M6 M5 Pro comparação,M5 Max M5 Ultra comparação,preço aluguel Mac,Mac na nuvem preço,alugar ou comprar Mac,colocation Mac,ativação do Claude
+@cmp.cores one={n} núcleo|other={n} núcleos
+@cmp.or {a} ou {b}
+@cmp.range de {a} a {b}
+@cmp.up_to Até {v}
+@cmp.pick Configurar {name}
+@cmp.more_about Saiba mais sobre o {name}
+@cmp.fit_m4 Primeiros passos, Claude Code, scripts de automação e CI leve
+@cmp.fit_m6 Desenvolvimento iOS do dia a dia, builds do Xcode e agentes de IA ligados o tempo todo
+@cmp.fit_m5pro Builds de projetos grandes, vários simuladores ao mesmo tempo e CI mais pesada
+@cmp.fit_m5max Edição de vídeo, renderização 3D e desenvolvimento que exige muita memória
+@cmp.fit_m5ultra O máximo de núcleos e memória, para as renderizações, builds e cargas de memória mais pesadas
+@cmp.fit_mini Dá conta da maior parte do desenvolvimento: Claude Code, iOS, builds de CI e automações rodando o dia todo, com preço inicial menor.
+@cmp.fit_studio Para cargas mais pesadas: renderização de vídeo e 3D, builds muito grandes e tudo o que precise de mais de 64 GB de memória.
+@cmp.ways_rent A partir de {p} por mês, com energia, banda larga e IP incluídos
+@cmp.ways_host Colocation a partir de {p} por mês, com energia, banda larga e IP incluídos
+@cmp.plan {name}: {p} por mês
+@cmp.guard Garantia contra suspensão opcional ({name}: {p} a mais por mês): se a conta for suspensa durante a assinatura, trocamos de graça por uma conta nova do mesmo plano em até 48 horas; a cobertura está nos Termos de Serviço
+@cmpfaq.1.q Qual a diferença entre Mac mini e Mac Studio?
+@cmpfaq.1.a Os dois são máquinas físicas inteiras, com a mesma rede, o mesmo serviço e as mesmas regras de aluguel. O Mac mini vem com M4, M6 ou M5 Pro, até 64 GB de memória unificada e 8 TB de armazenamento, com aluguel inicial menor. O Mac Studio vem com M5 Max ou M5 Ultra, até 512 GB de memória unificada e 16 TB de armazenamento, para vídeo, renderização 3D e trabalhos que exigem muita memória.
+@cmpfaq.2.q Quanto economizo alugando por um ano em vez de mês a mês?
+@cmpfaq.2.a 5% no trimestral, 10% no semestral e 15% no anual. O desconto vale para todo o aluguel da máquina, incluindo os upgrades de memória e armazenamento; assinaturas de IA não têm desconto por prazo. A tabela de preços por prazo desta página mostra quanto cada chip sai por mês.
+@cmpfaq.3.q Qual a diferença entre alugar e colocation?
+@cmpfaq.3.a No aluguel, a gente fornece o Mac inteiro e você paga um aluguel mensal, sem comprar nada antes. Na colocation, você envia seu próprio Mac ou PC para o nosso data center em Phnom Penh; a gente instala no rack, liga energia e rede, tem equipe no local, e você paga uma taxa mensal. As duas opções incluem banda larga residencial dedicada, IP dedicado e energia.
+@cmpfaq.4.q É uma máquina virtual ou um Mac físico?
+@cmpfaq.4.a Um Mac físico inteiro. Cada máquina é alugada para um só cliente, sem virtualização, então CPU, memória e disco são só seus. Depois de entrar, rode sysctl -n kern.hv_vmm_present no Terminal: 0 significa hardware físico.
+@cmpfaq.5.q Ativação do Claude, conta pronta para uso ou incluir no aluguel: qual escolher?
+@cmpfaq.5.a Se você já tem uma conta do Claude e quer manter suas conversas, escolha a ativação. Se ainda não tem conta ou quer uma separada, escolha uma conta pronta para uso. As duas são vendidas separadamente na loja, sem precisar alugar um Mac. Para usar o Claude Code por bastante tempo num Mac alugado, inclua a assinatura ao configurar, com a garantia contra suspensão opcional.
+@cmpfaq.6.q Posso alugar um mês para testar e depois mudar a configuração?
+@cmpfaq.6.a Pode. O mínimo é um mês, e o aluguel termina se você não renovar. Para trocar de chip, memória ou armazenamento, faça um novo pedido com a configuração que quiser. Os dados não passam sozinhos para a nova máquina, então faça backup antes; depois que o aluguel termina, os dados ficam guardados só por 7 dias.
+676 Comparar Mac mini e Mac Studio ›
+677 Comparar modelos
+678 Comparar todos os chips do Mac mini e do Mac Studio ›
+679 Mac mini x Mac Studio
+680 Especificações e aluguel mensal dos 5 chips, preços por prazo, aluguel ou colocation e as formas de ter um plano do Claude, tudo em uma página.
+681 Chips
+682 Preços por prazo
+683 Como escolher
+684 Formas de ter um Mac
+685 5 chips, lado a lado.
+686 Todo plano é um Mac físico inteiro, nunca uma máquina virtual. Veja as opções de cada chip e o aluguel mensal inicial; memória e armazenamento você ajusta no configurador.
+687 Item
+688 Aluguel a partir de
+689 Ideal para
+690 Todos os modelos vêm com banda larga residencial de 1 Gbps dedicada, IP dedicado e energia incluída, no nosso data center em Phnom Penh (Camboja).
+691 Configurar
+692 Dá para pagar por mês, trimestre, semestre ou ano. A tabela mostra quanto a configuração básica de cada chip sai por mês; com mais memória ou armazenamento, todo o aluguel da máquina recebe o mesmo desconto. Assinaturas de IA não têm desconto por prazo.
+693 Por mês
+694 Preços em dólares americanos. O preço final é o do configurador.
+695 Mac mini ou Mac Studio?
+696 Os dois modelos têm a mesma rede, o mesmo serviço e as mesmas regras de aluguel. Mudam o chip, a memória máxima e o preço.
+697 Saiba mais ›
+698 Três perguntas para decidir.
+699 Precisa de mais de 64 GB de memória? Então tem que ser um Mac Studio: até 128 GB com M5 Max e até 512 GB com M5 Ultra.
+700 O foco é Claude Code, builds do Xcode e CI? Na maioria dos casos, um Mac mini dá conta. Para projetos grandes ou muitas tarefas ao mesmo tempo, escolha o M5 Pro.
+701 Vai editar vídeo, renderizar em 3D ou precisa de mais núcleos de GPU? Escolha o Mac Studio, a partir do M5 Max.
+702 Alugar, hospedar ou comprar.
+703 As três opções mantêm um Mac ligado dia e noite. Mudam a forma de pagar, de quem é a máquina e quem cuida dela.
+704 Alugar um Mac da MacYun
+705 Colocation do seu próprio equipamento
+706 Comprar um
+707 De quem é a máquina
+708 Nossa; durante o aluguel, só você usa
+709 Sua
+710 Investimento inicial
+711 Nenhum; você paga o aluguel todo mês
+712 Nada de comprar outra máquina; é só enviar seu equipamento para o nosso data center em Phnom Penh
+713 Pagamento à vista; por exemplo, o Mac mini M6 custa a partir de {p1} na loja da Apple dos EUA
+714 Custo mensal
+715 Energia e internet por sua conta
+716 Banda larga residencial de 1 Gbps dedicada e IP dedicado
+717 Banda larga residencial dedicada e IP dedicado
+718 Sua própria conexão
+719 Manutenção
+720 A gente cuida da retomada após queda de energia, do reinício após travamento e da troca de hardware com defeito
+721 A gente instala no rack e liga energia e rede, com equipe no local
+722 Tudo por sua conta
+723 Começar e encerrar
+724 Mínimo de um mês; termina se você não renovar
+725 Cobrança mensal; quando quiser parar, devolvemos seu equipamento
+726 Venda quando não precisar mais
+727 Você quer começar já, sem um gasto grande de entrada, ou só precisa por alguns meses
+728 Você já tem um Mac ou um PC e quer deixá-lo ligado dia e noite
+729 Uso de longo prazo, e você consegue cuidar da máquina
+730 Quatro formas de ter um plano do Claude.
+731 Seja qual for a escolha, cada conta é de uma pessoa só e não pode ser compartilhada. Escolha conforme você já tenha conta, como quer pagar e se quer cobertura pós-venda.
+732 Assinar no site oficial
+733 Ativação do Claude
+734 Conta do Claude pronta para uso
+735 Incluir no aluguel do Mac
+736 Como funciona
+737 Você paga um plano no site do Claude com a sua própria conta
+738 Ativado na sua própria conta com um código da página do pedido
+739 Uma conta nova, pronta para entrar e usar
+740 Marque ao pedir um Mac; ativamos no Mac que você alugar
+741 As formas de pagamento aceitas pelo site oficial
+742 Alipay, USDT ou saldo da conta
+743 Pago junto com o aluguel do Mac
+744 Preço mensal
+745 Veja a página do produto
+746 Precisa alugar um Mac?
+747 Não
+748 Sim
+749 Se a conta for suspensa
+750 Recurso pelo processo da Anthropic
+751 Sem garantia contra suspensão
+752 Você consegue usar as formas de pagamento oficiais e quer seguir só as regras oficiais
+753 Você já tem conta e quer manter suas conversas e projetos
+754 Você ainda não tem conta ou quer uma conta nova separada
+755 Programar com o Claude Code por bastante tempo no Mac que você alugar
+756 Ver a loja ›
+757 Incluir ao configurar ›
+758 Escolheu? Então configure.
+759 Mínimo de um mês. Configurações em estoque são ativadas assim que você paga.
+760 Comparativo dos 5 chips
+761 Tabela de preços por prazo
+762 Comparativo de aluguel, colocation e compra
+763 Comparativo das quatro formas de ter um plano do Claude
+
+# provider comparison page (2026-12)
+@meta.providers.title Provedores de Mac na nuvem: MacStadium, AWS, Scaleway – MacYun
+@meta.providers.desc Preço mensal, cobrança e localização de um Mac mini M4 na MacYun, MacStadium, Mac Mini Vault, Scaleway, AWS EC2 Mac, RunMini e Rentamac, em 6/12/2026.
+@meta.providers.kw comparação Mac na nuvem,provedores de Mac na nuvem,preço Mac mini na nuvem,alternativa ao MacStadium,preço AWS EC2 Mac,Scaleway Mac mini,aluguel Mac mini comparação,Mac remoto
+@prvfaq.1.q Por que o AWS EC2 Mac sai tão caro por mês?
+@prvfaq.1.a As instâncias Mac da AWS rodam em hosts dedicados e são cobradas por segundo, mas com mínimo de 24 horas a cada vez. Servem para tarefas de algumas horas a alguns dias, ou quando é preciso integrar com a rede e as permissões que você já tem na AWS. Se ficar ligada um mês inteiro pelo preço por hora, custa bem mais que um aluguel mensal; veja a tabela acima.
+@prvfaq.2.q De quando são os preços dos outros provedores? Eles podem mudar?
+@prvfaq.2.a São os preços públicos do site de cada provedor em 6 de dezembro de 2026, sem impostos. Qualquer um pode mudar preços ou configurações a qualquer momento, então confira no site antes de contratar. O link da fonte de cada preço está abaixo da tabela.
+@prvfaq.3.q O que significa “máquina física inteira e dedicada”?
+@prvfaq.3.a Significa que um único cliente usa o Mac durante todo o aluguel, em vez de uma máquina ser dividida em várias máquinas virtuais para pessoas diferentes. Todos os nossos Macs são assim: faça login, rode sysctl -n kern.hv_vmm_present no Terminal e, se o resultado for 0, é uma máquina física. Para os outros provedores, vale o que cada um informa no próprio site.
+@prvfaq.4.q Já tenho uma máquina em outro provedor. É complicado mudar para a MacYun?
+@prvfaq.4.a Você recebe uma conta de administrador, então pode migrar do jeito que preferir: traga o código com git, copie os outros arquivos com rsync ou scp, e reinstale as ferramentas de desenvolvimento e importe os certificados de assinatura. Recomendamos só desligar a máquina antiga quando a nova estiver pronta, para não ficar sem serviço.
+@prvfaq.5.q Por que certo provedor não está na tabela?
+@prvfaq.5.a Só listamos provedores que publicam preços e configurações no site e cujo site conseguimos abrir e conferir no dia da consulta. Não estar na lista não quer dizer que seja melhor ou pior.
+764 Comparativo de provedores de Mac na nuvem
+765 Comparar com outros provedores ›
+767 O mesmo Mac mini M4 na MacYun e em outros seis provedores: quanto custa por mês, como é cobrado e onde fica hospedado, em uma só tabela.
+768 Um mesmo Mac mini M4, sete provedores.
+769 Todos foram comparados na configuração de entrada: chip M4, 16 GB de memória e 256 GB de disco (a AWS só oferece 24 GB). A tabela mostra o que cada provedor informa no próprio site; o que não é informado aparece como “Não listado” ou “Não informado no site”.
+770 Provedor
+771 Configuração de entrada
+772 Por mês
+773 M6 por mês
+774 Cobrança
+775 Hardware
+776 Mensal, a partir de 1 mês; até 15% de desconto pagando de 3 a 12 meses
+777 Máquina física inteira e dedicada
+778 Não listado
+779 Mensal antecipado, ou anual
+780 Não informado no site
+781 Mensal, cancele quando quiser
+782 Milwaukee e Phoenix (EUA)
+783 Mensal, ou por hora (€ 0,22/hora)
+784 França
+785 Mac mini dedicado
+786 M4 · 24GB · 2TB de armazenamento local
+787 Cerca de {p1}
+788 Por segundo, mínimo de 24 horas a cada vez; Leste dos EUA: {p1}/hora
+789 EUA, Europa, Sydney e outras regiões
+790 Instância bare metal em um host dedicado
+791 Diária {p1}, semanal {p2}, mensal, trimestral {p3}
+792 Singapura, Hong Kong (China), oeste dos EUA
+793 Europa (cidade não informada)
+794 Os preços dos outros provedores são os preços públicos dos sites deles em 6 de dezembro de 2026, sem impostos; vale o que estiver em cada site. O preço mensal da AWS é uma estimativa com {p1} por hora no Leste dos EUA e 730 horas por mês. Nossos preços são os da página de configuração.
+795 Fontes dos preços
+796 Quando outro provedor é a melhor escolha.
+797 Nenhum provedor serve para todo mundo. Nestes casos, outro pode ser mais adequado.
+798 Você só precisa por algumas horas ou dias
+799 A AWS EC2 Mac cobra por segundo (mínimo de 24 horas a cada vez), a Scaleway pode cobrar por hora e a RunMini aluga por dia e por semana. Nosso aluguel mínimo é de um mês, então para uso curto não compensa.
+800 Seus usuários e servidores estão na Europa ou nos EUA
+801 O data center da Scaleway fica na França, o da Mac Mini Vault nos EUA e o da Rentamac na Europa. Quanto mais perto dos usuários, menor a latência. O nosso fica em Phnom Penh, no Camboja, mais perto do Sudeste Asiático e da China.
+802 Você já usa a AWS
+803 O EC2 Mac se integra direto à rede, às permissões e ao faturamento da AWS, o que facilita conectar ao seu pipeline de build atual. Em compensação, sai bem mais caro por mês.
+804 Você quer alugar por mês e pagar com Alipay ou USDT
+821 É o que fazemos melhor: nosso Mac mini M4 está entre os mais baratos por mês desta lista, dá para pagar com Alipay, USDT ou saldo da conta, e você pode incluir uma assinatura do Claude ao alugar o Mac.
+806 Como fazemos.
+807 Se você precisa de um Mac alugado por mês a longo prazo, estes são alguns pontos que você pode conferir ao nos comparar com outros.
+808 Uma máquina física inteira, sem virtualização
+809 Durante o aluguel, o Mac é só seu: processador, memória e disco não são compartilhados com ninguém. Para conferir, faça login e rode sysctl -n kern.hv_vmm_present; o resultado é 0.
+810 Uma linha de banda larga e um IP por Mac
+811 Cada máquina tem sua própria linha de banda larga residencial de 1 Gbps em Phnom Penh e um IP dedicado, sem dividir a banda com outros usuários.
+812 Alipay, USDT e saldo da conta
+813 Os preços são em dólares americanos. Com Alipay, você paga em yuans pela taxa mostrada na página.
+822 Atendimento humano, [horário do suporte]
+815 Cuidamos da recuperação após queda de energia, da reinicialização em caso de travamento e da troca da máquina em caso de falha de hardware. Os contatos estão na página de suporte.
+816 Falar com o suporte ›
+817 A partir de um mês. Experimente.
+818 Configurações em estoque são ativadas assim que você paga.
+819 Tabela comparativa de provedores de Mac na nuvem
+
+# provider comparison page (2026-12)
+823 MacYun e as alternativas
+
+# use-case pages (2026-12)
+@meta.uc_claude.title Alugue um Mac para o Claude Code: Mac remoto sempre ligado – MacYun
+@meta.uc_claude.desc Rode o Claude Code num Mac físico inteiro, sempre ligado, com banda larga e IP dedicados; o tmux mantém as tarefas vivas. A partir do Mac mini M4, Claude opcional.
+@meta.uc_claude.kw Claude Code Mac na nuvem,alugar Mac para Claude Code,Claude Code desenvolvimento remoto,servidor Claude Code,Mac remoto Claude Code,Claude Code 24/7,Claude Code macOS
+@ccfaq.1.q De qual configuração preciso para o Claude Code?
+@ccfaq.1.a O Claude Code roda no terminal e o modelo é processado nos servidores da Anthropic, então o Mac basicamente lê e grava arquivos, executa comandos e compila. Para o Claude Code com projetos web ou de back-end, um Mac mini M4 basta; para compilar apps iOS ou abrir várias sessões ao mesmo tempo, escolha M6 ou M5 Pro.
+@ccfaq.2.q O Claude Code para se eu desconectar do SSH?
+@ccfaq.2.a Se você rodar direto na janela do SSH, o processo termina ao desconectar. Dentro do tmux, não: a sessão continua rodando e o tmux attach leva você de volta quando reconectar.
+@ccfaq.3.q Posso usar minha própria conta do Claude?
+@ccfaq.3.a Sim. Entre no Claude Code com a assinatura que você já tem; a conta é gerenciada por você. Também dá para incluir uma assinatura ao alugar o Mac, e nós a ativamos nele.
+@ccfaq.4.q Como mais posso me conectar além do SSH?
+@ccfaq.4.a Também dá para usar o Compartilhamento de Tela do macOS, UU Remote ou Sunlogin, de um Mac, PC com Windows ou celular. Os dados de conexão ficam em Meus dispositivos.
+@ccfaq.5.q Qual é o aluguel mínimo?
+@ccfaq.5.a Um mês. Teste por um mês; se decidir ficar, ao renovar você pode mudar para trimestral, semestral ou anual, com 15% de desconto no anual.
+@meta.uc_ios.title Mac para desenvolvimento iOS e CI: Xcode e GitHub Actions – MacYun
+@meta.uc_ios.desc Desenvolva para iOS sem ter Mac: alugue um Mac físico para Xcode, simuladores, assinatura e envio, ou registre-o como runner do GitHub Actions, GitLab Runner ou agente do Jenkins.
+@meta.uc_ios.kw máquina de build iOS,Mac na nuvem Xcode,Mac remoto desenvolvimento iOS,runner auto-hospedado GitHub Actions macOS,self-hosted runner Mac,servidor CI Mac,build Xcode remoto,desenvolver iOS sem Mac
+@iosfaq.1.q Dá para desenvolver apps iOS sem um Mac?
+@iosfaq.1.a Sim. O Xcode só roda no macOS, mas você não precisa comprar um Mac: alugue um remoto e conecte de um computador com Windows ou Linux. Compilação, simuladores, assinatura e envio acontecem nesse Mac.
+@iosfaq.2.q Ele pode ser um runner auto-hospedado do GitHub Actions?
+@iosfaq.2.a Sim. Você tem permissão de administrador: instale o runner neste Mac seguindo as instruções do GitHub e configure como serviço que inicia sozinho. O GitHub recomenda usar runners auto-hospedados só com repositórios privados.
+@iosfaq.3.q Posso assinar e enviar para a App Store deste Mac?
+@iosfaq.3.a Sim, com sua própria conta do Apple Developer e seus certificados. Com os certificados no Chaves deste Mac, arquive no Xcode e envie para o App Store Connect.
+@iosfaq.4.q O cache de build será apagado?
+@iosfaq.4.a Não durante o aluguel. A máquina é só sua: DerivedData, cache de dependências e simuladores ficam no disco e não mexemos neles. Ao fim do aluguel o disco é apagado por completo, então faça backup do que importa antes.
+@iosfaq.5.q Posso alugar só por um mês?
+@iosfaq.5.a Sim, o mínimo é um mês. Serve para uma publicação ou uma máquina de build extra por um tempo; para mais tempo, do trimestral ao anual a economia chega a 15%.
+@meta.uc_auto.title Mac para automação 24/7: scripts e agentes de IA – MacYun
+@meta.uc_auto.desc Um Mac físico que nunca desliga, para scripts agendados, agentes de IA de longa duração e automação no macOS. Banda larga e IP dedicados; quedas de energia e reinicializações ficam com a gente.
+@meta.uc_auto.kw servidor de automação Mac,Mac 24/7,Mac para agentes de IA,Mac mini 24/7,tarefas agendadas launchd,scripts em Mac remoto,automação macOS,Mac na nuvem sempre ligado
+@autofaq.1.q A máquina fica ligada o tempo todo?
+@autofaq.1.a Sim. Ela fica online dia e noite no nosso data center em Phnom Penh, e manutenções planejadas são avisadas com antecedência. Depois de queda de energia, de rede ou travamento, restabelecemos o quanto antes; se o hardware não tiver conserto, trocamos por uma máquina com a mesma configuração.
+@autofaq.2.q E se a máquina ficar fora do ar por muito tempo?
+@autofaq.2.a Se, por nossa causa, ela ficar inutilizável por mais que um tempo definido, fale com o suporte: prorrogamos o aluguel pelo tempo perdido ou reembolsamos esse período por dia. O limite exato está nos Termos de Serviço.
+@autofaq.3.q Posso pedir e renovar máquinas pelo meu código?
+@autofaq.3.a Sim. A API da MacYun consulta configurações e estoque, pede e ativa máquinas com o saldo da conta, renova e lê os dados de conexão. O acesso é solicitado à parte e liberado após análise.
+@autofaq.4.q O que não posso fazer neste Mac?
+@autofaq.4.a Você tem permissão de administrador e pode instalar e rodar software, mas não para atividades ilegais, ataques de rede, varredura de portas ou spam, nem pode sublocar o Mac sem nosso consentimento. As regras completas estão nos Termos de Serviço.
+@autofaq.5.q Vocês veem o que estou rodando?
+@autofaq.5.a Não. Não vemos nem gravamos sua tela, não registramos o que você digita, não lemos os arquivos da máquina nem monitoramos os programas que você roda.
+1057 Casos de uso
+825 Desenvolvimento remoto com Claude Code
+826 Desenvolvimento iOS e CI
+827 Automação 24/7
+875 Comparar todas as configurações
+895 Qual configuração escolher.
+887 Escolha a configuração e pague
+873 Alugue um Mac para o Claude Code
+874 Um Mac físico inteiro, ligado o dia todo e pronto assim que você se conecta por SSH. Seu computador pode desligar: o trabalho continua rodando.
+876 Mac mini M4 · {{m4}} · energia, banda larga e IP dedicado incluídos
+877 Por que um Mac só para isso.
+878 O Claude Code roda no terminal e o modelo é processado nos servidores da Anthropic. Ele precisa de um computador sempre ligado, com conexão estável e onde dê para instalar suas ferramentas.
+879 Feche o notebook e o trabalho continua
+880 Tarefas longas rodam em segundo plano no Mac remoto com tmux, então fechar o SSH não as interrompe. Conecte no dia seguinte e veja o resultado.
+881 Uma máquina física inteira, só sua
+882 Não é máquina virtual: processador, memória e disco não são compartilhados com ninguém. Você tem permissão de administrador para instalar as ferramentas que quiser.
+845 Banda larga e IP dedicados
+883 Cada Mac tem sua própria linha residencial de 1 Gbps em Phnom Penh e um IP dedicado, sem compartilhar com outros usuários.
+884 macOS de verdade
+885 Se o projeto precisa do Xcode, do simulador do iOS ou de ferramentas que só rodam no macOS, o Claude Code compila e testa direto neste Mac.
+886 Do pedido à primeira execução.
+888 Só para o Claude Code, um Mac mini M4 basta. Configurações em estoque são ativadas assim que você paga.
+889 Conecte por SSH
+890 O IP, o usuário SSH e a senha ficam em Meus dispositivos. Use o PowerShell no Windows ou o Terminal no Mac. Troque a senha no primeiro login.
+891 Instale o Claude Code e faça login
+892 Instale conforme a documentação da Anthropic e faça login com sua assinatura do Claude. Pro, Max e Ultra incluem o Claude Code.
+893 Comece dentro do tmux
+894 Rode o claude numa sessão do tmux. Se a conexão cair, o tmux attach leva você de volta.
+896 O Claude Code em si consome pouco; escolha conforme o que você vai compilar e testar no Mac.
+897 Claude Code, scripts e projetos web ou de back-end.
+898 Compilar projetos iOS no Xcode ou abrir várias sessões do Claude Code ao mesmo tempo.
+899 Builds grandes e testes mais pesados.
+900 Ainda não tem assinatura do Claude?
+901 Inclua uma assinatura do Claude ao alugar o Mac e nós a ativamos nesse Mac; acompanhe em Meus dispositivos. Já assina? É só entrar com a sua conta.
+902 Comparar formas de ter o Claude ›
+903 Ver Ativação do Claude ›
+904 Alugue por um mês e coloque o Claude Code para rodar.
+905 Um Mac para desenvolvimento iOS e CI
+906 O Xcode só roda no macOS. Alugue um Mac físico para programar, rodar simuladores e publicar remotamente, ou conecte-o à sua CI como máquina de build.
+907 Mac mini M6 · {{m6}} · energia, banda larga e IP dedicado incluídos
+908 Um Mac sempre disponível.
+909 A máquina inteira é sua, fica sempre ligada e você tem permissão de administrador.
+910 Xcode completo
+911 Com o Xcode instalado, simuladores, assinatura, arquivamento e envio funcionam como no Mac da sua mesa.
+912 Conecte à sua CI
+913 Registre-o como runner auto-hospedado do GitHub Actions ou use como GitLab Runner ou agente do Jenkins. Sempre ligado, ele roda os jobs assim que chegam.
+914 O cache de build fica na máquina
+915 O disco é seu durante todo o aluguel: DerivedData, cache de dependências e simuladores ficam no Mac, e o próximo build não começa do zero.
+916 Também do Windows e do Linux
+917 De um computador com Windows ou Linux, conecte por SSH, compartilhamento de tela (VNC), UU Remote ou Sunlogin e desenvolva neste Mac.
+918 Da ativação ao primeiro build.
+919 Escolha M6 para o dia a dia no iOS, ou M5 Pro para projetos grandes e vários simuladores ao mesmo tempo.
+920 Instale o Xcode
+921 Entre por SSH ou compartilhamento de tela, instale o Xcode e as ferramentas de linha de comando e confira com o xcodebuild que o projeto compila.
+922 Importe os certificados de assinatura
+923 Importe os certificados de desenvolvimento e distribuição no Chaves deste Mac e assine e envie com a sua própria conta do Apple Developer.
+924 Registre-o como máquina de build
+925 Adicione este Mac no GitHub, GitLab ou Jenkins, instale o runner conforme as instruções e configure para iniciar sozinho.
+926 Builds do Xcode usam principalmente processador e memória. Este é um guia por carga de trabalho; memória e disco podem ser ampliados na página de configuração.
+927 Projetos pequenos, builds ocasionais ou CI leve que só roda testes unitários.
+928 Desenvolvimento iOS do dia a dia e builds no Xcode.
+929 Builds grandes, vários simuladores ao mesmo tempo e CI mais pesada.
+930 Quer comparar com outros provedores?
+931 Quanto custa por mês o mesmo Mac mini M4 e como é cobrado na MacYun, AWS EC2 Mac, MacStadium e outros quatro provedores está no comparativo de provedores.
+932 Ver o comparativo ›
+933 Alugue por um mês e coloque seus builds para rodar.
+934 Um Mac que nunca desliga, para suas automações e agentes de IA
+935 Scripts agendados, agentes de IA de longa duração e automações que exigem macOS podem rodar neste Mac físico. Energia, rede e reinicializações ficam por nossa conta.
+936 Dê a ele uma máquina própria.
+937 Seu computador dorme, viaja e reinicia. Um Mac dedicado pode ficar ligado.
+938 Sempre ligado
+939 A máquina fica no nosso data center em Phnom Penh, online dia e noite. Cuidamos da recuperação após queda de energia, da reinicialização em travamentos e da troca em falhas de hardware.
+940 Automação que só o macOS tem
+941 AppleScript, Atalhos, tarefas do launchd e apps que só rodam no Mac funcionam nesta máquina.
+942 Cada Mac tem sua própria linha residencial e um IP dedicado, sem dividir a banda. A saída fica em Phnom Penh, no Camboja.
+943 Gerencie as máquinas pela API
+944 Com a API da MacYun, seu código consulta estoque, pede e ativa máquinas, renova e lê os dados de conexão. O acesso à API é solicitado à parte.
+945 Tarefas que combinam com ele.
+946 Estas são as tarefas que mais precisam de um Mac que nunca desliga.
+947 Agentes de IA de longa duração
+948 Deixe o Claude Code e outros agentes trabalharem por horas dentro do tmux e conecte quando quiser ver o andamento.
+949 Tarefas agendadas e processamento de dados
+950 Rode scripts agendados com launchd ou cron para processar arquivos, gerar relatórios e sincronizar dados.
+951 Testes automatizados de apps para macOS
+952 Testes de interface e de regressão que precisam de um macOS real.
+953 Build e publicação
+954 Compile e empacote automaticamente após cada merge e envie o resultado para onde quiser.
+955 Para o trabalho não parar.
+956 A máquina ligada é só o primeiro passo. Estes ajustes mantêm suas tarefas rodando depois de uma desconexão ou reinicialização.
+957 Garanta que ele não durma
+958 Confira as configurações de energia com pmset -g e, se precisar, mantenha o sistema acordado com pmset ou caffeinate.
+959 Inicialização automática com launchd
+960 Configure o que precisa ficar sempre rodando como LaunchAgent ou LaunchDaemon, para voltar sozinho após reiniciar.
+961 Tarefas interativas no tmux
+962 Rode no tmux para que fechar o SSH não o interrompa, e retome com tmux attach.
+963 Faça backup regularmente
+964 O backup dos dados da máquina é com você. Sincronize os resultados importantes com o seu próprio armazenamento.
+965 Para a maioria dos scripts e um único agente, a configuração de entrada basta. Suba conforme as tarefas aumentarem ou ficarem mais pesadas.
+966 Scripts, tarefas agendadas e um único agente.
+967 Vários agentes ao mesmo tempo ou automações que compilam código.
+968 Tarefas paralelas mais pesadas e testes automatizados.
+969 Ver a documentação da API ›
+970 Alugue por um mês e coloque suas tarefas para rodar.
+
+# pricing page (2026-12)
+@meta.pricing.title Preços de aluguel de Mac: Mac mini e Mac Studio por mês – MacYun
+@meta.pricing.desc Aluguel mensal de cada chip do Mac mini e do Mac Studio, preços com desconto de 3 a 12 meses, upgrades de memória e disco, colocation e Claude. Energia, rede e IP incluídos.
+@meta.pricing.kw preço aluguel Mac,preço aluguel Mac mini,preço aluguel Mac Studio,preço Mac na nuvem,Mac mini por mês,quanto custa Mac remoto,preço servidor Mac,preço colocation Mac
+@price.cpu_gpu CPU de {c} núcleos, GPU de {g} núcleos
+@price.spec {chip}, {mem} de memória unificada, SSD de {ssd}
+@price.add {o} +{p}
+@price.no_upgrade Sem upgrades
+@price.desktop Computador de mesa
+@pricefaq.1.q O aluguel inclui energia e rede?
+@pricefaq.1.a Sim. O aluguel é o custo total: a máquina, uma linha residencial dedicada, um IP dedicado e a energia estão incluídos, sem cobranças extras.
+@pricefaq.2.q Posso começar no mensal e mudar para o anual depois?
+@pricefaq.2.a Sim. A cada renovação você escolhe o prazo de novo; com 3, 6 ou 12 meses, vale o desconto correspondente.
+@pricefaq.3.q Como posso pagar?
+@pricefaq.3.a Com Alipay, USDT ou o saldo da conta. Os preços são em dólares; com Alipay você paga em yuans pela taxa mostrada no pedido, e depois que o pedido é criado o valor não muda mais com o câmbio.
+@pricefaq.4.q Tenho reembolso se parar antes?
+@pricefaq.4.a Sim, você pode pedir o encerramento. O tempo usado é cobrado por dia, a 1/30 do preço mensal, contando fração como dia inteiro, e o restante é devolvido. Se teve desconto de 3 a 12 meses, o uso é recalculado pelo preço mensal.
+@pricefaq.5.q Como funcionam os códigos de desconto?
+@pricefaq.5.a Um código de desconto só abate o aluguel da máquina, não as assinaturas de IA nem a garantia da conta, e cada pedido aceita um. Validade, modelos, prazo mínimo e número de usos são os informados na emissão.
+824 Preços
+830 Preços de aluguel de Mac
+831 Alugue um Mac físico inteiro por mês, com energia, banda larga e IP dedicado incluídos sem custo extra. Quanto mais tempo, menos você paga por mês.
+832 Preço inicial de cada chip.
+833 Estes são os preços mensais das configurações básicas. Memória, disco e versão do processador mudam na página de configuração.
+834 Quanto mais tempo, mais barato.
+835 5% no trimestral, 10% no semestral e 15% no anual. O desconto vale para todo o aluguel da máquina, incluindo os upgrades de memória e disco.
+836 Chip
+837 Preços por mês da configuração básica de cada chip. O prazo escolhido é pago adiantado.
+838 Preços dos upgrades.
+839 Quanto custa por mês acrescentar memória ou disco à configuração básica, ou escolher uma versão do processador com mais núcleos.
+840 Os upgrades são cobrados por mês e têm o mesmo desconto por prazo que o aluguel. A memória marcada com * só vem com uma versão específica do processador; as combinações possíveis são as da página de configuração.
+841 O que o aluguel inclui.
+1055 Tudo isto está no aluguel mensal, sem custo extra.
+843 Uma máquina física inteira
+844 O Mac inteiro é seu, sem virtualização: processador, memória e disco não são compartilhados com ninguém.
+846 Cada Mac tem sua própria linha residencial de 1 Gbps em Phnom Penh e um IP dedicado.
+847 Energia e rede
+848 O aluguel é o custo total: energia e rede não são cobradas à parte.
+849 Operação do data center
+850 Cuidamos da recuperação após queda de energia, da reinicialização em travamentos e da troca em falhas de hardware.
+851 Preços de outros serviços.
+852 Colocation, assinaturas de IA e produtos do Claude, tudo aqui.
+853 Banda larga, IP dedicado e energia incluídos.
+854 Sobre a colocation ›
+855 Claude junto com o aluguel
+856 Comparar formas de ter ›
+857 Ativação do Claude e contas prontas para uso
+858 Comprados à parte, sem alugar máquina. Cada página de produto mostra preço, cobertura e prazo de entrega.
+859 Pagamento e reembolsos.
+860 As formas de pagamento e as condições de reembolso estão na Política de Reembolso e nos Termos de Serviço. Estes são os pontos principais.
+861 Os preços são em dólares americanos. Com Alipay você paga em yuans pela taxa mostrada; com USDT paga o equivalente em USDT. O prazo escolhido é pago adiantado.
+862 Cancelou antes da entrega, reembolso integral
+863 Depois de pagar e antes da entrega da máquina, você pode cancelar quando quiser e receber o valor integral.
+864 Inutilizável por nossa causa, reembolso integral
+865 Se, em até [prazo de reembolso sem justificativa] após a entrega, a máquina não puder ser usada normalmente por nossa causa e não resolvermos a tempo, o reembolso é integral.
+866 Encerrou antes, paga por dia
+867 O tempo usado é cobrado por dia, a 1/30 do preço mensal, e o restante é devolvido. Se você teve desconto por prazo, o uso é recalculado pelo preço mensal.
+868 Política de Reembolso ›
+869 Termos de Serviço ›
+870 Escolha um chip e configure seu Mac.
+871 Preço por mês em cada prazo
+872 Preço mensal dos upgrades
+
+# security and about pages (2026-12)
+@meta.security.title Segurança e dados: acesso, privacidade e exclusão no Mac – MacYun
+@meta.security.desc A máquina física é só sua; não vemos a tela, não registramos o teclado nem lemos arquivos; após o vencimento os dados ficam guardados por um tempo e depois o disco é apagado. Também: rede e dados da conta.
+@meta.security.kw segurança Mac na nuvem,privacidade Mac alugado,segurança de dados Mac remoto,exclusão de dados aluguel Mac,Mac na nuvem apagar dados,Mac alugado é seguro
+@secfaq.1.q Vocês olham meu código e meus arquivos?
+@secfaq.1.a Não. Não lemos os arquivos da máquina, não vemos nem gravamos sua tela, não registramos o que você digita nem monitoramos seus programas. Se uma manutenção exigir login no seu sistema, pedimos seu consentimento antes.
+@secfaq.2.q Podem ficar dados do usuário anterior na máquina?
+@secfaq.2.a Não. Ao fim de um aluguel, o disco inteiro é apagado antes de a máquina ser alugada de novo.
+@secfaq.3.q Se eu não renovar, meus dados são apagados na hora?
+@secfaq.3.a Não na hora. No vencimento o acesso é suspenso e os dados ficam guardados por um tempo; renovando nesse prazo, você continua. Depois o disco inteiro é apagado e não dá para recuperar. O número de dias está nos Termos de Serviço.
+@secfaq.4.q A rede é compartilhada com outros usuários?
+@secfaq.4.a Não. Cada máquina tem sua própria linha residencial e um IP dedicado, e a banda não é dividida com outros usuários.
+@secfaq.5.q É seguro entrar no Claude num Mac alugado?
+@secfaq.5.a A máquina é usada só por você, e não lemos os arquivos nem registramos o que você digita. Antes de entrar, troque a senha inicial, configure o acesso SSH por chave e guarde bem os dados de conexão.
+@meta.about.title Sobre nós: aluguel e colocation de Mac em Phnom Penh – MacYun
+@meta.about.desc A MacYun opera um data center de Macs em Phnom Penh (Camboja): Mac mini e Mac Studio físicos por mês, colocation, ativação de assinaturas de IA e Ativação do Claude. Dados e contatos.
+@meta.about.kw MacYun,sobre a MacYun,empresa MacYun,data center de Mac Phnom Penh,empresa de aluguel de Mac,provedor de colocation Mac
+828 Sobre nós
+829 Segurança e dados
+971 Seu Mac é só seu
+972 Uma máquina física inteira com rede própria; não mexemos nos seus dados, e o disco é apagado quando você sai. Cada ponto abaixo está nos Termos de Serviço e na Política de Privacidade.
+973 Ler a Política de Privacidade
+974 Ler os Termos de Serviço
+975 Quem pode acessar sua máquina.
+976 Durante o aluguel, a máquina fica totalmente sob seu controle.
+977 Uma máquina, um só cliente
+978 Alugamos Macs físicos inteiros, sem dividir em máquinas virtuais, então processador, memória e disco não são compartilhados com outros usuários.
+979 A permissão de administrador é sua
+980 Você instala software, configura o sistema e troca senhas por conta própria. Troque a senha inicial assim que o Mac for ativado.
+981 Não olhamos, não gravamos, não lemos
+982 Não vemos nem gravamos sua tela, não registramos o que você digita, não lemos os arquivos da máquina nem monitoramos os programas que você roda.
+983 Pedimos antes de entrar
+985 Seus dados, da ativação ao fim do aluguel.
+986 Entrega
+987 Os dados de conexão aparecem em Meus dispositivos e você recebe um e-mail. Troque a senha no primeiro login.
+988 Durante o aluguel
+989 Seus dados ficam só no disco desta máquina; você os gerencia e faz o backup.
+990 Venceu sem renovar
+991 O acesso é suspenso e os dados ficam guardados por [dias de retenção] dias; renovando nesse prazo, você continua de onde parou.
+992 Fim do prazo de retenção
+993 Apagamos o disco inteiro e recolhemos a máquina antes de alugá-la de novo. Os dados não podem ser recuperados.
+994 Dados da conta e do pagamento.
+995 O site só coleta o necessário para prestar o serviço.
+996 Só o necessário
+997 Seu e-mail, sua senha criptografada, a conta de WeChat ou Telegram que você informar, seus pedidos e quando você entra no site, com qual IP e navegador.
+998 Não mexemos nas suas contas de pagamento
+999 Os pagamentos são processados por serviços de pagamento de terceiros. Recebemos só o resultado e o número da transação; nunca obtemos nem guardamos os dados da sua conta Alipay ou do cartão.
+1000 Não vendemos seus dados
+1001 Os dados pessoais servem só para ativar, entregar e manter o serviço e para o atendimento. Nunca são vendidos a ninguém.
+1002 Onde fica e quando é excluído
+1003 Os dados da conta e dos pedidos ficam em servidores [região de armazenamento dos dados]. Depois que você encerra a conta, tudo é excluído em até [prazo de exclusão], exceto os registros de transação que a lei nos obriga a manter.
+1004 Os equipamentos em colocation são devolvidos como estão ao fim do serviço, e não guardamos nenhum dado deles.
+1005 O que você também pode fazer.
+1006 Estes ajustes levam poucos minutos e dão mais tranquilidade.
+1007 Troque a senha inicial
+1008 Troque logo após o primeiro login e configure o acesso SSH por chave.
+1009 Ative o firewall
+1010 Ative o firewall do macOS em Ajustes do Sistema e libere só os serviços de que precisa.
+1011 Faça backups regulares
+1012 O backup da máquina é com você. Envie o código importante para o seu próprio repositório.
+1013 Guarde bem os dados de conexão
+1014 O IP, o usuário e a senha só aparecem em Meus dispositivos. Não os compartilhe em grupos nem em lugares públicos.
+1015 Outras dúvidas de segurança? Fale com o suporte ›
+1056 Quem somos
+1016 Sobre a MacYun
+1017 Operamos um data center de Macs em Phnom Penh, no Camboja: alugamos Mac mini e Mac Studio físicos inteiros por mês e hospedamos seus próprios equipamentos.
+1018 Fale conosco
+1019 O que fazemos.
+1020 Quatro serviços, todos contratados direto neste site.
+1021 Aluguel de Mac
+1022 Mac mini e Mac Studio físicos alugados por mês, cada um com sua linha residencial e IP dedicados, com energia e rede incluídas.
+1023 Envie seu Mac ou computador de mesa para o nosso data center em Phnom Penh, e nós instalamos, ligamos à energia e à rede e cuidamos dele.
+1024 Ativação de assinaturas de IA
+1025 Inclua uma assinatura do Claude ao alugar um Mac, e nós a ativamos na máquina alugada.
+1026 Vendemos à parte a Ativação do Claude e contas do Claude prontas para uso, sem precisar alugar máquina.
+1027 Como trabalhamos.
+1028 Estes princípios guiam como prestamos o serviço.
+1029 Só máquinas físicas inteiras
+1030 Nunca dividimos uma máquina em virtuais para várias pessoas.
+1031 Não mexemos nos seus dados
+1032 Não vemos a tela, não registramos o teclado nem lemos arquivos. Se uma manutenção exigir login, pedimos antes.
+1033 Preços claros
+1034 O aluguel mostrado é o custo total, com energia e rede incluídas. O preço de cada upgrade e a comparação com outros provedores estão publicados no site.
+1035 Oferecemos máquinas e ativação
+1036 Somos uma empresa independente, sem vínculo com a Apple ou a Anthropic. Recursos, regiões disponíveis e limites de conta dos serviços de IA são definidos pelos provedores, e você precisa seguir os termos deles ao usá-los.
+1037 Ver preços ›
+1038 Segurança e dados ›
+1039 Comparativo de provedores ›
+1040 Dados da empresa.
+1041 Nossa empresa e como falar conosco. Os termos e políticas completos estão nos links no fim da página.
+1042 Empresa
+1043 [Razão social / nº de registro]
+1044 E-mail do suporte
+1045 Mensagens
+1046 Horário do suporte
+1047 [horário do suporte]
+1048 Dados das contas
+1049 Servidores [região de armazenamento dos dados]
+1050 Lei aplicável
+1051 Os termos são regidos [lei aplicável]
+1052 Política de Privacidade ›
+1053 Parceiros ›
+1054 Conheça nossos Macs.
+
+# security and about pages (2026-12)
+1058 Nossa equipe só entra no seu sistema quando você pede manutenção e concorda de forma explícita, e faz apenas o que você pediu.

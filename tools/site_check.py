@@ -54,11 +54,12 @@ for path, html in sorted(pages.items()):
     if not canon or canon.group(1) != DOMAIN + path:
         problems.append('%s: canonical is not self' % path)
     noindex = 'content="noindex, follow"' in html
-    if (sub in index_paths) == noindex:
+    if (sub in index_paths or sub.startswith('blog/')) == noindex:      # the blog (sitepkg/blog.py) is indexed throughout
         problems.append('%s: wrong robots setting' % path)
     alts = dict(re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', html))
     if not noindex:
-        groups[sub][lang] = alts
+        if alts:      # the second and later pages of a blog list have no language versions
+            groups[sub][lang] = alts
         t = re.search(r'<title>(.*?)</title>', html).group(1); d = re.search(r'<meta name="description" content="([^"]*)">', html)
         titles[t] += 1; descs[d.group(1) if d else ''] += 1
         if not d or not d.group(1):
@@ -75,7 +76,7 @@ for path, html in sorted(pages.items()):
             if href.startswith('/assets/'):
                 if not os.path.exists(os.path.join(OUT, href.split('?')[0].lstrip('/'))):
                     problems.append('%s: missing asset %s' % (path, href))
-            elif target not in pages:
+            elif target not in pages and not os.path.isfile(os.path.join(OUT, page_path.lstrip('/'))):   # files: the blog's feed.xml
                 problems.append('%s: broken link %s' % (path, href))
         elif not href.startswith(('http', 'mailto')):
             problems.append('%s: unmapped link %s' % (path, href))

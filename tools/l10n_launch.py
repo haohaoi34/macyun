@@ -328,6 +328,8 @@ NAMED = {
                                       'Commande d’activation ou de compte Claude livrée', 'Claude-Aktivierung oder -Konto geliefert',
                                       'Pedido de ativação ou conta do Claude entregue', 'Заказ подключения или аккаунта Claude выдан'),
     # ↓ search work of 2026-12-05 (see KEYWORDS below for the titles, descriptions and keyword lists)
+    # the footer's link to the blog (shown only in languages that have articles; the blog's other words are in BLOG_UI)
+    'blog.nav': n('博客', '部落格', 'Blog', 'ブログ', '블로그', 'Blog', 'Blog', 'Blog', 'Blog', 'Блог'),
     # the page for a missing address under /<language>/ (deploy/Caddyfile)
     'p404.title': n('找不到这个页面', '找不到這個頁面', 'Page not found', 'ページが見つかりません', '페이지를 찾을 수 없습니다', 'No encontramos esta página',
                     'Page introuvable', 'Seite nicht gefunden', 'Página não encontrada', 'Страница не найдена'),
@@ -811,6 +813,122 @@ SEG_ONLY = {
 }
 
 
+# The blog's own words (sitepkg/blog.py), in the languages that have articles. A language that gets its first article
+# needs these too: the build stops with MISSING STRINGS until they are written. blog.date orders {y} {m} {d} {month}
+# the language's way; blog.months are the month names as they stand in a date (Russian: genitive).
+BLOG_UI = {
+    'zh-CN': {
+        'blog.lead': '租用 Mac、云 Mac 和 Claude 的实用指南：怎么选、怎么用、怎么少花钱。',
+        'blog.meta.title': 'MacYun 博客：Mac 租用、云 Mac 与 Claude 使用指南',
+        'blog.meta.desc': 'MacYun 博客分享 Mac mini 租用、云 Mac 服务器、iOS 开发、远程连接 Mac，以及 Claude Pro / Max 会员和 Claude Code 的实用教程与选购建议。',
+        'blog.meta.kw': kw('Mac 租用教程', '云 Mac 教程', 'Mac mini 租用', '远程连接 Mac', 'iOS 开发', 'Claude 教程', 'Claude Pro', 'Claude Code'),
+        'blog.all': '全部', 'blog.cats_label': '文章分类', 'blog.pages_label': '翻页',
+        'blog.cat.mac': 'Mac 租用', 'blog.cat.claude': 'Claude',
+        'blog.cat.mac.h1': 'Mac 租用与云 Mac', 'blog.cat.claude.h1': 'Claude 会员与 Claude Code',
+        'blog.cat.mac.title': 'Mac 租用与云 Mac 教程 – MacYun 博客',
+        'blog.cat.mac.desc': 'Mac mini、Mac Studio 租用和云 Mac 服务器的教程与对比：怎么选配置、怎么远程连接、怎么用来做 iOS 开发和跑 AI 智能体。',
+        'blog.cat.mac.kw': kw('Mac 租用', '云 Mac', 'Mac 云服务器', 'Mac mini 租用教程', '远程 Mac', 'iOS 开发 Mac'),
+        'blog.cat.claude.title': 'Claude 会员与 Claude Code 使用指南 – MacYun 博客',
+        'blog.cat.claude.desc': 'Claude Pro、Max、Ultra 会员怎么选，Claude Code 用量怎么算，代充和成品号有什么区别：一次讲清楚。',
+        'blog.cat.claude.kw': kw('Claude 教程', 'Claude Pro', 'Claude Max', 'Claude Code', 'Claude 代充', 'Claude 会员'),
+        'blog.section.mac': 'Mac 租用指南', 'blog.section.claude': 'Claude 使用指南',
+        'blog.latest': '来自博客', 'blog.related': '继续阅读', 'blog.all_posts': '查看全部文章',
+        'blog.toc': '目录', 'blog.minutes': '{n} 分钟读完', 'blog.published': '发布于 {date}', 'blog.updated': '更新于 {date}',
+        'blog.date': '{y} 年 {m} 月 {d} 日', 'blog.months': ','.join('%d 月' % m for m in range(1, 13)), 'blog.author': 'MacYun 团队',
+        'blog.about.us': '关于 MacYun', 'blog.about.author': '关于作者', 'blog.about.contact': '有问题？联系我们',
+        'blog.about.org': 'MacYun 由在香港注册的 MacYun LLC 运营。我们按月出租 Mac mini 和 Mac Studio 实体机，也托管用户自己的 Mac 和台式电脑，'
+                          '机器都放在柬埔寨金边的机房；另外单独销售 Claude 会员代开和成品号。',
+        'blog.prev': '上一页', 'blog.next': '下一页', 'blog.page': '第 {n} 页',
+        'blog.cta.mini.title': '租一台独享 Mac mini',
+        'blog.cta.mini.body': '整台物理机按月租用，不是虚拟机。适合 iOS 开发、Xcode 打包和 7×24 小时运行 AI 智能体，独享宽带和独立 IP。',
+        'blog.cta.mini.button': '了解 Mac mini 租用',
+        'blog.cta.studio.title': '租一台 Mac Studio',
+        'blog.cta.studio.body': 'M5 Max、M5 Ultra 独享物理机，最高 512GB 统一内存，适合本地大模型、视频渲染和大型项目编译。',
+        'blog.cta.studio.button': '了解 Mac Studio 租用',
+        'blog.cta.hosting.title': '把你的 Mac 托管到机房',
+        'blog.cta.hosting.body': 'Mac mini、Mac Studio 或台式电脑都能托管：独享家庭宽带、独立 IP，电费全含，按月付费。',
+        'blog.cta.hosting.button': '了解设备托管',
+        'blog.cta.claude.title': 'Claude Pro / Max 代充与成品号',
+        'blog.cta.claude.body': '为你的 Claude 账号开通或续费 Pro、Max、Ultra 会员，或直接买可用的成品号，支持支付宝和 USDT。',
+        'blog.cta.claude.button': '查看 Claude 会员',
+    },
+    'en': {
+        'blog.lead': 'Practical guides to renting a Mac, cloud Macs and Claude: what to choose, how to use it and how to spend less.',
+        'blog.meta.title': 'MacYun Blog: Mac Rental, Cloud Mac & Claude Guides',
+        'blog.meta.desc': 'Guides from MacYun on renting a Mac mini, cloud Mac servers, iOS development and remote access to a Mac, and on choosing and using Claude Pro, Max and Claude Code.',
+        'blog.meta.kw': kw('Mac rental guide', 'cloud Mac', 'rent a Mac mini', 'remote Mac access', 'iOS development', 'Claude guide', 'Claude Pro', 'Claude Code'),
+        'blog.all': 'All', 'blog.cats_label': 'Categories', 'blog.pages_label': 'Pages',
+        'blog.cat.mac': 'Mac rental', 'blog.cat.claude': 'Claude',
+        'blog.cat.mac.h1': 'Mac rental and cloud Macs', 'blog.cat.claude.h1': 'Claude plans and Claude Code',
+        'blog.cat.mac.title': 'Mac Rental & Cloud Mac Guides – MacYun Blog',
+        'blog.cat.mac.desc': 'Guides and comparisons for renting a Mac mini or Mac Studio and using cloud Mac servers: choosing a configuration, connecting remotely, iOS builds and AI agents.',
+        'blog.cat.mac.kw': kw('Mac rental', 'cloud Mac', 'rent a Mac mini', 'remote Mac', 'Mac for iOS development'),
+        'blog.cat.claude.title': 'Claude Plans & Claude Code Guides – MacYun Blog',
+        'blog.cat.claude.desc': 'How to choose between Claude Pro, Max and Ultra, how Claude Code limits work, and activation versus a ready-to-use account, explained clearly.',
+        'blog.cat.claude.kw': kw('Claude guide', 'Claude Pro', 'Claude Max', 'Claude Code', 'Claude subscription'),
+        'blog.section.mac': 'Mac rental guides', 'blog.section.claude': 'Claude guides',
+        'blog.latest': 'From the blog', 'blog.related': 'Keep reading', 'blog.all_posts': 'See all articles',
+        'blog.toc': 'Contents', 'blog.minutes': '{n} min read', 'blog.published': 'Published {date}', 'blog.updated': 'Updated {date}',
+        'blog.date': '{month} {d}, {y}',
+        'blog.months': 'January,February,March,April,May,June,July,August,September,October,November,December',
+        'blog.author': 'The MacYun team',
+        'blog.about.us': 'About MacYun', 'blog.about.author': 'About the author', 'blog.about.contact': 'Questions? Contact us',
+        'blog.about.org': 'MacYun is run by MacYun LLC, registered in Hong Kong. We rent out Mac mini and Mac Studio machines by the month and host '
+                          'customers’ own Macs and desktop PCs, all in our data center in Phnom Penh, Cambodia. We also sell Claude plan activation '
+                          'and ready-to-use Claude accounts.', 'blog.prev': 'Previous', 'blog.next': 'Next', 'blog.page': 'Page {n}',
+        'blog.cta.mini.title': 'Rent a dedicated Mac mini',
+        'blog.cta.mini.body': 'A whole physical machine by the month, not a VM: for iOS builds, Xcode and always-on AI agents, with its own broadband and IP.',
+        'blog.cta.mini.button': 'Explore Mac mini rental',
+        'blog.cta.studio.title': 'Rent a Mac Studio',
+        'blog.cta.studio.body': 'Dedicated M5 Max or M5 Ultra hardware with up to 512GB of unified memory, for local LLMs, rendering and large builds.',
+        'blog.cta.studio.button': 'Explore Mac Studio rental',
+        'blog.cta.hosting.title': 'Host your own Mac with us',
+        'blog.cta.hosting.body': 'Bring a Mac mini, Mac Studio or PC to our data center: dedicated broadband, its own IP, power included, billed monthly.',
+        'blog.cta.hosting.button': 'Explore colocation',
+        'blog.cta.claude.title': 'Claude Pro and Max, activated for you',
+        'blog.cta.claude.body': 'Get Claude Pro, Max or Ultra on your own account, or buy a ready-to-use account. Pay with USDT or Alipay.',
+        'blog.cta.claude.button': 'See Claude plans',
+    },
+    'ru': {
+        'blog.lead': 'Практические гайды по аренде Mac, облачным Mac и Claude: что выбрать, как пользоваться и как сэкономить.',
+        'blog.meta.title': 'Блог MacYun: аренда Mac, облачный Mac и Claude',
+        'blog.meta.desc': 'Гайды MacYun об аренде Mac mini, облачных Mac-серверах, iOS-разработке и удалённом доступе к Mac, а также о подписках Claude Pro, Max и Claude Code.',
+        'blog.meta.kw': kw('аренда Mac гайд', 'облачный Mac', 'аренда Mac mini', 'удалённый доступ к Mac', 'iOS-разработка', 'Claude гайд', 'Claude Pro', 'Claude Code'),
+        'blog.all': 'Все', 'blog.cats_label': 'Рубрики', 'blog.pages_label': 'Страницы',
+        'blog.cat.mac': 'Аренда Mac', 'blog.cat.claude': 'Claude',
+        'blog.cat.mac.h1': 'Аренда Mac и облачные Mac', 'blog.cat.claude.h1': 'Подписки Claude и Claude Code',
+        'blog.cat.mac.title': 'Аренда Mac и облачный Mac: гайды – блог MacYun',
+        'blog.cat.mac.desc': 'Гайды и сравнения по аренде Mac mini и Mac Studio и облачным Mac-серверам: как выбрать конфигурацию, подключиться удалённо, собирать iOS-приложения и запускать ИИ-агентов.',
+        'blog.cat.mac.kw': kw('аренда Mac', 'облачный Mac', 'аренда Mac mini', 'удалённый Mac', 'Mac для iOS-разработки'),
+        'blog.cat.claude.title': 'Подписки Claude и Claude Code: гайды – блог MacYun',
+        'blog.cat.claude.desc': 'Чем отличаются Claude Pro, Max и Ultra, как устроены лимиты Claude Code и что выбрать: подключение подписки или готовый аккаунт.',
+        'blog.cat.claude.kw': kw('Claude гайд', 'Claude Pro', 'Claude Max', 'Claude Code', 'подписка Claude'),
+        'blog.section.mac': 'Гайды по аренде Mac', 'blog.section.claude': 'Гайды по Claude',
+        'blog.latest': 'Из блога', 'blog.related': 'Читайте также', 'blog.all_posts': 'Все статьи',
+        'blog.toc': 'Содержание', 'blog.minutes': '{n} мин чтения', 'blog.published': 'Опубликовано {date}', 'blog.updated': 'Обновлено {date}',
+        'blog.date': '{d} {month} {y} г.',
+        'blog.months': 'января,февраля,марта,апреля,мая,июня,июля,августа,сентября,октября,ноября,декабря',
+        'blog.author': 'Команда MacYun',
+        'blog.about.us': 'О MacYun', 'blog.about.author': 'Об авторе', 'blog.about.contact': 'Есть вопросы? Напишите нам',
+        'blog.about.org': 'MacYun — сервис компании MacYun LLC, зарегистрированной в Гонконге. Мы сдаём в помесячную аренду Mac mini и Mac Studio '
+                          'и принимаем на размещение Mac и настольные ПК клиентов — всё оборудование стоит в нашем дата-центре в Пномпене (Камбоджа). '
+                          'Кроме того, мы продаём подключение Claude и готовые аккаунты Claude.', 'blog.prev': 'Назад', 'blog.next': 'Далее', 'blog.page': 'Страница {n}',
+        'blog.cta.mini.title': 'Арендуйте выделенный Mac mini',
+        'blog.cta.mini.body': 'Целая физическая машина помесячно, а не виртуальная: для сборки iOS-приложений, Xcode и ИИ-агентов 24/7, со своим каналом и IP.',
+        'blog.cta.mini.button': 'Подробнее об аренде Mac mini',
+        'blog.cta.studio.title': 'Арендуйте Mac Studio',
+        'blog.cta.studio.body': 'Выделенный M5 Max или M5 Ultra с памятью до 512 ГБ: для локальных ИИ-моделей, рендеринга и больших сборок.',
+        'blog.cta.studio.button': 'Подробнее об аренде Mac Studio',
+        'blog.cta.hosting.title': 'Разместите свой Mac у нас',
+        'blog.cta.hosting.body': 'Mac mini, Mac Studio или ПК в нашем дата-центре: свой канал, выделенный IP, электричество включено, оплата помесячно.',
+        'blog.cta.hosting.button': 'Подробнее о колокации',
+        'blog.cta.claude.title': 'Claude Pro и Max под ключ',
+        'blog.cta.claude.body': 'Подключим Claude Pro, Max или Ultra к вашему аккаунту или подберём готовый аккаунт. Оплата в USDT или через Alipay.',
+        'blog.cta.claude.button': 'Тарифы Claude',
+    },
+}
+
+
 def main():
     d = l10n_apply.DIR
     master = {v: k for k, v in _read(os.path.join(d, 'master.tsv')).items()}
@@ -824,15 +942,17 @@ def main():
             raise SystemExit('%s has no %s' % (key, sorted(missing)))
     zh_cn = {'@' + k: by['zh-CN'] for k, by in NAMED.items()}
     zh_cn.update({'@' + k: v for k, v in KEYWORDS['zh-CN'].items()})
+    zh_cn.update({'@' + k: v for k, v in BLOG_UI['zh-CN'].items()})
     l10n_apply.write(os.path.join(d, 'zh-CN.tsv'), zh_cn, HEAD)
     for lang in LANGS:
         e = {master[zh]: by[lang] for zh, by in SEG.items()}
         e.update({master[zh]: by[lang] for zh, by in SEG_ONLY.items() if lang in by})
         e.update({'@' + k: by[lang] for k, by in NAMED.items()})
         e.update({'@' + k: v for k, v in KEYWORDS.get(lang, {}).items()})
+        e.update({'@' + k: v for k, v in BLOG_UI.get(lang, {}).items()})
         l10n_apply.write(os.path.join(d, lang + '.tsv'), e, HEAD)
         l10n_apply.write(os.path.join(d, lang + '.legal.tsv'), {legal[zh]: by[lang] for zh, by in LEGAL.items()}, HEAD)
-        print(lang, len(SEG), 'strings,', len(NAMED), 'named,', len(KEYWORDS.get(lang, {})), 'search,', len(LEGAL), 'legal')
+        print(lang, len(SEG), 'strings,', len(NAMED), 'named,', len(KEYWORDS.get(lang, {})), 'search,', len(BLOG_UI.get(lang, {})), 'blog,', len(LEGAL), 'legal')
 
 
 if __name__ == '__main__':

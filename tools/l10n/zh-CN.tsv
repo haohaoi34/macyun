@@ -724,3 +724,184 @@
 @meta.cfg_mini.kw Mac mini 租用价格,Mac mini 月租,Mac mini 租用多少钱,Mac mini 配置,云 Mac 价格
 @meta.cfg_studio.kw Mac Studio 租用价格,Mac Studio 月租,Mac Studio 租用多少钱,M5 Ultra 价格
 @meta.shop_store.kw Claude 代充,Claude 代开,Claude 会员,Claude 会员代开,Claude Pro 代充,Claude Max 代充,Claude Ultra,Claude 充值,Claude 订阅,Claude 成品号,Claude 账号购买,Claude Pro 账号,Claude Code 会员,Claude 订阅价格
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@blog.nav 博客
+@blog.lead 租用 Mac、云 Mac 和 Claude 的实用指南：怎么选、怎么用、怎么少花钱。
+@blog.meta.title MacYun 博客：Mac 租用、云 Mac 与 Claude 使用指南
+@blog.meta.desc MacYun 博客分享 Mac mini 租用、云 Mac 服务器、iOS 开发、远程连接 Mac，以及 Claude Pro / Max 会员和 Claude Code 的实用教程与选购建议。
+@blog.meta.kw Mac 租用教程,云 Mac 教程,Mac mini 租用,远程连接 Mac,iOS 开发,Claude 教程,Claude Pro,Claude Code
+@blog.all 全部
+@blog.cats_label 文章分类
+@blog.pages_label 翻页
+@blog.cat.mac Mac 租用
+@blog.cat.claude Claude
+@blog.cat.mac.h1 Mac 租用与云 Mac
+@blog.cat.claude.h1 Claude 会员与 Claude Code
+@blog.cat.mac.title Mac 租用与云 Mac 教程 – MacYun 博客
+@blog.cat.mac.desc Mac mini、Mac Studio 租用和云 Mac 服务器的教程与对比：怎么选配置、怎么远程连接、怎么用来做 iOS 开发和跑 AI 智能体。
+@blog.cat.mac.kw Mac 租用,云 Mac,Mac 云服务器,Mac mini 租用教程,远程 Mac,iOS 开发 Mac
+@blog.cat.claude.title Claude 会员与 Claude Code 使用指南 – MacYun 博客
+@blog.cat.claude.desc Claude Pro、Max、Ultra 会员怎么选，Claude Code 用量怎么算，代充和成品号有什么区别：一次讲清楚。
+@blog.cat.claude.kw Claude 教程,Claude Pro,Claude Max,Claude Code,Claude 代充,Claude 会员
+@blog.section.mac Mac 租用指南
+@blog.section.claude Claude 使用指南
+@blog.latest 来自博客
+@blog.related 继续阅读
+@blog.all_posts 查看全部文章
+@blog.toc 目录
+@blog.minutes {n} 分钟读完
+@blog.published 发布于 {date}
+@blog.updated 更新于 {date}
+@blog.date {y} 年 {m} 月 {d} 日
+@blog.months 1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月
+@blog.author MacYun 团队
+@blog.prev 上一页
+@blog.next 下一页
+@blog.page 第 {n} 页
+@blog.cta.mini.title 租一台独享 Mac mini
+@blog.cta.mini.body 整台物理机按月租用，不是虚拟机。适合 iOS 开发、Xcode 打包和 7×24 小时运行 AI 智能体，独享宽带和独立 IP。
+@blog.cta.mini.button 了解 Mac mini 租用
+@blog.cta.studio.title 租一台 Mac Studio
+@blog.cta.studio.body M5 Max、M5 Ultra 独享物理机，最高 512GB 统一内存，适合本地大模型、视频渲染和大型项目编译。
+@blog.cta.studio.button 了解 Mac Studio 租用
+@blog.cta.hosting.title 把你的 Mac 托管到机房
+@blog.cta.hosting.body Mac mini、Mac Studio 或台式电脑都能托管：独享家庭宽带、独立 IP，电费全含，按月付费。
+@blog.cta.hosting.button 了解设备托管
+@blog.cta.claude.title Claude Pro / Max 代充与成品号
+@blog.cta.claude.body 为你的 Claude 账号开通或续费 Pro、Max、Ultra 会员，或直接买可用的成品号，支持支付宝和 USDT。
+@blog.cta.claude.button 查看 Claude 会员
+
+# launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
+@blog.about.us 关于 MacYun
+@blog.about.author 关于作者
+@blog.about.contact 有问题？联系我们
+@blog.about.org MacYun 由在香港注册的 MacYun LLC 运营。我们按月出租 Mac mini 和 Mac Studio 实体机，也托管用户自己的 Mac 和台式电脑，机器都放在柬埔寨金边的机房；另外单独销售 Claude 会员代开和成品号。
+
+# comparison page (2026-12)
+@meta.compare.title Mac mini 和 Mac Studio 对比：配置、月租价格与租用方式 – MacYun
+@meta.compare.desc 一页看懂 Mac mini 和 Mac Studio 的区别：M4、M6、M5 Pro、M5 Max、M5 Ultra 五款芯片的配置与月租，季付、半年付、年付的折后价格，租用、托管和自己买怎么选，以及开通 Claude 会员的四种方式。
+@meta.compare.kw Mac mini 和 Mac Studio 区别,Mac mini Mac Studio 对比,Mac mini 怎么选,M4 M6 M5 Pro 对比,M5 Max M5 Ultra 对比,Mac 租用价格,云 Mac 价格,租 Mac 还是买 Mac,Mac 托管和租用,Claude 代开和成品号区别
+@cmp.cores other={n} 核
+@cmp.or {a} 或 {b}
+@cmp.range {a} 至 {b}
+@cmp.up_to 最高 {v}
+@cmp.pick 选配 {name}
+@cmp.more_about 进一步了解 {name}
+@cmp.fit_m4 入门开发、Claude Code、自动化脚本和轻量 CI
+@cmp.fit_m6 日常 iOS 开发、Xcode 编译和长期运行的 AI 智能体
+@cmp.fit_m5pro 大型项目编译、多个模拟器并行和更重的 CI 任务
+@cmp.fit_m5max 视频剪辑、3D 渲染和需要大内存的开发任务
+@cmp.fit_m5ultra 核心和内存最多，适合最重的渲染、编译和超大内存任务
+@cmp.fit_mini 大多数开发工作都够用：Claude Code、iOS 开发、CI 构建和全天运行的自动化任务，起步价也更低。
+@cmp.fit_studio 给更重的负载：视频与 3D 渲染、超大项目编译，以及需要 64GB 以上内存的任务。
+@cmp.ways_rent {p}/月起，电费、宽带和 IP 全含
+@cmp.ways_host 托管费 {p}/月起，电费、宽带和 IP 全含
+@cmp.plan {name} {p}/月
+@cmp.guard 可加购账号保障（{name} 另加 {p}/月）：订阅期内账号被服务商停用，48 小时内免费换一个同档位的新账号，适用范围见服务条款
+@cmpfaq.1.q Mac mini 和 Mac Studio 有什么区别？
+@cmpfaq.1.a 两种都是整台实体机，网络、服务和租期规则都一样。Mac mini 可选 M4、M6、M5 Pro 芯片，最高 64GB 统一内存、8TB 存储，起步月租更低；Mac Studio 可选 M5 Max、M5 Ultra 芯片，最高 512GB 统一内存、16TB 存储，适合视频、3D 渲染和需要大内存的任务。
+@cmpfaq.2.q 租一年比按月租便宜多少？
+@cmpfaq.2.a 季付打 95 折，半年付打 9 折，年付打 85 折。折扣按整机租金计算，内存和存储的加价也一起打折；AI 订阅不参与租期折扣。各芯片折合每月的价格，见本页的租期价格表。
+@cmpfaq.3.q 租用和托管有什么区别？
+@cmpfaq.3.a 租用是我们提供整台 Mac，你按月付租金，不需要先买机器；托管是把你自己的 Mac 或台式电脑寄到金边机房，由我们上架、接电接网和人工看护，你按月付托管费。两种方式都配独享家庭宽带和独立 IP，电费全含。
+@cmpfaq.4.q 租到的是虚拟机还是实体机？
+@cmpfaq.4.a 是整台实体机。每台 Mac 只租给一位用户，不做虚拟化，处理器、内存和硬盘都归你独占。登录后在终端运行 sysctl -n kern.hv_vmm_present，返回 0 就说明是实体机。
+@cmpfaq.5.q Claude 代开、成品号和租 Mac 时加购，该选哪个？
+@cmpfaq.5.a 已经有 Claude 账号、想保留原来的对话，选代开；还没有账号或想另用一个新账号，选成品号。这两种都在商店单独购买，不需要租 Mac。要在租的 Mac 上长期用 Claude Code，可以在选配时加购订阅，并选配账号保障。
+@cmpfaq.6.q 先租一个月试试，之后能换配置吗？
+@cmpfaq.6.a 可以。最短租一个月，到期不续费就结束；想换芯片、内存或存储，重新下单租一台新配置即可。换机后数据不会自动迁移，请提前备份，到期后数据只保留 7 天。
+
+# provider comparison page (2026-12)
+@meta.providers.title 云 Mac 服务商对比：MacStadium、AWS EC2 Mac、Scaleway 等月价 – MacYun
+@meta.providers.desc 同一台 M4 Mac mini，MacYun、MacStadium、Mac Mini Vault、Scaleway、AWS EC2 Mac、RunMini、Rentamac 每月多少钱、怎么计费、机房在哪。价格来自各家官网，2026 年 12 月 6 日查询。
+@meta.providers.kw 云 Mac 对比,云 Mac 哪家好,Mac mini 云服务器价格,MacStadium 替代,AWS EC2 Mac 价格,Scaleway Mac mini,Mac 云主机对比,Mac mini 租用对比,远程 Mac 服务商
+@prvfaq.1.q 为什么 AWS EC2 Mac 按月算这么贵？
+@prvfaq.1.a AWS 的 Mac 实例跑在专用主机上，按秒计费，但每次至少计 24 小时。它适合只用几小时到几天，或者需要和 AWS 现有的网络、权限打通的场景；如果按小时价连续开一整个月，费用会比按月租的服务商高出很多，具体见上表。
+@prvfaq.2.q 表里同行的价格是什么时候的？会变吗？
+@prvfaq.2.a 是 2026 年 12 月 6 日从各家官网查到的公开价，不含税。各家随时可能调价或上下架配置，下单前请以各家官网为准；每家价格的来源链接列在表格下方。
+@prvfaq.3.q 表里写的「整台独享」是什么意思？
+@prvfaq.3.a 意思是这台 Mac 在租期内只给一个客户用，而不是把一台机器切成几台虚拟机分给多人。我们的每台 Mac 都是这样，登录后在终端运行 sysctl -n kern.hv_vmm_present，返回 0 就说明是实体机。其他几家是否独享，以各家官网的说明为准。
+@prvfaq.4.q 我在别家已经有机器，换到 MacYun 麻烦吗？
+@prvfaq.4.a 你拿到的是管理员账户，可以按自己的习惯迁移：代码用 git 拉取，其他文件用 rsync 或 scp 传过来，开发工具和签名证书重新安装、导入即可。建议新机器准备好以后再停掉旧的，避免中间断档。
+@prvfaq.5.q 为什么表里没有某家服务商？
+@prvfaq.5.a 我们只列出官网公开写明价格和配置、并且查询当天能打开核实的服务商。没有列出的，不代表更好或更差。
+
+# use-case pages (2026-12)
+@meta.uc_claude.title 租 Mac 跑 Claude Code：全天在线的远程 Mac，SSH 即用 – MacYun
+@meta.uc_claude.desc 租一台整台实体 Mac 跑 Claude Code：全天在线，独享宽带和独立 IP，配合 tmux 断线不中断。M4 Mac mini 起租，可加购 Claude 订阅。
+@meta.uc_claude.kw Claude Code 云 Mac,租 Mac 跑 Claude Code,Claude Code 远程开发,Claude Code 服务器,远程 Mac Claude Code,Claude Code 24 小时运行,Claude Code macOS
+@ccfaq.1.q 跑 Claude Code 需要多大的配置？
+@ccfaq.1.a Claude Code 在终端里运行，模型在 Anthropic 的服务器上计算，这台 Mac 主要负责读写文件、运行命令和编译。只跑 Claude Code 和网页、后端项目，M4 Mac mini 就够用；要编译 iOS 应用，或者同时开几个会话，选 M6 或 M5 Pro。
+@ccfaq.2.q 断开 SSH 后，Claude Code 会停吗？
+@ccfaq.2.a 直接在 SSH 窗口里运行的话，断线后进程会结束。在 tmux 里运行就不会：断开后会话继续跑，重新连上后用 tmux attach 回到原来的界面。
+@ccfaq.3.q 可以用我自己的 Claude 账号吗？
+@ccfaq.3.a 可以。用你已有的订阅登录 Claude Code 就行，账号由你自己管理。也可以在租 Mac 时加购订阅，由我们在这台 Mac 上开通。
+@ccfaq.4.q 除了 SSH，还能怎么连？
+@ccfaq.4.a 也可以用 macOS 的屏幕共享，或者 UU 远程、向日葵连接，Mac、Windows 和手机都能连。连接信息都在「我的设备」里。
+@ccfaq.5.q 最短租多久？
+@ccfaq.5.a 一个月起租。先租一个月试试，确定要长期用，续费时可以改成季付、半年付或年付，年付 85 折。
+@meta.uc_ios.title iOS 开发与 CI 构建机：租远程 Mac 跑 Xcode 和 GitHub Actions – MacYun
+@meta.uc_ios.desc 没有 Mac 也能开发 iOS：租一台实体 Mac，远程跑 Xcode、模拟器、签名和上传，或者注册成 GitHub Actions 自托管运行器、GitLab Runner、Jenkins 构建节点。
+@meta.uc_ios.kw iOS 构建机,云 Mac Xcode,远程 Mac 开发 iOS,GitHub Actions macOS 自托管运行器,self-hosted runner Mac,Mac CI 服务器,Xcode 远程构建,没有 Mac 开发 iOS
+@iosfaq.1.q 没有 Mac，能开发 iOS 应用吗？
+@iosfaq.1.a 能。Xcode 只能在 macOS 上运行，但不一定要自己买 Mac：租一台远程 Mac，从 Windows 或 Linux 电脑连上去开发，编译、模拟器、签名和上传都在这台 Mac 上完成。
+@iosfaq.2.q 能当 GitHub Actions 的自托管运行器吗？
+@iosfaq.2.a 能。你有管理员权限，可以按 GitHub 的说明在这台 Mac 上安装运行器，并设成服务开机自动运行。GitHub 建议自托管运行器只用于私有仓库。
+@iosfaq.3.q 可以在这台 Mac 上签名并上传 App Store 吗？
+@iosfaq.3.a 可以。用你自己的 Apple 开发者账号和证书：把证书导入这台 Mac 的钥匙串后，就能在 Xcode 里归档，并上传到 App Store Connect。
+@iosfaq.4.q 构建缓存会被清掉吗？
+@iosfaq.4.a 租期内不会。整台机器只给你用，DerivedData、依赖缓存和模拟器都留在硬盘上，我们不会去动。退租后硬盘会被整盘抹除，重要的东西请提前备份。
+@iosfaq.5.q 可以只租一个月吗？
+@iosfaq.5.a 可以，一个月起租。适合赶一次上架，或者临时加一台构建机；长期用的话，季付到年付最多 85 折。
+@meta.uc_auto.title 7×24 自动化 Mac：全天在线跑脚本和 AI 智能体的远程 Mac – MacYun
+@meta.uc_auto.desc 一台不关机的实体 Mac，跑定时脚本、长时间运行的 AI 智能体和 macOS 自动化任务。独享宽带和独立 IP，断电恢复和死机重启由我们负责。
+@meta.uc_auto.kw Mac 自动化服务器,24 小时 Mac,AI 智能体 Mac,Mac mini 24 小时运行,launchd 定时任务,远程 Mac 跑脚本,macOS 自动化,云 Mac 常开
+@autofaq.1.q 机器会一直开着吗？
+@autofaq.1.a 会。机器放在金边机房全天在线，计划内的维护会提前通知。遇到断电、断网或死机，我们会尽快恢复；硬件修不好的，换一台同等配置的设备。
+@autofaq.2.q 如果机器长时间用不了怎么办？
+@autofaq.2.a 因我们的原因连续无法使用超过一定时长的，可以联系客服，按实际无法使用的时间顺延租期，或者按天退还这段时间的费用。具体时长写在服务条款里。
+@autofaq.3.q 能用程序自动开通和续费吗？
+@autofaq.3.a 能。MacYun API 可以查询配置和库存、从账户余额下单开通、续费并读取连接信息。API 权限需要单独申请，审核通过后开通。
+@autofaq.4.q 这台 Mac 上不能做哪些事？
+@autofaq.4.a 你有管理员权限，可以自己安装和运行软件，但不能用于违法活动、网络攻击、端口扫描或发送垃圾邮件，也不能未经我们同意转租给别人。完整规定见服务条款。
+@autofaq.5.q 你们会看到我在跑什么吗？
+@autofaq.5.a 不会。我们不查看、不录制屏幕，不记录键盘输入，不读取设备中的文件，也不监控你运行的程序。
+
+# pricing page (2026-12)
+@meta.pricing.title Mac 租用价格：Mac mini 和 Mac Studio 月租、租期折扣与升级价格 – MacYun
+@meta.pricing.desc Mac mini 和 Mac Studio 每款芯片的月租、季付到年付的折扣价、内存和硬盘的升级价格，以及托管和 Claude 订阅的价格。电费、宽带和独立 IP 全含。
+@meta.pricing.kw Mac 租用价格,Mac mini 租用价格,Mac Studio 租用价格,云 Mac 价格,Mac mini 月租,远程 Mac 多少钱,Mac 服务器价格,Mac 托管价格
+@price.cpu_gpu {c} 核 CPU、{g} 核 GPU
+@price.spec {chip}、{mem} 统一内存、{ssd} 固态硬盘
+@price.add {o} +{p}
+@price.no_upgrade 无可选升级
+@price.desktop 台式电脑
+@pricefaq.1.q 月租里包含电费和网络吗？
+@pricefaq.1.a 包含。月租就是全部费用：整台机器、独享家庭宽带、独立 IP 和电费都在里面，不另外收费。
+@pricefaq.2.q 可以先按月付，之后再改成年付吗？
+@pricefaq.2.a 可以。续费时可以重新选租期，选季付、半年付或年付，就按对应的折扣计算。
+@pricefaq.3.q 用什么付款？
+@pricefaq.3.a 支付宝、USDT 或账户余额。价格以美元标示，用支付宝付款时按下单时页面显示的汇率换算成人民币；订单生成后，应付金额不再随汇率变动。
+@pricefaq.4.q 中途不用了，能退款吗？
+@pricefaq.4.a 能申请退租。已使用的时间按天计费，日费是月付价格的 1/30，不足一天按一天算，剩余费用退还。享受了季付到年付折扣的，已用部分按月付价格重新计算。
+@pricefaq.5.q 折扣码怎么用？
+@pricefaq.5.a 折扣码只能抵扣机器租金，不能抵扣 AI 订阅和账号保障的费用，每个订单只能用一个。有效期、适用机型、最短租期和使用次数，以发放时的说明为准。
+
+# security and about pages (2026-12)
+@meta.security.title 安全与数据：租用 Mac 的访问权限、隐私和数据抹除 – MacYun
+@meta.security.desc 整台实体机只给你用；我们不查看屏幕、不记录键盘、不读取文件；到期未续费的数据保留一段时间后整盘抹除。网络隔离和账户信息的处理也在这里。
+@meta.security.kw 云 Mac 安全,租 Mac 隐私,远程 Mac 数据安全,Mac 租用数据删除,云 Mac 数据抹除,租来的 Mac 安全吗
+@secfaq.1.q 你们会看我的代码和文件吗？
+@secfaq.1.a 不会。我们不读取设备中的文件，不查看、不录制屏幕，不记录键盘输入，也不监控你运行的程序。需要登录你的系统才能完成的维护，会先征得你的同意。
+@secfaq.2.q 上一个用户的数据会留在机器上吗？
+@secfaq.2.a 不会。设备退租后，硬盘要整盘抹除，才会再次出租。
+@secfaq.3.q 租期到了没续费，数据会马上删除吗？
+@secfaq.3.a 不会马上删除。到期后设备停止访问，数据保留一段时间，期间续费就能恢复使用；保留期结束后整盘抹除，数据无法恢复。保留的天数写在服务条款里。
+@secfaq.4.q 机器和其他用户共用网络吗？
+@secfaq.4.a 不共用。每台机器单独接一条家庭宽带，配一个独立 IP，带宽不和其他用户分摊。
+@secfaq.5.q 在租来的 Mac 上登录 Claude 安全吗？
+@secfaq.5.a 这台机器只给你一个人用，我们不读取设备中的文件，也不记录键盘输入。登录前，先改掉初始密码、配置 SSH 密钥登录，并保管好连接信息。
+@meta.about.title 关于我们：柬埔寨金边的 Mac 租用与托管服务 – MacYun
+@meta.about.desc MacYun 在柬埔寨金边运营 Mac 机房，按月出租整台实体 Mac mini 和 Mac Studio，也提供设备托管、AI 订阅代开通和 Claude 代开。公司信息和联系方式都在这里。
+@meta.about.kw MacYun,关于 MacYun,MacYun 公司,金边 Mac 机房,Mac 租用公司,Mac 托管服务商

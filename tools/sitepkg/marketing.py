@@ -77,6 +77,7 @@ def home():
 <div style="%s">
 <h1 style="font-size: clamp(21px, 2.2vw, 28px); font-weight: 600; line-height: 1.14; text-wrap: balance">%s</h1>
 <p style="margin: 8px auto 0; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73; text-wrap: balance">%s</p>
+<p style="margin-top: 4px; font-size: 17px"><a href="Compare.dc.html" style="display: inline-flex; align-items: center; min-height: 44px">比较 Mac mini 和 Mac Studio ›</a></p>
 </div>
 </section>''' % (W, t['h1'], t['h1_sub'])
     body = '\n\n'.join([
@@ -180,6 +181,7 @@ def product(title, name, eyebrow, tagline, sub, price, order_href, hero_label, s
 <div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%%), 1fr)); gap: 20px">
 %s
 </div>
+<p style="margin-top: 28px; font-size: 17px"><a href="Compare.dc.html" style="display: inline-flex; align-items: center; min-height: 44px">比较 Mac mini 和 Mac Studio 的全部芯片 ›</a></p>
 </div>
 </section>''' % (W, H2, cards_title, LEAD, cards_sub, '\n'.join(cards))
     body = '\n\n'.join([

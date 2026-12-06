@@ -145,7 +145,10 @@ html.bb-on .cs-fab{transform:translateY(calc(-1 * var(--cs-bb,64px) - 4px))}
 @media(max-width:833px){.cs-fab{height:52px;padding:0 20px 0 17px;font-size:16px}}
 .cs-fab:focus-visible{outline:2px solid #0071e3;outline-offset:3px}
 html.gn-open .cs-fab{display:none}
-@media print{.cs-fab{display:none}}'''
+@media print{.cs-fab{display:none}}
+.cmp-k{width:150px}
+@media(max-width:600px){.cmp-k{width:92px;font-size:12px}}
+.cmp-nav{display:flex;width:max-content;max-width:none;margin:0 auto;padding:0 22px;gap:0 26px;list-style:none;white-space:nowrap;font-size:14px}'''
 CSS = (CSS.replace('@@FOLD1@@', _NAV_FOLD.replace('{H}', 'html')).replace('@@FOLD2@@', _NAV_FOLD.replace('{H}', 'html.gn-fold'))
        .replace('@@ME1@@', _NAV_ME.replace('{H}', 'html')).replace('@@ME2@@', _NAV_ME.replace('{H}', 'html.gn-fold')))
 
@@ -262,7 +265,8 @@ def local_nav(title, note, cta, href):
 
 
 def footer(note='', crumbs=None):
-    """Shared footer: optional footnote, breadcrumb, site directory, legal line and the language link."""
+    """Shared footer: optional footnote, breadcrumb, site directory, legal line and the language link. The blog link
+    (data-blog-link) stays only in languages that have articles (site_build.py)."""
     t = T['zh-CN']
     home = 'Main.dc.html'
     conf = '自选配置'
@@ -282,13 +286,14 @@ def footer(note='', crumbs=None):
     head = 'font-weight: 600; color: #1d1d1f; margin-bottom: 4px'
     return '''<footer style="background: #f5f5f7; font-size: 12px; line-height: 1.5; color: #6e6e73">
 <div style="@@W@@; padding-top: 22px; padding-bottom: 26px">
-@@NOTE@@@@CRUMBS@@<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 26px 24px">
-<div style="@@COL@@"><p style="@@HEAD@@">@@RENT@@</p><a href="MacMini.dc.html">Mac mini</a><a href="MacStudio.dc.html">Mac Studio</a><a href="Order.dc.html">@@CONF@@</a></div>
+@@NOTE@@@@CRUMBS@@<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(124px, 100%), 1fr)); gap: 26px 24px">
+<div style="@@COL@@"><p style="@@HEAD@@">@@RENT@@</p><a href="MacMini.dc.html">Mac mini</a><a href="MacStudio.dc.html">Mac Studio</a><a href="Compare.dc.html">比较机型</a><a href="Providers.dc.html">云 Mac 服务商对比</a><a href="Pricing.dc.html">价格</a><a href="Order.dc.html">@@CONF@@</a></div>
+<div style="@@COL@@"><p style="@@HEAD@@">使用场景</p><a href="UseClaude.dc.html">Claude Code 远程开发</a><a href="UseIOS.dc.html">iOS 开发与 CI</a><a href="UseAuto.dc.html">7×24 自动化</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@HOST@@</p><a href="Hosting.dc.html">@@HOSTING@@</a><a href="HostingApply.dc.html">@@APPLY@@</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@"><!--k:nav_shop--></p><a href="Cards.dc.html">全部商品</a><a href="Account.dc.html?tab=orders#cards">我的订单</a></div>
 <div style="@@COL@@"><p style="@@HEAD@@">@@ACCOUNT@@</p><a href="Account.dc.html">@@DEVICES@@</a><a href="Login.dc.html">@@LOGIN@@</a><a href="Register.dc.html">@@REGISTER@@</a></div>
-<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a><a href="Developers.dc.html">API 文档</a><a href="Partners.dc.html">代理合作</a></div>
-<div style="@@COL@@"><p style="@@HEAD@@">@@LEGAL@@</p><a href="Terms.dc.html">@@TERMS@@</a><a href="Privacy.dc.html">@@PRIVACY@@</a><a href="Refund.dc.html">@@REFUND@@</a></div>
+<div style="@@COL@@"><p style="@@HEAD@@">@@SUPPORTH@@</p><a href="Support.dc.html">@@SUPPORT@@</a><a href="Support.dc.html">@@GUIDE@@</a><a href="Support.dc.html">@@CONTACT@@</a><a href="Developers.dc.html">API 文档</a><a href="Partners.dc.html">代理合作</a><a href="About.dc.html">关于我们</a><a href="@@BLOG_HREF@@" data-blog-link><!--k:blog.nav--></a></div>
+<div style="@@COL@@"><p style="@@HEAD@@">@@LEGAL@@</p><a href="Terms.dc.html">@@TERMS@@</a><a href="Privacy.dc.html">@@PRIVACY@@</a><a href="Refund.dc.html">@@REFUND@@</a><a href="Security.dc.html">安全与数据</a></div>
 </div>
 <p style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #d2d2d7">@@DISCLAIMER@@</p>
 <div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px">

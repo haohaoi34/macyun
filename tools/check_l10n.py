@@ -1,7 +1,8 @@
 # Checks every language file against the Chinese source: nothing missing, placeholders and markup intact.
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sitepkg import l10n, i18n
+from sitepkg import l10n, i18n, blog
+BLOG_LANGS = blog.languages()      # languages with articles: the only ones the blog's own words are needed in
 PH = re.compile(r'\{\{[\w.]+\}\}|\{\w+\}|<a \w+>|</a>|<hi>|</hi>|<mono>|</mono>|\[[^\]]*\]|\$\{usd\}')
 def marks(t, brackets=True):
     out = sorted(m.replace('${usd}', '{usd}') for m in PH.findall(t) if brackets or not m.startswith('['))
@@ -31,10 +32,12 @@ for lang in (sys.argv[1:] or i18n.CODES[1:]):
     for k, zh in want.items():
         if k not in d and re.match(r'@meta\.\w+\.kw$', k):
             continue        # a search keyword list is optional: only the languages we wrote one for have it
+        if k not in d and k.startswith('@blog.') and lang not in BLOG_LANGS:
+            continue
         if k not in d:
             problems.append('missing %s  %s' % (k, zh[:30])); continue
         a, b = set(marks(zh, False)), set(marks(d[k], False))
-        if k == '@order.off':
+        if k in ('@order.off', '@blog.date'):      # blog.date: each language orders day, month and year its own way
             a = b
         if a != b:
             problems.append('markers differ %s: %s vs %s' % (k, a, b))

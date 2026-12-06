@@ -415,6 +415,17 @@ python3 site_check.py      # 检查链接、hreflang、canonical、标题、noin
 
 **关键词**：标题、描述和 keywords 在 `tools/l10n_launch.py` 的 `KEYWORDS` 里，按语言写；Mac mini、Mac Studio 页的常见问题是 `minifaq.*`、`studiofaq.*`。商店里每个商品的搜索标题和描述在后台「点卡 → 商品 → 商品页内容」里填，建议商品名直接带上大家搜的说法，例如「Claude Pro 代充（1 个月）」「Claude Max 成品号」。
 
+## 博客
+
+文章是 `content/blog/` 下的 Markdown 文件：每篇一个文件夹（文件夹名就是地址），每种语言一个文件（`zh-CN.md`、`en.md`、`ru.md`……），图片放在同一个文件夹里。写法和发布步骤见 [content/blog/README.md](content/blog/README.md)。
+
+- 生成网站时自动做出：博客首页 `/<语言>/blog/`、分类页 `/<语言>/blog/mac/` 和 `/<语言>/blog/claude/`、文章页 `/<语言>/blog/<地址>/`、RSS `/<语言>/blog/feed.xml`。每页 20 篇，超出自动翻页。
+- 每篇文章有：目录（三个以上二级标题时）、作者和日期、阅读时长、产品推荐框、继续阅读、面包屑；搜索引擎方面有标题、描述、keywords、canonical、同一篇文章各语言版本之间的 hreflang、文章和 FAQ 结构化数据，并进入站点地图（日期取文章的更新日期）。
+- 某种语言有文章后，那种语言的页脚才出现「博客」入口，首页、Mac mini、Mac Studio、托管页底部出现最新的 Mac 文章，Claude 页底部出现最新的 Claude 文章。
+- `draft: true` 的文章和日期在将来的文章只出现在预览里；到了日期，下一次 `deploy.sh` 发布时自动上线。
+- 博客页面上的固定文字在 `tools/l10n_launch.py` 的 `BLOG_UI`，目前有中文、英文、俄文。给其他语言写第一篇文章前，先补上那种语言的这些文字。
+- 文章写错（缺必填项、分类不对、图片不存在、链接到不存在的页面或文章）时，生成网站会停下并指出文件和原因，不会发布半成品。
+
 ## 文案在哪里改
 
 - 简体中文原文：页面模板在 `tools/sitepkg/`（`marketing.py`、`flow.py`、`legal.py`、点卡商店 `cards.py`），交互页面的脚本在 `tools/order_script.js`、`pay_script.js`、`acct_script.js`、`auth_script.js`、`cards_script.js`、`cardbuy_script.js`、`cardorder_script.js`，具名字符串在 `tools/l10n/zh-CN.tsv`。
@@ -434,7 +445,7 @@ pip install -r requirements.txt pytest httpx
 # 需要一个 PostgreSQL；测试默认连 TEST_DATABASE_URL 指向的库
 DEV_MODE=1 alembic upgrade head
 DEV_MODE=1 uvicorn app.main:app --port 8000     # 开发模式会顺便提供 ../dist，并允许「模拟付款」
-python3 -m pytest tests                         # 242 个测试（tests/test_shop_pages.py 是商店落地页、商品页、分语言文字、后台编辑、跳转、404 和 sitemap，并核对后端渲染和浏览器脚本渲染结果一致）（tests/test_integration.py 是 Mac 业务和点卡商店的合并统计、收据、报表、商店展示和一键添加机器）（tests/test_fleet.py 是机群和代理，tests/test_features.py 是折扣、分配、退款、自动续费和角色，tests/test_ops.py 是人机验证、故障补偿、自助重启重置、收据、改价、备用机、Webhook、报表和监控）：价格一致、注册登录、折扣码、易支付和 epusdt 回调、余额与欠费、开放 API、Telegram 通知、自动发货、预定、续费、工单、后台、安全（CSRF、频率限制、越权、伪造回调、并发超扣、幂等、两步验证、后台会话隔离、敏感操作二次验证、对账……），以及 API 的真实返回逐个对照 OpenAPI 模型核对
+python3 -m pytest tests                         # 247 个测试（tests/test_blog.py 是博客：Markdown 写法、草稿和定时发布、生成的页面）（tests/test_shop_pages.py 是商店落地页、商品页、分语言文字、后台编辑、跳转、404 和 sitemap，并核对后端渲染和浏览器脚本渲染结果一致）（tests/test_integration.py 是 Mac 业务和点卡商店的合并统计、收据、报表、商店展示和一键添加机器）（tests/test_fleet.py 是机群和代理，tests/test_features.py 是折扣、分配、退款、自动续费和角色，tests/test_ops.py 是人机验证、故障补偿、自助重启重置、收据、改价、备用机、Webhook、报表和监控）：价格一致、注册登录、折扣码、易支付和 epusdt 回调、余额与欠费、开放 API、Telegram 通知、自动发货、预定、续费、工单、后台、安全（CSRF、频率限制、越权、伪造回调、并发超扣、幂等、两步验证、后台会话隔离、敏感操作二次验证、对账……），以及 API 的真实返回逐个对照 OpenAPI 模型核对
 ```
 
 `tests/browser_e2e.py` 是一段浏览器走查脚本（用法写在文件开头），会从选配、注册、下单、付款一路走到后台补货；`tests/browser_e2e_wallet.py` 走查充值、余额付款、API 申请和审批、密钥、API 下单、欠费逾期和文档页。跑它的时候后端要加 `RUN_TASKS=0` 启动（否则验证码邮件发出后会被抹掉，脚本读不到验证码）。
