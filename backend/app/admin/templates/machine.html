@@ -18,6 +18,30 @@
 {% if not m %}
 {% if can_enrol %}
 <div class="card">
+  <h2>安装包登记</h2>
+  <p class="sub">在 Mac 上安装 MacYun 安装包后，设备会自动出现在下方。请对照 Mac 上的登记确认码和设备信息，再确认登记。</p>
+  <p><a href="https://github.com/haohaoi34/macyun/releases">下载 MacYun 安装包</a></p>
+  {% if pairings %}
+  <div class="scroll"><table>
+    <tr><th scope="col">设备名称</th><th scope="col">序列号</th><th scope="col">确认码</th><th scope="col">登记来源</th><th scope="col">有效至</th><th scope="col">操作</th></tr>
+    {% for item in pairings %}
+    <tr>
+      <td>{{ item.hostname or 'Mac' }}</td><td class="mono">{{ item.serial }}</td><td class="mono">{{ item.code }}</td>
+      <td class="mono">{{ item.ip }}</td><td>{{ item.expires_at|dt }}</td>
+      <td><form method="post" action="/admin/machines/pairings/{{ item.id }}" class="bar" style="margin: 0">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="code" value="{{ item.code }}">
+        {{ otp(me, verified) }}
+        <button type="submit" class="btn small" name="action" value="approve">确认登记</button>
+        <button type="submit" class="btn ghost small" name="action" value="reject">拒绝</button>
+      </form></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="empty">暂无待登记请求。安装完成后可刷新此页。</div>{% endif %}
+</div>
+
+<div class="card">
   <h2>登记 Mac 代理</h2>
   {% if dev_fleet %}
   <p class="sub">本地测试密钥可用于隔离测试环境。</p>

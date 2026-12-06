@@ -3,10 +3,11 @@ can stay a shell script: requests are form-encoded, answers are lines of space-s
 value could contain spaces). Authentication: the enrolment key once, then a per-machine bearer token.
 These paths are exempt from the X-MB header check in main.py: no browser cookie is involved."""
 from fastapi import APIRouter, Depends, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session as DB
 
-from .. import fleet, mailer, notify, ratelimit
+from .. import agent_pairing, fleet, mailer, notify, ratelimit
 from ..config import settings
 from ..db import get_db
 from ..security import client_ip
@@ -35,6 +36,41 @@ def authed(db, request: Request):
 def bearer(request: Request):
     h = request.headers.get('authorization') or ''
     return h[7:].strip() if h.lower().startswith('bearer ') else ''
+
+
+@router.post('/pair')
+async def pair(request: Request, db: DB = Depends(get_db)):
+    """Request owner approval using the installer's private, locally generated token."""
+    token = bearer(request)
+    if not agent_pairing.PAIR_TOKEN.fullmatch(token):
+        return text(['error bad_token'], 401)
+    if request.headers.get('content-type', '').split(';', 1)[0].strip().lower() != 'application/x-www-form-urlencoded':
+        return text(['error bad_metadata'], 400)
+    if len(await request.body()) > 32768:
+        return text(['error bad_metadata'], 413)
+    return await run_in_threadpool(_pair, db, token, await fields(request), client_ip(request))
+
+
+def _pair(db, token, meta, ip):
+    try:
+        ratelimit.hit('agent-pair-poll:' + ratelimit.ip_key(ip), 240, 60)
+        result = agent_pairing.poll(db, token, meta, ip)
+        db.commit()
+    except agent_pairing.PairingError as error:
+        db.rollback()
+        headers = {'Retry-After': '60'} if str(error) == 'queue_full' else None
+        return text(['error ' + str(error)], error.status, headers)
+    except HTTPException as error:
+        db.rollback()
+        return text(['error ' + error.detail], error.status_code, error.headers)
+    if result is None:
+        return text(['pending'], 202, {'Retry-After': '30'})
+    machine, credentials = result
+    return _registered(machine, credentials)
+
+
+def _registered(machine, token):
+    return text(['ok', 'machine %d' % machine.id, 'token %s' % token, 'label %s' % fleet.b64(machine.label)])
 
 
 @router.get('/install.sh')
@@ -79,7 +115,7 @@ async def register(request: Request, db: DB = Depends(get_db)):
         return text(['error %s' % e], 400)
     db.commit()
     mailer.kick()
-    return text(['ok', 'machine %d' % m.id, 'token %s' % token, 'label %s' % fleet.b64(m.label)])
+    return _registered(m, token)
 
 
 @router.post('/heartbeat')
@@ -91,6 +127,7 @@ async def heartbeat(request: Request, db: DB = Depends(get_db)):
     if not m:
         return text(['error unauthorized'], 401)
     lines = fleet.heartbeat(db, m, await fields(request), client_ip(request))
+    agent_pairing.acknowledge(db, m.id)
     db.commit()
     mailer.kick()
     return text(lines)

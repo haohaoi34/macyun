@@ -1,0 +1,75 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+umask 077
+
+die() { printf 'MacYun: %s\n' "$*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || die "Administrator access is required."
+[ "${3:-}" = / ] || die "Select the current macOS startup volume."
+
+support="/Library/Application Support/Macyun"
+daemon="/Library/LaunchDaemons/top.macyun.agent.plist"
+service="system/top.macyun.agent"
+source_dir=$(cd "$(dirname "$0")" && pwd)
+
+if [ -e "$support" ] || [ -L "$support" ]; then
+  [ ! -L "$support" ] && [ -d "$support" ] && [ "$(stat -f %u "$support")" = 0 ] ||
+    die "The existing agent directory is invalid."
+fi
+install -d -o root -g wheel -m 0700 "$support"
+if [ -e "$support/state" ] || [ -L "$support/state" ]; then
+  [ ! -L "$support/state" ] && [ -d "$support/state" ] && [ "$(stat -f %u "$support/state")" = 0 ] ||
+    die "The existing state directory is invalid."
+fi
+install -d -o root -g wheel -m 0700 "$support/state"
+for path in "$support/agent.sh" "$support/agent.conf" "$daemon"; do
+  [ ! -L "$path" ] || die "An existing agent file is a symbolic link."
+  if [ -e "$path" ]; then
+    [ -f "$path" ] && [ "$(stat -f %u "$path")" = 0 ] || die "An existing agent file is invalid."
+  fi
+done
+
+agent_version() { sed -n 's/^AGENT_VERSION="\([0-9][0-9.]*\)"$/\1/p' "$1"; }
+new_version=$(agent_version "$source_dir/agent.sh")
+[[ "$new_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "The new agent version is invalid."
+if [ -f "$support/agent.sh" ]; then
+  old_version=$(agent_version "$support/agent.sh")
+  [[ "$old_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "The installed agent version is invalid."
+  newest=$(printf '%s\n' "$new_version" "$old_version" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+  [ "$newest" = "$new_version" ] || die "A newer MacYun agent is already installed."
+fi
+
+stage=$(mktemp -d "$support/.install.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+install -o root -g wheel -m 0700 "$source_dir/agent.sh" "$stage/agent.sh"
+install -o root -g wheel -m 0644 "$source_dir/top.macyun.agent.plist" "$stage/launch.plist"
+plutil -lint "$stage/launch.plist"
+[ ! -f "$support/agent.sh" ] || cp -p "$support/agent.sh" "$stage/previous-agent"
+[ ! -f "$daemon" ] || cp -p "$daemon" "$stage/previous-plist"
+
+restore() {
+  trap - ERR
+  launchctl bootout "$service" >/dev/null 2>&1 || true
+  if [ -f "$stage/previous-agent" ]; then
+    mv -f "$stage/previous-agent" "$support/agent.sh"
+  else
+    rm -f "$support/agent.sh"
+  fi
+  if [ -f "$stage/previous-plist" ]; then
+    mv -f "$stage/previous-plist" "$daemon"
+    launchctl bootstrap system "$daemon" || true
+  else
+    rm -f "$daemon"
+  fi
+  die "The agent could not start."
+}
+trap restore ERR
+launchctl bootout "$service" >/dev/null 2>&1 || true
+mv -f "$stage/agent.sh" "$support/agent.sh"
+mv -f "$stage/launch.plist" "$daemon"
+if [ ! -s "$support/agent.conf" ] && [ -f "$support/state/pairing-terminal" ]; then
+  rm -f "$support/state/pairing-terminal" "$support/state/pairing-request"
+fi
+launchctl enable "$service"
+launchctl bootstrap system "$daemon"
+trap - ERR

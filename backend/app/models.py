@@ -164,6 +164,23 @@ def spec_key(model, chip, cpu, gpu, memory_gb, storage_gb):
     return '%s|%s|%d|%d|%d|%d' % (model, chip, cpu, gpu, memory_gb, storage_gb)
 
 
+class AgentPairing(Base):
+    """A Mac installer awaiting owner approval or collecting its short-lived enrolment response."""
+    __tablename__ = 'agent_pairings'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    code: Mapped[str] = mapped_column(String(8))
+    serial: Mapped[str] = mapped_column(String(32))
+    hostname: Mapped[str] = mapped_column(String(80))
+    ip: Mapped[str] = mapped_column(String(64))
+    metadata_fields: Mapped[dict] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(16), default='pending')
+    machine_id: Mapped[int | None] = mapped_column(ForeignKey('machines.id', ondelete='SET NULL'), index=True)
+    sealed_token: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(TS, default=now, index=True)
+    expires_at: Mapped[datetime] = mapped_column(TS, index=True)
+
+
 class DiscountCode(Base):
     __tablename__ = 'discount_codes'
     id: Mapped[int] = mapped_column(primary_key=True)

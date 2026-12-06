@@ -11,10 +11,11 @@
 #   agent.sh probe      打印诊断信息
 #   agent.sh run        常驻运行（launchd 用）
 #   agent.sh register <服务器> <登记密钥> [运维账户]   安装脚本调用
+#   agent.sh pair-run <服务器>   安装包通过后台审核登记，成功后常驻运行
 #
 # 兼容 macOS 自带的 bash 3.2，只用系统自带的命令。
 
-AGENT_VERSION="1.3.0"
+AGENT_VERSION="1.4.0"
 
 ROOT="${MACYUN_ROOT:-}"                        # 仅供测试：把所有文件放到另一个根目录下
 APPS="${MACYUN_APPS:-/Applications}"
@@ -22,6 +23,7 @@ HOME_DIR="$ROOT/Library/Application Support/Macyun"
 CONF="$HOME_DIR/agent.conf"
 STATE="$HOME_DIR/state"
 LOG="$ROOT/Library/Logs/macyun-agent.log"
+PAIR_STATUS="$ROOT/Library/Logs/macyun-enrollment-status.txt"
 export PATH="${MACYUN_PATH:+$MACYUN_PATH:}/usr/bin:/bin:/usr/sbin:/sbin:/usr/libexec:/usr/local/bin:/opt/homebrew/bin"
 export LC_ALL=C
 umask 077
@@ -442,8 +444,84 @@ install_from_dir() {   # 目录里有 .pkg 就用 installer 装，否则把 .app
   return $found
 }
 
+install_signed_remote_pkg() {
+  /usr/sbin/spctl --assess --type install "$1" >>"$LOG" 2>&1 || return 1
+  /usr/sbin/installer -pkg "$1" -target / >>"$LOG" 2>&1
+}
+
+install_remote_from_disk() {
+  local dir="$1" id="$2" pkg app name stage
+  for pkg in "$dir"/*.pkg "$dir"/*/*.pkg; do
+    [ -f "$pkg" ] && [ ! -L "$pkg" ] || continue
+    install_signed_remote_pkg "$pkg"
+    return $?
+  done
+  app=$(APPS="$dir" find_app "$id" '') || return 1
+  [ ! -L "$app" ] || return 1
+  /usr/sbin/spctl --assess --type execute "$app" >>"$LOG" 2>&1 || return 1
+  name=$(basename "$app")
+  [ ! -e "$APPS/$name" ] && [ ! -L "$APPS/$name" ] || return 1
+  stage=$(mktemp -d "$APPS/.macyun-remote.XXXXXX") || return 1
+  if /usr/bin/ditto "$app" "$stage/$name" && mv -n "$stage/$name" "$APPS/$name" &&
+     [ ! -e "$stage/$name" ]; then
+    rmdir "$stage"
+    return 0
+  fi
+  rm -rf "$stage"
+  return 1
+}
+
+install_remote_download() {
+  local id="$1" url="$2" sha="$3" f got mp rc=1
+  [ "$(state_get paired-install)" = 1 ] || return 1
+  case "$id" in uu|sunlogin) ;; *) return 1 ;; esac
+  [[ "$url" == https://* && "$sha" =~ ^[0-9a-f]{64}$ ]] || return 1
+  if find_app "$id" '' >/dev/null; then
+    DETAIL="$DETAIL\n$id：已安装，保留当前版本"
+    return 0
+  fi
+  f=$(mktemp "$STATE/remote-installer.XXXXXX") || return 1
+  if /usr/bin/curl --disable -fsSL --proto =https --proto-redir =https --max-time 900 --retry 2 -o "$f" "$url" 2>>"$LOG"; then
+    got=$(shasum -a 256 "$f" | awk '{print $1}')
+    if [ "$got" = "$sha" ]; then
+      case "$(head -c 4 "$f")" in
+        xar!)
+          if mv "$f" "$f.pkg"; then
+            f="$f.pkg"
+            install_signed_remote_pkg "$f" && rc=0
+          fi
+          ;;
+        PK*) DETAIL="$DETAIL\n$id：请在后台使用已签名的 PKG 或 DMG 安装包" ;;
+        *)
+          if mp=$(mktemp -d "$STATE/remote-disk.XXXXXX"); then
+            if /usr/bin/hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$mp" "$f" </dev/null >>"$LOG" 2>&1; then
+              install_remote_from_disk "$mp" "$id" && rc=0
+              /usr/bin/hdiutil detach "$mp" >/dev/null 2>&1
+            fi
+            rmdir "$mp" 2>/dev/null
+          fi
+          ;;
+      esac
+    else
+      DETAIL="$DETAIL\n$id：安装包 SHA-256 校验失败"
+    fi
+  else
+    DETAIL="$DETAIL\n$id：下载失败"
+  fi
+  rm -f "$f"
+  if [ "$rc" = 0 ]; then
+    DETAIL="$DETAIL\n$id：已安装"
+  else
+    DETAIL="$DETAIL\n$id：安装未完成，请检查 macOS 安装日志"
+  fi
+  return "$rc"
+}
+
 install_pkg() {   # install_pkg <名称> <下载地址> <sha256 或 ->
-  [ -n "$ROOT" ] || return 1
+  if [ -z "$ROOT" ]; then
+    install_remote_download "$@"
+    return $?
+  fi
   local id="$1" url="$2" sha="$3" f got mp tmpd kind rc
   if [ "$(state_get "pkg_$id")" = "$url|$sha" ] && [ "$sha" != "-" ]; then DETAIL="$DETAIL\n$id：已是最新，跳过"; return 0; fi
   f="$STATE/download.$id"
@@ -535,12 +613,11 @@ configure_remote() {
       return 2
     fi
     id=$(parse_uu_id "$UU_OUT")
-    local idraw="$UU_OUT"
     code=$(new_uu_code)
-    uu assist set-code "$code" || { DETAIL="$DETAIL\nUU 设置连接密码失败：$UU_OUT"; return 1; }
-    uu assist allow on || { DETAIL="$DETAIL\nUU 开启远程协助失败：$UU_OUT"; return 1; }
-    f=$(secret_file "$code")
-    REPORT=(--data-urlencode "uu_id=$id" --data-urlencode "uu_code@$f" --data-urlencode "uu_raw=$(printf '%s' "$idraw" | head -c 500)")
+    uu assist set-code "$code" || { DETAIL="$DETAIL\nUU 设置连接密码失败"; return 1; }
+    uu assist allow on || { DETAIL="$DETAIL\nUU 开启远程协助失败"; return 1; }
+    f=$(secret_file "$code") || return 1
+    REPORT=(--data-urlencode "uu_id=$id" --data-urlencode "uu_code@$f")
     DETAIL="$DETAIL\nUU 远程设备 ID：$id，已设置新的连接密码"
   fi
   sunlogin_start
@@ -608,9 +685,14 @@ wait_for_remote() {   # 现在就试几次；还不行就留到之后的循环�
 }
 
 job_setup() {
-  local t adm pw line id url sha f fails=0
+  local t adm pw line id url sha f fails=0 paired
   t=$(arg tenant); adm=$(arg tenant_admin)
   [ -n "$t" ] || t=mac
+  paired=$(state_get paired-install)
+  if [ "$paired" = 1 ] && id "$t" >/dev/null 2>&1 && [ "$(state_get tenant)" != "$t" ]; then
+    post_result 0 "本机已有账户 $t。请在后台选择未占用的客户账户名，再重新初始化。"
+    return
+  fi
   DETAIL="${DETAIL:+$DETAIL\n}客户账户：$t（$( [ "$adm" = 1 ] && echo 管理员 || echo 标准用户 )）"
   power_baseline
   args_all pkg > "$STATE/pkgs.txt"
@@ -620,11 +702,17 @@ job_setup() {
     install_pkg "$id" "$url" "$sha" || fails=$((fails + 1))
   done < "$STATE/pkgs.txt"
   forget_apps
+  if [ "$paired" = 1 ] && [ "$fails" -gt 0 ]; then
+    post_result 0 "$fails 个远程工具未安装成功，请确认安装包和校验值后重试。" --data-urlencode "$(detail_args)"
+    return
+  fi
   pw=$(new_password)
   if ! ensure_tenant "$t" "$pw" "$adm"; then post_result 0 "创建客户账户失败" --data-urlencode "$(detail_args)"; return; fi
   ssh_enable || DETAIL="$DETAIL\nSSH（远程登录）没能自动打开：请在「系统设置 → 通用 → 共享」里打开「远程登录」"
   ssh_allow "$t" on
-  set_autologin "$t" "$pw" || DETAIL="$DETAIL\n自动登录没有设置成功（FileVault 开着时无法自动登录）"
+  if [ "$paired" != 1 ]; then
+    set_autologin "$t" "$pw" || DETAIL="$DETAIL\n自动登录没有设置成功（FileVault 开着时无法自动登录）"
+  fi
   state_put access open
   f=$(secret_file "$pw")
   post_result 1 "已创建客户账户 $t$( [ $fails -gt 0 ] && echo "，$fails 个软件没装上" )" --data-urlencode "stage=partial" \
@@ -640,6 +728,13 @@ job_setup() {
   else
     resume_save $(( $(date +%s) + 4800 ))
     printf '%s\n' "$JOB_ARGS" > "$STATE/resume.args"
+    if [ "$paired" = 1 ]; then
+      state_put resume_msg "请在这台 Mac 上登录客户账户 $t，并为远程工具授权。"
+      state_put resume_ping "$(date +%s)"
+      post_result 1 "请在这台 Mac 上登录客户账户 $t，并为远程工具授权。" --data-urlencode "stage=partial"
+      pair_status "MacYun 已完成登记（设备 #$MACHINE_ID）。" "请登录客户账户 $t，并在系统设置为远程工具授权。"
+      return
+    fi
     state_put resume_msg "重启后自动登录客户账户 $t"
     post_result 1 "正在重启，重启后自动登录客户账户 $t" --data-urlencode "stage=partial"
     reboot_soon
@@ -926,6 +1021,117 @@ cycle() {
 
 # ---------------------------------------------------------------- 命令
 
+pair_status() {
+  local stage
+  mkdir -p "$(dirname "$PAIR_STATUS")" || return 1
+  stage=$(mktemp "$(dirname "$PAIR_STATUS")/.macyun-status.XXXXXX") || return 1
+  if printf '%s\n' "$@" > "$stage" && chmod 644 "$stage" && mv -f "$stage" "$PAIR_STATUS"; then
+    return 0
+  fi
+  rm -f "$stage"
+  return 1
+}
+
+pair_handoff() {
+  local server="$1" out="$2" id token stage
+  [ "$(head -1 "$out")" = ok ] || return 1
+  id=$(sed -n 's/^machine //p' "$out")
+  token=$(sed -n 's/^token //p' "$out")
+  [[ "$id" =~ ^[1-9][0-9]*$ && "$token" =~ ^ma_[A-Za-z0-9_-]{43}$ ]] || return 1
+  stage=$(mktemp "$HOME_DIR/.agent-conf.XXXXXX") || return 1
+  if ! printf 'SERVER=%s\nTOKEN=%s\nMACHINE_ID=%s\nOPS_USER=\n' "$server" "$token" "$id" > "$stage" ||
+     ! state_put paired-install 1 || ! mv -f "$stage" "$CONF"; then
+    rm -f "$stage"
+    return 1
+  fi
+  rm -f "$STATE/pairing-request" "$STATE/pairing-terminal" "$STATE/hw_at"
+  pair_status "MacYun 已完成登记（设备 #$id）。"
+  return 0
+}
+
+cmd_pair_run() {
+  [ ! -s "$CONF" ] || { cmd_run; return; }
+  local server="$1" pairing_token code terminal req stage header out status serial
+  if [ -z "$ROOT" ] && [ "$server" != 'https://macyun.top' ]; then
+    pair_status '安装包的 MacYun 服务器地址无效。'
+    return 0
+  fi
+  mkdir -p "$STATE" && chmod 700 "$HOME_DIR" "$STATE" || return 1
+  terminal=$(state_get pairing-terminal)
+  [ -z "$terminal" ] || { pair_status "$terminal"; return 0; }
+  if [ -z "$ROOT" ]; then
+    while ! fdesetup status 2>/dev/null | grep -q 'FileVault is On'; do
+      pair_status '请打开 FileVault 并等待此 Mac 开始登记。'
+      sleep 30
+    done
+  fi
+
+  serial=$(serial_number)
+  if ! [[ "$serial" =~ ^[A-Za-z0-9]{6,32}$ ]]; then
+    pair_status '无法读取此 Mac 的序列号。重启后代理会再次尝试。'
+    return 0
+  fi
+  req="$STATE/pairing-request"
+  if [ ! -s "$req" ]; then
+    pairing_token="mp_$(head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\r\n')"
+    code=$(od -An -N4 -tx1 /dev/urandom | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')
+    [[ "$pairing_token" =~ ^mp_[A-Za-z0-9_-]{43}$ && "$code" =~ ^[0-9A-F]{8}$ ]] || return 1
+    stage=$(mktemp "$STATE/pairing-request.XXXXXX") || return 1
+    if ! printf '%s\n%s\n' "$pairing_token" "$code" > "$stage" || ! mv -f "$stage" "$req"; then
+      rm -f "$stage"
+      return 1
+    fi
+  fi
+  pairing_token=$(sed -n '1p' "$req")
+  code=$(sed -n '2p' "$req")
+  [[ "$pairing_token" =~ ^mp_[A-Za-z0-9_-]{43}$ && "$code" =~ ^[0-9A-F]{8}$ ]] || return 1
+  header="$STATE/pairing.hdr"
+  out="$STATE/pairing.out"
+  hw_text > "$STATE/pairing-hw.txt"
+  local fields=(
+    --data-urlencode "code=$code" --data-urlencode "v=$AGENT_VERSION" --data-urlencode "serial=$serial"
+    --data-urlencode "hw@$STATE/pairing-hw.txt" --data-urlencode "gpu_cores=$(gpu_cores)"
+    --data-urlencode "disk_bytes=$(disk_bytes)" --data-urlencode "mem_bytes=$(mem_bytes)"
+    --data-urlencode "hostname=$(computer_name)" --data-urlencode "os=$(os_version)"
+    --data-urlencode "setup_done=$(stat -f %m "$ROOT/var/db/.AppleSetupDone" 2>/dev/null)"
+  )
+  pair_status '正在连接 MacYun。' "核对码：$code"
+  while :; do
+    printf 'Authorization: Bearer %s\n' "$pairing_token" > "$header" || return 1
+    status=$(curl --disable -sS --max-time 25 -o "$out" -w '%{http_code}' -H @"$header" \
+      -A "macyun-agent/$AGENT_VERSION" "${fields[@]}" "$server/api/agent/pair" 2>>"$LOG")
+    rm -f "$header"
+    case "$status" in
+      200)
+        if pair_handoff "$server" "$out"; then
+          rm -f "$out" "$STATE/pairing-hw.txt"
+          cmd_run
+          return
+        fi
+        pair_status '无法保存登记结果，代理将重试。' "核对码：$code"
+        ;;
+      202) pair_status '已提交登记请求，请在 MacYun 管理后台核对并批准。' "核对码：$code" ;;
+      400) terminal='MacYun 无法识别此 Mac 的登记信息。' ;;
+      409) terminal='此序列号已登记，请到 MacYun 后台核对机器记录。' ;;
+      410)
+        if [ "$(head -1 "$out")" = 'error rejected' ]; then
+          terminal='登记请求已拒绝。确认授权后可重新安装，提交新的请求。'
+        else
+          terminal='登记请求已过期。可重新安装，提交新的请求。'
+        fi ;;
+      *) pair_status '暂时无法连接登记服务，代理将重试。' "核对码：$code" ;;
+    esac
+    rm -f "$out"
+    if [ -n "$terminal" ]; then
+      state_put pairing-terminal "$terminal"
+      rm -f "$req" "$STATE/pairing-hw.txt"
+      pair_status "$terminal"
+      return 0
+    fi
+    sleep 30
+  done
+}
+
 cmd_register() {
   local server="$1" key="$2" ops="$3" out code kf ok id token label
   mkdir -p "$STATE" && chmod 700 "$HOME_DIR" "$STATE"
@@ -1001,6 +1207,7 @@ main() {
   mkdir -p "$STATE" 2>/dev/null
   case "${1:-}" in
     register) shift; cmd_register "$@" ;;
+    pair-run) cmd_pair_run "${2:-}" ;;
     run) cmd_run ;;
     once) ONCE=1; load_conf || exit 1; cycle; rc=$?; [ -f "$STATE/restart" ] && rm -f "$STATE/restart"; exit $rc ;;
     status) cmd_status ;;

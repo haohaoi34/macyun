@@ -18,7 +18,7 @@ import ipaddress
 import segno
 from markupsafe import Markup
 
-from .. import billing, fleet, fulfill, guest, health, mailer, notify, payments, pricing, ratelimit, store, totp
+from .. import agent_pairing, billing, fleet, fulfill, guest, health, mailer, notify, payments, pricing, ratelimit, store, totp
 from ..config import settings
 from ..db import get_db
 from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, CardOrder, Device, DiscountCode, FinancialApproval, HostingRequest,
@@ -1087,6 +1087,7 @@ def machine_form(request: Request, mid: int | None = None, db: DB = Depends(get_
         ctx = machine_context(db, m, request.query_params.get('range', '24h'))
     if not m:
         ctx.update(enrol(db, me, request))
+        ctx['pairings'] = agent_pairing.pending(db) if role_of(me) == 'owner' else []
     return render(request, 'machine.html', nav='machines', m=m, dev=dev, specs=specs_for_select(),
                   copy=db.get(Machine, int(request.query_params.get('copy'))) if request.query_params.get('copy', '').isdigit() else None,
                   **ctx)
@@ -1138,6 +1139,38 @@ async def machine_enrol_key(request: Request, db: DB = Depends(get_db), me: User
     alarm(db, request, '<b>生成了新的 Mac 安装命令</b>（%d 小时有效）' % hours)
     db.commit()
     return back(url, ok='已生成安装命令，%d 小时内有效' % hours)
+
+
+@router.post('/machines/pairings/{pairing_id:int}')
+async def machine_pairing(pairing_id: int, request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
+    require_area(me, 'owner')
+    url = '/admin/machines/new'
+    f = await form(request)
+    bad = step_up(request, f, me)
+    if bad:
+        return back(url, err=bad)
+    action = f.get('action')
+    code = f.get('code') or ''
+    try:
+        if action == 'approve':
+            machine = agent_pairing.approve(db, pairing_id, code)
+            audit(db, request, 'fleet_pairing_approve', 'machine:%d' % machine.id, machine.label)
+            message = '已确认设备，Mac 将自动完成登记'
+        elif action == 'reject':
+            agent_pairing.reject(db, pairing_id, code)
+            audit(db, request, 'fleet_pairing_reject', 'pairing:%d' % pairing_id)
+            message = '已拒绝登记请求'
+        else:
+            return back(url, err='无法识别的登记操作')
+        db.commit()
+    except ValueError as error:
+        db.rollback()
+        messages = {'already_registered': '此序列号已被其他机器占用，请检查库存',
+                    'request_inactive': '该请求已处理或过期，请刷新列表',
+                    'bad_code': '确认码与请求不一致，请刷新列表'}
+        return back(url, err=messages.get(str(error), '无法处理登记请求，请核对设备后重试'))
+    mailer.kick()
+    return back(url, ok=message)
 
 
 @router.post('/machines/{mid:int}/credentials', response_class=HTMLResponse)

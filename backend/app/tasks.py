@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from sqlalchemy import delete, text
 
-from . import billing, cards, fleet, fulfill, health, mailer, monitor, notify, payments, ratelimit, stock, webhooks
+from . import agent_pairing, billing, cards, fleet, fulfill, health, mailer, monitor, notify, payments, ratelimit, stock, webhooks
 from .config import settings
 from .db import SessionLocal
 from .models import EmailCode, OutMail, Session, now
@@ -66,6 +66,7 @@ def cleanup(db):
     db.execute(delete(EmailCode).where(EmailCode.created_at < t - timedelta(days=1)))
     db.execute(delete(OutMail).where(OutMail.status != 'queued', OutMail.created_at < t - timedelta(days=180)))
     webhooks.cleanup(db)
+    agent_pairing.cleanup(db, t)
     ratelimit.purge(db)
 
 

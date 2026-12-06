@@ -18,7 +18,7 @@ import os
 import re
 import secrets
 from datetime import datetime, timedelta
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session as DB
@@ -218,16 +218,29 @@ def resolve_package(source):
     return '%s/agent-files/%s' % (settings.site_url, quote(source)), _file_sha(path), None
 
 
-def packages(db):
+def packages(db, *, approved_pair=False):
     """[(id, url, sha256)] in install order: UU, 向日葵, then the extra lines."""
     out = []
     items = [('uu', store.get(db, 'agent_pkg_uu')), ('sunlogin', store.get(db, 'agent_pkg_sunlogin'))]
-    items += [('extra%d' % i, line) for i, line in enumerate((store.get(db, 'agent_pkg_extra') or '').splitlines()) if line.strip()]
+    if not approved_pair:
+        items += [('extra%d' % i, line) for i, line in enumerate((store.get(db, 'agent_pkg_extra') or '').splitlines()) if line.strip()]
     for pid, src in items:
         url, sha, problem = resolve_package(src)
-        if url:
+        if url and (not approved_pair or paired_installer_url(url, sha)):
             out.append((pid, url, sha))
     return out
+
+
+def paired_installer_url(url, sha):
+    """New paired Macs accept only explicit HTTPS installer artifacts with a checksum."""
+    try:
+        parsed = urlsplit(url)
+        path = parsed.path.lower()
+        return (parsed.scheme == 'https' and bool(parsed.hostname) and parsed.username is None
+                and parsed.password is None and not parsed.fragment and '|' not in url
+                and path.endswith(('.pkg', '.dmg', '.zip')) and bool(re.fullmatch(r'[0-9a-f]{64}', sha or '')))
+    except ValueError:
+        return False
 
 
 # ---------- hardware ----------
@@ -402,7 +415,7 @@ def machine_for_token(db: DB, token):
     return db.execute(select(Machine).where(Machine.agent_token == digest(token))).scalar_one_or_none()
 
 
-def register(db: DB, f, ip):
+def register(db: DB, f, ip, *, approved_pair=False):
     """A freshly installed agent. Returns (machine, token)."""
     hw = parse_hw(f.get('hw'), f.get('gpu_cores'), f.get('disk_bytes'), f.get('mem_bytes'))
     serial = (f.get('serial') or hw.get('serial') or '').strip()[:32]
@@ -450,7 +463,10 @@ def register(db: DB, f, ip):
         m.access, m.provisioned_at = None, None
         if m.status in ('recycle', 'maintenance', 'available'):
             m.status = 'setup'
-        enqueue(db, m, 'setup', 'registered', args={'list': '1'})
+        setup = {'list': '1'}
+        if approved_pair:
+            setup['paired_install'] = '1'
+        enqueue(db, m, 'setup', 'registered', args=setup)
     db.add(AuditLog(action='agent_register', target='machine:%d' % m.id,
                     detail='%s %s%s' % (serial, '新机器' if created else '重新登记', '（出租中）' if rented else '')))
     if rented:
@@ -537,7 +553,12 @@ def heartbeat(db: DB, m: Machine, f, ip):
         j = db.execute(pending.order_by(MachineJob.id).limit(1).with_for_update()).scalars().first()
         if j:
             args = common_args(db, m)
-            args['pkg'] = ['%s|%s|%s' % p for p in packages(db)] if settings.dev_mode and j.kind == 'setup' else []
+            package_args = []
+            if j.kind == 'setup':
+                paired = (j.args or {}).get('paired_install') == '1'
+                if paired or settings.dev_mode:
+                    package_args = packages(db, approved_pair=paired)
+            args['pkg'] = ['%s|%s|%s' % p for p in package_args]
             if j.kind == 'update':
                 args['sha256'] = sha
             args.update({k: v for k, v in (j.args or {}).items() if k not in args})
@@ -602,8 +623,9 @@ def result(db: DB, m: Machine, f):
         m.provisioned_at = now()
         m.access = 'open'
         if j.kind == 'setup' and (j.args or {}).get('list') == '1' and m.status == 'setup':
-            auto = settings.dev_mode and store.get(db, 'agent_auto_list') == '1'
-            wiped = settings.dev_mode and erased_since_last_rental(db, m)
+            dev_enrollment = settings.dev_mode and j.args.get('paired_install') != '1'
+            auto = dev_enrollment and store.get(db, 'agent_auto_list') == '1'
+            wiped = dev_enrollment and erased_since_last_rental(db, m)
             if wiped and m.dirty:
                 m.dirty = False
                 db.add(AuditLog(action='machine_wiped', target='machine:%d' % m.id, detail='代理检测到 macOS 已抹掉重装'))
