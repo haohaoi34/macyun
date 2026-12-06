@@ -445,6 +445,7 @@ install_from_dir() {   # 目录里有 .pkg 就用 installer 装，否则把 .app
 }
 
 install_signed_remote_pkg() {
+  /usr/sbin/pkgutil --check-signature "$1" >>"$LOG" 2>&1 || return 1
   /usr/sbin/spctl --assess --type install "$1" >>"$LOG" 2>&1 || return 1
   /usr/sbin/installer -pkg "$1" -target / >>"$LOG" 2>&1
 }
@@ -458,6 +459,7 @@ install_remote_from_disk() {
   done
   app=$(APPS="$dir" find_app "$id" '') || return 1
   [ ! -L "$app" ] || return 1
+  /usr/bin/codesign --verify --deep --strict "$app" >>"$LOG" 2>&1 || return 1
   /usr/sbin/spctl --assess --type execute "$app" >>"$LOG" 2>&1 || return 1
   name=$(basename "$app")
   [ ! -e "$APPS/$name" ] && [ ! -L "$APPS/$name" ] || return 1
