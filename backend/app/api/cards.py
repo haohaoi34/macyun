@@ -2,12 +2,12 @@
 a delivered order to its owner."""
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DB, selectinload
 
-from .. import cards, guest, mailer, payments, ratelimit, shoptext
+from .. import cards, guest, mailer, payments, pricing, ratelimit, shoptext, store
 from ..config import settings
 from ..db import get_db
 from ..models import CardOrder, CardProduct, CardSku, User
@@ -110,24 +110,47 @@ def order_json(o: CardOrder, lang=None):
     return j
 
 
-class CardOrderIn(BaseModel):
+class CardQuoteIn(BaseModel):
     sku_id: int
     qty: int = Field(1, ge=1, le=1000)
     pay_method: str = Field('balance', max_length=16)
+
+
+class CardOrderIn(CardQuoteIn, payments.CheckoutAmount):
     lang: str = Field('en', max_length=16)
 
 
-@router.post('/orders')
-def place(body: CardOrderIn, user: User = Depends(require_user), db: DB = Depends(get_db)):
-    ratelimit.hit('cardorder:user:%d' % user.id, 30, 3600)
+@router.post('/quote')
+def quote(body: CardQuoteIn, db: DB = Depends(get_db)):
     sku = db.get(CardSku, body.sku_id)
-    if sku is None:
-        raise HTTPException(404, 'not_found')
-    try:
-        o, url = cards.place(db, user, sku, body.qty, body.pay_method, body.lang)
-    except cards.CardError as e:
-        db.rollback()
-        raise _err(e)
+    if sku is None or not sku.active or not sku.product.active:
+        raise HTTPException(404, 'not_for_sale')
+    if body.qty > max(1, sku.max_qty):
+        raise HTTPException(400, 'bad_quantity')
+    if body.pay_method not in cards.methods(db, sku.product):
+        raise HTTPException(400, 'bad_pay_method')
+    total = sku.price * body.qty
+    return {'total': total, 'total_cny': pricing.to_cny(total, store.rate(db)) if body.pay_method == 'alipay' else 0}
+
+
+@router.post('/orders')
+def place(body: CardOrderIn, idempotency_key: str | None = Header(None), user: User = Depends(require_user), db: DB = Depends(get_db)):
+    ratelimit.hit('cardorder:user:%d' % user.id, 30, 3600)
+    user, key, fingerprint, local_no = payments.browser_intent(db, user, idempotency_key, body, 'card')
+    if local_no:
+        o = mine(db, user, local_no)
+    else:
+        sku = db.get(CardSku, body.sku_id)
+        if sku is None:
+            raise HTTPException(404, 'not_found')
+        try:
+            o, _ = cards.place(db, user, sku, body.qty, body.pay_method, body.lang, max_total=body.max_total,
+                               expected_total_cny=body.expected_total_cny, open_checkout=False)
+        except cards.CardError as e:
+            raise _err(e) from e
+        payments.record_intent(db, user, key, fingerprint, o.no)
+    db.commit()
+    url = payments.link(db, o) if o.status == 'unpaid' else None
     db.commit()
     mailer.kick()
     return {'no': o.no, 'pay_url': url, 'status': o.status}
@@ -189,7 +212,6 @@ def reveal(no: str, request: Request, user: User = Depends(require_user), db: DB
     return {'no': o.no, 'codes': codes}
 
 
-@router.post('/orders/{no}/dev-pay')
 def dev_pay(no: str, user: User = Depends(require_user), db: DB = Depends(get_db)):
     """Development only: behave as if the payment gateway confirmed the payment."""
     if not settings.dev_mode:
@@ -199,3 +221,7 @@ def dev_pay(no: str, user: User = Depends(require_user), db: DB = Depends(get_db
     db.commit()
     mailer.kick()
     return order_json(o)
+
+
+if settings.dev_mode:
+    router.add_api_route('/orders/{no}/dev-pay', dev_pay, methods=['POST'])

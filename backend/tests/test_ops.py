@@ -3,6 +3,7 @@ spare machines and stock forecast, reseller webhooks, CSV reports, health and lo
 import hashlib
 import hmac
 import json
+import re
 from datetime import timedelta
 
 import pytest
@@ -359,6 +360,7 @@ def test_webhook_urls_must_be_public_https(db, monkeypatch):
     import socket
     monkeypatch.setattr(socket, 'getaddrinfo', lambda host, port, **kw: [(2, 1, 6, '', ('10.0.0.5', port))])
     for url, code in (('http://example.com/x', 'webhook_https_only'), ('https://user:pw@example.com/x', 'webhook_bad_url'),
+                      ('https://[example.com', 'webhook_bad_url'),
                       ('https://internal.example.com/x', 'webhook_private_address')):
         with pytest.raises(webhooks.WebhookError) as e:
             webhooks.check_url(url)
@@ -368,6 +370,89 @@ def test_webhook_urls_must_be_public_https(db, monkeypatch):
         webhooks.check_url('https://sneaky.example.com/x')
     monkeypatch.setattr(socket, 'getaddrinfo', lambda host, port, **kw: [(2, 1, 6, '', ('93.184.216.34', port))])
     assert webhooks.check_url('https://hooks.example.com/x') == 'https://hooks.example.com/x'
+
+
+def test_webhook_waits_for_a_usable_signing_key(client, db, hook_server):
+    signup(client, db)
+    w, secret = webhooks.create(db, approve(db), 'https://hooks.example.com/order', [])
+    sealed = w.secret
+    w.secret = ''
+    event_id = webhooks.test(db, w)
+    db.commit()
+    assert webhooks.deliver(db) == 1 and not hook_server
+    delivery = db.scalar(select(WebhookDelivery).where(WebhookDelivery.event_id == event_id))
+    assert (delivery.status, delivery.error, delivery.attempts) == ('queued', 'signing secret unavailable', 1)
+    w.secret, delivery.next_at = sealed, now()
+    db.commit()
+    assert webhooks.deliver(db) == 1 and hook_server[0]['secret'] == secret
+
+
+def test_webhook_transport_encodes_an_international_callback_path(monkeypatch, client):
+    from unittest.mock import Mock
+
+    conn = Mock()
+    conn.getresponse.return_value.status = 204
+    monkeypatch.setattr(webhooks, 'resolve', lambda host, port: '93.184.216.34')
+    monkeypatch.setattr(webhooks, '_Pinned', lambda *args: conn)
+    assert webhooks.post('https://hooks.example.com/收件?标签=a%20b', 'test', b'{}', 'ping', 'test') == (204, None)
+    assert conn.request.call_args.args == ('POST', '/%E6%94%B6%E4%BB%B6?%E6%A0%87%E7%AD%BE=a%20b')
+    sent = conn.request.call_args.kwargs['headers']
+    params = client.get('/api/v1/openapi.json').json()['webhooks']['ping']['post']['parameters']
+    assert {p['name'] for p in params if p['required']} == {name for name in sent if name.startswith('Macyun-')}
+    pattern = next(p['schema']['pattern'] for p in params if p['name'] == 'Macyun-Signature')
+    assert re.fullmatch(pattern, sent['Macyun-Signature'])
+
+
+def test_openapi_webhook_contract_matches_sender(client, db, hook_server):
+    from fastapi.openapi.models import OpenAPI
+    from app import fulfill
+    from app.api import v1_schema
+    from test_api_v1 import SKU, idem
+    from test_cards import product, stock
+    from test_flow import admin_login, csrf
+    from test_hardening import api_customer
+
+    spec = client.get('/api/v1/openapi.json').json()
+    OpenAPI.model_validate(spec)
+    hooks = spec['webhooks']
+    schemas = spec['components']['schemas']
+    assert set(hooks) == set(webhooks.EVENTS) | {'ping'}
+    for event, item in hooks.items():
+        operation = item['post']
+        body = operation['requestBody']['content']['application/json']['schema']
+        assert body['properties']['type']['const'] == event
+        assert set(body['required']) == {'id', 'type', 'created_at', 'data'}
+        assert body['properties']['event_id']['type'] == 'string'
+        assert operation['security'] == [{'webhookSignature': []}]
+    assert schemas['WebhookDevice']['properties']['connection']['type'] == 'null'
+    assert 'connection' in schemas['WebhookDevice']['required']
+
+    key = api_customer(client, db)
+    hook = client.post('/api/v1/webhooks', headers=bearer(key), json={'url': 'https://hooks.example.com/all'}).json()
+    client.post('/api/v1/webhooks/%d/test' % hook['id'], headers=bearer(key)).raise_for_status()
+    placed = client.post('/api/v1/orders', headers=idem(key), json={'sku': SKU}).json()
+    _, sku = product(db)
+    stock(db, sku, 'TEST-CODE')
+    client.post('/api/v1/shop/orders', headers=idem(key), json={'sku_id': sku.id, 'max_total': sku.price}).raise_for_status()
+    device = db.get(Device, placed['device']['id'])
+    device.ends_at = now() + timedelta(days=2)
+    db.commit()
+    assert fulfill.remind_expiring(db) == 1
+    db.commit()
+    client.post('/api/auth/logout')
+    admin_login(client, db)
+    path = '/admin/orders/' + placed['order']['no']
+    client.post(path, data={'csrf': csrf(client, path), 'action': 'refund', 'refund_amount': '1'})
+    rows = list(db.scalars(select(WebhookDelivery)))
+    assert {r.event for r in rows} == {'ping', 'device.ready', 'device.expiring', 'order.paid', 'shop_order.delivered', 'order.refunded'}
+    for row in rows:
+        payload = json.loads(row.payload)
+        body = hooks[row.event]['post']['requestBody']['content']['application/json']['schema']
+        assert payload['type'] == row.event and payload['id'] == row.event_id and payload['event_id']
+        assert set(body['required']) <= payload.keys()
+        data_name = body['properties']['data']['$ref'].split('/')[-1]
+        assert data_name in schemas
+        getattr(v1_schema, data_name).model_validate(payload['data'])
 
 
 def test_webhooks_through_the_api(client, db, hook_server):
@@ -385,6 +470,15 @@ def test_webhooks_through_the_api(client, db, hook_server):
     assert client.get('/api/v1/webhooks/%d/deliveries' % hid, headers=bearer(key)).json()['data'][0]['status'] == 'sent'
     assert client.delete('/api/v1/webhooks/%d' % hid, headers=bearer(key)).json()['ok'] is True
     assert client.get('/api/v1/webhooks', headers=bearer(key)).json()['data'] == []
+
+
+def test_webhook_recovery_by_disable_reason():
+    hook = Webhook(enabled=False, disabled_reason='后台停用', fails=2)
+    assert not webhooks.enable_after_failures(hook)
+    assert (hook.enabled, hook.disabled_reason, hook.fails) == (False, '后台停用', 2)
+    hook.disabled_reason = 'failed 50 deliveries in a row'
+    assert webhooks.enable_after_failures(hook)
+    assert (hook.enabled, hook.disabled_reason, hook.fails) == (True, None, 0)
 
 
 def test_authorised_webhook_replay_preserves_original_delivery(client, db, hook_server):

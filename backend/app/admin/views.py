@@ -18,7 +18,7 @@ import ipaddress
 import segno
 from markupsafe import Markup
 
-from .. import billing, fleet, fulfill, guest, health, mailer, notify, pricing, ratelimit, store, totp
+from .. import billing, fleet, fulfill, guest, health, mailer, notify, payments, pricing, ratelimit, store, totp
 from ..config import settings
 from ..db import get_db
 from ..models import (ApiApplication, ApiKey, AuditLog, BalanceTxn, CardOrder, Device, DiscountCode, FinancialApproval, HostingRequest,
@@ -363,7 +363,7 @@ async def login(request: Request, db: DB = Depends(get_db)):
     ratelimit.hit('admin-login:' + ratelimit.ip_key(ip), 10, 900)
     ratelimit.hit('admin-login-mail:' + email, 20, 3600)
     fail = lambda: render(request, 'login.html', error='邮箱、密码或两步验证码不正确，或该账户没有后台权限。', email=email)
-    u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+    u = db.execute(select(User).where(User.email == email).with_for_update()).scalar_one_or_none()
     if not u:
         burn_password_time(f.get('password'))
         return fail()
@@ -413,6 +413,7 @@ async def logout(request: Request, db: DB = Depends(get_db), me: User = Depends(
 @router.get('/security', response_class=HTMLResponse)
 def security_page(request: Request, db: DB = Depends(get_db), me: User = Depends(admin)):
     qr = secret = None
+    db.refresh(me, with_for_update=True)
     if not me.totp_enabled:
         if not me.totp_secret:
             me.totp_secret = seal(totp.new_secret())
@@ -434,6 +435,7 @@ async def security_save(request: Request, db: DB = Depends(get_db), me: User = D
         audit(db, request, 'admin_logout_others', me.email)
         db.commit()
         return back('/admin/security', ok='已退出其他设备上的登录')
+    db.refresh(me, with_for_update=True)
     step = totp.verify(unseal(me.totp_secret), f.get('otp'), me.totp_last)
     if step is None:
         return back('/admin/security', err='验证码不正确，请输入验证器 App 里当前显示的 6 位数字')
@@ -770,6 +772,7 @@ def pending_financial(db, targets):
 def financial_review(db, request, me, target, action, details, reference_key=None):
     """Requires custody of the locked order or top-up before recording approval."""
     if action == 'mark_paid' and reference_key:
+        payments.lock_receipt_reference(db, reference_key)
         method = reference_key.split(':', 1)[0]
         provider = method if method in ('alipay', 'usdt') else None
         if provider and db.scalar(select(PaymentReceipt.id).where(PaymentReceipt.provider == provider,

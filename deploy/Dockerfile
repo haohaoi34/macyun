@@ -16,4 +16,5 @@ EXPOSE 8000
 # Database migrations are not run here: deploy/deploy.sh backs the database up first, then runs them once
 # (alembic upgrade head) before starting the new version. One worker: the background jobs (cancelling unpaid
 # orders, serving pre-orders, sending mail) run inside this process.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips=*"]
+# Caddy writes the access log with signed query strings removed.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips=*", "--no-access-log"]

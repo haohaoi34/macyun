@@ -421,7 +421,7 @@ def test_api_errors_always_have_the_same_shape(client, db):
 # ---------- the documentation matches the code ----------
 
 def test_openapi_and_guide_cover_every_endpoint_and_error(client, db):
-    from app.api.v1 import MESSAGES
+    from app.api.v1 import MESSAGES, router
     spec = client.get('/api/v1/openapi.json').json()
     guide = client.get('/api/v1/llms.txt').text
     assert spec['openapi'].startswith('3.')
@@ -432,8 +432,12 @@ def test_openapi_and_guide_cover_every_endpoint_and_error(client, db):
                      '/api/v1/webhooks/{hid}/test', '/api/v1/webhooks/{hid}/deliveries',
                      '/api/v1/webhooks/{hid}/deliveries/{event_id}/replay', '/api/v1/shop/products', '/api/v1/shop/orders',
                      '/api/v1/shop/orders/{no}', '/api/v1/shop/orders/{no}/reveal'}
-    for p in paths:
-        assert p.replace('/api/v1', '').replace('{device_id}', '{id}').replace('{hid}', '{id}') in guide, p
+    registered = {(method, route.path) for route in router.routes if route.include_in_schema for method in route.methods}
+    documented = {(method.upper(), path): op['x-macyun-scope']
+                  for path, operations in spec['paths'].items() for method, op in operations.items()}
+    assert set(documented) == registered
+    table = re.findall(r'^\| `(GET|POST|DELETE) (/[^\s`]+)` \| (\w+) \|', guide, re.MULTILINE)
+    assert {(method, '/api/v1' + path): scope for method, path, scope in table} == documented
     for code in MESSAGES:
         if code not in ('bad_model', 'bad_chip', 'bad_variant', 'bad_memory', 'bad_storage'):
             assert '`%s`' % code in guide, code

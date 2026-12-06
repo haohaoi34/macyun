@@ -17,7 +17,7 @@ def sign(params: dict, key: str) -> str:
 
 def verify(params: dict, key: str) -> bool:
     given = str(params.get('sign') or '')
-    return bool(given) and hmac.compare_digest(given.lower(), sign(params, key))
+    return bool(key) and len(given) == 32 and given.isascii() and hmac.compare_digest(given.lower(), sign(params, key))
 
 
 def pay_url(gateway: str, pid: str, key: str, *, method, out_trade_no, name, money_fen, notify_url, return_url, sitename=''):
@@ -41,9 +41,14 @@ def api_url(gateway: str) -> str:
 def query(gateway: str, pid: str, key: str, out_trade_no: str):
     """Ask the gateway itself about an order (act=order). The order dict, or None when the gateway cannot be reached or
     does not know the order. A paid order has code 1 and status 1."""
+    url = api_url(gateway)
+    params = {'act': 'order', 'pid': pid, 'key': key, 'out_trade_no': out_trade_no}
     try:
-        j = net.fetch_json('POST', api_url(gateway), form={'act': 'order', 'pid': pid, 'key': key, 'out_trade_no': out_trade_no},
-                           require_success=True)
+        # Niman's V1 API reads only query parameters. Limit this exception to its HTTPS endpoint.
+        if url == 'https://api.niman.cn/api.php':
+            j = net.fetch_json('GET', url + '?' + urlencode(params), require_success=True)
+        else:
+            j = net.fetch_json('POST', url, form=params, require_success=True)
     except net.NetError:
         return None
     if not isinstance(j, dict) or str(j.get('code')) != '1':

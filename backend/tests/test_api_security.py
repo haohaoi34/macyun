@@ -50,7 +50,7 @@ def test_bad_input_is_400_not_500(client, db):
     key = setup_trader(client, db, 20000)
     h = bearer(key)
     for body in ({'sku': SKU, 'ai': [{'provider': 'claude', 'tier': 'abc'}]}, {'sku': SKU, 'ai': [{'provider': 'claude', 'tier': True}]},
-                 {'sku': SKU, 'ai': [{'provider': 'x', 'tier': 1}]},
+                 {'sku': SKU, 'ai': [{'provider': 'x', 'tier': 1}]}, {'sku': SKU, 'ai': [{'provider': [], 'tier': 1}]},
                  {'sku': SKU, 'ai': [{'provider': 'claude', 'tier': 1}, {'provider': 'claude', 'tier': 2}]},
                  {'sku': SKU, 'ai': [{'provider': 'claude', 'tier': 99}]}):
         r = client.post('/api/v1/quote', json=body, headers=h)

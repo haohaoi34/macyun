@@ -198,10 +198,8 @@ def _spent(db: DB, user_id, product_id, since, guest_only=False):
     return db.execute(q).scalar_one()
 
 
-def place(db: DB, user: User, sku: CardSku, qty, pay_method, lang, as_guest=False, contact=''):
-    """Create a card order. Cards in stock are held for it while the customer pays; the balance pays at once.
-    as_guest: placed without signing in, for the account of the email given (app/guest.py): no balance, no hold, the
-    new-customer limit, and only that address's guest orders count. Returns (order, checkout link or None)."""
+def check_purchase(db: DB, u: User, sku: CardSku, qty, pay_method, as_guest=False, allow_preorder=True):
+    """Check the same account, product and stock rules for a purchase or a preview without writing any rows."""
     p = sku.product
     if not (p.active and sku.active):
         raise CardError('not_for_sale', 404)
@@ -209,14 +207,10 @@ def place(db: DB, user: User, sku: CardSku, qty, pay_method, lang, as_guest=Fals
         raise CardError('bad_quantity')
     if pay_method not in methods(db, p) or (as_guest and pay_method == 'balance'):
         raise CardError('bad_pay_method')
-    if as_guest:
-        u = user
-    else:
-        u = billing.lock(db, user.id)             # one purchase at a time per customer
-        if billing.overdue(db, u):
-            raise CardError('account_overdue', 402)
+    if not as_guest and billing.overdue(db, u):
+        raise CardError('account_overdue', 402)
     n = free_of(db, sku)
-    if n < qty and not sku.preorder:
+    if n < qty and not (allow_preorder and sku.preorder):
         raise CardError('out_of_stock', 409)
     total = sku.price * qty
     limit = p.daily_limit
@@ -234,11 +228,25 @@ def place(db: DB, user: User, sku: CardSku, qty, pay_method, lang, as_guest=Fals
             raise CardError('too_many_unpaid', 429)
     elif u.balance < total:                       # cards are paid from money on the account, never from the credit line
         raise CardError('insufficient_funds', 402)
+    return n, total
+
+
+def place(db: DB, user: User, sku: CardSku, qty, pay_method, lang, as_guest=False, contact='',
+          max_total=None, expected_total_cny=None, open_checkout=True, allow_preorder=True, reference=None):
+    """Create a card order. Signed-in customers reserve stock until payment, guest checkouts reserve it at payment.
+    Balance orders debit and deliver inside this transaction. Returns (order, checkout link or None)."""
+    from . import payments
+    u = user if as_guest else billing.lock(db, user.id)
+    n, total = check_purchase(db, u, sku, qty, pay_method, as_guest=as_guest, allow_preorder=allow_preorder)
+    p = sku.product
     rate = store.rate(db)
+    total_cny = pricing.to_cny(total, rate) if pay_method == 'alipay' else 0
+    payments.check_amount(total, total_cny, max_total, expected_total_cny)
     o = CardOrder(no=new_no(db), user_id=u.id, sku_id=sku.id, product_name=p.name, product_name_en=p.name_en, sku_label=sku.label,
                   sku_label_en=sku.label_en,
-                  qty=qty, price=sku.price, total=total, rate=str(rate), total_cny=pricing.to_cny(total, rate) if pay_method == 'alipay' else 0,
-                  lang=mailer.lang_of(lang), pay_method=pay_method, guest=as_guest, contact=(contact or '').strip()[:120] or None)
+                  qty=qty, price=sku.price, total=total, rate=str(rate), total_cny=total_cny,
+                  lang=mailer.lang_of(lang), pay_method=pay_method, guest=as_guest, contact=(contact or '').strip()[:120] or None,
+                  reference=reference)
     o.user, o.sku = u, sku
     db.add(o)
     if o.contact and u.status == 'guest':
@@ -250,12 +258,13 @@ def place(db: DB, user: User, sku: CardSku, qty, pay_method, lang, as_guest=Fals
             until = now() + timedelta(minutes=settings.unpaid_minutes)
             for c in codes:
                 c.status, c.order_id, c.held_until = 'held', o.id, until
+        elif not (allow_preorder and sku.preorder):
+            raise CardError('out_of_stock', 409)
     if pay_method == 'balance':
         t = billing.post(db, u, 'charge', -total, card_order=o)
         on_paid(db, o, 'BAL-%d' % t.id, {'balance_txn': t.id, 'balance_after': t.balance_after})
         return o, None
-    from . import payments
-    return o, payments.link(db, o)
+    return o, payments.link(db, o) if open_checkout else None
 
 
 def on_paid(db: DB, o: CardOrder, trade_no, raw):

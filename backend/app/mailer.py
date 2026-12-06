@@ -663,8 +663,10 @@ def deliver(db, limit=20):
                 if conn is None:
                     conn = _smtp()
                 conn.send_message(message(m))
-            else:
+            elif settings.dev_mode:
                 log.info('mail (not sent, no SMTP) to=%s subject=%s\n%s', m.to, m.subject, m.body)
+            else:
+                raise RuntimeError('SMTP_HOST is required for mail delivery')
             m.status, m.sent_at, m.error, m.next_try_at = 'sent', now(), None, None
             sent += 1
             if m.kind == 'code':

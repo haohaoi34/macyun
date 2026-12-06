@@ -145,7 +145,7 @@ def unsubscribe_page(request: Request, u: str = '', k: str = '', s: str = '', db
         inner = ('<p class="sub">%s</p><form method="post" action="/api/mail/unsubscribe?u=%d&amp;k=%s&amp;s=%s">'
                  '<button class="btn" type="submit">%s</button></form>') % (
             escape(t['unsub_lead'].format(email=user.email)), user.id, escape(k), escape(s), escape(t['unsub_btn']))
-    inner += '<p><a href="%s">%s</a></p>' % (escape(mail_render.prefs_url(user.id)), escape(t['manage']))
+    inner += '<p><a href="/%s/account/?tab=settings">%s</a></p>' % (mailer.site_dir(lang), escape(t['manage']))
     return _page(lang, t['unsub_title'].format(name=name), inner)
 
 
@@ -164,6 +164,6 @@ def unsubscribe(request: Request, u: str = '', k: str = '', s: str = '', db: DB 
         db.commit()
     lang = _lang(request, user)
     t = U[lang]
-    inner = '<p class="ok" role="status">%s</p><p><a href="%s">%s</a></p>' % (
-        escape(t['unsub_done'].format(name=t[NAMES[k]])), escape(mail_render.prefs_url(user.id)), escape(t['manage']))
+    inner = '<p class="ok" role="status">%s</p><p><a href="/%s/account/?tab=settings">%s</a></p>' % (
+        escape(t['unsub_done'].format(name=t[NAMES[k]])), mailer.site_dir(lang), escape(t['manage']))
     return _page(lang, t['page_title'], inner)

@@ -393,11 +393,11 @@
 @faq.8.a Oui. Les conditions figurent sur la page « Politique de remboursement ». Une annulation avant livraison et un remboursement après livraison ne sont pas traités de la même façon.
 @faq.9.q Pouvez-vous héberger mon propre ordinateur ?
 @faq.9.a Oui. Envoyez votre Mac ou votre PC de bureau à notre datacenter à Phnom Penh : il bénéficie de la même ligne haut débit résidentielle dédiée et d’une IP dédiée. La demande se fait sur la page « Colocation ».
-@meta.home.title Location de Mac mini dédié en bare metal – MacYun
+@meta.home.title Location de Mac dans le cloud | Mac mini et Mac Studio dédiés – MacYun
 @meta.home.desc Louez au mois un Mac mini ou un Mac Studio dédié : des machines bare metal à Phnom Penh, au Cambodge, chacune avec sa ligne 1 Gbit/s et son IP dédiée.
-@meta.mini.title Louer un Mac mini bare metal : M4, M6, M5 Pro – MacYun
+@meta.mini.title Location de Mac mini pour Xcode et la compilation iOS – MacYun
 @meta.mini.desc Location de Mac mini au mois : une machine physique bare metal rien que pour vous, pas une VM. M4, M6 ou M5 Pro, ligne résidentielle et IP dédiées.
-@meta.studio.title Louer un Mac Studio bare metal : M5 Max, Ultra – MacYun
+@meta.studio.title Location de Mac Studio pour l’IA locale et le rendu vidéo – MacYun
 @meta.studio.desc Location de Mac Studio au mois : dédié, bare metal, jusqu’à 512 Go de mémoire pour les LLM en local, le rendu et les gros projets. Ligne et IP dédiées.
 @meta.hosting.title Colocation de Mac à Phnom Penh, 1 Gbit/s – MacYun
 @meta.hosting.desc Hébergez votre Mac mini, Mac Studio ou PC de bureau dans notre datacenter à Phnom Penh, avec ligne résidentielle et IP dédiées. Électricité comprise, au mois.
@@ -781,8 +781,8 @@
 @dev_json Requêtes et réponses sont en JSON, encodé en UTF-8. Avec un corps de requête, ajoutez <mono>Content-Type: application/json</mono>.
 @dev_money Les montants sont en dollars américains, en centimes entiers : <mono>9990</mono> correspond à 99,90 $ US.
 @dev_time Les dates sont au format ISO 8601 avec fuseau horaire, par exemple <mono>2026-12-03T08:14:05+00:00</mono>.
-@dev_page Les listes sont triées de la plus récente à la plus ancienne. <mono>limit</mono> fixe la taille de page (1 à 100, 20 par défaut). Quand <mono>has_more</mono> vaut true, passez l’identifiant du dernier élément dans <mono>starting_after</mono> pour obtenir la page suivante.
-@dev_rate Chaque clé peut envoyer jusqu’à 120 requêtes par minute, et chaque compte jusqu’à 30 commandes et renouvellements par minute. Au-delà, vous recevez <mono>429</mono> ; attendez le délai indiqué par l’en-tête <mono>Retry-After</mono>, puis réessayez.
+@dev_page Les commandes de machines, les commandes de la boutique et les opérations du compte sont classées de la plus récente à la plus ancienne. <mono>limit</mono> vaut 20 par défaut (1 à 100). Si <mono>has_more</mono> vaut vrai, utilisez le dernier numéro de commande ou identifiant de transaction comme <mono>starting_after</mono>.
+@dev_rate Chaque minute, une clé permet 120 requêtes et une adresse IP 600. Les achats, renouvellements, actions sur les appareils, accès au contenu acheté et opérations de gestion des webhooks partagent une limite de 30 par compte et par minute. En cas de <mono>429 rate_limited</mono>, respectez le délai <mono>Retry-After</mono>.
 @dev_funds Si le solde et le crédit disponible ne suffisent pas, vous recevez <mono>402 insufficient_funds</mono> : rien n’est débité et aucune commande n’est créée.
 @dev_overdue Une fois l’échéance d’un impayé dépassée, commandes et renouvellements renvoient <mono>402 account_overdue</mono> jusqu’à votre recharge. Les machines déjà en service ne sont pas concernées.
 @dev_preorder Si vous pouvez attendre le réapprovisionnement, envoyez <mono>"allow_preorder": true</mono> : la commande est débitée et passe en précommande, mise en service sous 72 heures, puis son statut devient <mono>delivered</mono>.
@@ -1108,9 +1108,9 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Activation Claude
-@shop.store.title Achetez l’activation Claude et des comptes prêts à l’emploi.
+@shop.store.title Voir les abonnements et comptes Claude
 @shop.store.orders Commandes d’activation Claude
-@meta.shop_store.title Claude : tarifs, activation et comptes prêts à l’emploi – MacYun
+@meta.shop_store.title Abonnements Claude et comptes prêts à l’emploi – MacYun
 @meta.shop_store.desc Comparez les tarifs de Claude Pro, Max et Ultra et les quotas de Claude Code. Retrouvez les modalités d’activation, de renouvellement et d’achat d’un compte prêt à l’emploi.
 @shop.ai.name Abonnements IA
 @shop.ai.title Achetez un abonnement IA.
@@ -1130,8 +1130,8 @@
 @cards_category_membership Activation d’un abonnement Claude
 @cards_category_gift_card Comptes Claude prêts à l’emploi
 @cards_category_other Autres
-@cards_subtitle Comparez les offres Claude et les quotas de Claude Code. Voyez comment activer ou renouveler un abonnement et comment choisir un compte prêt à l’emploi.
-@cards_title Abonnements Claude, activation et comptes prêts à l’emploi
+@cards_subtitle L’activation et le renouvellement s’appliquent à votre compte Claude actuel. L’achat d’un compte prêt à l’emploi donne accès à un compte distinct. Chaque fiche précise les formules disponibles, les prix et les modalités de livraison.
+@cards_title Activation et renouvellement de Claude ou achat d’un compte
 @cards_guide_title Guide d’achat Claude
 @cards_guide_plans Quelle différence entre Claude Pro et Max ?
 @cards_guide_plans_body Pro peut suffire pour discuter, rédiger ou programmer de temps en temps. Pour utiliser Claude Code au quotidien ou sur des tâches longues, Max offre cinq fois les quotas de Pro sur 5 heures et par semaine.
@@ -1225,7 +1225,7 @@
 599 Partenaires
 600 Commandes groupées sur le site ou par API
 601 Devenir partenaire
-602 Ajoutez des Mac dans le cloud à votre offre.
+@partners_headline Ajoutez des Mac dans le cloud à votre offre.
 603 Pour les fournisseurs cloud, les data centers, les équipes de développement et les prestataires informatiques. Commandes groupées sur le site ou par API, paiement depuis un seul solde, et une remise dédiée pour les partenaires de long terme.
 604 Lire la documentation de l’API
 605 La demande est gratuite. Vous ne rechargez qu’une fois accepté.
@@ -1862,3 +1862,6 @@
 
 # security and about pages (2026-12)
 1058 Notre équipe ne se connecte à votre système que si vous demandez une intervention et donnez votre accord explicite, et ne fait que ce que vous demandez.
+
+# Cloud Mac rental and Claude subscriptions
+@home_rental_heading Louez un Mac mini ou un Mac Studio dédié dans le cloud au mois

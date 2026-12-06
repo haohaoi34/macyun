@@ -183,7 +183,8 @@ class Component extends DCLogic {
       }
       this.setState({ busy: true, err: '' });
       MacyunRT.captcha('guest').then((captcha) => MacyunRT.api('POST', '/api/guest/orders', { ...this.cur, code: promoFits ? promo.code : '', pay_method: payment.key,
-                                                                                         contact: val('im'), note: val('memo'), lang: L.lang, email, captcha })).then((r) => {
+                                                                                         contact: val('im'), note: val('memo'), lang: L.lang, email, captcha,
+                                                                                         max_total: total, expected_total_cny: payment.key === 'alipay' ? fen : null })).then((r) => {
         if (!r.ok) { failed(r); return; }
         MacyunRT.guestSave(r.data.no, r.data.token);
         location.href = r.data.pay_url || ('GuestOrder.dc.html?no=' + encodeURIComponent(r.data.no));

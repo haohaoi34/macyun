@@ -20,8 +20,11 @@ router = APIRouter(prefix='/api')
 def last_customer_job(db: DB, d: Device):
     if not d.machine_id:
         return None
-    j = db.execute(select(MachineJob).where(MachineJob.machine_id == d.machine_id, MachineJob.reason == 'customer',
-                                            MachineJob.created_at > now() - timedelta(days=1))
+    since = now() - timedelta(days=1)
+    if d.starts_at:
+        since = max(since, d.starts_at)
+    j = db.execute(select(MachineJob).where(MachineJob.machine_id == d.machine_id, MachineJob.actor_id == d.user_id,
+                                            MachineJob.reason == 'customer', MachineJob.created_at >= since)
                    .order_by(MachineJob.id.desc()).limit(1)).scalar_one_or_none()
     return {'kind': j.kind, 'status': j.status, 'at': j.created_at.isoformat()} if j else None
 
@@ -29,7 +32,7 @@ def last_customer_job(db: DB, d: Device):
 def self_service(d: Device):
     """What the account page shows for restart / reset."""
     db = object_session(d)
-    m = d.machine if d.status == 'active' else None
+    m = d.machine if d.effective_status == 'active' else None
     out = {'reboot': fleet.customer_can(m, 'reboot') if m else 'inactive',
            'reset': fleet.customer_can(m, 'reset') if m else 'inactive',
            'online': bool(m and m.agent_token and fleet.online(m, fleet.offline_minutes(db))),
@@ -39,7 +42,7 @@ def self_service(d: Device):
 
 def start_job(db: DB, d: Device, kind, actor_id):
     """Queue a restart or reset the customer asked for. Raises HTTPException with a code the pages translate."""
-    if d.status != 'active' or not d.machine:
+    if d.effective_status != 'active' or not d.machine:
         raise HTTPException(409, 'inactive')
     m = d.machine
     why = fleet.customer_can(m, kind)
@@ -121,8 +124,9 @@ def invoice_page(no: str, lang: str = '', user: User = Depends(require_user), db
 
 # ---------- webhooks ----------
 
-def _hook(db: DB, user: User, hid):
-    w = db.execute(select(Webhook).where(Webhook.id == hid, Webhook.user_id == user.id)).scalar_one_or_none()
+def _hook(db: DB, user: User, hid, lock=False):
+    q = select(Webhook).where(Webhook.id == hid, Webhook.user_id == user.id)
+    w = db.scalar(q.with_for_update() if lock else q)
     if not w:
         raise HTTPException(404, 'not_found')
     return w
@@ -180,8 +184,9 @@ def delete_hook(hid: int, user: User = Depends(require_user), db: DB = Depends(g
 @router.post('/webhooks/{hid}/enable')
 def enable_hook(hid: int, user: User = Depends(require_user), db: DB = Depends(get_db)):
     _api_user(user)
-    w = _hook(db, user, hid)
-    w.enabled, w.disabled_reason, w.fails = True, None, 0
+    w = _hook(db, user, hid, lock=True)
+    if not webhooks.enable_after_failures(w):
+        raise HTTPException(409, 'webhook_disabled')
     db.commit()
     return webhooks.json_of(w)
 
@@ -190,7 +195,9 @@ def enable_hook(hid: int, user: User = Depends(require_user), db: DB = Depends(g
 def test_hook(hid: int, user: User = Depends(require_user), db: DB = Depends(get_db)):
     _api_user(user)
     ratelimit.hit('webhook-test:user:%d' % user.id, 10, 600)
-    w = _hook(db, user, hid)
+    w = _hook(db, user, hid, lock=True)
+    if not w.enabled:
+        raise HTTPException(409, 'webhook_disabled')
     eid = webhooks.test(db, w)
     db.commit()
     from .. import mailer

@@ -144,7 +144,7 @@ class OrderIn(SpecIn, payments.CheckoutAmount):
 
 
 def create_order(db: DB, user: User, s, kind, pay_method, lang, contact='', note='', device=None, api_key=None, idem=None,
-                 allow_preorder=True, max_total=None, expected_total_cny=None, open_checkout=True, as_guest=False):
+                 allow_preorder=True, max_total=None, expected_total_cny=None, open_checkout=True, as_guest=False, reference=None):
     """Create an order and start its payment. pay_method 'balance' pays at once from the account balance and credit
     line; the others return a payment-gateway link. allow_preorder=False refuses (and rolls back) an order that would
     have to wait for stock. as_guest: placed without signing in, for the account of the email given (app/guest.py):
@@ -181,7 +181,7 @@ def create_order(db: DB, user: User, s, kind, pay_method, lang, contact='', note
               total_cny=total_cny, pay_method=pay_method,
               api_key_id=api_key.id if api_key else None,
               idempotency_key=idem, contact=(contact or '').strip()[:120] or None, note=(note or '').strip()[:1000] or None,
-              guest=as_guest)
+              guest=as_guest, reference=reference)
     o.user = u
     if device:
         o.device = device
@@ -319,7 +319,8 @@ def _back(lang, no, signed_in=True):
     return RedirectResponse('/%s/orders/?no=%s' % (lang, no), status_code=303)
 
 
-@router.api_route('/pay/notify', methods=['GET', 'POST'])
+@router.get('/pay/notify', response_class=PlainTextResponse)
+@router.post('/pay/notify', response_class=PlainTextResponse)
 async def notify(request: Request, db: DB = Depends(get_db)):
     ok, _ = await run_in_threadpool(payments.settle_epay, db, await _params(request))
     return PlainTextResponse('success' if ok else 'fail')
@@ -348,7 +349,7 @@ def live_of(d: Device):
     """How the customer's own Mac is doing right now (agent-managed machines, active rentals only): online, when it last
     reported, and its latest load. Nothing about the machine room or other customers."""
     m = d.machine
-    if d.status != 'active' or not m or not m.agent_token:
+    if d.effective_status != 'active' or not m or not m.agent_token:
         return None
     from sqlalchemy.orm import object_session
     db = object_session(d)
@@ -361,7 +362,7 @@ def live_of(d: Device):
 
 
 def device_json(d: Device):
-    j = {'id': d.id, 'status': d.status, 'model': d.model, 'chip': d.chip, 'cpu': d.cpu, 'gpu': d.gpu, 'memory_gb': d.memory_gb,
+    j = {'id': d.id, 'status': d.effective_status, 'model': d.model, 'chip': d.chip, 'cpu': d.cpu, 'gpu': d.gpu, 'memory_gb': d.memory_gb,
          'storage_gb': d.storage_gb, 'starts_at': iso(d.starts_at), 'ends_at': iso(d.ends_at),
          'ai': [{k: a.get(k) for k in ('provider', 'tier', 'brand', 'name', 'split', 'official', 'guard', 'status')} for a in d.ai or []],
          'order_no': d.order.no if d.order else None, 'auto_renew': bool(d.auto_renew), 'nickname': d.name}
@@ -370,7 +371,7 @@ def device_json(d: Device):
     j['live'] = live_of(d)
     if d.status == 'pending' and d.order:
         j['deadline_at'] = iso(d.order.deadline_at)
-    if d.status == 'active' and d.machine:
+    if d.effective_status == 'active' and d.machine:
         m = d.machine
         j['access'] = {'ip': m.ip, 'ssh_user': m.ssh_user, 'ssh_password': unseal(m.ssh_password), 'uu_code': m.uu_code,
                        'uu_password': unseal(m.uu_password), 'sunlogin_id': m.sunlogin_id, 'sunlogin_code': unseal(m.sunlogin_code)}

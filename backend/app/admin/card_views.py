@@ -14,7 +14,8 @@ from ..db import get_db
 from ..models import (CARD_PRODUCT_CATEGORIES, DEFAULT_CARD_PRODUCT_CATEGORY, AuditLog, CardBatch, CardCode, CardOrder,
                       CardProduct, CardSku, User, now)
 from ..security import unseal
-from .views import CST, admin, audit, back, deny, form, render, router, step_up, templates
+from .views import (CST, admin, audit, back, deny, financial_review, form, payment_reference, pending_financial,
+                    render, router, step_up, templates)
 
 CARD_STATUS = {'unpaid': ('待付款', 'gray'), 'cancelled': ('已取消', 'gray'), 'preorder': ('预定中', 'orange'),
                'delivered': ('已发卡', 'green'), 'refunded': ('已退款', 'red')}
@@ -304,6 +305,7 @@ def _order_page(request, db, o, shown):
     log = db.execute(select(AuditLog).where(AuditLog.target == o.no).order_by(AuditLog.id.desc()).limit(50)).scalars().all()
     codes = db.execute(select(CardCode).where(CardCode.order_id == o.id).order_by(CardCode.id)).scalars().all()
     return render(request, 'card_order.html', nav='cards', o=o, c=c or {}, ahead=int(ahead), log=log, codes=codes, shown=shown,
+                  pending=pending_financial(db, [o.no]).get(o.no, []) if not deny(request.state.admin, 'money') else [],
                   CARD_STATUS=CARD_STATUS, CODE_STATUS=CODE_STATUS)
 
 
@@ -345,25 +347,42 @@ async def card_order_action(no: str, request: Request, db: DB = Depends(get_db),
             shown[c.id] = unseal(c.secret)
         return _order_page(request, db, o, shown)
     if action == 'mark_paid':
-        remark = (f.get('remark') or '').strip()
+        remark = (f.get('remark') or '').strip()[:128]
         if o.status not in ('unpaid', 'cancelled') or o.trade_no:
             return back(url, err='这个订单已经付过款')
         if not remark:
             return back(url, err='请填写核对依据（支付宝或链上交易号）')
+        reference = payment_reference(o.pay_method, 'receipt', remark)
+        if not reference and not settings.dev_mode:
+            return back(url, err='请填写独立的外部交易号')
+        review = financial_review(db, request, me, o.no, 'mark_paid', {'remark': remark}, reference)
+        if review:
+            return back(url, err=review)
         if o.status == 'cancelled':
             o.status = 'unpaid'
-        cards.on_paid(db, o, 'MANUAL-%d' % me.id, {'manual': True, 'by': me.email, 'remark': remark[:300]})
+        cards.on_paid(db, o, remark[:64] if reference else 'MANUAL-%d' % me.id, {'manual': True, 'by': me.email, 'remark': remark})
         audit(db, request, 'card_mark_paid', o.no, remark[:300])
         db.commit()
         mailer.kick()
         return back(url, ok='已确认收款，%s' % ('已自动发卡' if o.status == 'delivered' else '没有现货，已转为预定'))
     if action == 'refund':
+        if o.status not in ('preorder', 'delivered'):
+            return back(url, err='只有预定中或已发卡的订单可以退款')
         to_balance = o.pay_method == 'balance' or f.get('refund_to') != 'original'
-        ref = (f.get('refund_ref') or '').strip()
+        ref = (f.get('refund_ref') or '').strip()[:120]
+        remark = (f.get('remark') or '').strip()[:300]
         if not to_balance and not ref:
             return back(url, err='原路退回请填写退款交易号')
+        reference = payment_reference(o.pay_method, 'refund', ref) if not to_balance else None
+        if not to_balance and not reference and not settings.dev_mode:
+            return back(url, err='请填写独立的外部退款交易号')
+        review = financial_review(db, request, me, o.no, 'refund', {
+            'amount': o.total - (o.refund_amount or 0), 'to': 'balance' if to_balance else 'original', 'ref': ref, 'remark': remark,
+        }, reference)
+        if review:
+            return back(url, err=review)
         try:
-            amount, back_n = cards.refund(db, o, me, to_balance, ref, (f.get('remark') or '').strip()[:300])
+            amount, back_n = cards.refund(db, o, me, to_balance, ref, remark)
         except cards.CardError:
             return back(url, err='只有预定中或已发卡的订单可以退款')
         audit(db, request, 'card_refund', o.no, '退 $%.2f 到%s%s · %s' % (amount / 100, '余额' if to_balance else '原支付渠道（%s）' % ref[:60],

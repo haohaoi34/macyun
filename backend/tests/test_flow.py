@@ -263,6 +263,10 @@ def test_expiry_and_release(client, db):
     d = db.execute(select(Device)).scalar_one()
     d.ends_at = now() - timedelta(days=1)
     db.commit()
+    detail = client.get('/api/devices').json()['devices'][0]
+    assert detail['status'] == 'expired' and 'access' not in detail and detail['self']['reboot'] == 'inactive'
+    assert client.get('/api/overview').json()['devices'][0]['status'] == 'expired'
+    assert db.scalar(select(Device.id).where(Device.effective_status == 'expired')) == d.id
     fulfill.expire(db)
     db.commit()
     dev = client.get('/api/devices').json()['devices'][0]

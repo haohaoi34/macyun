@@ -393,11 +393,11 @@
 @faq.8.a Ja. Die Bedingungen stehen auf der Seite „Erstattungsregeln“. Eine Stornierung vor der Bereitstellung wird anders behandelt als eine Erstattung danach.
 @faq.9.q Kann ich meinen eigenen Computer bei euch unterbringen?
 @faq.9.a Ja. Schick deinen Mac oder Desktop-PC in unser Rechenzentrum in Phnom Penh; er bekommt ebenfalls einen eigenen Privatkunden-Breitbandanschluss und eine dedizierte IP. Die Anfrage stellst du auf der Seite „Colocation“.
-@meta.home.title Mac mini mieten: dedizierte Bare-Metal Cloud-Macs – MacYun
+@meta.home.title Mac in der Cloud mieten | Dedizierte Mac mini und Mac Studio – MacYun
 @meta.home.desc Dedizierten Mac mini oder Mac Studio monatlich mieten: physische Bare-Metal-Macs in Phnom Penh, keine VMs, jeder mit eigenem Breitbandanschluss und eigener IP.
-@meta.mini.title Mac mini mieten: Bare Metal, M4, M6, M5 Pro – MacYun
+@meta.mini.title Mac mini mieten für Xcode und iOS-Builds – MacYun
 @meta.mini.desc Mac mini monatlich mieten: ein physischer Bare-Metal-Mac nur für dich, keine VM. M4, M6 oder M5 Pro, mit eigenem Breitbandanschluss und eigener IP.
-@meta.studio.title Mac Studio mieten: Bare Metal, M5 Max, M5 Ultra – MacYun
+@meta.studio.title Mac Studio mieten für lokale KI und Video-Rendering – MacYun
 @meta.studio.desc Mac Studio monatlich mieten: dediziert, Bare Metal, bis zu 512 GB Speicher für lokale KI-Modelle, Rendering und große Builds. Eigene Leitung und IP.
 @meta.hosting.title Mac mini Colocation in Phnom Penh, Gigabit – MacYun
 @meta.hosting.desc Bring deinen Mac mini, Mac Studio oder Desktop-PC in unserem Rechenzentrum in Phnom Penh unter – mit Gigabit-Anschluss und eigener IP. Strom inklusive.
@@ -781,8 +781,8 @@
 @dev_json Anfragen und Antworten sind JSON in UTF-8. Mit einem Request-Body schickst du <mono>Content-Type: application/json</mono> mit.
 @dev_money Beträge sind in US-Dollar, als ganze Cent: <mono>9990</mono> sind 99,90 US$.
 @dev_time Zeitangaben sind im Format ISO 8601 mit Zeitzone, z. B. <mono>2026-12-03T08:14:05+00:00</mono>.
-@dev_page Listen sind nach Datum absteigend sortiert. <mono>limit</mono> legt die Seitengröße fest (1–100, Standard 20). Ist <mono>has_more</mono> true, gib die ID des letzten Eintrags als <mono>starting_after</mono> mit, um die nächste Seite zu bekommen.
-@dev_rate Pro Schlüssel sind bis zu 120 Anfragen pro Minute erlaubt, pro Konto bis zu 30 Bestellungen und Verlängerungen pro Minute. Darüber gibt es <mono>429</mono>; warte so lange, wie der Header <mono>Retry-After</mono> angibt, und versuch es dann erneut.
+@dev_page Maschinenbestellungen, Shopbestellungen und Kontobewegungen erscheinen mit den neuesten zuerst. <mono>limit</mono> ist standardmäßig 20 (1–100). Bei <mono>has_more</mono> den letzten Bestellcode oder die letzte Transaktions-ID als <mono>starting_after</mono> senden.
+@dev_rate Pro Minute sind 120 Anfragen je Schlüssel und 600 je IP-Adresse möglich. Käufe, Verlängerungen, Geräteaktionen, Abrufe gekaufter Inhalte und die Webhook-Verwaltung sind zusammen auf 30 pro Konto und Minute begrenzt. Bei <mono>429 rate_limited</mono> die Wartezeit in <mono>Retry-After</mono> beachten.
 @dev_funds Reichen Guthaben und verfügbarer Kreditrahmen nicht, bekommst du <mono>402 insufficient_funds</mono>: Es wird nichts abgebucht und keine Bestellung angelegt.
 @dev_overdue Ist ein offener Betrag überfällig, liefern Bestellungen und Verlängerungen <mono>402 account_overdue</mono>, bis du aufgeladen hast. Laufende Maschinen sind nicht betroffen.
 @dev_preorder Wenn du auf Nachschub warten kannst, schick <mono>"allow_preorder": true</mono>: Die Bestellung wird abgebucht, als Vorbestellung innerhalb von 72 Stunden eingerichtet, und ihr Status wechselt dann zu <mono>delivered</mono>.
@@ -1108,9 +1108,9 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Claude-Aktivierung
-@shop.store.title Claude-Aktivierung und einsatzbereite Konten kaufen.
+@shop.store.title Claude-Abos und Konten ansehen
 @shop.store.orders Bestellungen: Claude-Aktivierung
-@meta.shop_store.title Claude: Abo-Preise, Aktivierung und fertige Konten – MacYun
+@meta.shop_store.title Claude-Abos und einsatzbereite Konten – MacYun
 @meta.shop_store.desc Vergleiche die Preise und Nutzungslimits für Claude Pro, Max und Ultra. Informiere dich zu Claude Code, Abo-Aktivierung, Verlängerung und einsatzbereiten Claude-Konten.
 @shop.ai.name KI-Abos
 @shop.ai.title KI-Abos kaufen.
@@ -1130,8 +1130,8 @@
 @cards_category_membership Claude-Abo-Aktivierung
 @cards_category_gift_card Einsatzbereite Claude-Konten
 @cards_category_other Sonstiges
-@cards_subtitle Vergleiche Claude-Tarife und Nutzungslimits für Claude Code. Erfahre, worauf es bei der Abo-Aktivierung, Verlängerung und beim Kauf eines einsatzbereiten Kontos ankommt.
-@cards_title Claude-Abos, Aktivierung und einsatzbereite Konten
+@cards_subtitle Aktivierung und Verlängerung gelten für dein bestehendes Claude-Konto. Beim Kauf eines fertigen Kontos erhältst du ein separates, bereits eingerichtetes Konto. Verfügbare Tarife, Preise und Lieferbedingungen stehen beim jeweiligen Angebot.
+@cards_title Claude-Abos aktivieren oder verlängern und fertige Konten kaufen
 @cards_guide_title Claude-Kaufberatung
 @cards_guide_plans Was ist der Unterschied zwischen Claude Pro und Max?
 @cards_guide_plans_body Für Chats, Texte und gelegentliches Programmieren kann Pro ausreichen. Wenn du Claude Code täglich oder für längere Aufgaben nutzt, bietet Max das Fünffache der Pro-Limits pro 5 Stunden und pro Woche.
@@ -1225,7 +1225,7 @@
 599 Partner
 600 Mengenbestellung per Web oder API
 601 Partner werden
-602 Bring Cloud-Macs in dein Angebot.
+@partners_headline Bring Cloud-Macs in dein Angebot.
 603 Für Cloud-Anbieter, Rechenzentren, Entwicklerteams und IT-Dienstleister. Bestell in großen Mengen per Web oder API, zahl alles aus einem Guthaben und erhalte als langfristiger Partner einen eigenen Rabatt.
 604 API-Dokumentation lesen
 605 Der Antrag ist kostenlos. Aufladen musst du erst nach der Freigabe.
@@ -1862,3 +1862,6 @@
 
 # security and about pages (2026-12)
 1058 Unser Team meldet sich nur an deinem System an, wenn du um Wartung bittest und ausdrücklich zustimmst, und tut nur, worum du bittest.
+
+# Cloud Mac rental and Claude subscriptions
+@home_rental_heading Einen dedizierten Mac mini oder Mac Studio monatsweise in der Cloud mieten

@@ -14,7 +14,6 @@ import html
 import json
 import os
 import re
-from datetime import timezone
 from xml.sax.saxutils import escape as xml_escape
 
 from fastapi import APIRouter, Depends, Request
@@ -119,6 +118,8 @@ def landing_vals(L, products, href):
 def product_vals(L, j, href):
     return {
         'ready': False, 'waiting': False,           # the options, payment and summary are drawn by the page script
+        'showOfferList': True, 'offerList': [
+            {'label': s['label'], 'price': money(L, s['price']), 'stock': L['st_' + s['state']]} for s in j['skus']],
         'brand': j['brand'], 'title': j['name'], 'region': j['region'] or '', 'hasRegion': bool(j['region']),
         'intro': j['intro'] or '', 'hasIntro': bool(j['intro']), 'hlLabel': L['hl_label'],
         'highlights': [{'text': t} for t in j['highlights']], 'hasHighlights': bool(j['highlights']),
@@ -167,48 +168,49 @@ def _cut(t, n):
 def describe(c, j, t):
     """The search title and description of a product page: the ones written in the back office, else made from the name,
     the intro and the lowest price."""
-    title = t['seo_title'] or _fmt(c['p_title'], name=j['name'])
+    title = t['seo_title'] or j['name']
     if c['brand'].lower() not in title.lower():
         title += ' – ' + c['brand']
     if t['seo_desc']:
         return title, t['seo_desc']
-    tail = _fmt(c['p_desc'], **{'from': _fmt(c['L']['from'], p=money(c['L'], j['from']))})
+    first_offer = min(j['skus'], key=lambda s: (s['state'] == 'out', s['price']))
+    offer = ' · '.join((first_offer['label'], money(c['L'], first_offer['price']), c['L']['st_' + first_offer['state']]))
     gap = '' if c['nospace'] else ' '
     limit = 120 if c['nospace'] else 165
     desc = _sentence(j['intro'] or j['name'], c['nospace'])
-    for part in re.findall(r'.+?(?:[。！？]|[.!?](?=\s|$))|.+$', tail):        # whole sentences only, while they fit
-        part = part.strip()
-        if part and len(desc) + len(gap) + len(part) <= limit:
-            desc += gap + part
-        else:
-            break
+    if len(desc) + len(gap) + len(offer) <= limit:
+        desc += gap + offer
     return title, _cut(desc, limit)
 
 
-def product_meta(cfg, lang, j, t):
+def product_meta(cfg, lang, j, t, localized):
     c = cfg['langs'][lang]
     domain = cfg['domain']
     url = lambda code: '%s/%s/cards/%s/' % (domain, cfg['langs'][code]['dir'], j['slug'])
+    available = [code for code in cfg['langs'] if code in localized]
+    fallback = available[0] if available else cfg['xdef']
+    canonical = next((code for code in shoptext.chain(lang) if code in available), fallback)
+    default = next((code for code in shoptext.chain(cfg['xdef']) if code in available), fallback)
     title, desc = describe(c, j, t)
     e = lambda s: html.escape(s, quote=True)
-    h = ['<title>%s</title>' % e(title), '<meta name="description" content="%s">' % e(desc), '<link rel="canonical" href="%s">' % url(lang)]
-    h += ['<link rel="alternate" hreflang="%s" href="%s">' % (cfg['langs'][code]['hreflang'], url(code)) for code in cfg['langs']]
-    h.append('<link rel="alternate" hreflang="x-default" href="%s">' % url(cfg['xdef']))
+    h = ['<title>%s</title>' % e(title), '<meta name="description" content="%s">' % e(desc), '<link rel="canonical" href="%s">' % url(canonical)]
+    h += ['<link rel="alternate" hreflang="%s" href="%s">' % (cfg['langs'][code]['hreflang'], url(code)) for code in available]
+    h.append('<link rel="alternate" hreflang="x-default" href="%s">' % url(default))
     h += ['<meta property="og:type" content="website">', '<meta property="og:site_name" content="%s">' % e(cfg['brand']),
           '<meta property="og:title" content="%s">' % e(title), '<meta property="og:description" content="%s">' % e(desc),
-          '<meta property="og:url" content="%s">' % url(lang), '<meta property="og:image" content="%s">' % (cfg.get('og_image_shop') or cfg['og_image']),
+          '<meta property="og:url" content="%s">' % url(canonical), '<meta property="og:image" content="%s">' % (cfg.get('og_image_shop') or cfg['og_image']),
           '<meta property="og:locale" content="%s">' % c['og'], '<meta property="og:image:width" content="1200">',
           '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">',
           '<meta name="twitter:title" content="%s">' % e(title), '<meta name="twitter:description" content="%s">' % e(desc)]
-    h += ['<meta property="og:locale:alternate" content="%s">' % cfg['langs'][code]['og'] for code in cfg['langs'] if code != lang]
-    states = {s['state'] for s in j['skus']}
-    avail = 'InStock' if 'in' in states else 'PreOrder' if 'pre' in states else 'OutOfStock'
+    h += ['<meta property="og:locale:alternate" content="%s">' % cfg['langs'][code]['og'] for code in available if code != lang]
+    availability = {'in': 'InStock', 'pre': 'PreOrder', 'out': 'OutOfStock'}
     seller = {'@type': 'Organization', 'name': cfg['brand']}
+    offers = [{'@type': 'Offer', 'name': s['label'], 'sku': str(s['id']), 'priceCurrency': 'USD',
+               'price': '%.2f' % (s['price'] / 100), 'availability': 'https://schema.org/' + availability[s['state']],
+               'url': url(canonical), 'seller': seller} for s in j['skus']]
     product = {'@context': 'https://schema.org', '@type': 'Product', 'name': j['name'], 'description': desc,
-               'brand': {'@type': 'Brand', 'name': j['brand']}, 'sku': j['slug'], 'url': url(lang),
-               'offers': {'@type': 'AggregateOffer', 'priceCurrency': 'USD', 'lowPrice': '%.2f' % (j['from'] / 100),
-                          'highPrice': '%.2f' % (j['to'] / 100), 'offerCount': str(len(j['skus'])),
-                          'availability': 'https://schema.org/' + avail, 'url': url(lang), 'seller': seller}}
+               'brand': {'@type': 'Brand', 'name': j['brand']}, 'sku': j['slug'], 'url': url(canonical),
+               'offers': offers}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': cfg['brand'], 'item': domain + c['home']},
         {'@type': 'ListItem', 'position': 2, 'name': c['shop_name'], 'item': domain + c['cards_path']},
@@ -231,8 +233,10 @@ def _html(text, status=200):
     return HTMLResponse(text, status_code=status, headers={'Cache-Control': CACHE if status == 200 else 'no-store'})
 
 
-def not_found(base):
-    path = os.path.join(base, '404.html') if base else None
+def not_found(base, language_dir=''):
+    path = os.path.join(base, language_dir, '404.html') if base else None
+    if base and not os.path.isfile(path):
+        path = os.path.join(base, '404.html')
     text = open(path, encoding='utf-8').read() if path and os.path.isfile(path) else '<!doctype html><title>Not found</title><h1>Not found</h1>'
     return HTMLResponse(text, status_code=404, headers={'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex'})
 
@@ -243,29 +247,36 @@ def _elsewhere(request: Request):
     return RedirectResponse(path.rstrip('/') or '/', status_code=307) if path.endswith('/') and len(path) > 1 else Response(status_code=404)
 
 
+def unavailable():
+    return Response(status_code=503, headers={'Cache-Control': 'no-store', 'Retry-After': '60'})
+
+
 # ---------- routes ----------
 
 @router.get('/sitemap-cards.xml')
+@router.head('/sitemap-cards.xml', include_in_schema=False)
 def sitemap(db: DB = Depends(get_db)):
     base, cfg = SITE.config()
     if cfg is None:
-        return Response(status_code=404)
-    rows = []
+        return unavailable()
+    urls = [cfg['domain'] + c['cards_path'] for c in cfg['langs'].values()]
     for p in for_sale(db):
-        stamps = [p.updated_at or p.created_at] + [t.updated_at for t in p.texts if t.updated_at]
-        day = max(s for s in stamps if s).astimezone(timezone.utc).date().isoformat()
+        localized = shoptext.product_languages(p)
         for code, c in cfg['langs'].items():
-            rows.append('  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (xml_escape('%s/%s/cards/%s/' % (cfg['domain'], c['dir'], p.slug)), day))
+            if code in localized:
+                urls.append(cfg['domain'] + c['cards_path'] + p.slug + '/')
+    rows = ['  <url><loc>%s</loc></url>' % xml_escape(url) for url in urls]
     body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % '\n'.join(rows)
     return Response(body, media_type='application/xml', headers={'Cache-Control': 'public, max-age=3600'})
 
 
 @router.get('/{d}/cards/', response_class=HTMLResponse)
+@router.head('/{d}/cards/', include_in_schema=False)
 def landing(d: str, request: Request, db: DB = Depends(get_db)):
     base, cfg = SITE.config()
     lang = lang_by_dir(cfg, d) if cfg else None
     if lang is None:
-        return _elsewhere(request) if cfg else not_found(base)
+        return _elsewhere(request) if cfg else unavailable()
     c = cfg['langs'][lang]
     text, tpl = SITE.page(base, c['landing']), c['tpl']['landing']
     ps = for_sale(db)
@@ -277,42 +288,47 @@ def landing(d: str, request: Request, db: DB = Depends(get_db)):
 
 
 @router.get('/{d}/cards/buy/')
+@router.head('/{d}/cards/buy/', include_in_schema=False)
 def old_address(d: str, request: Request, p: str = ''):
     """/cards/buy/?p=<slug> was the product page's address until 2026-12."""
     base, cfg = SITE.config()
     lang = lang_by_dir(cfg, d) if cfg else None
     if lang is None:
-        return _elsewhere(request) if cfg else not_found(base)
+        return _elsewhere(request) if cfg else unavailable()
     path = cfg['langs'][lang]['cards_path']
     return RedirectResponse(path + (p + '/' if SLUG.match(p or '') else ''), status_code=301)
 
 
 @router.get('/{d}/cards/{slug}', include_in_schema=False)
+@router.head('/{d}/cards/{slug}', include_in_schema=False)
 def add_slash(d: str, slug: str, request: Request):
     base, cfg = SITE.config()
-    if cfg is None or lang_by_dir(cfg, d) is None:
+    if cfg is None:
+        return unavailable()
+    if lang_by_dir(cfg, d) is None:
         return Response(status_code=404)
     q = ('?' + request.url.query) if request.url.query else ''
     return RedirectResponse('/%s/cards/%s/%s' % (d, slug, q), status_code=301)
 
 
 @router.get('/{d}/cards/{slug}/', response_class=HTMLResponse)
+@router.head('/{d}/cards/{slug}/', include_in_schema=False)
 def product_page(d: str, slug: str, request: Request, db: DB = Depends(get_db)):
     base, cfg = SITE.config()
     lang = lang_by_dir(cfg, d) if cfg else None
     if lang is None:
-        return _elsewhere(request) if cfg else not_found(base)
+        return _elsewhere(request) if cfg else unavailable()
     if slug == 'order':          # the order page stays a static page (in production the web server sends it before this)
         f = os.path.join(base, d, 'cards', 'order', 'index.html')
-        return FileResponse(f, headers={'Cache-Control': CACHE}) if os.path.isfile(f) else not_found(base)
+        return FileResponse(f, headers={'Cache-Control': CACHE}) if os.path.isfile(f) else not_found(base, d)
     p = find(db, slug) if SLUG.match(slug) else None
     if p is None:
-        return not_found(base)
+        return not_found(base, d)
     c = cfg['langs'][lang]
     text, tpl = SITE.page(base, c['product']), c['tpl']['product']
     j = product_json(db, p, lang, cards.counts(db, [s.id for s in p.skus]), full=True)
     j['related'] = related(db, p, lang)
     href = lambda s: '%s%s/' % (c['cards_path'], s)
     app = sitetpl.render(tpl, product_vals(c['L'], j, href))
-    out = assemble(text, app, _json_script({'product': j}), product_meta(cfg, lang, j, shoptext.content(p, lang)))
+    out = assemble(text, app, _json_script({'product': j}), product_meta(cfg, lang, j, shoptext.content(p, lang), shoptext.product_languages(p)))
     return _html(out.replace('/choose-language/#cards/buy/', '/choose-language/#cards/%s/' % p.slug))   # language links keep the product

@@ -40,8 +40,36 @@ async def lifespan(app):
     tasks.stop()
 
 
-app = FastAPI(title='macyun', lifespan=lifespan, docs_url='/api/docs' if settings.dev_mode else None, redoc_url=None,
-              openapi_url='/api/openapi.json' if settings.dev_mode else None)
+KEYED_API_PATHS = ('/api/pay/', '/api/v1/', '/api/agent/', '/api/mail/')
+WRITE_METHODS = ('post', 'put', 'patch', 'delete')
+
+
+class MacyunAPI(FastAPI):
+    def openapi(self):
+        if self.openapi_schema is not None:
+            return self.openapi_schema
+        spec = super().openapi()
+        error = {'description': 'Invalid request', 'content': {'application/json': {'schema': {
+            'type': 'object', 'required': ['error'], 'properties': {'error': {'type': 'string'}}}}}}
+        for path, methods in spec['paths'].items():
+            if not path.startswith('/api/') or path.startswith(KEYED_API_PATHS):
+                continue
+            for method, operation in methods.items():
+                responses = operation['responses']
+                if responses.pop('422', None) or method in WRITE_METHODS:
+                    responses.setdefault('400', error)
+                if method in WRITE_METHODS:
+                    operation.setdefault('parameters', []).append({
+                        'in': 'header', 'name': 'X-MB', 'required': True,
+                        'schema': {'type': 'string', 'enum': ['1'], 'default': '1'},
+                        'description': 'Required on website writes for CSRF protection.'})
+        return spec
+
+
+app = MacyunAPI(title='macyun', lifespan=lifespan, docs_url='/api/docs' if settings.dev_mode else None, redoc_url=None,
+                openapi_url='/api/openapi.json' if settings.dev_mode else None,
+                description='Website and operations API. [Reseller API v1 specification](/api/v1/openapi.json).',
+                swagger_ui_oauth2_redirect_url=None, swagger_ui_parameters={'validatorUrl': None})
 
 
 @app.middleware('http')
@@ -55,7 +83,8 @@ async def guard(request: Request, call_next):
     # The payment gateway posts to /api/pay/*, API clients authenticate /api/v1/* with a key and the Mac agents
     # /api/agent/* with a bearer token; none of them uses cookies. /api/mail/* are the email-settings links (signed, no
     # cookie, opened from a mail client). Everything else under /api needs the header.
-    if path.startswith('/api/') and not path.startswith(('/api/pay/', '/api/v1/', '/api/agent/', '/api/mail/')):
+    response = None
+    if path.startswith('/api/') and not path.startswith(KEYED_API_PATHS):
         try:
             api_guard(request)
             # every website API call counts against the address, including the ones that need no sign-in
@@ -66,8 +95,9 @@ async def guard(request: Request, call_next):
             headers = {'Cache-Control': 'no-store', **(e.headers or {})}
             if e.status_code == 429:
                 headers.setdefault('Retry-After', '30')
-            return JSONResponse({'error': e.detail}, status_code=e.status_code, headers=headers)
-    response = await call_next(request)
+            response = JSONResponse({'error': e.detail}, status_code=e.status_code, headers=headers)
+    if response is None:
+        response = await call_next(request)
     h = response.headers
     h.setdefault('X-Content-Type-Options', 'nosniff')
     h.setdefault('X-Frame-Options', 'DENY')
@@ -76,7 +106,13 @@ async def guard(request: Request, call_next):
     if path.startswith('/api/'):
         h.setdefault('Cache-Control', 'no-store')
         h.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
-        h.setdefault('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+        if path == '/api/docs' and settings.dev_mode:
+            # FastAPI's Swagger page loads its bundle from jsDelivr and initializes it with an inline script.
+            h.setdefault('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; "
+                         "script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src https://cdn.jsdelivr.net 'unsafe-inline'; "
+                         "connect-src 'self'; img-src 'self' data: https://fastapi.tiangolo.com")
+        else:
+            h.setdefault('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
     elif path.startswith('/admin/static/'):
         # pages link these with ?v=<content hash> (views.static_url), so a browser may keep them for a year
         h.setdefault('Cache-Control', 'public, max-age=31536000, immutable' if request.query_params.get('v') else 'no-cache')
@@ -146,10 +182,10 @@ async def crashed(request: Request, exc: Exception):
     logging.getLogger('macyun').exception('unhandled error on %s %s', request.method, request.url.path)
     where = traceback.extract_tb(exc.__traceback__)[-1] if exc.__traceback__ else None
     key = '%s:%s:%s' % (type(exc).__name__, where.filename if where else '', where.lineno if where else '')
-    notify.security_once('crash:' + key, '<b>程序出错</b>\n%s %s\n%s: %s\n位置：%s:%s' % (
-        notify.e(request.method), notify.e(request.url.path[:120]), notify.e(type(exc).__name__), notify.e(str(exc)[:300]),
-        notify.e((where.filename.rsplit('/', 1)[-1]) if where else '?'), where.lineno if where else '?'))
-    return _error(request, 'server_error', 500)
+    await run_in_threadpool(notify.security_once, 'crash:' + key, '<b>程序出错</b>\n%s %s\n%s\n位置：%s:%s' % (
+        notify.e(request.method), notify.e(request.url.path[:120]), notify.e(type(exc).__name__),
+        notify.e(os.path.basename(where.filename) if where else '?'), where.lineno if where else '?'))
+    return _error(request, 'server_error', 500, headers={'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'})
 
 
 @app.get('/api/health')

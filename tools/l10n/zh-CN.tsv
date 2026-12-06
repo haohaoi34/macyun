@@ -106,11 +106,11 @@
 @faq.8.a 可以，具体条件见「退款规则」页面。交付前取消与交付后退款的处理方式不同。
 @faq.9.q 可以托管我自己的电脑吗？
 @faq.9.a 可以。Mac 和台式电脑都能寄到金边机房托管，同样配独享家庭宽带和独立 IP，在「设备托管」页面提交申请即可。
-@meta.home.title Mac mini 租用、海外云 Mac 服务器：独享物理机按月租 – MacYun
-@meta.home.desc Mac mini、Mac Studio 按月租用：东南亚柬埔寨机房里的整台独享物理机，不是虚拟机，可当海外云 Mac、苹果云主机，用于 iOS 开发、Xcode 打包、7×24 小时跑 AI 智能体。每台配独享宽带和独立 IP。另有 Claude 代充与成品号。
-@meta.mini.title Mac mini 租用：独享物理机云服务器，M4 / M6 / M5 Pro – MacYun
+@meta.home.title 云 Mac 租用｜独享 Mac mini 与 Mac Studio – MacYun
+@meta.home.desc 金边机房的 Mac 云主机按月出租，配独享宽带和独立 IP。比较 Mac mini 和 Mac Studio 的配置与月租，用远程 Mac 云电脑开发 iOS 应用、运行大模型或渲染视频。
+@meta.mini.title Mac mini 租用｜Xcode 开发与 iOS 构建 – MacYun
 @meta.mini.desc 按月租用独享 Mac mini：整台物理机，不是虚拟机，放在东南亚柬埔寨金边机房。M4、M6、M5 Pro 芯片和内存、存储自选，可做 iOS 开发和 Xcode 构建机，也能 7×24 小时运行 OpenClaw 等 AI 智能体。独享宽带和独立 IP，电费网络全含。
-@meta.studio.title Mac Studio 租用：M5 Max / M5 Ultra 独享物理机 – MacYun
+@meta.studio.title Mac Studio 租用｜本地大模型与视频渲染 – MacYun
 @meta.studio.desc 按月租用独享 Mac Studio：整台物理机，最高 512GB 统一内存，适合本地部署大模型、视频渲染、3D 和大型项目编译。M5 Max、M5 Ultra 可选，每台配独享宽带和独立 IP，东南亚柬埔寨金边机房。
 @meta.hosting.title Mac mini 托管、Mac 服务器托管：金边机房，千兆宽带 – MacYun
 @meta.hosting.desc 把自己的 Mac mini、Mac Studio 或台式电脑托管到东南亚柬埔寨金边机房，像服务器托管一样有人看护、全天在线。每台设备配独享家庭宽带和独立 IP，电费全含，按月付费。
@@ -360,8 +360,8 @@
 @dev_json 请求和响应都是 UTF-8 编码的 JSON。带请求体时加上 <mono>Content-Type: application/json</mono>。
 @dev_money 金额都以美元计，单位是美分，用整数表示：<mono>9990</mono> 就是 US$99.90。
 @dev_time 时间采用 ISO 8601 格式并带时区，例如 <mono>2026-12-03T08:14:05+00:00</mono>。
-@dev_page 列表按时间从新到旧排列。<mono>limit</mono> 控制每页条数（1–100，默认 20）；响应里 <mono>has_more</mono> 为 true 时，把最后一条的编号作为 <mono>starting_after</mono> 再请求，就能拿到下一页。
-@dev_rate 每个密钥每分钟最多 120 次请求，每个账户每分钟最多下单和续费 30 次。超出后返回 <mono>429</mono>，请按 <mono>Retry-After</mono> 头等待后重试。
+@dev_page 机器订单、商店订单和流水以最新记录为先。<mono>limit</mono> 默认为 20（范围 1–100）。<mono>has_more</mono> 为真时，把最后一条的订单号或流水 ID 作为 <mono>starting_after</mono>。
+@dev_rate 每分钟每个密钥可请求 120 次，每个 IP 可请求 600 次。每个账户的购买、续费、设备操作、交付内容领取及 Webhook 管理合计限 30 次/分钟。遇到 <mono>429 rate_limited</mono> 请按 <mono>Retry-After</mono> 等待。
 @dev_funds 余额加上可用的欠费额度不够时，返回 <mono>402 insufficient_funds</mono>：不扣款，也不生成订单。
 @dev_overdue 欠费超过期限后，下单和续费都会返回 <mono>402 account_overdue</mono>，充值补齐后自动恢复。正在使用的机器不受影响。
 @dev_preorder 愿意等到货的话，传 <mono>"allow_preorder": true</mono>：订单会先扣款并转为预定，72 小时内开通，开通后状态变成 <mono>delivered</mono>。
@@ -582,10 +582,10 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Claude 代开
-@shop.store.title 选购 Claude 代开与成品号。
+@shop.store.title 查看 Claude 代充与成品号
 @shop.store.orders Claude 代开订单
-@meta.shop_store.title Claude 代充与成品号：Pro / Max / Ultra 会员代开 – MacYun
-@meta.shop_store.desc Claude 代充、Claude 会员代开与成品号：为你的 Claude 账号开通或续费 Pro、Max、Ultra，或直接买可用的成品号，支持支付宝和 USDT。页面还对比官方订阅价格和 Claude Code 用量，讲清额度怎么查、何时重置。
+@meta.shop_store.title Claude 会员代开、代充与成品号 – MacYun
+@meta.shop_store.desc 查看 Claude 会员代开、代充续费与成品号的区别。对比官方订阅价格和 Claude Code 用量，并按在售商品核对账号要求、订阅期限及交付方式。
 @shop.ai.name AI 会员
 @shop.ai.title 选购 AI 会员。
 @shop.ai.orders AI 会员订单
@@ -599,8 +599,8 @@
 @cards_category_membership Claude 代开
 @cards_category_gift_card Claude 成品号
 @cards_category_other 其他
-@cards_title Claude 代充、会员代开与成品号
-@cards_subtitle 为已有 Claude 账号代充 Pro、Max 会员，或直接选购成品号；先对比各档价格和 Claude Code 用量。
+@cards_title Claude 会员代开、代充与成品号
+@cards_subtitle 已有 Claude 账号可选择代开会员或代充续费。购买成品号会收到另一个已配置的账号。可选套餐、价格和交付方式以在售商品为准。
 @cards_guide_title 选购指南
 @cards_guide_plans Claude Pro 和 Max 有什么区别？
 @cards_guide_plans_body 平时用 Claude 聊天、写作或偶尔写代码，可以先看 Pro。如果经常用 Claude Code 且容易达到用量上限，可比较 Max，其 5 小时时段和每周额度均为 Pro 的 5 倍。
@@ -670,6 +670,7 @@
 @meta.partners.desc 适合云服务商、IDC、开发团队和技术服务商。通过网页或 API 批量开通 Mac mini 和 Mac Studio，余额统一结算，长期合作享专属折扣和欠费额度。
 
 # partner programme page (2026-12)
+@partners_headline 把 Mac 云机<br>加进你的生意
 @stmt_partners 你专心服务客户。<hi>机器、机房和运维，交给我们。</hi>
 
 # launch: Claude-only shop, no outage compensation, API shop and webhooks (2026-12-05)
@@ -905,3 +906,6 @@
 @meta.about.title 关于我们：柬埔寨金边的 Mac 租用与托管服务 – MacYun
 @meta.about.desc MacYun 在柬埔寨金边运营 Mac 机房，按月出租整台实体 Mac mini 和 Mac Studio，也提供设备托管、AI 订阅代开通和 Claude 代开。公司信息和联系方式都在这里。
 @meta.about.kw MacYun,关于 MacYun,MacYun 公司,金边 Mac 机房,Mac 租用公司,Mac 托管服务商
+
+# Cloud Mac rental and Claude subscriptions
+@home_rental_heading 租用云 Mac，按月独享 Mac mini 或 Mac Studio

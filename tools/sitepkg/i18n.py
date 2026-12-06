@@ -23,7 +23,6 @@ OG = {l[0]: l[5] for l in LANGS}
 
 T = {'zh-CN': {
     'nav_hosting': '设备托管', 'nav_support': '技术支持', 'nav_devices': '我的设备', 'nav_login': '登录', 'nav_lang_label': '选择语言',
-    'h1': '独享裸金属 Mac mini 与 Mac Studio，按月租赁',
     'h1_sub': '柬埔寨金边机房里的物理机，不是虚拟机。每台云 Mac 都配独享家庭宽带和独立 IP，可以当作你自己的 Mac 云服务器。',
     'mini_tag': '一整台，按月租。', 'studio_tag': '专业级算力，随租随用。', 'hosting_tag': '自己的电脑，也能住进机房。',
     'more': '进一步了解', 'rent': '租用', 'apply': '申请托管',

@@ -99,6 +99,8 @@ def test_order_with_balance_idempotent(client, db):
     assert r.status_code == 402 and r.json()['error'] == 'insufficient_funds'
     assert db.execute(select(Order)).first() is None                  # nothing was created or charged
     topup(client, 15000)
+    dry = client.post('/api/v1/orders', json={'sku': SKU, 'dry_run': True, 'max_total': PRICE - 1}, headers=bearer(key))
+    assert dry.status_code == 409 and dry.json()['error'] == 'price_changed'
     h = dict(bearer(key), **{'Idempotency-Key': 'ci-run-42'})
     r = client.post('/api/v1/orders', json={'sku': SKU}, headers=h)
     assert r.status_code == 201, r.text
@@ -137,6 +139,26 @@ def test_out_of_stock_and_preorder(client, db):
     r = client.post('/api/v1/orders', json={'sku': SKU, 'allow_preorder': True}, headers=idem(key))
     assert r.status_code == 201 and r.json()['order']['status'] == 'preorder' and r.json()['order']['preorder_deadline']
     assert r.json()['device']['connection'] is None
+
+
+def test_rental_expiry_is_visible_before_the_maintenance_worker_runs(client, db):
+    signup(client, db)
+    approve(db)
+    topup(client, 15000)
+    key = make_key(client)
+    add_machine(db)
+    order = client.post('/api/v1/orders', json={'sku': SKU}, headers=idem(key)).json()
+    d = db.get(Device, order['device']['id'])
+    assert d.status == 'active'
+    d.ends_at = now() - timedelta(minutes=1)
+    db.commit()
+    h = bearer(key)
+    detail = client.get('/api/v1/devices/%d' % d.id, headers=h).json()
+    assert detail['status'] == 'expired' and detail['connection'] is None
+    assert client.get('/api/v1/devices?status=active', headers=h).json()['data'] == []
+    assert client.get('/api/v1/devices?status=expired', headers=h).json()['data'] == [detail]
+    assert client.get('/api/v1/orders/' + order['order']['no'], headers=h).json()['device']['connection'] is None
+    assert client.post('/api/v1/devices/%d/reboot' % d.id, headers=h).json()['error'] == 'inactive'
 
 
 def test_credit_line_overdue_and_repay(client, db):

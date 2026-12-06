@@ -214,7 +214,7 @@ def csrf_token(request: Request):
 
 
 def check_csrf(request: Request, token: str):
-    if not token or not hmac.compare_digest(token, csrf_token(request)):
+    if not token or not token.isascii() or not hmac.compare_digest(token, csrf_token(request)):
         raise HTTPException(400, 'bad_csrf')
 
 

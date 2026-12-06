@@ -14,8 +14,8 @@ from ..security import client_ip
 router = APIRouter(prefix='/api/agent')
 
 
-def text(lines, status=200):
-    return PlainTextResponse('\n'.join(lines) + '\n', status_code=status, headers={'Cache-Control': 'no-store'})
+def text(lines, status=200, headers=None):
+    return PlainTextResponse('\n'.join(lines) + '\n', status_code=status, headers={'Cache-Control': 'no-store', **(headers or {})})
 
 
 async def fields(request: Request):
@@ -57,15 +57,15 @@ def agent_sh():
 async def register(request: Request, db: DB = Depends(get_db)):
     ip = client_ip(request)
     try:
-        ratelimit.hit('agent-register:' + ip, 30, 3600)
-    except HTTPException:
-        return text(['error too_many'], 429)
+        ratelimit.hit('agent-register:' + ratelimit.ip_key(ip), 30, 3600)
+    except HTTPException as error:
+        return text(['error ' + error.detail], error.status_code, error.headers)
     f = await fields(request)
     if not fleet.authorize_enrollment(db, f):
         try:
-            ratelimit.hit('agent-badkey:' + ip, 10, 3600)
-        except HTTPException:
-            return text(['error too_many'], 429)
+            ratelimit.hit('agent-badkey:' + ratelimit.ip_key(ip), 10, 3600)
+        except HTTPException as error:
+            return text(['error ' + error.detail], error.status_code, error.headers)
         return text(['error bad_key'], 403)
     try:
         m, token = fleet.register(db, f, ip)
@@ -86,8 +86,8 @@ async def register(request: Request, db: DB = Depends(get_db)):
 async def heartbeat(request: Request, db: DB = Depends(get_db)):
     try:
         m = authed(db, request)
-    except HTTPException:
-        return text(['error too_many'], 429)
+    except HTTPException as error:
+        return text(['error ' + error.detail], error.status_code, error.headers)
     if not m:
         return text(['error unauthorized'], 401)
     lines = fleet.heartbeat(db, m, await fields(request), client_ip(request))
@@ -100,8 +100,8 @@ async def heartbeat(request: Request, db: DB = Depends(get_db)):
 async def result(request: Request, db: DB = Depends(get_db)):
     try:
         m = authed(db, request)
-    except HTTPException:
-        return text(['error too_many'], 429)
+    except HTTPException as error:
+        return text(['error ' + error.detail], error.status_code, error.headers)
     if not m:
         return text(['error unauthorized'], 401)
     answer = fleet.result(db, m, await fields(request))

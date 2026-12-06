@@ -1,15 +1,16 @@
 """The shop in the public API (v1): Claude activation and ready-made accounts bought with an API key, paid from the
 balance, idempotent, with max_total, dry_run, pre-orders, reveal and the shop_order.delivered webhook."""
 import concurrent.futures as cf
+import json
 
 from sqlalchemy import select
 
 from app import webhooks
 from app.config import settings
-from app.models import AuditLog, CardOrder, CardSku, WebhookDelivery
-from test_api_v1 import approve, bearer, idem, make_key, topup
+from app.models import AuditLog, CardCode, CardOrder, CardSku, WebhookDelivery
+from test_api_v1 import SKU, approve, bearer, idem, make_key, topup
 from test_cards import product, stock
-from test_flow import signup
+from test_flow import add_machine, signup
 from test_ops import hook_server  # noqa: F401  (fixture)
 
 
@@ -123,6 +124,73 @@ def test_parallel_purchases_never_overdraw_the_balance(client, db):
         codes = list(ex.map(go, range(6)))
     assert codes.count(201) == 2 and codes.count(402) == 4, codes
     assert client.get('/api/v1/account', headers=bearer(key)).json()['balance'] == 0
+
+
+def test_preview_matches_shop_purchase_restrictions(client, db):
+    key = shop_customer(client, db)
+    p, s = claude(db)
+    stock(db, s, 'CODE-0001')
+    body = {'sku_id': s.id, 'max_total': s.price - 1, 'dry_run': True}
+
+    def preview():
+        db.commit()
+        r = client.post('/api/v1/shop/orders', json=body, headers=bearer(key))
+        return r.status_code, r.json()['error']
+
+    assert preview() == (409, 'price_changed')
+    body['max_total'] = s.price
+    p.daily_limit = s.price - 1
+    assert preview() == (429, 'over_limit')
+    p.daily_limit, p.pay_methods = 0, 'alipay'
+    assert preview() == (400, 'bad_pay_method')
+    assert db.scalar(select(CardOrder.id)) is None
+
+
+def test_replay_survives_delisting_and_prevents_cross_purchase_charges(client, db, hook_server, monkeypatch):
+    key = shop_customer(client, db, cents=30000)
+    p, s = claude(db)
+    stock(db, s, 'CODE-0001')
+    add_machine(db)
+    hook = client.post('/api/v1/webhooks', headers=bearer(key), json={'url': 'https://hooks.example.com/paid',
+                       'events': ['shop_order.delivered', 'order.paid']})
+    assert hook.status_code == 201
+    shop_body = {'sku_id': s.id, 'reference': 'customer-A', 'max_total': s.price}
+    machine_body = {'sku': SKU, 'reference': 'customer-B', 'max_total': 9990}
+    a, b = idem(key, 'intent-A'), idem(key, 'intent-B')
+    placed = client.post('/api/v1/shop/orders', headers=a, json=shop_body)
+    assert placed.status_code == 201
+    p.active = False
+    db.commit()
+    retry = client.post('/api/v1/shop/orders', headers=a, json=shop_body)
+    assert retry.status_code == 200 and retry.json()['shop_order']['no'] == placed.json()['shop_order']['no']
+    assert retry.json()['account']['balance'] == placed.json()['account']['balance']
+    assert client.post('/api/v1/orders', headers=a, json=machine_body).json()['error'] == 'idempotency_conflict'
+    machine = client.post('/api/v1/orders', headers=b, json=machine_body)
+    assert machine.status_code == 201
+    monkeypatch.setattr('app.pricing.all_specs', lambda: [])
+    retry = client.post('/api/v1/orders', headers=b, json=machine_body)
+    assert retry.status_code == 200 and retry.json()['order']['no'] == machine.json()['order']['no']
+    assert client.post('/api/v1/shop/orders', headers=b, json=shop_body).json()['error'] == 'idempotency_conflict'
+    events = {x.event: json.loads(x.payload)['data'] for x in db.scalars(select(WebhookDelivery))}
+    assert events['shop_order.delivered']['shop_order']['reference'] == 'customer-A'
+    assert events['order.paid']['order']['reference'] == 'customer-B'
+    assert client.get('/api/v1/account', headers=bearer(key)).json()['balance'] == 30000 - s.price - 9990
+
+
+def test_instant_order_requires_reservable_stock(client, db):
+    key = shop_customer(client, db)
+    _, s = claude(db, preorder=True)
+    stock(db, s, 'CODE-0001')
+    # A concurrent checkout has reserved the last code but has not committed yet.
+    db.execute(select(CardCode).with_for_update()).scalar_one()
+    body = {'sku_id': s.id, 'max_total': s.price}
+    h = idem(key)
+    r = client.post('/api/v1/shop/orders', headers=h, json=body)
+    assert r.status_code == 409 and r.json()['error'] == 'out_of_stock'
+    db.rollback()
+    assert db.scalar(select(CardOrder.id)) is None
+    assert client.get('/api/v1/account', headers=bearer(key)).json()['balance'] == 10000
+    assert client.post('/api/v1/shop/orders', headers=h, json=body).status_code == 201
 
 
 def test_shop_orders_are_private(client, db):

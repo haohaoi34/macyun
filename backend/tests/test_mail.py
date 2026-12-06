@@ -90,10 +90,12 @@ def test_unsubscribe_link_asks_first_and_one_click_post_works(client, db):
     fresh = client.__class__(client.app)                         # mail clients send no X-MB header and no cookie
     r = fresh.get('/api/mail/unsubscribe', params=p)
     assert r.status_code == 200 and 'noindex' in r.text and "default-src 'none'" in r.headers['content-security-policy']
+    assert '/fr/account/?tab=settings' in r.text and '/api/mail/prefs?' not in r.text
     db.expire_all()
     assert (db.get(User, uid).notify or {}).get('expiry', True) is True          # a GET (link scanners) changes nothing
     r = fresh.post('/api/mail/unsubscribe', params=p, data={'List-Unsubscribe': 'One-Click'})
     assert r.status_code == 200
+    assert '/fr/account/?tab=settings' in r.text and '/api/mail/prefs?' not in r.text
     db.expire_all()
     assert db.get(User, uid).notify['expiry'] is False
     assert db.execute(select(AuditLog).where(AuditLog.action == 'mail_unsubscribe')).scalar_one()
@@ -166,6 +168,19 @@ def test_temporary_failure_backs_off_then_sends(client, db, smtp):
     db.commit()
     m = mails(db)[0]
     assert m.status == 'sent' and m.attempts == 2 and m.next_try_at is None and m.error is None
+
+
+def test_missing_smtp_in_production_keeps_mail_for_retry(db, monkeypatch, caplog):
+    monkeypatch.setattr(settings, 'dev_mode', False)
+    monkeypatch.setattr(settings, 'smtp_host', None)
+    mailer.queue(db, 'test@example.test', 'Verification', 'private message fixture', 'code')
+    with caplog.at_level('INFO'):
+        db.commit()
+        assert mailer.deliver(db) == 0
+    db.commit()
+    m = mails(db)[0]
+    assert m.status == 'queued' and m.sent_at is None and m.next_try_at > now()
+    assert 'private message fixture' not in caplog.text
 
 
 def test_gives_up_after_the_last_retry(client, db, smtp):

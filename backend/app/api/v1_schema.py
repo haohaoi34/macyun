@@ -1,6 +1,5 @@
 """The public API's response shapes, for GET /api/v1/openapi.json and for the AI guide. They describe what v1.py
-returns; tests/test_api_docs.py validates real responses against them (unknown fields are refused both ways), so the
-documentation cannot drift from the code."""
+returns. tests/test_hardening.py and tests/test_api_shop.py validate responses and check documented routes."""
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -22,7 +21,7 @@ class Account(_M):
     currency: Literal['USD']
     balance: int = Field(description='US cents; can be negative down to -credit_limit')
     credit_limit: int = Field(description='US cents the balance may go below zero')
-    available: int = Field(description='balance + credit_limit: the most an order can cost right now')
+    available: int = Field(description='balance + credit_limit, available for machine purchases and renewals. Shop purchases use balance alone.')
     debt: Debt
 
 
@@ -334,6 +333,86 @@ class ShopItems(_M):
     items: list[str] = Field(description='What was bought, one entry per item: an activation code or the account details, as text')
 
 
+class WebhookDevice(Device):
+    connection: None = Field(description='All device notifications send null here')
+
+
+class DeviceEventData(_M):
+    device: WebhookDevice
+
+
+class ExpiringEventData(DeviceEventData):
+    days_left: Literal[1, 3, 7]
+
+
+class PaidEventData(_M):
+    order: Order
+
+
+class RefundedOrder(Order):
+    refunded: int = Field(gt=0, description='Cumulative amount refunded for this order in US cents')
+
+
+class Refund(_M):
+    amount: int = Field(gt=0, description='Amount of this refund in US cents')
+    to: Literal['balance', 'original']
+
+
+class RefundedEventData(_M):
+    order: RefundedOrder
+    refund: Refund
+
+
+class PingEventData(_M):
+    webhook_id: int
+
+
+EVENT_DATA = {
+    'order.paid': PaidEventData,
+    'device.ready': DeviceEventData,
+    'device.renewed': DeviceEventData,
+    'device.expiring': ExpiringEventData,
+    'device.expired': DeviceEventData,
+    'device.released': DeviceEventData,
+    'device.reset': DeviceEventData,
+    'order.refunded': RefundedEventData,
+    'shop_order.delivered': ShopOrderDetail,
+    'ping': PingEventData,
+}
+
+
+def webhook_operations():
+    """OpenAPI 3.1 outgoing POSTs to the URL registered by the subscriber."""
+    operations = {}
+    for event, data in EVENT_DATA.items():
+        event_name = {'type': 'string', 'const': event}
+        envelope = {
+            'type': 'object',
+            'properties': {
+                'id': {'type': 'string', 'description': 'Delivery identifier, stable across retries and replays'},
+                'event_id': {'type': 'string', 'description': 'Shared across subscriptions. Older queued payloads may omit it.'},
+                'type': event_name,
+                'created_at': {'type': 'string', 'format': 'date-time'},
+                'data': {'$ref': '#/components/schemas/' + data.__name__},
+            },
+            'required': ['id', 'type', 'created_at', 'data'],
+        }
+        operations[event] = {'post': {
+            'summary': 'Receive ' + event,
+            'security': [{'webhookSignature': []}],
+            'parameters': [
+                {'name': 'Macyun-Event', 'in': 'header', 'required': True, 'schema': event_name},
+                {'name': 'Macyun-Delivery', 'in': 'header', 'required': True, 'schema': {'type': 'string'},
+                 'description': 'Matches the id in the body'},
+                {'name': 'Macyun-Signature', 'in': 'header', 'required': True,
+                 'schema': {'type': 'string', 'pattern': '^t=[0-9]+,v1=[0-9a-f]{64}$'}},
+            ],
+            'requestBody': {'required': True, 'content': {'application/json': {'schema': envelope}}},
+            'responses': {'2XX': {'description': 'Delivery accepted by the subscriber within 10 seconds'}},
+        }}
+    return operations
+
+
 # (method, path) -> (status, model, summary)
 RESPONSES = {
     ('get', '/api/v1/account'): (200, Account, 'Balance, credit line and debt'),
@@ -362,4 +441,4 @@ RESPONSES = {
 }
 MODELS = [Account, Catalog, Quote, OrderResult, OrderDetail, OrderList, Device, DeviceList, TxnList, DryRun, Error, DeviceAction, Webhook,
           WebhookCreated, WebhookList, DeliveryList, Ok, TestSent, ShopCatalog, ShopOrderResult, ShopOrderDetail, ShopOrderList, ShopDryRun,
-          ShopItems]
+          ShopItems, PaidEventData, DeviceEventData, ExpiringEventData, RefundedEventData, PingEventData]

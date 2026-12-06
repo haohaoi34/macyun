@@ -3,7 +3,7 @@ with the token the placing browser got, until the buyer signs up with that addre
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import Field
 from sqlalchemy.orm import Session as DB
 
 from .. import captcha, cards, fulfill, guest, mailer, payments, ratelimit
@@ -41,16 +41,30 @@ class GuestOrderIn(OrderIn):
     captcha: str = ''
 
 
+def _checkout(db, order):
+    """Return the order handle even when the provider is temporarily unavailable, so the buyer can resume payment."""
+    db.commit()
+    try:
+        url = payments.link(db, order) if order.status == 'unpaid' else None
+        db.commit()
+    except HTTPException as error:
+        db.rollback()
+        if error.status_code != 503 or error.detail != 'pay_unavailable':
+            raise
+        url = None
+    mailer.kick()
+    return {'no': order.no, 'pay_url': url, 'status': order.status, 'token': guest.token(order.no)}
+
+
 @router.post('/orders')
 def place_mac(body: GuestOrderIn, request: Request, db: DB = Depends(get_db), user: User | None = Depends(current_user)):
     u = _who(db, request, user, body.email, body.lang, body.captcha)
-    o, url = create_order(db, u, body, 'new', body.pay_method, body.lang, body.contact, body.note, as_guest=True)
-    db.commit()
-    mailer.kick()
-    return {'no': o.no, 'pay_url': url, 'status': o.status, 'token': guest.token(o.no)}
+    o, _ = create_order(db, u, body, 'new', body.pay_method, body.lang, body.contact, body.note, as_guest=True,
+                        max_total=body.max_total, expected_total_cny=body.expected_total_cny, open_checkout=False)
+    return _checkout(db, o)
 
 
-class GuestCardIn(BaseModel):
+class GuestCardIn(payments.CheckoutAmount):
     sku_id: int
     qty: int = Field(1, ge=1, le=1000)
     pay_method: str = Field('alipay', max_length=16)
@@ -67,13 +81,12 @@ def place_cards(body: GuestCardIn, request: Request, db: DB = Depends(get_db), u
         raise HTTPException(404, 'not_found')
     u = _who(db, request, user, body.email, body.lang, body.captcha)
     try:
-        o, url = cards.place(db, u, sku, body.qty, body.pay_method, body.lang, as_guest=True, contact=body.contact)
+        o, _ = cards.place(db, u, sku, body.qty, body.pay_method, body.lang, as_guest=True, contact=body.contact,
+                           max_total=body.max_total, expected_total_cny=body.expected_total_cny, open_checkout=False)
     except cards.CardError as e:
         db.rollback()
         raise HTTPException(e.status, e.code)
-    db.commit()
-    mailer.kick()
-    return {'no': o.no, 'pay_url': url, 'status': o.status, 'token': guest.token(o.no)}
+    return _checkout(db, o)
 
 
 def _order(db: DB, no, token, lock=False):
@@ -134,7 +147,6 @@ def cancel(no: str, lang: str = '', x_order_token: str = Header('', max_length=6
     return status_json(o, lang)
 
 
-@router.post('/orders/{no}/dev-pay')
 def dev_pay(no: str, lang: str = '', x_order_token: str = Header('', max_length=64), db: DB = Depends(get_db)):
     """Development only: behave as if the payment gateway confirmed the payment."""
     if not settings.dev_mode:
@@ -147,3 +159,7 @@ def dev_pay(no: str, lang: str = '', x_order_token: str = Header('', max_length=
     db.commit()
     mailer.kick()
     return status_json(o, lang)
+
+
+if settings.dev_mode:
+    router.add_api_route('/orders/{no}/dev-pay', dev_pay, methods=['POST'])

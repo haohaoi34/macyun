@@ -13,12 +13,12 @@ def promo(name, tagline, more_href, rent_href, photo_label, photo_size, dark=Fal
 <h2 style="font-size: clamp(40px, 4.6vw, 56px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.07">%s</h2>
 <p data-heading-phrases style="margin-top: 8px; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.2; text-wrap: balance">%s</p>
 <div style="%s">
-<a class="btn" href="%s" aria-label="%s %s">%s</a>
+<a class="btn" href="%s">%s %s</a>
 %s
 </div>
 <div style="margin-top: 44px; padding-bottom: 60px">%s</div>
 </div>
-</section>''' % (bg, ink, W, name, tagline, PILLS, more_href, more, name, more, second, photo(photo_label, photo_size, 380, tone, hint=hint, slot=slot))
+</section>''' % (bg, ink, W, name, tagline, PILLS, more_href, more, name, second, photo(photo_label, photo_size, 380, tone, hint=hint, slot=slot))
 
 
 def tile(name, tagline, links, extra='', dark=False):
@@ -48,7 +48,7 @@ def shop_band():
 <p class="new-tag" style="font-size: 17px; font-weight: 600; line-height: 1.24; color: #b64400">新</p>
 <h2 id="shop-h" style="margin-top: 4px; font-size: clamp(40px, 4.6vw, 56px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.07"><!--k:nav_shop--></h2>
 <div style="%s">
-<a class="btn" href="Cards.dc.html">选购</a>
+<a class="btn" href="Cards.dc.html"><!--k:shop_title--></a>
 </div>
 <sc-if value="{{hasPlans}}" hint-placeholder-val="{{ true }}">
 <div style="margin-top: 44px">
@@ -75,11 +75,11 @@ def home():
     kw = dict(more=t['more'], hint=t['ph_hint'])
     intro = '''<section style="padding: 30px 0 28px; text-align: center">
 <div style="%s">
-<h1 style="font-size: clamp(21px, 2.2vw, 28px); font-weight: 600; line-height: 1.14; text-wrap: balance">%s</h1>
+<h1 style="font-size: clamp(21px, 2.2vw, 28px); font-weight: 600; line-height: 1.14; text-wrap: balance"><!--k:home_rental_heading--></h1>
 <p style="margin: 8px auto 0; max-width: 760px; font-size: 17px; line-height: 1.47; color: #6e6e73; text-wrap: balance">%s</p>
 <p style="margin-top: 4px; font-size: 17px"><a href="Compare.dc.html" style="display: inline-flex; align-items: center; min-height: 44px">比较 Mac mini 和 Mac Studio ›</a></p>
 </div>
-</section>''' % (W, t['h1'], t['h1_sub'])
+</section>''' % (W, t['h1_sub'])
     body = '\n\n'.join([
         nav(),
         intro,
@@ -89,7 +89,7 @@ def home():
         shop_band(),
         promo(t['nav_hosting'], t['hosting_tag'], 'Hosting.dc.html', 'HostingApply.dc.html', t['ph_dc'], '2400×900', rent=t['apply'], slot='home-datacenter', **kw),
         '<div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 12px">\n' + '\n'.join([
-            tile(t['net_title'], t['net_tag'], '<a class="btn" href="Support.dc.html" aria-label="%s %s">%s</a>' % (t['more'], t['net_title'], t['more']), net),
+            tile(t['net_title'], t['net_tag'], '<a class="btn" href="Support.dc.html">%s %s</a>' % (t['more'], t['net_title']), net),
             tile(t['ai_title'], t['ai_tag'], '<a class="btn" href="Order.dc.html" aria-label="%s %s">%s</a>' % (t['configure'], t['ai_title'], t['configure']), ai),
         ]) + '\n</div>',
         footer(t['f_note']),
@@ -300,7 +300,7 @@ def partners():
     hero = '''<section style="padding: 72px 0 96px; text-align: center">
 <div style="%s">
 <h1><span style="display: block; font-size: 24px; font-weight: 600; line-height: 1.17">代理合作</span>
-<span style="display: block; margin-top: 10px; font-size: clamp(44px, 6.2vw, 88px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.06; text-wrap: balance">把 Mac 云机，加进你的生意。</span></h1>
+<span style="display: block; margin-top: 10px; font-size: clamp(44px, 6.2vw, 88px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.06; text-wrap: balance"><!--k:partners_headline--></span></h1>
 <p style="max-width: 760px; margin: 20px auto 0; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.33; text-wrap: balance">适合云服务商、IDC、开发团队和技术服务商。网页或 API 批量开通，余额统一结算，长期合作享专属折扣。</p>
 <div style="%s">
 <a class="btn" href="%s">申请合作</a>

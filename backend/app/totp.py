@@ -23,7 +23,7 @@ def code_at(secret, step):
 def verify(secret, code, last_step=None, at=None):
     """The time step the code belongs to (now, or 30 s either side), or None. Steps up to last_step are refused."""
     code = ''.join(c for c in str(code or '') if c.isdigit())
-    if not secret or len(code) != 6:
+    if not secret or len(code) != 6 or not code.isascii():
         return None
     now = int((at if at is not None else time.time()) // 30)
     for step in (now - 1, now, now + 1):

@@ -26,10 +26,6 @@ SEG = {
         'Ativação em lote pelo site ou pela API', 'Массовый запуск через сайт или API'),
     '申请合作': t('申請合作', 'Become a Partner', 'パートナーに申し込む', '파트너 신청', 'Hazte socio', 'Devenir partenaire',
               'Partner werden', 'Seja parceiro', 'Стать партнёром'),
-    '把 Mac 云机，加进你的生意。': t(
-        '把 Mac 雲端主機，加進你的生意。', 'Add cloud Macs to your lineup.', 'クラウドMacを、あなたのビジネスに。',
-        '클라우드 Mac을 비즈니스에 더하세요.', 'Suma Mac en la nube a tu negocio.', 'Ajoutez des Mac dans le cloud à votre offre.',
-        'Bring Cloud-Macs in dein Angebot.', 'Leve Macs na nuvem para o seu negócio.', 'Облачные Mac — в ваш бизнес.'),
     '适合云服务商、IDC、开发团队和技术服务商。网页或 API 批量开通，余额统一结算，长期合作享专属折扣。': t(
         '適合雲端服務商、IDC 業者、開發團隊和資訊服務商。用網頁或 API 批次開通，餘額統一結算，長期合作享專屬折扣。',
         'For cloud providers, data centers, dev teams and IT service firms. Order in bulk on the web or by API, pay from one balance, and get a discount of your own as a long-term partner.',
@@ -292,6 +288,11 @@ SEG = {
         'Скидки и кредитные лимиты устанавливаются индивидуально; действует то, что указано в аккаунте.'),
 }
 
+HEADLINE = {'zh-CN': '把 Mac 云机<br>加进你的生意', **t(
+    '把 Mac 雲端主機<br>加進你的生意', 'Add cloud Macs to your lineup.', 'クラウドMacを、あなたのビジネスに。',
+    '클라우드 Mac을 비즈니스에 더하세요.', 'Suma Mac en la nube a tu negocio.', 'Ajoutez des Mac dans le cloud à votre offre.',
+    'Bring Cloud-Macs in dein Angebot.', 'Leve Macs na nuvem para o seu negócio.', 'Облачные Mac — в ваш бизнес.')}
+
 # The black band under the hero: the first sentence in grey, the second (<hi>) in white.
 STMT = {
     'zh-CN': '你专心服务客户。<hi>机器、机房和运维，交给我们。</hi>',
@@ -336,7 +337,8 @@ def main():
     master = {v: k for k, v in _read(os.path.join(d, 'master.tsv')).items()}
     for lang in ['zh-CN'] + LANGS:
         title, desc = META[lang]
-        e = {'@meta.partners.title': title, '@meta.partners.desc': desc, '@stmt_partners': STMT[lang]}
+        e = {'@meta.partners.title': title, '@meta.partners.desc': desc, '@partners_headline': HEADLINE[lang],
+             '@stmt_partners': STMT[lang]}
         if lang != 'zh-CN':
             for zh, by_lang in SEG.items():
                 if zh not in master:

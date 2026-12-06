@@ -46,7 +46,7 @@ def table(head, rows, mono_first=True, last_tag=False):
 ORDER_REQ = '''curl -X POST %s/orders \\
   -H "Authorization: Bearer $MACYUN_KEY" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: build-2026-12-03-001" \\
+  -H "Idempotency-Key: ${MACYUN_INTENT_KEY:?set persisted key}" \\
   -d '{
     "sku": "mac-mini_m4_10c10g_16gb_256gb",
     "months": 1,
@@ -67,7 +67,10 @@ ORDER_RES = '''HTTP/1.1 201 Created
              "cpu_cores": 10, "gpu_cores": 10, "memory_gb": 16, "storage_gb": 256},
     "months": 1,
     "amounts": {"currency": "USD", "machine_monthly": 9990, "rent": 9990,
-                "ai_monthly": 3000, "discount": 0, "total": 12990},
+                "ai_monthly": 3000, "discount": 0, "ai_discount": 0, "total": 12990},
+    "ai": [{"provider": "claude", "tier": 1, "name": "Claude Pro", "ban_protection": false}],
+    "discount_code": null,
+    "created_at": "2026-12-03T08:14:05+00:00",
     "pay_method": "balance",
     "device_id": 128,
     "paid_at": "2026-12-03T08:14:05+00:00",
@@ -78,19 +81,20 @@ ORDER_RES = '''HTTP/1.1 201 Created
   "device": {
     "id": 128,
     "status": "active",
+    "spec": {"sku": "mac-mini_m4_10c10g_16gb_256gb", "model": "Mac mini", "chip": "M4",
+             "cpu_cores": 10, "gpu_cores": 10, "memory_gb": 16, "storage_gb": 256},
+    "ai": [{"provider": "claude", "tier": 1, "name": "Claude Pro", "ban_protection": false, "status": "pending"}],
+    "order_no": "MB20261203482913",
     "starts_at": "2026-12-03T08:14:05+00:00",
     "ends_at": "2027-01-03T08:14:05+00:00",
     "connection": {
       "ip": "203.0.113.24",
       "ssh_user": "admin",
-      "ssh_password": "…",
       "uu_code": "832 541 907",
-      "uu_password": "…",
-      "sunlogin_id": "1 284 556 790",
-      "sunlogin_code": "…"
+      "sunlogin_id": "1 284 556 790"
     }
   },
-  "account": {"currency": "USD", "balance": 37010, "credit_limit": 0, "available": 37010,
+  "account": {"email": "ops@example.com", "currency": "USD", "balance": 37010, "credit_limit": 0, "available": 37010,
               "debt": {"amount": 0, "since": null, "due_at": null, "overdue": false}}
 }'''
 
@@ -101,29 +105,27 @@ ERROR_RES = '''HTTP/1.1 402 Payment Required
   "message": "Balance plus credit line is less than the order total. Nothing was charged. Add funds and try again."
 }'''
 
-PY = '''import os, uuid, requests
+PY = '''import os
+import requests
 
 API = "%s"
-H = {"Authorization": "Bearer " + os.environ["MACYUN_KEY"]}
-
-stock = requests.get(API + "/catalog", params={"model": "Mac mini", "in_stock": "true"}, headers=H, timeout=30).json()
-sku = stock["machines"][0]["sku"]
-
-quote = requests.post(API + "/quote", json={"sku": sku, "months": 1}, headers=H, timeout=30).json()
-total = quote["amounts"]["total"]
-
-r = requests.post(API + "/orders", headers={**H, "Idempotency-Key": str(uuid.uuid4())},
-                  json={"sku": sku, "months": 1, "max_total": total}, timeout=30)
-r.raise_for_status()
-device = r.json()["device"]
-print(device["connection"]["ip"])''' % BASE
+headers = {"Authorization": "Bearer " + os.environ["MACYUN_KEY"]}
+stock = requests.get(API + "/catalog", params={"model": "Mac mini", "in_stock": "true"},
+                     headers=headers, timeout=30)
+stock.raise_for_status()
+machines = stock.json()["machines"]
+if machines:
+    check = requests.post(API + "/orders", headers=headers, timeout=30,
+                          json={"sku": machines[0]["sku"], "months": 1, "dry_run": True})
+    check.raise_for_status()
+    print(check.json()["amounts"]["total"])''' % BASE
 
 SHOP_REQ = '''curl %s/shop/products -H "Authorization: Bearer $MACYUN_KEY"
 
 curl -X POST %s/shop/orders \\
   -H "Authorization: Bearer $MACYUN_KEY" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: claude-2026-12-05-001" \\
+  -H "Idempotency-Key: ${MACYUN_SHOP_INTENT_KEY:?set persisted key}" \\
   -d '{"sku_id": 12, "qty": 1, "reference": "customer-1042", "max_total": 2200}\'''' % (BASE, BASE)
 
 SHOP_RES = '''HTTP/1.1 201 Created
@@ -137,12 +139,13 @@ SHOP_RES = '''HTTP/1.1 201 Created
     "sku": {"id": 12, "label": "1 month"},
     "qty": 1, "price": 2200, "total": 2200, "currency": "USD",
     "pay_method": "balance",
+    "created_at": "2026-12-05T08:14:05+00:00",
     "paid_at": "2026-12-05T08:14:05+00:00",
     "delivered_at": "2026-12-05T08:14:05+00:00",
     "preorder_deadline": null,
     "revealed": false
   },
-  "account": {"currency": "USD", "balance": 47800, "credit_limit": 0, "available": 47800,
+  "account": {"email": "ops@example.com", "currency": "USD", "balance": 47800, "credit_limit": 0, "available": 47800,
               "debt": {"amount": 0, "since": null, "due_at": null, "overdue": false}}
 }'''
 
@@ -160,12 +163,18 @@ Macyun-Signature: t=1796458449,v1=5c0e…
 {"id": "evt_6f1c2a4e8b0d4d6e9a512b7f", "type": "device.ready",
  "created_at": "2026-12-05T08:14:09+00:00", "data": {"device": {"id": 128, "status": "active", …}}}'''
 
-VERIFY = '''import hashlib, hmac, time
+VERIFY = '''import hashlib, hmac, re, time
 
 def verify(secret: str, header: str, body: bytes) -> bool:
-    parts = dict(p.split("=", 1) for p in header.split(","))
-    expected = hmac.new(secret.encode(), parts["t"].encode() + b"." + body, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, parts.get("v1", "")) and abs(time.time() - int(parts["t"])) < 300'''
+    match = re.fullmatch(r"t=([0-9]{1,12}),v1=([0-9a-f]{64})", header or "")
+    if not secret or match is None:
+        return False
+    timestamp, received = match.groups()
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    signed = timestamp.encode("ascii") + b"." + body
+    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, received)'''
 
 EVENTS = ['order.paid', 'device.ready', 'device.renewed', 'device.expiring', 'device.expired', 'device.released',
           'device.reset', 'order.refunded', 'shop_order.delivered']
@@ -218,29 +227,29 @@ def developers():
 <div style="margin-top: 12px; max-width: 760px; background: #fff; border: 1px solid #d2d2d7; border-radius: 18px; padding: 20px 24px; font-size: 16px; line-height: 1.6; color: #1d1d1f; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere"><!--k:dev_ai_prompt--></div>
 <p style="%s"><!--k:dev_ai_note--></p>''' % (P, BASE, BASE, P)
     ep = table(['方法和路径', '说明', '密钥'], last_tag=True, rows=[
-        ('GET /account', '余额、欠费额度和欠费状态', '只读'),
-        ('GET /catalog', '可以下单的配置、月租、现货数量、长租折扣和 AI 订阅', '只读'),
-        ('POST /quote', '计算一个配置的价格，不下单', '只读'),
-        ('POST /orders', '下单开通，从余额扣款', '交易'),
-        ('GET /orders', '订单列表', '只读'),
-        ('GET /orders/{no}', '一个订单和它的设备', '只读'),
-        ('GET /devices', '设备列表，包括预定中和已到期的', '只读'),
-        ('GET /devices/{id}', '一台设备', '只读'),
-        ('POST /devices/{id}/renew', '续费，从当前到期日顺延', '交易'),
-        ('POST /devices/{id}/reboot', '重启这台 Mac', '交易'),
-        ('POST /devices/{id}/reset', '重置：删除用户账户和里面的全部文件，换一个新账户和新密码', '交易'),
-        ('GET /shop/products', '商店商品：Claude 代开和成品号的规格、价格和库存', '只读'),
-        ('POST /shop/orders', '购买商店商品，从余额扣款', '交易'),
-        ('GET /shop/orders', '商店订单列表', '只读'),
-        ('GET /shop/orders/{no}', '一个商店订单', '只读'),
-        ('POST /shop/orders/{no}/reveal', '读取兑换码或账号信息', '交易'),
-        ('GET /transactions', '余额明细：充值、扣款、退款和调整', '只读'),
-        ('GET /webhooks', '你的 Webhook 地址', '只读'),
-        ('POST /webhooks', '添加 Webhook 地址，响应里有签名密钥（只显示这一次）', '交易'),
-        ('DELETE /webhooks/{id}', '删除一个 Webhook 地址', '交易'),
-        ('POST /webhooks/{id}/test', '给这个地址发一个测试事件', '交易'),
-        ('GET /webhooks/{id}/deliveries', '这个地址最近 50 次推送记录', '只读'),
-        ('POST /webhooks/{id}/deliveries/{event_id}/replay', '把一次推送重新发送一遍', '交易'),
+        ('GET /account', '余额、欠费额度和欠费状态', 'read'),
+        ('GET /catalog', '可以下单的配置、月租、现货数量、长租折扣和 AI 订阅', 'read'),
+        ('POST /quote', '计算一个配置的价格，不下单', 'read'),
+        ('POST /orders', '下单开通，从余额扣款', 'order'),
+        ('GET /orders', '订单列表', 'read'),
+        ('GET /orders/{no}', '一个订单和它的设备', 'read'),
+        ('GET /devices', '设备列表，包括预定中和已到期的', 'read'),
+        ('GET /devices/{device_id}', '一台设备', 'read'),
+        ('POST /devices/{device_id}/renew', '续费，从当前到期日顺延', 'order'),
+        ('POST /devices/{device_id}/reboot', '重启这台 Mac', 'device'),
+        ('POST /devices/{device_id}/reset', '重置：删除用户账户和里面的全部文件，换一个新账户和新密码', 'device'),
+        ('GET /shop/products', '商店商品：Claude 代开和成品号的规格、价格和库存', 'read'),
+        ('POST /shop/orders', '购买商店商品，从余额扣款', 'order'),
+        ('GET /shop/orders', '商店订单列表', 'read'),
+        ('GET /shop/orders/{no}', '一个商店订单', 'read'),
+        ('POST /shop/orders/{no}/reveal', '读取兑换码或账号信息', 'secret'),
+        ('GET /transactions', '余额明细：充值、扣款、退款和调整', 'read'),
+        ('GET /webhooks', '你的 Webhook 地址', 'read'),
+        ('POST /webhooks', '添加 Webhook 地址，响应里有签名密钥（只显示这一次）', 'hooks'),
+        ('DELETE /webhooks/{hid}', '删除一个 Webhook 地址', 'hooks'),
+        ('POST /webhooks/{hid}/test', '给这个地址发一个测试事件', 'hooks'),
+        ('GET /webhooks/{hid}/deliveries', '这个地址最近 50 次推送记录', 'read'),
+        ('POST /webhooks/{hid}/deliveries/{event_id}/replay', '把一次推送重新发送一遍', 'hooks'),
     ])
     order_ex = '''<h3 style="%s">下单开通一台 Mac mini</h3>
 <p style="%s"><!--k:dev_order_body--></p>

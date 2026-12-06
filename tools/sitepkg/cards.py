@@ -183,6 +183,16 @@ def buy():
 </header>'''.replace('@@W@@', W).replace('@@LEAD@@', LEAD),
         '''<main style="@@W@@; padding-top: 48px; padding-bottom: 104px">
 <sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}"><p role="status" style="@@LEAD@@">{{wait}} <a href="Cards.dc.html">{{back}}</a></p></sc-if>
+<sc-if value="{{showOfferList}}" hint-placeholder-val="{{ false }}">
+<h2 style="font-size: 24px; font-weight: 600">规格。</h2>
+<dl style="max-width: 680px; margin: 16px 0">
+<sc-for list="{{offerList}}" as="offer">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #d2d2d7">
+<dt>{{offer.label}}</dt><dd>{{offer.price}} · {{offer.stock}}</dd>
+</div>
+</sc-for>
+</dl>
+</sc-if>
 <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px 64px">
 <div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 56px">

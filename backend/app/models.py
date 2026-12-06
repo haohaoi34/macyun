@@ -1,7 +1,8 @@
 """Database tables. Money is stored in integer US cents; the CNY amount actually charged is stored in fen."""
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
+from sqlalchemy import JSON, BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, case, func, text
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -280,6 +281,17 @@ class Device(Base):
     __table_args__ = (Index('uq_devices_current_machine', 'machine_id', unique=True,
                             postgresql_where=text("status IN ('active', 'expired')"),
                             sqlite_where=text("status IN ('active', 'expired')")),)
+
+    @hybrid_property
+    def effective_status(self):
+        """Customer access expires at the lease deadline even while the maintenance worker is catching up."""
+        if self.status == 'active' and self.ends_at is not None and self.ends_at <= now():
+            return 'expired'
+        return self.status
+
+    @effective_status.expression
+    def effective_status(cls):
+        return case(((cls.status == 'active') & (cls.ends_at <= func.now()), 'expired'), else_=cls.status)
 
 
 class HostingRequest(Base):

@@ -1,10 +1,11 @@
 """Back office: API applications, balance adjustments, credit lines, top-ups, Telegram notifications."""
 import json
 
+import pytest
 from sqlalchemy import select
 
-from app import notify, store
-from app.models import ApiApplication, BalanceTxn, Order, OutMail, TgMessage, TgRecipient, User
+from app import notify, payments, store
+from app.models import ApiApplication, BalanceTxn, Order, OutMail, TgMessage, TgRecipient, TopUp, User
 from test_api_v1 import SKU, bearer, make_key, topup
 from test_flow import M4, add_machine, admin_login, csrf, signup
 
@@ -93,6 +94,35 @@ def test_manual_topup_confirmation(client, db):
     assert '不能手动确认' in client.post('/admin/topups/' + no, data={'csrf': t, 'action': 'mark_paid', 'remark': 'again'}).text
     db.expire_all()
     assert db.execute(select(User).where(User.role == 'user')).scalar_one().balance == 2000
+
+
+@pytest.mark.parametrize('flow', ['manual_first', 'gateway_first', 'same_order'])
+def test_manual_and_gateway_confirmation_share_one_receipt(client, db, epay_gateway, flow):
+    trade = 'BANK-' + '7' * 64
+    epay_gateway['trade_no'] = trade
+    store.put(db, 'epay_gateway', 'https://pay.example.test/')
+    store.put(db, 'epay_pid', '1001')
+    store.put(db, 'epay_key', 'merchantkey')
+    db.commit()
+    signup(client, db)
+    manual = client.post('/api/wallet/topups', json={'amount': 2000}).json()['no']
+    gateway_no = manual if flow == 'same_order' else client.post('/api/wallet/topups', json={'amount': 2000}).json()['no']
+    gateway_order = db.scalar(select(TopUp).filter_by(no=gateway_no))
+    money = '%d.%02d' % divmod(gateway_order.amount_cny, 100)
+    admin_login(client, db)
+    form = {'csrf': csrf(client, '/admin/billing?view=topups'), 'action': 'mark_paid', 'remark': trade}
+    if flow != 'gateway_first':
+        assert '余额已增加' in client.post('/admin/topups/' + manual, data=form).text
+    receipt = payments._receive(db, 'alipay', '1001', gateway_no, trade, {'money': money})
+    assert payments.settle_receipt(db, receipt)
+    if flow == 'gateway_first':
+        assert '该外部交易号已属于另一笔付款' in client.post('/admin/topups/' + manual, data=form).text
+    db.refresh(receipt)
+    if flow == 'manual_first':
+        assert (receipt.state, receipt.reason) == ('review', 'trade_already_credited_manually')
+    else:
+        assert receipt.state == 'applied'
+    assert db.scalars(select(BalanceTxn).filter_by(kind='topup')).one().amount == 2000
 
 
 def test_refund_of_balance_order_goes_back_to_balance(client, db):

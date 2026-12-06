@@ -2,7 +2,21 @@
 # and the Mac agent's installers from /srv/agent-files.
 # SITE_HOST is the address search engines should see (the "domain" in tools/site.config.json, e.g. www.example.com);
 # SITE_ALT_HOST is the other spelling (e.g. example.com) and is redirected to it.
+(redacted_log_format) {
+	format filter {
+		wrap json
+		fields {
+			request>headers delete
+			resp_headers delete
+			request>uri regexp "[?].*$" ""
+		}
+	}
+}
+
 {
+	log default {
+		import redacted_log_format
+	}
 	servers {
 		# Behind Cloudflare's proxy (orange cloud) every request arrives from a Cloudflare address: the visitor's own
 		# address is then taken from CF-Connecting-IP, but only when the request really comes from Cloudflare (ranges
@@ -27,14 +41,18 @@
 {$SITE_HOST} {
 	encode zstd gzip
 
-	# One JSON line per request, kept 30 days (Authorization and Cookie headers are blanked by Caddy).
+	# Keep static file aliases and legacy shop links on the canonical directory URL, preserving checkout parameters.
+	@indexfile path_regexp idx ^(/(?:(?:zh-cn|zh-tw|en|ja|ko|es|fr|de|pt|ru|choose-language)/(?:[a-z0-9-]+/)*)?)index[.]html$
+	redir @indexfile {re.idx.1}{http.request.uri.prefixed_query} 308
+
+	# Keep method, path, status and timing. Query strings and headers can contain signed links and guest order tokens.
 	log {
 		output file /var/log/caddy/access.log {
 			roll_size 50MiB
 			roll_keep 30
 			roll_keep_for 720h
 		}
-		format json
+		import redacted_log_format
 	}
 
 	header {
@@ -62,6 +80,8 @@
 	}
 
 	handle /api/* {
+		@render_data path /api/config /api/prices /api/stock /api/cards /api/cards/products/*
+		header @render_data X-Robots-Tag "noindex"
 		request_body {
 			max_size 64KB
 		}
@@ -130,22 +150,9 @@
 			default en
 		}
 		@home path /
-		header @home Vary "Accept-Language, User-Agent"
+		header @home >Vary "Accept-Language"
 		header @home Cache-Control "private, no-store"
-		# Crawlers send no Accept-Language. Baidu, Sogou, 360, Shenma and Toutiao search Chinese, so their crawlers get
-		# the Chinese site; Yandex gets the Russian one. Everyone else (Googlebot and Bingbot included) gets English, the
-		# x-default of the hreflang links; they find the other languages through those links and the sitemap.
-		@cn_crawler {
-			path /
-			header_regexp User-Agent (?i)(Baiduspider|Sogou|360Spider|HaosouSpider|YisouSpider|Bytespider)
-		}
-		redir @cn_crawler /zh-cn/ 302
-		@yandex_crawler {
-			path /
-			header_regexp User-Agent (?i)Yandex
-		}
-		redir @yandex_crawler /ru/ 302
-		redir @home /{home_lang}/ 302
+		redir @home /{home_lang}/{http.request.uri.prefixed_query} 302
 		@developers path /developers /developers/
 		redir @developers /en/developers/ 308
 
@@ -173,7 +180,7 @@
 	}
 
 	handle_errors {
-		# the back end is down or restarting: the shop pages fall back to the static landing page of the build
+		# Serve localized help during an upstream outage and tell crawlers when to retry the original URL.
 		@shopdown {
 			expression `{err.status_code} in [502, 503, 504]`
 			path_regexp shopdown ^/(zh-cn|zh-tw|en|ja|ko|es|fr|de|pt|ru)/cards/
@@ -181,7 +188,11 @@
 		handle @shopdown {
 			root * /srv/dist
 			rewrite * /{re.shopdown.1}/cards/index.html
-			file_server
+			header Retry-After "300"
+			header Cache-Control "no-store"
+			file_server {
+				status 503
+			}
 		}
 		# a missing page under /<language>/ answers in that language; anything else in English
 		@missing_lang {

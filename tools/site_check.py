@@ -1,5 +1,7 @@
 # Checks the built site against the SEO spec: language purity, links, hreflang sets, canonical, h1, titles, noindex, JSON-LD, sitemap.
 import argparse, json, os, re, sys, collections
+import xml.etree.ElementTree as ET
+from urllib.parse import urlsplit
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sitepkg import l10n, i18n, biz
@@ -7,7 +9,10 @@ from sitepkg.pages import PAGES
 parser = argparse.ArgumentParser()
 parser.add_argument('--directory', default=os.path.join(os.path.dirname(HERE), 'dist'))
 OUT = parser.parse_args().directory
-DOMAIN = json.load(open(os.path.join(HERE, 'site.config.json'), encoding='utf-8'))['domain'].rstrip('/')
+with open(os.path.join(HERE, 'site.config.json'), encoding='utf-8') as config_file:
+    config = json.load(config_file)
+DOMAIN = config['domain'].rstrip('/')
+DEFAULT_DIR = i18n.DIR[config['x_default']]
 pages = {}
 for root, _, files in os.walk(OUT):
     for f in files:
@@ -29,6 +34,7 @@ def visible(html):
     return body
 titles, descs = collections.Counter(), collections.Counter()
 groups = collections.defaultdict(dict)
+indexable = set()
 index_paths = {p[3] for p in PAGES if p[4]}
 for path, html in sorted(pages.items()):
     parts = path.strip('/').split('/', 1)
@@ -58,7 +64,9 @@ for path, html in sorted(pages.items()):
         problems.append('%s: wrong robots setting' % path)
     alts = dict(re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', html))
     if not noindex:
-        if alts:      # the second and later pages of a blog list have no language versions
+        indexable.add(path)
+        if alts or not re.fullmatch(r'blog/(?:[^/]+/)?page/[1-9]\d*/', sub):
+            # A blog list's later pages group different articles in each language.
             groups[sub][lang] = alts
         t = re.search(r'<title>(.*?)</title>', html).group(1); d = re.search(r'<meta name="description" content="([^"]*)">', html)
         titles[t] += 1; descs[d.group(1) if d else ''] += 1
@@ -85,6 +93,9 @@ for path, html in sorted(pages.items()):
             image = entry.strip().split()[0]
             if image.startswith('/assets/') and not os.path.isfile(os.path.join(OUT, image.split('?')[0].lstrip('/'))):
                 problems.append('%s: missing responsive image %s' % (path, image))
+configured = {lang_dir + sub for lang_dir in i18n.DIR.values() for sub in index_paths}
+for path in sorted(configured - indexable):
+    problems.append('missing configured indexable page: ' + path)
 for sub, by_lang in groups.items():
     sets = {json.dumps(sorted(a.items())) for a in by_lang.values()}
     if len(sets) != 1:
@@ -93,18 +104,48 @@ for sub, by_lang in groups.items():
     want = {i18n.HREFLANG[c] for c in i18n.CODES if i18n.DIR[c].strip('/') in by_lang} | {'x-default'}
     if set(alts) != want:
         problems.append('hreflang set of /%s is %s, expected %s' % (sub, sorted(alts), sorted(want)))
-    for hl, url in alts.items():
-        if url.replace(DOMAIN, '') not in pages:
-            problems.append('hreflang target missing: %s' % url)
+    for code in i18n.CODES:
+        lang = i18n.DIR[code].strip('/')
+        if lang in by_lang and alts.get(i18n.HREFLANG[code]) != DOMAIN + '/' + lang + '/' + sub:
+            problems.append('hreflang points to the wrong language or page: %s /%s' % (lang, sub))
+    if sub.startswith('blog/') and DEFAULT_DIR.strip('/') not in by_lang:
+        fallback_dir = next(i18n.DIR[c] for c in i18n.CODES if i18n.DIR[c].strip('/') in by_lang)
+    else:
+        fallback_dir = DEFAULT_DIR
+    if alts.get('x-default') != DOMAIN + fallback_dir + sub:
+        problems.append('incorrect x-default for /' + sub)
 for name, c in (('title', titles), ('description', descs)):
     for text, n in c.items():
         if n > 1:
             problems.append('duplicate %s (%d×): %s' % (name, n, text[:60]))
-sm = re.findall(r'<loc>(.*?)</loc>', open(os.path.join(OUT, 'sitemap.xml'), encoding='utf-8').read())
-for u in sm:
-    p = u.replace(DOMAIN, '')
-    if p not in pages or 'noindex' in pages[p]:
-        problems.append('sitemap lists a page that is missing or noindex: ' + u)
+sm = [e.text for e in ET.parse(os.path.join(OUT, 'sitemap.xml')).findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+with open(os.path.join(OUT, '_srv', 'shop.json'), encoding='utf-8') as shop_file:
+    shop_paths = {lang['cards_path'] for lang in json.load(shop_file)['langs'].values()}
+for path in sorted(shop_paths - indexable):
+    problems.append('shop sitemap lists a nonindexable landing page: ' + path)
+expected = {DOMAIN + p for p in indexable - shop_paths}
+if len(sm) != len(set(sm)):
+    problems.append('duplicate sitemap URL')
+for u in sorted(expected - set(sm)):
+    problems.append('sitemap omits indexable page: ' + u)
+for u in sorted(set(sm) - expected):
+    problems.append('unexpected URL in static sitemap: ' + str(u))
+
+# Check navigation in the rendered body, where search engines can follow links without executing JavaScript.
+for lang_dir in i18n.DIR.values():
+    if lang_dir not in indexable:
+        continue
+    reached, pending = {lang_dir}, [lang_dir]
+    while pending:
+        current = pending.pop()
+        body = re.sub(r'<script\b[^>]*>.*?</script>', '', visible(pages[current]), flags=re.S)
+        for href in re.findall(r'<a\b[^>]*?\shref="([^"]+)"', body):
+            target = urlsplit(href).path
+            if target.startswith(lang_dir) and target in indexable and target not in reached:
+                pending.append(target)
+                reached.add(target)
+    for orphan in sorted(p for p in indexable - reached if p.startswith(lang_dir)):
+        problems.append('no crawlable link from the localized home page: ' + orphan)
 long_t = [(len(t), t) for t in titles if len(t) > 70]
 print('%d pages, %d indexable, %d sitemap URLs, %d page groups with hreflang; %d problems' % (len(pages), sum(titles.values()), len(sm), len(groups), len(problems)))
 for p in problems[:40]:

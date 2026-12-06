@@ -30,7 +30,7 @@ def clean_email(e):
 
 
 def me_json(u: User):
-    j = {'email': u.email, 'lang': u.lang, 'contact': u.contact, 'created_at': u.created_at.isoformat(), 'admin': u.role == 'admin',
+    j = {'id': u.id, 'email': u.email, 'lang': u.lang, 'contact': u.contact, 'created_at': u.created_at.isoformat(), 'admin': u.role == 'admin',
          'billing': {'name': u.bill_name, 'company': u.bill_company, 'tax_id': u.bill_tax_id, 'address': u.bill_address},
          'api': u.api_access == 'approved', 'totp': bool(u.totp_enabled and u.role != 'admin'),
          'notify': {k: mailer.wants(u, k) for k in mailer.OPTIONAL}}
@@ -189,7 +189,7 @@ def login(body: LoginIn, request: Request, response: Response, db: DB = Depends(
     ratelimit.hit('login:mail-ip:%s:%s' % (email, ratelimit.ip_key(ip)), 10, 900)
     ratelimit.hit('login:mail:' + email, 60, 900)
     captcha.check(db, request, body.captcha, 'login')
-    u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+    u = db.execute(select(User).where(User.email == email).with_for_update()).scalar_one_or_none()
     if not u or not u.password_hash:                 # no account, or a guest account (bought without one): no password
         burn_password_time(body.password)
         raise HTTPException(401, 'bad_login')
@@ -230,14 +230,14 @@ def reset(body: ResetIn, request: Request, response: Response, db: DB = Depends(
     ratelimit.hit('reset:ip:' + ratelimit.ip_key(client_ip(request)), 20, 3600)
     if not password_ok(body.password):
         raise HTTPException(400, 'weak_password')
-    u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+    u = db.execute(select(User).where(User.email == email).with_for_update()).scalar_one_or_none()
     if not u or u.role == 'admin':
         raise HTTPException(400, 'code_expired')
     # The e-mailed code proves the mailbox, not the phone: with two-step sign-in on, the reset also needs the
     # authenticator (or a recovery code), checked before the e-mailed code is used up so the customer can retry.
     if u.totp_enabled:
+        peek_code(db, email, 'reset', body.code)
         if not (body.otp or '').strip():
-            peek_code(db, email, 'reset', body.code)
             raise HTTPException(401, 'otp_required')
         ratelimit.hit('otp:user:%d' % u.id, 10, 900)
         if not twostep.check(u, body.otp):
@@ -323,7 +323,8 @@ class PasswordIn(BaseModel):
 @router.post('/me/password')
 def change_password(body: PasswordIn, request: Request, user: User = Depends(require_user), db: DB = Depends(get_db)):
     ratelimit.hit('pw:user:%d' % user.id, 10, 900)
-    u = db.merge(user)
+    db.refresh(user, with_for_update=True)
+    u = user
     if not check_password(u.password_hash, body.old or ''):
         raise HTTPException(400, 'bad_password')
     if not password_ok(body.new):

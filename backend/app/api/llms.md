@@ -14,9 +14,9 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
 ## Quick facts
 
 - Base URL: `{base}` (HTTPS only). Every path below is relative to it.
-- Authentication: header `Authorization: Bearer mcy_live_…` on every request. Cookies are never used.
+- Authentication: send `Authorization: Bearer mcy_live_…` on business requests. `GET` and `HEAD` on `/openapi.json` and `/llms.txt` are public.
 - Key scopes:
-  - **read** keys: account, catalog, quotes, orders, devices, transactions. They never see machine passwords.
+  - **read** keys: account, catalog, quotes, machine and shop orders, devices, transactions, webhook listings and delivery history.
   - **order** adds ordering and renewing.
   - **device** adds restart and reset.
   - **secret** adds access to machine credentials and to what a shop order contains (`POST /shop/orders/{no}/reveal`).
@@ -27,21 +27,21 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
 - Requests and responses are JSON (UTF-8). Send `Content-Type: application/json` with a body.
 - Money is always an integer number of **US cents**: `9990` means US$99.90. Never use floats for money.
 - Times are ISO 8601 with a UTC offset, e.g. `2026-12-03T08:14:05+00:00`.
-- Lists are newest first; page with `limit` (1–100, default 20) and `starting_after`.
+- Machine orders, shop orders and transactions are newest first. Page with `limit` (1–100, default 20) and `starting_after`. Devices, products, webhook endpoints and the latest 50 deliveries are unpaginated.
 - Errors: the HTTP status of the problem and `{"error": "code", "message": "text", "fields": [...]}`.
   `fields` is present when specific fields are wrong.
-- Rate limits: 120 requests a minute per key, 30 orders and renewals a minute per account, 600 requests a minute per
-  IP address. Above that: `429 rate_limited` with a `Retry-After` header (seconds).
+- Rate limits: 120 requests a minute per key, 30 privileged requests a minute per account across all keys, 600 requests a minute per
+  IP address. Public documentation shares a separate limit of 60 requests per minute per IP. On `429 rate_limited`, wait for `Retry-After` (seconds).
 
 ## Rules your code must follow
 
-1. **Idempotency-Key on every order and renewal.** `POST /orders`, `POST /devices/{id}/renew` and `POST /shop/orders` require the header
+1. **Idempotency-Key on every order and renewal.** `POST /orders`, `POST /devices/{device_id}/renew` and `POST /shop/orders` require the header
    `Idempotency-Key`: 1–64 characters of letters, digits, `- _ . :`. Create a new value (a UUID) for each new purchase,
    keep it, and send the **same** value again if you retry that purchase after a timeout, a network error or a 5xx.
-   A repeat with the same key returns the first result (HTTP 200) and charges nothing again. The same key with a
-   different request body returns `409 idempotency_conflict`. Without the header: `400 missing_idempotency_key`.
+   The keys are shared by machine purchases, renewals and shop purchases on the same account. An exact repeat returns the original order with current status and account data (HTTP 200), without a second charge. Using the same key for a
+   different purchase returns `409 idempotency_conflict`. Without the header: `400 missing_idempotency_key`.
 2. **Persist the purchase intent before calling.** Store the exact request, key, account and path in durable storage.
-   Recover the same record after restart. Use `GET /orders?reference=…` to help reconcile. An empty list does not
+   Recover the same record after restart. Use `GET /orders?reference=…` for machines or `GET /shop/orders?reference=…` for shop purchases to help reconcile. An empty list does not
    settle an ambiguous outcome. A new key is only for a separately approved new purchase.
 3. **Field names are exact.** Unknown or misspelt fields are refused with `400 bad_request` and `fields` naming them
    (for example `month` instead of `months`). Do not add fields that are not documented here.
@@ -52,45 +52,46 @@ Machine-readable spec (OpenAPI 3.1): {base}/openapi.json
 6. **Out of stock is not an error you retry in a loop.** By default an order for a configuration with no free machine
    returns `409 out_of_stock` and costs nothing. Either pick another configuration from `GET /catalog?in_stock=true`,
    wait and try later (minutes, not seconds), or send `"allow_preorder": true` to pay now and get the machine within
-   `preorder_hours` (72).
+   the catalog's `preorder_hours`.
 7. **Pre-orders finish later.** An order with `status: "preorder"` is paid; check `GET /orders/{no}` every 5–10
    minutes until `status` is `delivered` (then `device.connection` holds the login details).
 8. **Keep trade keys on servers.** Never put a key in a web page, a mobile app or a public repository. Store machine
-   passwords like any other secret.
+   passwords and shop delivery contents as secrets.
 9. **On 429** wait the number of seconds in `Retry-After`, then retry the same request.
-10. **Send `reference`** (your own id for the order: your customer id, job id…) so you can always find an order
-    again with `GET /orders?reference=…`.
+10. **Send `reference`** to filter the relevant order list when reconciling. Multiple orders may share the same reference.
 11. **Send `max_total`** for purchases and renewals. It is the maximum approved amount in integer USD cents.
     Obtain approval after the quote or dry run. The server checks the amount before creating the order or debiting the wallet.
     On `409 price_changed`, reprice and wait for fresh approval. Finish reconciling any prior unknown result before changing the intent.
 
 ## Endpoints
 
+The table gives the minimum scope. Every approved key includes `read`. The compatibility `trade` key can call all operations.
+
 | Method and path | Key | What it does |
 | --- | --- | --- |
 | `GET /account` | read | Balance, credit line, debt |
 | `GET /catalog` | read | Configurations (sku), prices, stock, terms, AI subscriptions |
 | `POST /quote` | read | Price one configuration without ordering |
-| `POST /orders` | trade | Order a machine, paid from the balance |
+| `POST /orders` | order | Order a machine, paid from the balance |
 | `GET /orders` | read | List orders |
 | `GET /orders/{no}` | read | One order and its device |
 | `GET /devices` | read | List devices (rentals) |
-| `GET /devices/{id}` | read | One device |
-| `POST /devices/{id}/renew` | trade | Renew a device, paid from the balance |
-| `POST /devices/{id}/reboot` | trade | Restart the Mac |
-| `POST /devices/{id}/reset` | trade | Erase the user account and start fresh, with new passwords |
+| `GET /devices/{device_id}` | read | One device |
+| `POST /devices/{device_id}/renew` | order | Renew a device, paid from the balance |
+| `POST /devices/{device_id}/reboot` | device | Restart the Mac |
+| `POST /devices/{device_id}/reset` | device | Erase the user account and start fresh, with new passwords |
 | `GET /transactions` | read | Balance history |
 | `GET /webhooks` | read | Your webhook endpoints |
-| `POST /webhooks` | trade | Add an endpoint (the answer holds its signing secret) |
-| `DELETE /webhooks/{id}` | trade | Delete an endpoint |
-| `POST /webhooks/{id}/test` | trade | Send it a `ping` event |
-| `GET /webhooks/{id}/deliveries` | read | The last 50 deliveries to an endpoint |
-| `POST /webhooks/{id}/deliveries/{event_id}/replay` | trade | Replay a failed delivery with its original ID |
+| `POST /webhooks` | hooks | Add an endpoint (the answer holds its signing secret) |
+| `DELETE /webhooks/{hid}` | hooks | Delete an endpoint |
+| `POST /webhooks/{hid}/test` | hooks | Send it a `ping` event |
+| `GET /webhooks/{hid}/deliveries` | read | The last 50 deliveries to an endpoint |
+| `POST /webhooks/{hid}/deliveries/{event_id}/replay` | hooks | Replay a failed delivery with its original ID |
 | `GET /shop/products` | read | Claude activation and accounts for sale: options (`sku_id`), prices, stock |
-| `POST /shop/orders` | trade | Buy from the shop, paid from the balance |
+| `POST /shop/orders` | order | Buy from the shop, paid from the balance |
 | `GET /shop/orders` | read | List shop orders |
 | `GET /shop/orders/{no}` | read | One shop order |
-| `POST /shop/orders/{no}/reveal` | trade | What a delivered shop order contains (activation codes or account details) |
+| `POST /shop/orders/{no}/reveal` | secret | What a delivered shop order contains (activation codes or account details) |
 
 ### GET /account
 
@@ -110,7 +111,7 @@ Authorization: Bearer mcy_live_…
 }
 ```
 
-`available` = `balance` + `credit_limit`: an order can cost at most this much. Some accounts have a credit line: the
+`available` = `balance` + `credit_limit`, the spending limit for machine purchases and renewals. Shop purchases use `balance` alone. For accounts with a credit line, the
 balance may then go below zero, and the debt must be repaid by `debt.due_at`, otherwise `debt.overdue` becomes true
 and new orders and renewals return `402 account_overdue` (machines keep running). Top-ups are made on the website.
 
@@ -177,7 +178,7 @@ Body fields (all others are refused):
 | `months` | integer | no (default 1) | 1, 3, 6 or 12 |
 | `ai` | array | no | `[{"provider": "claude", "tier": 1, "ban_protection": false}]`; provider `claude` (the ones on sale are listed in `GET /catalog`); tier from 1; each provider at most once |
 | `discount_code` | string | no | Takes money off the machine rent only. If your account has its own discount (set by macyun), whichever takes off more is used; they are never added together |
-| `allow_preorder` | boolean | no (default false) | true: when nothing is in stock, pay now and get the machine within 72 hours |
+| `allow_preorder` | boolean | no (default false) | true: when nothing is in stock, pay now and get the machine within the catalog's `preorder_hours` |
 | `reference` | string | no | Your own id, 1–64 of letters, digits, `- _ . : / #` |
 | `note` | string | no | A note for us, up to 1000 characters |
 | `dry_run` | boolean | no (default false) | true: check everything, charge nothing |
@@ -285,11 +286,11 @@ Device statuses: `pending` (pre-order waiting for a machine), `active` (usable; 
 (the rental ended; the data stays on the machine for a few days and the device can still be renewed), `released`
 (gone). Read keys get `connection` without the three password fields.
 
-### GET /devices/{id}
+### GET /devices/{device_id}
 
 The device object itself (not wrapped).
 
-### POST /devices/{id}/renew
+### POST /devices/{device_id}/renew
 
 Headers as for orders (`Idempotency-Key` required unless `dry_run`). Body fields (all others are refused):
 
@@ -305,17 +306,17 @@ The same configuration and AI subscriptions are renewed. Only `active` and `expi
 (otherwise `409 cannot_renew`). Success: `201` with `{"order", "device", "account"}` as for an order; the device's
 `ends_at` is the new end date.
 
-### POST /devices/{id}/reboot
+### POST /devices/{device_id}/reboot
 
 No body. Restarts the Mac; it is back within about 2 minutes. At most 5 per hour per device. Answer:
-`{"ok": true, "device": {…}}`. The minutes of a restart you asked for are never counted as downtime.
+`{"ok": true, "device": {…}}`. The response acknowledges the queued job.
 
-### POST /devices/{id}/reset
+### POST /devices/{device_id}/reset
 
 Body: `{"confirm": "erase"}` (anything else: `400 confirm_required`). Deletes the user account on the Mac **with every
 file in it**, creates a fresh one and sets new passwords for the account, UU 远程 and 向日葵. macOS and the installed
 apps stay. It takes about 10 minutes and the Mac restarts once; when it is done you get the `device.reset` webhook
-(and the customer an email), and `GET /devices/{id}` (trade key) shows the new passwords. At most 2 per day per
+(and the customer an email), and `GET /devices/{device_id}` (`secret` or `trade` scope) shows the new passwords. At most 2 per day per
 device. Use it to hand a machine to your next customer.
 
 Both need an active device whose Mac is online: otherwise `409 inactive`, `409 locked` (expired: renew first),
@@ -375,7 +376,7 @@ waiting for stock; you get the `shop_order.delivered` webhook, or check `GET /sh
                 "qty": 1, "price": 2200, "total": 2200, "currency": "USD", "pay_method": "balance",
                 "created_at": "2026-12-05T08:14:05+00:00", "paid_at": "2026-12-05T08:14:05+00:00",
                 "delivered_at": "2026-12-05T08:14:05+00:00", "preorder_deadline": null, "revealed": false},
- "account": {"currency": "USD", "balance": 47800, "credit_limit": 0, "available": 47800,
+ "account": {"email": "ops@example.com", "currency": "USD", "balance": 47800, "credit_limit": 0, "available": 47800,
              "debt": {"amount": 0, "since": null, "due_at": null, "overdue": false}}}
 ```
 
@@ -397,7 +398,7 @@ by `reference` and `status`.
 Instead of polling, give us the address of your server and we POST each event to it as JSON:
 
 ```json
-{"id": "evt_6f1c2a4e8b0d4d6e9a512b7f", "type": "ping", "created_at": "2026-12-03T08:14:09+00:00",
+{"id": "evt_6f1c2a4e8b0d4d6e9a512b7f", "event_id": "evt_6f1c2a4e8b0d4d6e9a512b7f", "type": "ping", "created_at": "2026-12-03T08:14:09+00:00",
  "data": {"webhook_id": 7}}
 ```
 
@@ -407,14 +408,14 @@ Instead of polling, give us the address of your server and we POST each event to
 | `device.ready` | A machine is delivered (at once, or later for a pre-order) | `device` |
 | `device.renewed` | A renewal moved the end date | `device` |
 | `device.expiring` | 7, 3 and 1 days before the end | `device`, `days_left` |
-| `device.expired` | The rental ended; remote access is closed | `device` |
-| `device.released` | The retention period ended; the machine is taken back and erased | `device` |
+| `device.expired` | The rental ended and remote locking was requested | `device` |
+| `device.released` | The retention period ended and the machine was released for cleanup | `device` |
 | `device.reset` | A reset finished; the passwords are new | `device` |
 | `order.refunded` | Support refunded (part of) an order | `order` (with `refunded`), `refund` (`amount`, `to`) |
 | `shop_order.delivered` | A shop order is delivered (at once, or later for a pre-order) | `shop_order` (read the items with `POST /shop/orders/{no}/reveal`) |
 | `ping` | You pressed "send test" | `webhook_id` |
 
-Payloads never hold passwords (`connection` is `null`): read them with a trade key from `GET /devices/{id}`.
+Device webhook payloads set `connection` to `null`. Use the `secret` or `trade` scope to retrieve credentials through `GET /devices/{device_id}`.
 
 Add an endpoint with `POST /webhooks` and `{"url": "https://…", "events": ["device.ready", "device.expiring"]}`
 (an empty or missing `events` means all). Unrecognised events return `400 webhook_bad_event`. The answer includes `secret` (`whsec_…`), **shown only once**. At most 5
@@ -427,20 +428,28 @@ HMAC-SHA256 with your secret over `<t>.<the raw request body>`, compare it with 
 requests whose `t` is more than 5 minutes old.
 
 ```python
-import hashlib, hmac, time
+import hashlib, hmac, re, time
+
 def verify(secret: str, header: str, body: bytes) -> bool:
-    parts = dict(p.split('=', 1) for p in header.split(','))
-    expected = hmac.new(secret.encode(), parts['t'].encode() + b'.' + body, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, parts.get('v1', '')) and abs(time.time() - int(parts['t'])) < 300
+    match = re.fullmatch(r"t=([0-9]{1,12}),v1=([0-9a-f]{64})", header or "")
+    if not secret or match is None:
+        return False
+    timestamp, received = match.groups()
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    signed = timestamp.encode("ascii") + b"." + body
+    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, received)
 ```
 
 Answer with any 2xx within 10 seconds. Anything else is retried after 1 min, 5 min, 30 min, 2 h, 6 h, 12 h and 24 h;
 events can arrive more than once and out of order, so look at `created_at` and the object's own state. An endpoint
 that fails 50 deliveries in a row is switched off (`enabled: false`). To re-enable and send a new ping, call
-`POST /webhooks/{id}/test`.
+`POST /webhooks/{hid}/test`. If support disabled the endpoint, this request returns `409 webhook_disabled`.
+Contact support to restore delivery.
 
-For a failed delivery, look up its `id` in `GET /webhooks/{id}/deliveries` and pass it as `event_id` in
-`POST /webhooks/{id}/deliveries/{event_id}/replay`. No body is needed. The response is the `Delivery` object, now
+For a failed delivery, look up its `id` in `GET /webhooks/{hid}/deliveries` and pass it as `event_id` in
+`POST /webhooks/{hid}/deliveries/{event_id}/replay`. No body is needed. The response is the `Delivery` object, now
 `queued`, with `attempts: 0` and an incremented `replays` count. Replays keep the body and `Macyun-Delivery`
 identifier and use a fresh signature timestamp. A delivery permits at most 3 replay rounds. An endpoint must be
 enabled and belong to the key's account. The new payload field `event_id` identifies the business event across
@@ -455,7 +464,7 @@ specific fields are wrong. After a transport failure or 5xx on a purchase, check
 | HTTP | error | What happened | What your code should do |
 | --- | --- | --- | --- |
 | 400 | `bad_request` | Body or parameter missing or invalid, unknown field, invalid JSON | Fix the request using `fields` |
-| 400 | `missing_idempotency_key` | No Idempotency-Key on an order or renewal | Add one (rule 1) |
+| 400 | `missing_idempotency_key` | No Idempotency-Key on a real machine purchase, renewal or shop purchase | Add one (rule 1) |
 | 400 | `bad_idempotency_key` | Idempotency-Key too long or with other characters | Use a UUID |
 | 400 | `missing_max_total` | A real purchase has no approved spend limit | Persist the approved amount in USD cents |
 | 400 | `bad_reference` | `reference` has other characters or is too long | Fix it |
@@ -466,9 +475,9 @@ specific fields are wrong. After a transport failure or 5xx on a purchase, check
 | 400 | `discount_invalid` `discount_expired` `discount_used_up` `discount_already_used` `discount_min_months` `discount_wrong_model` `discount_new_only` `discount_not_started` | The discount code cannot be used for this | Order without it, or fix it |
 | 401 | `missing_key` | No `Authorization: Bearer …` header | Add it |
 | 401 | `invalid_key` | The key does not exist or was revoked | Stop; a person must create a new key |
-| 402 | `insufficient_funds` | Balance plus credit line is less than the total | Stop; a person must top up on the website |
+| 402 | `insufficient_funds` | Insufficient balance (shop) or balance plus credit line (machine) | Stop; a person must top up on the website |
 | 402 | `account_overdue` | The debt is past due | Stop; a person must top up |
-| 403 | `insufficient_scope` | A read key tried to order or renew | Use a trade key |
+| 403 | `insufficient_scope` | The key lacks this operation's scope | Use the scope listed for this operation |
 | 403 | `ip_not_allowed` | This IP is not on the key's allowlist | Call from an allowed server |
 | 403 | `api_not_approved` `api_suspended` `account_disabled` | API access is not (or no longer) allowed | Stop; contact support |
 | 404 | `not_found` | No such order, device or path on this account | Check the id / path |
@@ -481,7 +490,7 @@ specific fields are wrong. After a transport failure or 5xx on a purchase, check
 | 400 | `bad_pay_method` | Shop: this product cannot be paid from the balance | Buy it on the website |
 | 429 | `over_limit` | Shop: over the product's daily limit for your account | Buy fewer, or wait until tomorrow |
 | 409 | `not_delivered` | Shop: reveal before the order was delivered | Wait for `shop_order.delivered` |
-| 409 | `cannot_renew` | The device is pending or released | Check `GET /devices/{id}` |
+| 409 | `cannot_renew` | The device is pending or released | Check `GET /devices/{device_id}` |
 | 409 | `inactive` `locked` | Restart / reset: the device is not running, or remote access is closed | Renew first |
 | 409 | `machine_offline` | Restart / reset: the Mac is not reachable now (we are notified automatically) | Wait; open a ticket if it lasts |
 | 409 | `no_agent` `agent_old` | Restart / reset is not available on this Mac (yet) | Open a ticket, or retry in a few minutes |
@@ -492,13 +501,12 @@ specific fields are wrong. After a transport failure or 5xx on a purchase, check
 | 409 | `webhook_disabled` `webhook_delivery_not_failed` `webhook_replay_limit` | A delivery cannot be replayed in its current state | Enable the endpoint if needed and inspect the delivery state and replay count |
 | 429 | `too_many_unpaid` | Too many unpaid website orders on the account | Stop; a person must pay or cancel them |
 | 429 | `rate_limited` | Too many requests | Wait `Retry-After` seconds, retry the same request |
-| 500 | `server_error` | Our side failed | Retry the same request with the same Idempotency-Key after a few seconds |
+| 500 / 503 | `server_error` | The service failed or its rate-limit store is unavailable | Reconcile purchases using the original account, path and key. Follow `Retry-After` when supplied. |
 
 ## Complete client (Python 3.8+, standard library only)
 
 Save as `macyun.py`, set the environment variable `MACYUN_KEY`, run `python3 macyun.py`. It lists what is in stock,
-checks an order with `dry_run`, and then (only if you pass `--buy`) orders one machine safely and waits until it is
-ready.
+then checks the first matching machine using `dry_run`. This command needs the `order` scope. The `order` and `renew` functions accept a persistent key and an approved `max_total` for an actual purchase.
 
 ```python
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
@@ -524,7 +532,8 @@ def call(method, path, body=None, params=None, idempotency_key=None, tries=5):
         headers["Content-Type"] = "application/json"
     if idempotency_key:
         headers["Idempotency-Key"] = idempotency_key
-    can_retry = method == "GET" or path == "/quote" or bool(idempotency_key) or bool(body and body.get("dry_run"))
+    purchase = (path in ("/orders", "/shop/orders") or path.endswith("/renew")) and method == "POST"
+    can_retry = method == "GET" or path == "/quote" or (purchase and (idempotency_key or (body and body.get("dry_run"))))
     for attempt in range(tries):
         req = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
@@ -624,11 +633,11 @@ curl -sS -X POST {base}/orders \
 - **Order several machines:** one `POST /orders` per machine, each with its own Idempotency-Key and its own
   `reference` (for example `job-77-1`, `job-77-2`). Check `available` in `GET /account` first, or use `dry_run`.
 - **Renew everything that ends within 7 days:** `GET /devices?status=active`, keep those whose `ends_at` is less than
-  7 days away, `POST /devices/{id}/renew` for each (own Idempotency-Key each).
+  7 days away, `POST /devices/{device_id}/renew` for each (own Idempotency-Key each).
 - **Find what you ordered for a customer:** `GET /orders?reference=customer-1042`.
 - **Watch the balance:** `GET /account` before a batch; stop on `402 insufficient_funds` and ask a person to top up.
-- **Hand a machine to your next customer:** `POST /devices/{id}/reset` with `{"confirm": "erase"}`, wait for the
-  `device.reset` webhook, then read the new passwords with `GET /devices/{id}`.
+- **Hand a machine to your next customer:** `POST /devices/{device_id}/reset` with `{"confirm": "erase"}`, wait for the
+  `device.reset` webhook, then read the new passwords with `GET /devices/{device_id}`.
 - **React instead of polling:** subscribe to `device.ready`, `device.expiring` and `device.renewed`.
 
 ## Changelog
@@ -636,7 +645,7 @@ curl -sS -X POST {base}/orders \
 - 2026-12-05: the shop is in the API (`GET /shop/products`, `POST /shop/orders`, `GET /shop/orders`,
   `GET /shop/orders/{no}`, `POST /shop/orders/{no}/reveal`) with the `shop_order.delivered` webhook. Automatic outage
   compensation and its `device.compensated` webhook were removed.
-- 2026-12-04: restart and reset a Mac (`POST /devices/{id}/reboot`, `POST /devices/{id}/reset`); webhooks
+- 2026-12-04: restart and reset a Mac (`POST /devices/{device_id}/reboot`, `POST /devices/{device_id}/reset`); webhooks
   (`/webhooks`) with signed deliveries and retries.
 - 2026-12-03: `Idempotency-Key` is required on orders and renewals; unknown or misspelt fields are an error (400 with
   `fields`); new `reference` and `dry_run` fields; every error has the same `{"error", "message"}` shape; `amounts`

@@ -33,6 +33,21 @@ def test_cross_site_requests_are_refused(client, db):
     assert client.post('/admin/settings', data={'rate': '1.00', 'csrf': 'forged'}).status_code == 400
 
 
+def test_development_docs_describe_the_website_write_guard(client):
+    docs = client.get('/api/docs')
+    assert docs.status_code == 200
+    assert 'connect-src \'self\'' in docs.headers['content-security-policy']
+    assert '/api/openapi.json' in docs.text
+    spec = client.get('/api/openapi.json').json()
+    assert '/api/v1/openapi.json' in spec['info']['description']
+    order = spec['paths']['/api/orders']['post']
+    assert any(p['name'] == 'X-MB' and p['required'] for p in order['parameters'])
+    assert '400' in order['responses'] and '422' not in order['responses']
+    callbacks = spec['paths']['/api/pay/notify']
+    assert callbacks['get']['operationId'] != callbacks['post']['operationId']
+    assert 'parameters' not in callbacks['post'] or all(p['name'] != 'X-MB' for p in callbacks['post']['parameters'])
+
+
 def test_login_is_rate_limited_without_locking_out_the_owner(client, db):
     signup(client, db)
     client.post('/api/auth/logout')

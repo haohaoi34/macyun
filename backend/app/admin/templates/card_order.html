@@ -98,8 +98,11 @@
 
 <div class="card">
   <h2>操作</h2>
+  {% set pending = pending|selectattr('action', 'equalto', 'mark_paid' if o.status in ('unpaid', 'cancelled') else 'refund')|list %}
+  {% include "financial_approvals.html" %}
+  {% set financial = role_of(me) in ('owner', 'finance') %}
   <div class="actions">
-    {% if o.status in ('unpaid', 'cancelled') and not o.trade_no %}
+    {% if financial and o.status in ('unpaid', 'cancelled') and not o.trade_no and not pending %}
     <form class="inline" method="post" data-confirm="只在确认已经收到这笔钱时使用。有货会立即发卡，没货转为预定。继续？">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="mark_paid">
       <input type="text" name="remark" placeholder="核对依据：支付宝或链上交易号" required style="min-height: 34px; width: 220px">
@@ -109,7 +112,7 @@
     <form class="inline" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel">
       <button class="btn ghost" type="submit">取消订单</button></form>
     {% endif %}
-    {% if o.status in ('preorder', 'delivered') %}
+    {% if financial and o.status in ('preorder', 'delivered') and not pending %}
     <form method="post" style="width: 100%; margin-top: 8px" data-confirm="确定全额退款？退到余额会立即入账；原路退回请先在支付宝或钱包里完成退款。">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="refund">
       <h3 style="margin: 0 0 8px; font-size: 15px">全额退款 <span class="sub" style="font-weight: 400">· {{ (o.total - (o.refund_amount or 0))|usd }}</span></h3>

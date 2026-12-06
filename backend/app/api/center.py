@@ -68,7 +68,7 @@ def device_metrics(device_id: int, range: str = '24h', user: User = Depends(requ
     d = _mine(db, user, device_id)
     hours, step = RANGES.get(range, RANGES['24h'])
     out = {'range': range if range in RANGES else '24h', 'step': step, 'points': [], 'live': live_of(d)}
-    if d.status != 'active' or not d.machine_id:
+    if d.effective_status != 'active' or not d.machine_id:
         return out
     t = now()
     since = max(t - timedelta(hours=hours), d.starts_at or t - timedelta(hours=hours))
@@ -137,15 +137,15 @@ def overview(user: User = Depends(require_user), db: DB = Depends(get_db)):
                       .order_by(Device.ends_at.is_(None), Device.ends_at)).scalars().all()
     devices = []
     for d in rows:
-        j = {'id': d.id, 'status': d.status, 'nickname': d.name, 'model': d.model, 'chip': d.chip, 'cpu': d.cpu, 'gpu': d.gpu,
+        j = {'id': d.id, 'status': d.effective_status, 'nickname': d.name, 'model': d.model, 'chip': d.chip, 'cpu': d.cpu, 'gpu': d.gpu,
              'memory_gb': d.memory_gb, 'storage_gb': d.storage_gb, 'starts_at': iso(d.starts_at), 'ends_at': iso(d.ends_at),
              'auto_renew': bool(d.auto_renew), 'live': live_of(d), 'spark': []}
-        if d.status == 'active' and d.machine_id:
+        if d.effective_status == 'active' and d.machine_id:
             since = max(t - timedelta(hours=24), d.starts_at or t)
             j['spark'] = [[p[0], p[1]] for p in series(db, d.machine_id, since, 1800)]
         devices.append(j)
     month0 = revenue.month_start()
-    soon = [d for d in rows if d.status == 'active' and d.auto_renew and d.ends_at and d.ends_at < t + timedelta(days=30)]
+    soon = [d for d in rows if d.effective_status == 'active' and d.auto_renew and d.ends_at and d.ends_at < t + timedelta(days=30)]
     renew = [{'device': d.id, 'at': iso(d.ends_at), 'amount': _price_month(db, d, user)} for d in soon]
     w = wallet_json(db, user)
     unpaid = db.execute(select(func.count()).select_from(Order).where(Order.user_id == user.id, Order.status == 'unpaid', guest.shown(Order))).scalar_one()
@@ -190,7 +190,8 @@ def _qr(uri):
 @router.get('/me/2fa')
 def twostep_state(user: User = Depends(require_user), db: DB = Depends(get_db)):
     """Whether two-step sign-in is on; when it is off, a fresh secret to scan (kept until it is switched on)."""
-    u = db.merge(user)
+    db.refresh(user, with_for_update=True)
+    u = user
     if u.role == 'admin':
         raise HTTPException(403, 'admin_account')
     if u.totp_enabled:
@@ -211,7 +212,8 @@ class EnableIn(BaseModel):
 @router.post('/me/2fa/enable')
 def twostep_enable(body: EnableIn, request: Request, user: User = Depends(require_user), db: DB = Depends(get_db)):
     ratelimit.hit('2fa:user:%d' % user.id, 10, 900)
-    u = db.merge(user)
+    db.refresh(user, with_for_update=True)
+    u = user
     if u.role == 'admin':
         raise HTTPException(403, 'admin_account')
     if u.totp_enabled:
@@ -240,7 +242,8 @@ class DisableIn(BaseModel):
 @router.post('/me/2fa/disable')
 def twostep_disable(body: DisableIn, request: Request, user: User = Depends(require_user), db: DB = Depends(get_db)):
     ratelimit.hit('2fa:user:%d' % user.id, 10, 900)
-    u = db.merge(user)
+    db.refresh(user, with_for_update=True)
+    u = user
     if not u.totp_enabled or u.role == 'admin':
         raise HTTPException(409, 'already_off')
     if not check_password(u.password_hash, (body.password or '')[:256]):
@@ -259,7 +262,8 @@ def twostep_disable(body: DisableIn, request: Request, user: User = Depends(requ
 def twostep_new_codes(body: DisableIn, request: Request, user: User = Depends(require_user), db: DB = Depends(get_db)):
     """Ten new recovery codes; the old ones stop working."""
     ratelimit.hit('2fa:user:%d' % user.id, 10, 900)
-    u = db.merge(user)
+    db.refresh(user, with_for_update=True)
+    u = user
     if not u.totp_enabled or u.role == 'admin':
         raise HTTPException(409, 'already_off')
     if not check_password(u.password_hash, (body.password or '')[:256]):

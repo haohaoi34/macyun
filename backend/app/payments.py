@@ -7,13 +7,13 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DB
 
 from . import billing, cards, epay, epusdt, fulfill, mailer, notify, store
 from .config import settings
-from .models import AuditLog, BrowserCheckout, CardOrder, Order, PaymentAttempt, PaymentReceipt, TopUp, now
+from .models import AuditLog, BrowserCheckout, CardOrder, FinancialApproval, Order, PaymentAttempt, PaymentReceipt, TopUp, now
 
 log = logging.getLogger('macyun.payments')
 INTENT_KEY = re.compile(r'[A-Za-z0-9._:\-]{1,64}')
@@ -188,7 +188,13 @@ def _provider(db, provider):
     return (store.get(db, 'epusdt_base'), store.get(db, 'epusdt_pid'), store.get(db, 'epusdt_key'))
 
 
+def lock_receipt_reference(db, reference_key):
+    """Order manual confirmations and gateway receipts even before either row exists."""
+    db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(reference_key, 0))))
+
+
 def _receive(db, provider, merchant, oid, trade, data):
+    lock_receipt_reference(db, f'{provider}:receipt:{trade}')
     lookup = select(PaymentReceipt).filter_by(provider=provider, merchant=merchant, trade_no=trade).with_for_update()
     evidence = {key: str(value)[:200] for key, value in data.items() if key in PAYMENT_FIELDS}
     receipt = db.execute(lookup).scalar_one_or_none()
@@ -285,7 +291,13 @@ def _apply(db, receipt, x):
     if x is None or x.pay_method != receipt.provider:
         _review(db, receipt, 'unknown_local_order')
         return
-    if x.trade_no == receipt.trade_no and x.paid_at:
+    manual_target = db.scalar(select(FinancialApproval.target).where(
+        FinancialApproval.reference_key == f'{receipt.provider}:receipt:{receipt.trade_no}',
+        FinancialApproval.approved_at.is_not(None)))
+    if manual_target and manual_target != x.no:
+        _review(db, receipt, 'trade_already_credited_manually')
+        return
+    if x.paid_at and (x.trade_no == receipt.trade_no or manual_target == x.no):
         receipt.state = 'applied'                 # receipt was originally credited before the inbox existed
         return
     if x.status not in ('unpaid', 'cancelled') or x.paid_at:

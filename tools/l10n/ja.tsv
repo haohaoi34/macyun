@@ -393,11 +393,11 @@
 @faq.8.a できます。条件は「返金ポリシー」のページをご覧ください。納品前のキャンセルと納品後の返金では、取り扱いが異なります。
 @faq.9.q 自分のパソコンを預けることはできますか？
 @faq.9.a できます。Macもデスクトップパソコンも、プノンペンのデータセンターにお送りいただければお預かりし、同じく専用の住宅用回線と固定IPをご用意します。「ハウジング」のページからお申し込みください。
-@meta.home.title Mac miniレンタル｜専用ベアメタルのクラウドMac – MacYun
+@meta.home.title クラウド Mac レンタル｜専用 Mac mini・Mac Studio – MacYun
 @meta.home.desc Mac mini・Mac Studioを月額レンタル。カンボジア・プノンペンのデータセンターにある専用の物理マシンで、仮想マシンではありません。1台ごとに住宅用回線と固定IPつき。
-@meta.mini.title Mac miniレンタル：専用ベアメタル M4・M6・M5 Pro – MacYun
+@meta.mini.title Mac mini レンタル｜Xcode 開発・iOS ビルド – MacYun
 @meta.mini.desc 専用のMac miniを月額でレンタル。仮想マシンではなくベアメタルの物理マシンです。M4・M6・M5 Proから選べ、住宅用回線と固定IP、電気代込み。
-@meta.studio.title Mac Studioレンタル：ベアメタル M5 Max・M5 Ultra – MacYun
+@meta.studio.title Mac Studio レンタル｜ローカル AI・動画レンダリング – MacYun
 @meta.studio.desc 専用のMac Studioを月額でレンタル。最大512GBユニファイドメモリのベアメタル物理マシンで、ローカルLLM、レンダリング、大規模ビルドに最適。住宅用回線と固定IPつき。
 @meta.hosting.title Mac miniハウジング：プノンペン・1Gbps回線 – MacYun
 @meta.hosting.desc お手持ちのMac mini、Mac Studio、デスクトップパソコンをカンボジア・プノンペンのデータセンターでお預かり。1Gbpsの専用回線と固定IPつき、電気代込み。
@@ -781,8 +781,8 @@
 @dev_json リクエストとレスポンスはUTF-8のJSONです。ボディを送るときは<mono>Content-Type: application/json</mono>を付けてください。
 @dev_money 金額は米ドル建てで、セント単位の整数で表します。<mono>9990</mono>はUS$99.90です。
 @dev_time 日時はタイムゾーン付きのISO 8601形式です（例：<mono>2026-12-03T08:14:05+00:00</mono>）。
-@dev_page 一覧は新しい順に並びます。<mono>limit</mono>で1ページの件数（1〜100、既定は20）を指定し、レスポンスの<mono>has_more</mono>がtrueのときは、最後の項目のIDを<mono>starting_after</mono>に指定すると次のページを取得できます。
-@dev_rate APIキーごとに1分あたり120リクエスト、アカウントごとに1分あたり注文と更新を30回までです。超えると<mono>429</mono>が返るので、<mono>Retry-After</mono>ヘッダーの時間だけ待ってから再試行してください。
+@dev_page マシン注文、ストア注文、取引履歴は新しい順です。<mono>limit</mono> の既定値は 20（範囲 1～100）です。<mono>has_more</mono> が true の場合は最後の注文番号または取引 ID を <mono>starting_after</mono> に指定します。
+@dev_rate 1 分間のリクエスト上限はキーごとに 120 回、IP ごとに 600 回です。購入、更新、デバイス操作、購入内容の表示、Webhook 管理はアカウントごとに合計 30 回/分です。<mono>429 rate_limited</mono> の場合は <mono>Retry-After</mono> の時間だけ待ちます。
 @dev_funds 残高と利用可能な後払い枠の合計が足りないときは<mono>402 insufficient_funds</mono>が返り、引き落としも注文の作成も行われません。
 @dev_overdue 未払いの期限を過ぎると、チャージして精算するまで注文と更新は<mono>402 account_overdue</mono>を返します。開通済みのマシンには影響しません。
 @dev_preorder 入荷を待てる場合は<mono>"allow_preorder": true</mono>を指定してください。代金を引き落としてご予約となり、72時間以内に開通します。開通するとステータスが<mono>delivered</mono>に変わります。
@@ -1108,9 +1108,9 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Claude 開通代行
-@shop.store.title Claude の開通代行と設定済みアカウントを選ぶ。
+@shop.store.title Claude の開通代行とアカウントを見る
 @shop.store.orders Claude 開通代行のご注文
-@meta.shop_store.title Claude の料金・プラン開通代行・設定済みアカウント – MacYun
+@meta.shop_store.title Claude サブスクの開通・更新代行と設定済みアカウント – MacYun
 @meta.shop_store.desc Claude Pro・Max・Ultra の公式料金や Claude Code の利用上限を比較。Claude のプラン開通代行、Pro の更新、設定済みアカウントの購入前に確認すべき点も紹介します。
 @shop.ai.name AI プラン
 @shop.ai.title AI プランを選ぶ。
@@ -1130,8 +1130,8 @@
 @cards_category_membership Claude プラン開通代行
 @cards_category_gift_card 設定済みの Claude アカウント
 @cards_category_other その他
-@cards_subtitle Claude Pro・Max・Ultra の料金と Claude Code の利用上限を比較できます。既存アカウントでのプラン開通代行や、設定済みの Claude アカウントを選ぶ際の確認事項も掲載しています。
-@cards_title Claude の料金・プラン開通代行・設定済みアカウント
+@cards_subtitle 開通・更新代行はお持ちの Claude アカウントに適用されます。設定済みアカウントをご購入の場合は別のアカウントをお渡しします。提供中のプラン、価格、お渡し方法は各商品をご確認ください。
+@cards_title Claude サブスクの開通・更新代行と設定済みアカウント
 @cards_guide_title Claude のプラン比較と購入ガイド
 @cards_guide_plans Claude Pro と Max の違い
 @cards_guide_plans_body チャットや文章作成、時折のコーディングが中心なら Pro が候補です。Claude Code を頻繁に使い、利用上限に達することが多い場合は Max を検討してください。
@@ -1225,7 +1225,7 @@
 599 パートナー
 600 Web・APIでまとめて開通
 601 パートナーに申し込む
-602 クラウドMacを、あなたのビジネスに。
+@partners_headline クラウドMacを、あなたのビジネスに。
 603 クラウド事業者、データセンター、開発チーム、ITサービス企業向け。WebやAPIでまとめて開通し、残高で一括精算。継続的なお取引には専用の割引をご用意します。
 604 APIドキュメントを読む
 605 お申し込みは無料です。承認後にチャージしてご利用いただけます。
@@ -1862,3 +1862,6 @@
 
 # security and about pages (2026-12)
 1058 スタッフがお客様のシステムにログインするのは、保守のご依頼があり、明確に同意をいただいたときだけです。作業もご依頼の内容に限ります。
+
+# Cloud Mac rental and Claude subscriptions
+@home_rental_heading クラウドの専用 Mac mini・Mac Studio を月単位でレンタル

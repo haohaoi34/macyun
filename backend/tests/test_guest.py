@@ -2,9 +2,10 @@
 with that address to find them in the account, and what must stay invisible to whoever typed the address."""
 from datetime import timedelta
 
+from fastapi import HTTPException
 from sqlalchemy import select
 
-from app import cards, epay, fulfill, guest, store
+from app import cards, epay, fulfill, guest, payments, store
 from app.models import AuditLog, CardOrder, Device, Order, OutMail, User, now
 from test_cards import mails, product, stock
 from test_flow import M4, add_machine, admin_login, csrf, last_code, signup
@@ -262,3 +263,17 @@ def test_guest_cancel_and_repay(client, db):
     no = r.json()['no']
     assert client.get('/api/guest/orders/' + no, headers=tok(no)).status_code == 404
     assert Device  # imported for the reader: devices follow their order
+
+
+def test_guest_keeps_the_order_handle_during_gateway_outage(client, monkeypatch):
+    def unavailable(db, order):
+        raise HTTPException(503, 'pay_unavailable')
+
+    with monkeypatch.context() as outage:
+        outage.setattr(payments, 'link', unavailable)
+        created = mac(client).json()
+    assert created['pay_url'] is None and created['status'] == 'unpaid'
+    path = '/api/guest/orders/' + created['no']
+    headers = {'X-Order-Token': created['token']}
+    assert client.get(path, headers=headers).json()['status'] == 'unpaid'
+    assert client.post(path + '/pay', headers=headers).json()['no'] == created['no']

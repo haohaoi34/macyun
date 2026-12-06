@@ -51,7 +51,8 @@ def shown(cls):
 def owner(db: DB, email, lang):
     """The account a purchase with this address goes to: its account, else a guest account made for it now.
     Refused for back-office and disabled accounts, which must not receive goods they cannot open."""
-    u = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+    owner_query = select(User).where(User.email == email).with_for_update().execution_options(populate_existing=True)
+    u = db.execute(owner_query).scalar_one_or_none()
     if u is None:
         sp = db.begin_nested()
         try:
@@ -61,7 +62,7 @@ def owner(db: DB, email, lang):
             sp.commit()
         except IntegrityError:                          # the same address at the same moment
             sp.rollback()
-            u = db.execute(select(User).where(User.email == email)).scalar_one()
+            u = db.execute(owner_query).scalar_one()
     if u.role == 'admin' or u.status == 'disabled':
         raise GuestError('email_unavailable')
     return u

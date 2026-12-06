@@ -65,9 +65,9 @@ def ping(db):
     url = store.get(db, 'heartbeat_url')
     if not url or (_state['ping_at'] and time.monotonic() - _state['ping_at'] < PING_SECONDS):
         return False
-    _state['ping_at'] = time.monotonic()
     try:
         net.fetch('GET', url, timeout=8, require_success=True)
+        _state['ping_at'] = time.monotonic()
         return True
     except net.NetError as e:
         log.warning('heartbeat ping failed: %s', e)

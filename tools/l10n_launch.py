@@ -281,11 +281,28 @@ NAMED = {
     # the shop's name (site.config.json "shop": "store"), shown in the account menu and the order list
     'shop.store.name': n('Claude 代开', 'Claude 代開', 'Claude Activation', 'Claude 開通代行', 'Claude 개통 대행', 'Activación de Claude',
                          'Activation Claude', 'Claude-Aktivierung', 'Ativação do Claude', 'Подключение Claude'),
-    'shop.store.title': n('选购 Claude 代开与成品号。', '選購 Claude 代開與成品帳號。', 'Shop Claude activation and ready-to-use accounts.',
-                          'Claude の開通代行と設定済みアカウントを選ぶ。', 'Claude 개통 대행과 설정 완료 계정을 구매하세요.',
-                          'Compra la activación de Claude y cuentas listas para usar.', 'Achetez l’activation Claude et des comptes prêts à l’emploi.',
-                          'Claude-Aktivierung und einsatzbereite Konten kaufen.', 'Compre a ativação do Claude e contas prontas para uso.',
-                          'Подключение Claude и готовые аккаунты.'),
+    'home_rental_heading': n(
+        '租用云 Mac，按月独享 Mac mini 或 Mac Studio',
+        '按月租用雲端 Mac，獨享 Mac mini 或 Mac Studio',
+        'Rent a dedicated Mac mini or Mac Studio in the cloud',
+        'クラウドの専用 Mac mini・Mac Studio を月単位でレンタル',
+        '클라우드에서 전용 Mac mini 또는 Mac Studio 월 단위 임대',
+        'Alquila un Mac mini o Mac Studio dedicado en la nube por meses',
+        'Louez un Mac mini ou un Mac Studio dédié dans le cloud au mois',
+        'Einen dedizierten Mac mini oder Mac Studio monatsweise in der Cloud mieten',
+        'Alugue um Mac mini ou Mac Studio dedicado na nuvem por mês',
+        'Аренда выделенного Mac mini или Mac Studio в облаке с помесячной оплатой'),
+    'shop.store.title': n(
+        '查看 Claude 代充与成品号',
+        '查看 Claude 代開與成品帳號',
+        'Explore Claude subscriptions and accounts',
+        'Claude の開通代行とアカウントを見る',
+        'Claude 구독 대행 및 계정 보기',
+        'Ver suscripciones y cuentas de Claude',
+        'Voir les abonnements et comptes Claude',
+        'Claude-Abos und Konten ansehen',
+        'Ver assinaturas e contas do Claude',
+        'Посмотреть подписки и аккаунты Claude'),
     'shop.store.orders': n('Claude 代开订单', 'Claude 代開訂單', 'Claude Activation orders', 'Claude 開通代行のご注文', 'Claude 개통 대행 주문',
                            'Pedidos de activación de Claude', 'Commandes d’activation Claude', 'Bestellungen: Claude-Aktivierung',
                            'Pedidos de ativação do Claude', 'Заказы на подключение Claude'),
@@ -692,27 +709,23 @@ NAMED = {
 }
 
 
-# Search titles, descriptions and keyword lists, by language, for the languages whose searches we wrote them for:
-# Chinese, Russian and English first (what people type there, checked against search suggestions on 2026-12-05).
-# Mac: 租用 / 云 Mac / 海外 Mac / 东南亚 · аренда / облачный Mac-сервер / за рубежом · rental / cloud Mac / in Asia.
-# Claude: 代充 is what Chinese buyers type far more than 代开; купить подписку Claude Pro; buy Claude Pro.
-# The other languages keep their titles; ja and ko only get the shop title's separator in line with every other page.
-# meta.<page>.kw is optional: a language without one gets no keywords tag (site_build.head), never another's words.
+# Each landing page targets a different purpose: cloud rental, a model and its use cases, pricing, or the Claude shop.
+# Optional keyword tags use only search terms chosen for that language.
 def kw(*words):
     return ','.join(words)
 
 
 KEYWORDS = {
     'zh-CN': {
-        'meta.home.title': 'Mac mini 租用、海外云 Mac 服务器：独享物理机按月租 – MacYun',
-        'meta.home.desc': 'Mac mini、Mac Studio 按月租用：东南亚柬埔寨机房里的整台独享物理机，不是虚拟机，可当海外云 Mac、苹果云主机，用于 iOS 开发、Xcode 打包、7×24 小时跑 AI 智能体。每台配独享宽带和独立 IP。另有 Claude 代充与成品号。',
+        'meta.home.title': '云 Mac 租用｜独享 Mac mini 与 Mac Studio – MacYun',
+        'meta.home.desc': '金边机房的 Mac 云主机按月出租，配独享宽带和独立 IP。比较 Mac mini 和 Mac Studio 的配置与月租，用远程 Mac 云电脑开发 iOS 应用、运行大模型或渲染视频。',
         'meta.home.kw': kw('Mac mini 租用', '云 Mac', 'Mac 云服务器', '海外 Mac', '海外云 Mac', '东南亚 Mac 服务器', '苹果云主机', 'Mac 服务器租用',
                            'Mac mini 租赁', 'Mac Studio 租用', '远程 Mac', 'Mac mini 托管', 'Claude 代充'),
-        'meta.mini.title': 'Mac mini 租用：独享物理机云服务器，M4 / M6 / M5 Pro – MacYun',
+        'meta.mini.title': 'Mac mini 租用｜Xcode 开发与 iOS 构建 – MacYun',
         'meta.mini.desc': '按月租用独享 Mac mini：整台物理机，不是虚拟机，放在东南亚柬埔寨金边机房。M4、M6、M5 Pro 芯片和内存、存储自选，可做 iOS 开发和 Xcode 构建机，也能 7×24 小时运行 OpenClaw 等 AI 智能体。独享宽带和独立 IP，电费网络全含。',
         'meta.mini.kw': kw('Mac mini 租用', 'Mac mini 租赁', '租 Mac mini', '云 Mac mini', 'Mac mini 云服务器', '海外 Mac mini', '东南亚 Mac mini',
                            '苹果云主机', 'Mac 服务器租用', 'iOS 开发 Mac 租用', 'Xcode 云构建', 'OpenClaw Mac mini', 'Mac mini 月租'),
-        'meta.studio.title': 'Mac Studio 租用：M5 Max / M5 Ultra 独享物理机 – MacYun',
+        'meta.studio.title': 'Mac Studio 租用｜本地大模型与视频渲染 – MacYun',
         'meta.studio.desc': '按月租用独享 Mac Studio：整台物理机，最高 512GB 统一内存，适合本地部署大模型、视频渲染、3D 和大型项目编译。M5 Max、M5 Ultra 可选，每台配独享宽带和独立 IP，东南亚柬埔寨金边机房。',
         'meta.studio.kw': kw('Mac Studio 租用', 'Mac Studio 租赁', '租 Mac Studio', 'M5 Ultra 租用', '云 Mac', '海外 Mac Studio', '苹果云主机',
                              '本地大模型服务器', '大模型 Mac 租用', '512GB 统一内存', 'Mac 渲染服务器'),
@@ -724,12 +737,12 @@ KEYWORDS = {
         'meta.cfg_mini.kw': kw('Mac mini 租用价格', 'Mac mini 月租', 'Mac mini 租用多少钱', 'Mac mini 配置', '云 Mac 价格'),
         'meta.cfg_studio.title': 'Mac Studio 租用价格：M5 Max 或 M5 Ultra 自选配置 – MacYun',
         'meta.cfg_studio.kw': kw('Mac Studio 租用价格', 'Mac Studio 月租', 'Mac Studio 租用多少钱', 'M5 Ultra 价格'),
-        'meta.shop_store.title': 'Claude 代充与成品号：Pro / Max / Ultra 会员代开 – MacYun',
-        'meta.shop_store.desc': 'Claude 代充、Claude 会员代开与成品号：为你的 Claude 账号开通或续费 Pro、Max、Ultra，或直接买可用的成品号，支持支付宝和 USDT。页面还对比官方订阅价格和 Claude Code 用量，讲清额度怎么查、何时重置。',
+        'meta.shop_store.title': 'Claude 会员代开、代充与成品号 – MacYun',
+        'meta.shop_store.desc': '查看 Claude 会员代开、代充续费与成品号的区别。对比官方订阅价格和 Claude Code 用量，并按在售商品核对账号要求、订阅期限及交付方式。',
         'meta.shop_store.kw': kw('Claude 代充', 'Claude 代开', 'Claude 会员', 'Claude 会员代开', 'Claude Pro 代充', 'Claude Max 代充', 'Claude Ultra',
                                  'Claude 充值', 'Claude 订阅', 'Claude 成品号', 'Claude 账号购买', 'Claude Pro 账号', 'Claude Code 会员', 'Claude 订阅价格'),
-        'cards_title': 'Claude 代充、会员代开与成品号',
-        'cards_subtitle': '为已有 Claude 账号代充 Pro、Max 会员，或直接选购成品号；先对比各档价格和 Claude Code 用量。',
+        'cards_title': 'Claude 会员代开、代充与成品号',
+        'cards_subtitle': '已有 Claude 账号可选择代开会员或代充续费。购买成品号会收到另一个已配置的账号。可选套餐、价格和交付方式以在售商品为准。',
         'cards_guide_activate_title': 'Claude Pro / Max 会员代开、代充',
         'cards_guide_activate_body': '已有 Claude 账号、想开通或充值 Pro、Max 会员时，选代开（也叫代充）：会员开在你自己的账号上，聊天记录和设置都保留。下单前先确认账号是否适用，并核对套餐、订阅期限和开通方式。',
         'cards_guide_renewal_title': 'Claude Pro / Max 会员续费',
@@ -745,17 +758,25 @@ KEYWORDS = {
         'meta.cfg_studio.kw': kw('Mac Studio 租用價格', 'Mac Studio 月租'),
         'meta.shop_store.kw': kw('Claude 代開', 'Claude 會員', 'Claude 會員代開', 'Claude Pro 代開', 'Claude Max 代開', 'Claude 訂閱', 'Claude 成品帳號',
                                  'Claude 帳號購買', 'Claude Pro 續訂', 'Claude 訂閱價格'),
+        'meta.home.title': '雲端 Mac 租用｜獨享 Mac mini 與 Mac Studio – MacYun',
+        'meta.mini.title': 'Mac mini 租用｜Xcode 開發與 iOS 建置 – MacYun',
+        'meta.studio.title': 'Mac Studio 租用｜本機大型語言模型與影片算圖 – MacYun',
+        'meta.shop_store.title': 'Claude 訂閱代開、代儲續訂與成品帳號 – MacYun',
+        'cards_title': 'Claude 訂閱代開、代儲與成品帳號',
+        'cards_subtitle': '已有 Claude 帳號可選擇代開或代儲續訂。購買成品帳號會收到另一個已設定的帳號。可選方案、價格及交付方式請見上架商品。',
+        'meta.home.desc': '金邊機房提供按月計費的 Mac 雲端主機，每台附專屬寬頻和獨立 IP。比較 Mac mini 與 Mac Studio 的配置與月租，用於 Xcode 開發、本機模型推論或影片算圖。',
+        'meta.shop_store.desc': '了解 Claude 訂閱代開、代儲續訂與成品帳號的差異。比較官方訂閱價格及 Claude Code 用量，並依上架商品核對帳號條件、訂閱期間與交付方式。',
     },
     'en': {
-        'meta.home.title': 'Mac mini Rental & Dedicated Cloud Mac Servers – MacYun',
-        'meta.home.desc': 'Rent a dedicated Mac mini or Mac Studio in the cloud, hosted in Phnom Penh, Southeast Asia: real hardware, not a VM, for iOS builds, CI/CD and 24/7 AI agents.',
+        'meta.home.title': 'Cloud Mac Rental for Dedicated Mac mini and Mac Studio – MacYun',
+        'meta.home.desc': 'Compare monthly rates for a dedicated Mac mini or Mac Studio in Phnom Penh. Each cloud Mac includes its own broadband connection and IP for remote development, builds or AI workloads.',
         'meta.home.kw': kw('Mac mini rental', 'rent a Mac mini', 'cloud Mac', 'rent a Mac in the cloud', 'dedicated Mac server', 'Mac server in Asia',
                            'Southeast Asia Mac hosting', 'Mac mini hosting', 'Mac Studio rental', 'remote Mac', 'macOS cloud server', 'iOS CI/CD Mac'),
-        'meta.mini.title': 'Rent a Mac mini: Dedicated M4, M6 & M5 Pro Servers – MacYun',
+        'meta.mini.title': 'Rent a Mac mini for Xcode and iOS Builds – MacYun',
         'meta.mini.desc': 'Rent a dedicated Mac mini server by the month: real hardware, not a VM. Choose M4, M6 or M5 Pro for Xcode builds, CI/CD or OpenClaw, with broadband and a dedicated IP.',
         'meta.mini.kw': kw('Mac mini rental', 'rent a Mac mini', 'Mac mini server', 'Mac mini cloud', 'dedicated Mac mini', 'Mac mini hosting',
                            'cloud Mac for iOS development', 'Xcode build server', 'OpenClaw Mac mini', 'Mac mini in Asia', 'monthly Mac mini rental'),
-        'meta.studio.title': 'Rent a Mac Studio: Dedicated M5 Max & M5 Ultra – MacYun',
+        'meta.studio.title': 'Rent a Mac Studio for Local AI and Video Rendering – MacYun',
         'meta.studio.desc': 'Rent a dedicated Mac Studio by the month, with up to 512GB of unified memory for local LLMs, video rendering and large builds. Real hardware, broadband and a dedicated IP.',
         'meta.studio.kw': kw('Mac Studio rental', 'rent a Mac Studio', 'Mac Studio server', 'M5 Ultra rental', 'cloud Mac Studio', 'Mac for local LLM',
                              '512GB unified memory', 'Mac rendering server'),
@@ -767,23 +788,71 @@ KEYWORDS = {
         'meta.cfg_mini.kw': kw('Mac mini rental price', 'Mac mini rental cost', 'rent Mac mini monthly', 'Mac mini configuration'),
         'meta.cfg_studio.title': 'Mac Studio Rental Pricing: M5 Max or M5 Ultra – MacYun',
         'meta.cfg_studio.kw': kw('Mac Studio rental price', 'Mac Studio rental cost', 'M5 Ultra price'),
-        'meta.shop_store.title': 'Buy Claude Pro, Max & Ultra: Activation & Accounts – MacYun',
-        'meta.shop_store.desc': 'Get Claude Pro, Max or Ultra activated on your own account, or buy a ready-to-use Claude account. Compare official prices and Claude Code limits. Pay with USDT or Alipay.',
+        'meta.shop_store.title': 'Claude Subscription Activation, Renewals and Accounts – MacYun',
+        'meta.shop_store.desc': 'Compare activation and renewal on your own Claude account with buying a ready-to-use account. See official plan pricing, Claude Code limits and terms for available products.',
         'meta.shop_store.kw': kw('buy Claude Pro', 'Claude Pro subscription', 'buy Claude Max', 'Claude Ultra', 'Claude AI subscription', 'Claude account',
                                  'buy Claude account', 'Claude Pro account', 'Claude Pro activation', 'Claude subscription price', 'Claude Code plan'),
-        'cards_title': 'Claude Pro, Max & Ultra: Activation and Ready-to-Use Accounts',
-        'cards_subtitle': 'Get Claude Pro or Max activated on your own account, or buy a ready-to-use Claude account. Compare subscription prices and Claude Code limits first.',
+        'cards_title': 'Claude Subscription Activation, Renewals and Ready-to-Use Accounts',
+        'cards_subtitle': 'Activation and renewal apply to your existing Claude account. A ready-to-use account is delivered separately. Check each listing for available plans, prices and delivery details.',
+    },
+    'ja': {
+        'meta.shop_store.title': 'Claude サブスクの開通・更新代行と設定済みアカウント – MacYun',
+        'meta.home.title': 'クラウド Mac レンタル｜専用 Mac mini・Mac Studio – MacYun',
+        'meta.mini.title': 'Mac mini レンタル｜Xcode 開発・iOS ビルド – MacYun',
+        'meta.studio.title': 'Mac Studio レンタル｜ローカル AI・動画レンダリング – MacYun',
+        'cards_title': 'Claude サブスクの開通・更新代行と設定済みアカウント',
+        'cards_subtitle': '開通・更新代行はお持ちの Claude アカウントに適用されます。設定済みアカウントをご購入の場合は別のアカウントをお渡しします。提供中のプラン、価格、お渡し方法は各商品をご確認ください。',
+    },
+    'ko': {
+        'meta.shop_store.title': 'Claude 구독 개통·갱신 대행 및 설정 완료 계정 – MacYun',
+        'meta.home.title': '클라우드 Mac 임대 | 전용 Mac mini 및 Mac Studio – MacYun',
+        'meta.mini.title': 'Mac mini 임대 | Xcode 개발 및 iOS 빌드 – MacYun',
+        'meta.studio.title': 'Mac Studio 임대 | 로컬 AI 및 영상 렌더링 – MacYun',
+        'cards_title': 'Claude 구독 개통·갱신 대행 및 설정 완료 계정',
+        'cards_subtitle': '개통·갱신 대행은 사용 중인 Claude 계정에 적용됩니다. 설정 완료 계정을 구매하면 별도의 계정을 받습니다. 판매 중인 요금제와 가격, 전달 방식은 각 상품에서 확인하세요.',
+    },
+    'es': {
+        'meta.home.title': 'Alquiler de Mac en la nube | Mac mini y Mac Studio dedicados – MacYun',
+        'meta.mini.title': 'Alquiler de Mac mini para Xcode y compilaciones de iOS – MacYun',
+        'meta.studio.title': 'Alquiler de Mac Studio para IA local y renderizado de vídeo – MacYun',
+        'meta.shop_store.title': 'Suscripciones de Claude y cuentas listas para usar – MacYun',
+        'cards_title': 'Activación y renovación de Claude y cuentas listas para usar',
+        'cards_subtitle': 'La activación y la renovación se aplican a tu cuenta de Claude. Si compras una cuenta lista para usar, recibirás otra cuenta ya configurada. Consulta los planes, precios y condiciones de entrega en cada ficha.',
+    },
+    'fr': {
+        'meta.home.title': 'Location de Mac dans le cloud | Mac mini et Mac Studio dédiés – MacYun',
+        'meta.mini.title': 'Location de Mac mini pour Xcode et la compilation iOS – MacYun',
+        'meta.studio.title': 'Location de Mac Studio pour l’IA locale et le rendu vidéo – MacYun',
+        'meta.shop_store.title': 'Abonnements Claude et comptes prêts à l’emploi – MacYun',
+        'cards_title': 'Activation et renouvellement de Claude ou achat d’un compte',
+        'cards_subtitle': 'L’activation et le renouvellement s’appliquent à votre compte Claude actuel. L’achat d’un compte prêt à l’emploi donne accès à un compte distinct. Chaque fiche précise les formules disponibles, les prix et les modalités de livraison.',
+    },
+    'de': {
+        'meta.home.title': 'Mac in der Cloud mieten | Dedizierte Mac mini und Mac Studio – MacYun',
+        'meta.mini.title': 'Mac mini mieten für Xcode und iOS-Builds – MacYun',
+        'meta.studio.title': 'Mac Studio mieten für lokale KI und Video-Rendering – MacYun',
+        'meta.shop_store.title': 'Claude-Abos und einsatzbereite Konten – MacYun',
+        'cards_title': 'Claude-Abos aktivieren oder verlängern und fertige Konten kaufen',
+        'cards_subtitle': 'Aktivierung und Verlängerung gelten für dein bestehendes Claude-Konto. Beim Kauf eines fertigen Kontos erhältst du ein separates, bereits eingerichtetes Konto. Verfügbare Tarife, Preise und Lieferbedingungen stehen beim jeweiligen Angebot.',
+    },
+    'pt': {
+        'meta.home.title': 'Aluguel de Mac na nuvem | Mac mini e Mac Studio dedicados – MacYun',
+        'meta.mini.title': 'Aluguel de Mac mini para Xcode e compilação de apps iOS – MacYun',
+        'meta.studio.title': 'Aluguel de Mac Studio para IA local e renderização de vídeo – MacYun',
+        'meta.shop_store.title': 'Assinaturas do Claude e contas prontas para uso – MacYun',
+        'cards_title': 'Ativação e renovação do Claude e contas prontas para uso',
+        'cards_subtitle': 'A ativação e a renovação se aplicam à sua conta atual do Claude. Ao comprar uma conta pronta para uso, você recebe outra conta já configurada. Consulte os planos disponíveis, os preços e a forma de entrega em cada oferta.',
     },
     'ru': {
-        'meta.home.title': 'Аренда Mac mini и Mac Studio: облачный Mac-сервер – MacYun',
-        'meta.home.desc': 'Аренда Mac mini и Mac Studio по месяцам: выделенный облачный Mac-сервер за рубежом, в дата-центре в Юго-Восточной Азии, а не виртуальная машина. Для iOS-сборок, CI/CD и ИИ-агентов 24/7.',
+        'meta.home.title': 'Аренда Mac в облаке — выделенные Mac mini и Mac Studio – MacYun',
+        'meta.home.desc': 'Сравните цены на помесячную аренду Mac mini и Mac Studio в дата-центре в Пномпене. Каждому облачному Mac выделяются отдельный канал и IP для удалённой разработки, сборок и локального ИИ.',
         'meta.home.kw': kw('аренда Mac mini', 'аренда Mac', 'облачный Mac', 'Mac-сервер', 'аренда Mac-сервера', 'зарубежный Mac-сервер', 'Mac в Азии',
                            'Mac-сервер в Юго-Восточной Азии', 'удалённый Mac', 'аренда Mac Studio', 'выделенный Mac-сервер', 'Mac для iOS-разработки'),
-        'meta.mini.title': 'Аренда Mac mini: выделенный сервер на M4, M6, M5 Pro – MacYun',
+        'meta.mini.title': 'Аренда сервера Mac mini для Xcode и сборки iOS-приложений – MacYun',
         'meta.mini.desc': 'Аренда Mac mini по месяцам: целый физический Mac-сервер только для вас, не виртуальная машина. M4, M6 или M5 Pro для Xcode, CI/CD и OpenClaw. Канал и выделенный IP включены.',
         'meta.mini.kw': kw('аренда Mac mini', 'Mac mini в аренду', 'арендовать Mac mini', 'облачный Mac mini', 'Mac mini сервер', 'удалённый Mac mini',
                            'зарубежный Mac-сервер', 'Mac для Xcode', 'сервер для iOS-сборки', 'OpenClaw на Mac mini', 'Mac mini помесячно'),
-        'meta.studio.title': 'Аренда Mac Studio: выделенный сервер M5 Max и M5 Ultra – MacYun',
+        'meta.studio.title': 'Аренда Mac Studio для локальных ИИ-моделей и рендеринга – MacYun',
         'meta.studio.desc': 'Аренда Mac Studio по месяцам: выделенная физическая машина с памятью до 512 ГБ для локальных ИИ-моделей, рендеринга и больших сборок. Канал и выделенный IP включены.',
         'meta.studio.kw': kw('аренда Mac Studio', 'Mac Studio в аренду', 'Mac Studio сервер', 'аренда M5 Ultra', 'облачный Mac Studio', 'Mac для локальных LLM',
                              'сервер для нейросетей', 'Mac для рендеринга'),
@@ -794,24 +863,15 @@ KEYWORDS = {
         'meta.cfg_mini.kw': kw('цена аренды Mac mini', 'стоимость аренды Mac mini', 'Mac mini в аренду цена', 'конфигуратор Mac mini'),
         'meta.cfg_studio.title': 'Цена аренды Mac Studio: M5 Max или M5 Ultra – MacYun',
         'meta.cfg_studio.kw': kw('цена аренды Mac Studio', 'стоимость аренды Mac Studio', 'M5 Ultra цена'),
-        'meta.shop_store.title': 'Купить Claude Pro, Max и Ultra: подключение и аккаунты – MacYun',
-        'meta.shop_store.desc': 'Подключим Claude Pro, Max или Ultra к вашему аккаунту или продадим готовый аккаунт Claude. Сравните официальные цены и лимиты Claude Code. Оплата в USDT или через Alipay.',
+        'meta.shop_store.title': 'Подписка Claude — подключение, продление и готовые аккаунты – MacYun',
+        'meta.shop_store.desc': 'Узнайте, как подключить или продлить подписку на своём аккаунте Claude и чем отличается покупка готового аккаунта. Сравните официальные тарифы и лимиты Claude Code.',
         'meta.shop_store.kw': kw('купить Claude Pro', 'подписка Claude Pro', 'купить подписку Claude', 'Claude Max купить', 'Claude Ultra', 'подписка Claude AI',
                                  'аккаунт Claude', 'готовый аккаунт Claude', 'купить аккаунт Claude', 'подключение Claude Pro', 'цена Claude Pro',
                                  'подписка Claude Code'),
-        'cards_title': 'Купить Claude Pro, Max и Ultra: подключение и готовые аккаунты',
-        'cards_subtitle': 'Подключим Claude Pro или Max к вашему аккаунту или подберём готовый аккаунт Claude. Сначала сравните цены подписки и лимиты Claude Code.',
+        'cards_title': 'Подключение и продление Claude, покупка готового аккаунта',
+        'cards_subtitle': 'Подключение и продление оформляются на вашем аккаунте Claude. При покупке готового аккаунта вы получаете отдельную учётную запись. Доступные тарифы, цены и условия доставки указаны в карточках товаров.',
     },
-    'ja': {'meta.shop_store.title': 'Claude の料金・プラン開通代行・設定済みアカウント – MacYun'},
-    'ko': {'meta.shop_store.title': 'Claude 구독 요금·개통 대행·설정 완료 계정 – MacYun'},
 }
-
-# Page text in one language only, keyed by the Chinese source like SEG: the Russian home heading says
-# «облачный Mac-сервер» (what people search for) instead of the English “bare metal”.
-SEG_ONLY = {
-    '独享裸金属 Mac mini 与 Mac Studio，按月租赁': {'ru': 'Аренда выделенных Mac mini и Mac Studio — облачные Mac-серверы с оплатой по месяцам'},
-}
-
 
 # The blog's own words (sitepkg/blog.py), in the languages that have articles. A language that gets its first article
 # needs these too: the build stops with MISSING STRINGS until they are written. blog.date orders {y} {m} {d} {month}
@@ -933,7 +993,7 @@ def main():
     d = l10n_apply.DIR
     master = {v: k for k, v in _read(os.path.join(d, 'master.tsv')).items()}
     legal = {v: k for k, v in _read(os.path.join(d, 'master.legal.tsv')).items()}
-    for zh in list(SEG) + list(LEGAL) + list(SEG_ONLY):
+    for zh in list(SEG) + list(LEGAL):
         if zh not in (legal if zh in LEGAL else master):
             raise SystemExit('not in master (run build.py first): ' + zh[:40])
     for key, by in NAMED.items():
@@ -946,7 +1006,6 @@ def main():
     l10n_apply.write(os.path.join(d, 'zh-CN.tsv'), zh_cn, HEAD)
     for lang in LANGS:
         e = {master[zh]: by[lang] for zh, by in SEG.items()}
-        e.update({master[zh]: by[lang] for zh, by in SEG_ONLY.items() if lang in by})
         e.update({'@' + k: by[lang] for k, by in NAMED.items()})
         e.update({'@' + k: v for k, v in KEYWORDS.get(lang, {}).items()})
         e.update({'@' + k: v for k, v in BLOG_UI.get(lang, {}).items()})

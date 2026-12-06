@@ -25,6 +25,17 @@ def by_lang(p: CardProduct):
     return {t.lang: t for t in p.texts}
 
 
+def product_languages(p: CardProduct):
+    """Languages with visible product copy, including products created before the language tabs."""
+    langs = {t.lang for t in p.texts if any(
+        (getattr(t, field) or '').strip() for field in FIELDS if field not in OWN_ONLY)}
+    if p.name:
+        langs.add('zh-CN')
+    if p.name_en:
+        langs.add('en')
+    return langs
+
+
 def get(p: CardProduct, field, lang, texts=None):
     """One field for a page in `lang`, from the first language in chain(lang) that has it (search title and description
     only from `lang` itself). Name, region, intro and
@@ -35,9 +46,10 @@ def get(p: CardProduct, field, lang, texts=None):
         v = getattr(t, field, None) if t is not None else None
         if v and v.strip():
             return v.strip()
-    if field in ('name', 'region', 'intro', 'howto'):
-        zh, en = getattr(p, field), getattr(p, field + '_en')
-        return ((zh or en) if lang in ('zh-CN', 'zh-TW') else (en or zh)) or ''
+        if field in ('name', 'region', 'intro', 'howto') and code in ('zh-CN', 'en'):
+            legacy = getattr(p, field if code == 'zh-CN' else field + '_en')
+            if legacy and legacy.strip():
+                return legacy.strip()
     return ''
 
 

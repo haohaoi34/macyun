@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import xml.etree.ElementTree as ET
 
 import pytest
 from sqlalchemy import select
@@ -144,50 +145,86 @@ def test_landing_page_has_the_products_in_its_html(client, db):
 
 
 @needs_site
-def test_product_page_is_indexable_with_offers_breadcrumbs_and_every_language(client, db):
+def test_product_page_shows_each_offer_and_its_localized_canonical(client, db):
     p, s = claude(db)
-    s2 = CardSku(product_id=p.id, label='3 个月', price=6400, preorder=True)
+    s.label_en = 'One month'
+    s2 = CardSku(product_id=p.id, label='3 个月', label_en='Three months', price=6400, preorder=True)
     db.add(s2)
     p.texts.append(CardProductText(lang='en', name='Claude Pro', intro='For one person.', highlights='Fast\nSafe',
                                    body='## Who\n<script>x</script>', faq='Can I?\nYes.', seo_title=''))
     p.texts.append(CardProductText(lang='zh-CN', name='Claude Pro', seo_desc='自己写的描述'))
+    p.texts.append(CardProductText(lang='zh-TW', intro='訂閱一個月'))
     db.commit()
     stock(db, s, 'CL-1')
     html = client.get('/en/cards/claude-pro/').text
-    assert '<title>Claude Pro, Delivered Automatically – MacYun</title>' in html
+    assert '<title>Claude Pro – MacYun</title>' in html
     assert 'noindex' not in html and '<link rel="canonical" href="https://macyun.top/en/cards/claude-pro/">' in html
-    assert len(re.findall(r'<link rel="alternate" hreflang=', html)) == 11
-    assert 'content="For one person. From $22. In stock: delivered the moment you pay; out of stock: pre-order.' in html
+    assert len(re.findall(r'<link rel="alternate" hreflang=', html)) == 4  # zh-CN, zh-TW, en and x-default
+    assert '<meta name="description" content="For one person. 1 month · $22 · In stock">' in html
     assert '<h3>Who</h3><p>&lt;script&gt;x&lt;/script&gt;</p>' in html and '<script>x</script>' not in html
     body = html[html.index('<div id="app">'):html.index('id="page-data"')]
     assert 'About this product' in body and 'Before you buy' not in body          # no notes: no section
     prod = blocks(html, 'Product')[0]
-    assert prod['offers']['lowPrice'] == '22.00' and prod['offers']['highPrice'] == '64.00' and prod['offers']['availability'].endswith('InStock')
-    assert prod['brand']['name'] == 'Claude' and prod['offers']['offerCount'] == '2'
-    assert [i['name'] for i in blocks(html, 'BreadcrumbList')[0]['itemListElement']] == ['MacYun', 'Claude Activation', 'Claude Pro']
+    assert [(o['name'], o['price'], o['availability'].split('/')[-1]) for o in prod['offers']] == [
+        ('1 month', '22.00', 'InStock'), ('3 months', '64.00', 'PreOrder')]
+    assert prod['brand']['name'] == 'Claude'
+    assert '<dt>1 month</dt><dd>$22 · In stock</dd>' in body
+    assert '<dt>3 months</dt><dd>$64 · Pre-order</dd>' in body
+    _, cfg = shop_pages.SITE.config()
+    assert [i['name'] for i in blocks(html, 'BreadcrumbList')[0]['itemListElement']] == [
+        'MacYun', cfg['langs']['en']['shop_name'], 'Claude Pro']
     assert blocks(html, 'FAQPage')[0]['mainEntity'][0]['name'] == 'Can I?'
     assert '<meta name="description" content="自己写的描述">' in client.get('/zh-cn/cards/claude-pro/').text
-    assert 'For one person.' in client.get('/de/cards/claude-pro/').text           # German falls back to English
+    de = client.get('/de/cards/claude-pro/').text
+    assert 'For one person.' in de and '<link rel="canonical" href="https://macyun.top/en/cards/claude-pro/">' in de
+    assert '<link rel="canonical" href="https://macyun.top/zh-tw/cards/claude-pro/">' in client.get('/zh-tw/cards/claude-pro/').text
     assert '#cards/buy/' not in html and html.count('/choose-language/#cards/claude-pro/') >= 2   # language links keep the product
 
 
 @needs_site
 def test_addresses_old_links_missing_products_and_the_sitemap(client, db):
+    _, cfg = shop_pages.SITE.config()
+    shop_urls = {cfg['domain'] + lang['cards_path'] for lang in cfg['langs'].values()}
+    loc = '{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc'
+    empty = ET.fromstring(client.get('/sitemap-cards.xml').content)
+    assert sorted(node.text for node in empty.findall(loc)) == sorted(shop_urls)
+    static = ET.parse(os.path.join(shop_pages.dist_dir(), 'sitemap.xml'))
+    assert shop_urls.isdisjoint(node.text for node in static.findall(loc))
     claude(db)
     claude(db, slug='claude-off', name='Off', active=False)
+    _, off = claude(db, slug='no-skus')
+    off.active = False
+    db.commit()
     r = client.get('/ja/cards/buy/?p=claude-pro', follow_redirects=False)
     assert r.status_code == 301 and r.headers['location'] == '/ja/cards/claude-pro/'
     assert client.get('/ja/cards/buy/?p=../../x', follow_redirects=False).headers['location'] == '/ja/cards/'
     r = client.get('/ja/cards/claude-pro', follow_redirects=False)
     assert r.status_code == 301 and r.headers['location'] == '/ja/cards/claude-pro/'
-    for path in ('/ja/cards/claude-off/', '/ja/cards/nothing/', '/ja/cards/UPPER/'):
+    for path in ('/ja/cards/claude-off/', '/ja/cards/nothing/', '/ja/cards/no-skus/', '/ja/cards/UPPER/'):
         r = client.get(path)
         assert r.status_code == 404 and r.headers.get('x-robots-tag') == 'noindex', path
+        if os.path.isfile(os.path.join(shop_pages.dist_dir(), 'ja', '404.html')):
+            assert '<html lang="ja"' in r.text
     assert client.get('/xx/cards/claude-pro/').status_code in (404, 307)
     assert client.get('/admin/cards/', follow_redirects=False).headers['location'].endswith('/admin/cards')
     assert client.get('/ja/cards/order/').status_code == 200                       # the static order page
     x = client.get('/sitemap-cards.xml').text
-    assert x.count('<url>') == 10 and 'https://macyun.top/zh-tw/cards/claude-pro/' in x and 'claude-off' not in x
+    product_urls = {'https://macyun.top/zh-cn/cards/claude-pro/', 'https://macyun.top/en/cards/claude-pro/'}
+    assert sorted(node.text for node in ET.fromstring(x).findall(loc)) == sorted(shop_urls | product_urls)
+    assert 'claude-off' not in x and 'no-skus' not in x and 'lastmod' not in x
+    assert '<link rel="canonical" href="https://macyun.top/zh-cn/cards/claude-pro/">' in client.get('/zh-tw/cards/claude-pro/').text
+    offers = blocks(client.get('/en/cards/claude-pro/').text, 'Product')[0]['offers']
+    assert len(offers) == 1 and offers[0]['price'] == '22.00' and offers[0]['availability'].endswith('/PreOrder')
+    for path in ('/sitemap-cards.xml', '/en/cards/', '/en/cards/claude-pro/'):
+        head = client.head(path)
+        assert head.status_code == 200 and head.content == b''
+
+
+def test_unavailable_shop_build_returns_retryable_status(client, monkeypatch):
+    monkeypatch.setattr(shop_pages.SITE, 'config', lambda: (None, None))
+    for path in ('/en/cards/', '/en/cards/claude-pro/', '/sitemap-cards.xml'):
+        response = client.get(path)
+        assert response.status_code == 503 and int(response.headers['retry-after']) > 0
 
 
 @needs_site

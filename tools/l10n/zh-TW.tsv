@@ -393,11 +393,11 @@
 @faq.8.a 可以，詳細條件請見「退款規則」頁面。交付前取消和交付後退款的處理方式不同。
 @faq.9.q 可以代管我自己的電腦嗎？
 @faq.9.a 可以。Mac 和桌上型電腦都能寄到金邊機房代管，同樣附獨享家用寬頻和獨立 IP，在「主機代管」頁面送出申請即可。
-@meta.home.title 獨享裸機 Mac mini 租用，雲端 Mac 實體機 – MacYun
-@meta.home.desc MacYun 提供 Mac mini 租用與 Mac Studio 租賃：柬埔寨金邊機房裡的獨享實體機，不是虛擬機。每台雲端 Mac 附專屬家用寬頻和獨立 IP，按月計費，可當成 Mac 雲端主機使用。
-@meta.mini.title Mac mini 租用：獨享裸機實體機，M4 / M6 / M5 Pro – MacYun
+@meta.home.title 雲端 Mac 租用｜獨享 Mac mini 與 Mac Studio – MacYun
+@meta.home.desc 金邊機房提供按月計費的 Mac 雲端主機，每台附專屬寬頻和獨立 IP。比較 Mac mini 與 Mac Studio 的配置與月租，用於 Xcode 開發、本機模型推論或影片算圖。
+@meta.mini.title Mac mini 租用｜Xcode 開發與 iOS 建置 – MacYun
 @meta.mini.desc 按月租用獨享 Mac mini：裸機實體機，不是虛擬機。可選 M4、M6、M5 Pro 晶片，記憶體和儲存空間自選。每台雲端 Mac 附專屬家用寬頻和獨立 IP，電費與網路全包。
-@meta.studio.title Mac Studio 租用：獨享裸機實體機，M5 Max / M5 Ultra – MacYun
+@meta.studio.title Mac Studio 租用｜本機大型語言模型與影片算圖 – MacYun
 @meta.studio.desc 按月租用獨享 Mac Studio：裸機實體機，最高 512GB 統一記憶體，適合本地跑大型語言模型、算圖和大型專案建置。每台附專屬家用寬頻和獨立 IP，柬埔寨金邊機房。
 @meta.hosting.title Mac mini 主機代管：柬埔寨金邊機房，1G 寬頻 – MacYun
 @meta.hosting.desc 把自己的 Mac mini、Mac Studio 或桌上型電腦放進柬埔寨金邊機房代管。每台設備附專屬家用寬頻和獨立 IP，電費全包，專人看顧，按月計費。
@@ -781,8 +781,8 @@
 @dev_json 請求和回應都是 UTF-8 編碼的 JSON。有請求主體時，請加上 <mono>Content-Type: application/json</mono>。
 @dev_money 金額都以美元計，單位是美分，用整數表示：<mono>9990</mono> 就是 US$99.90。
 @dev_time 時間採 ISO 8601 格式並帶時區，例如 <mono>2026-12-03T08:14:05+00:00</mono>。
-@dev_page 列表依時間從新到舊排列。<mono>limit</mono> 控制每頁筆數（1–100，預設 20）；回應裡的 <mono>has_more</mono> 為 true 時，把最後一筆的編號當作 <mono>starting_after</mono> 再請求一次，就能取得下一頁。
-@dev_rate 每組金鑰每分鐘最多 120 次請求，每個帳號每分鐘最多下單和續約 30 次。超過時會回傳 <mono>429</mono>，請依 <mono>Retry-After</mono> 標頭等待後重試。
+@dev_page 機器訂單、商店訂單與交易明細由新到舊排列。<mono>limit</mono> 預設為 20（範圍 1–100）。<mono>has_more</mono> 為真時，將最後一筆的訂單編號或交易 ID 作為 <mono>starting_after</mono>。
+@dev_rate 每分鐘每把金鑰可發出 120 次請求，每個 IP 可發出 600 次。每個帳戶的購買、續租、裝置操作、領取商品及 Webhook 管理合計限 30 次/分鐘。收到 <mono>429 rate_limited</mono> 時，請依 <mono>Retry-After</mono> 等候。
 @dev_funds 餘額加上可用的信用額度不足時，會回傳 <mono>402 insufficient_funds</mono>：不扣款，也不建立訂單。
 @dev_overdue 欠款超過期限後，下單和續約都會回傳 <mono>402 account_overdue</mono>，儲值補齊後自動恢復。正在使用的機器不受影響。
 @dev_preorder 願意等到貨的話，請傳 <mono>"allow_preorder": true</mono>：訂單會先扣款並轉為預訂，72 小時內開通，開通後狀態會變成 <mono>delivered</mono>。
@@ -1108,10 +1108,10 @@
 
 # what the shop is called (2026-12)
 @shop.store.name Claude 代開
-@shop.store.title 選購 Claude 代開與成品帳號。
+@shop.store.title 查看 Claude 代開與成品帳號
 @shop.store.orders Claude 代開訂單
-@meta.shop_store.title Claude 訂閱價格、Claude 代開與成品帳號選購 – MacYun
-@meta.shop_store.desc 比較 Claude Pro、Max 和 Ultra 的官方訂閱價格與用量，了解 Claude Code 方案、額度查詢和重設時間，以及 Claude 代開、續訂與成品帳號選購。
+@meta.shop_store.title Claude 訂閱代開、代儲續訂與成品帳號 – MacYun
+@meta.shop_store.desc 了解 Claude 訂閱代開、代儲續訂與成品帳號的差異。比較官方訂閱價格及 Claude Code 用量，並依上架商品核對帳號條件、訂閱期間與交付方式。
 @shop.ai.name AI 會員
 @shop.ai.title 選購 AI 會員。
 @shop.ai.orders AI 會員訂單
@@ -1130,8 +1130,8 @@
 @cards_category_membership Claude 代開
 @cards_category_gift_card Claude 成品帳號
 @cards_category_other 其他
-@cards_title Claude 訂閱、代開與成品帳號
-@cards_subtitle 比較 Claude 會員價格及 Claude Code 用量，了解既有帳號代開、續訂與成品帳號選購。
+@cards_title Claude 訂閱代開、代儲與成品帳號
+@cards_subtitle 已有 Claude 帳號可選擇代開或代儲續訂。購買成品帳號會收到另一個已設定的帳號。可選方案、價格及交付方式請見上架商品。
 @cards_guide_title 選購指南
 @cards_guide_plans Claude Pro 和 Max 有什麼差別？
 @cards_guide_plans_body 平常用 Claude 聊天、寫作或偶爾寫程式，可以先考慮 Pro。如果經常使用 Claude Code 且容易用完額度，可比較 Max，其 5 小時及每週額度皆為 Pro 的 5 倍。
@@ -1225,7 +1225,7 @@
 599 代理合作
 600 網頁或 API 批次開通
 601 申請合作
-602 把 Mac 雲端主機，加進你的生意。
+@partners_headline 把 Mac 雲端主機<br>加進你的生意
 603 適合雲端服務商、IDC 業者、開發團隊和資訊服務商。用網頁或 API 批次開通，餘額統一結算，長期合作享專屬折扣。
 604 閱讀 API 文件
 605 申請免費，審核通過後再儲值使用。
@@ -1869,3 +1869,6 @@
 
 # security and about pages (2026-12)
 1058 只有在你提出維護請求並明確同意時，工作人員才會登入你的系統，並且只做你要求的操作。
+
+# Cloud Mac rental and Claude subscriptions
+@home_rental_heading 按月租用雲端 Mac，獨享 Mac mini 或 Mac Studio

@@ -92,7 +92,7 @@ sh deploy/deploy.sh
 5. **邮件不进垃圾箱**：按下面「邮件」一节配好 SPF、DKIM、DMARC，用 mail-tester.com 测到 9 分以上再上线。
 6. **搜索引擎**（四个平台都要做，见下面「搜索引擎收录」）：
    - **Google Search Console**、**Bing Webmaster Tools**：验证 `macyun.top`（选「网域」，加一条 DNS TXT），提交 `https://macyun.top/sitemap.xml` 和 `https://macyun.top/sitemap-cards.xml`。Bing 可以直接从 Google 导入。
-   - **百度搜索资源平台**（ziyuan.baidu.com）：添加 `https://macyun.top`，用 DNS（CNAME）或文件验证；在「普通收录 → API 提交」拿到 token，写进 `deploy/.env` 的 `BAIDU_PUSH_TOKEN`；在「sitemap」里提交两个站点地图。
+   - 在百度搜索资源平台添加 `https://macyun.top`，按平台给出的方法验证所有权。在「普通收录」查看本站可用的提交方式和每日配额。有 sitemap 权限时提交两个地图，有 API 权限时可配置发布后推送。
    - **Yandex Webmaster**（webmaster.yandex.com）：添加网站，用 DNS TXT 或文件验证，提交两个站点地图；「Региональность」（地区）可不设。
    - 上线一周后看各平台的「索引 / 收录」和「增强功能 → 商品」有没有报错。
 7. **外部监控**：见「运营设置、价格、库存、报表、监控」里的「外部监控」，HTTP 监控和心跳都要建。
@@ -178,7 +178,7 @@ USDT 付款的订单退款按美元金额退。
 
 ## 点卡（前台叫「Claude 代开」，自动发卡，以预定为主）
 
-网站顶部导航有单独的商店入口（`/cards/`，带「新」角标），只卖 Claude：Claude 会员代开（分类 membership）和 Claude 成品号（分类 gift_card，前台显示「Claude 成品号」）。**不卖礼品卡**。没有商品的分类整块不显示。用账户余额、支付宝或 USDT 付款，付款后自动发卡；开通了 API 的客户也能用 `POST /api/v1/shop/orders` 下单、`POST /api/v1/shop/orders/{no}/reveal` 取兑换码（交易密钥），发货时推送 `shop_order.delivered`。
+网站顶部导航有单独的商店入口（`/cards/`，带「新」角标），只卖 Claude：Claude 会员代开（分类 membership）和 Claude 成品号（分类 gift_card，前台显示「Claude 成品号」）。**不卖礼品卡**。没有商品的分类整块不显示。用账户余额、支付宝或 USDT 付款，付款后自动发卡；开通了 API 的客户也能用 `POST /api/v1/shop/orders` 下单、`POST /api/v1/shop/orders/{no}/reveal` 取兑换码（`secret` 或兼容 `trade` 密钥），发货时推送 `shop_order.delivered`。
 
 **商店在网站上叫什么**：`tools/site.config.json` 的 `"shop"` 三选一，10 种语言都已写好，改完重新生成网站：
 - `store`（默认，现在用的）：「Claude 代开」，页面标题是「Claude 订阅价格、Claude 代开与成品号选购」；
@@ -193,7 +193,7 @@ USDT 付款的订单退款按美元金额退。
 - 角标：后台商品页可以选「新品 / 热卖 / 特惠 / 推荐」，10 种语言自动对应（例如英文 New / Popular / Deal / Our pick）。
 - **商店落地页** `/<语言>/cards/`：标题和一句话简介、分类导航，下面是按分类陈列的商品，再往下是选购指南（Claude 套餐价格与用量对比、Claude Code、额度、代开、续费、成品号）、购买流程和常见问题。
 - **每个商品有自己的页面** `/<语言>/cards/<商品代码>/`（例如 `/en/cards/claude-pro/`）：上面是名称、适用范围、一句话简介、卖点和购买区（选规格、付款），下面是商品介绍、使用方法、购买须知、这个商品的常见问题和「更多商品」。旧地址 `/cards/buy/?p=…` 会 301 跳到新地址；下架或不存在的商品返回 404。
-- 这两页由后端直接输出完整的 HTML（商品、价格、各语言文字都已经在页面里），搜索引擎不用等脚本就能读到；每页有独立的标题、描述、canonical、10 种语言的 hreflang、分享卡片，以及 Product（价格、现货 / 预售 / 缺货）、面包屑、常见问题的结构化数据。`/sitemap-cards.xml` 列出所有在售商品的 10 种语言地址，`robots.txt` 已经指向它。
+- 后端直接在 HTML 中显示在售商品、各规格价格和现货、预售或缺货状态。每个规格在 Product 结构化数据中对应一条报价。商品详情含搜索标题、描述、面包屑和分享卡片，有问答时生成 FAQPage。`/sitemap-cards.xml` 和 hreflang 列出已填写商品文案的语言版本。顾客仍能使用所选语言的购买界面，商品文案完全回退时，canonical 指向对应的原文页。下架或没有启用规格的商品返回 404 并退出商品地图。
 - 规格名称：会员时长写成「1 个月」「3 个月」，10 种语言自动写成当地说法（1 か月、3개월、3 Monate、3 месяца……），邮件和收据也一样；其他规格（例如「标准版」）请在后台填英文名称。
 - Mac 选配页的 AI 订阅一节、Mac 产品页都有链接通到商店；商店页底部写明 macyun 是独立商家，不是任何品牌的官方渠道。
 - 合规提醒：转售 Claude 等会员前，请确认符合对应服务商的条款（例如 Anthropic 的使用条款）；必要时请律师确认。
@@ -279,15 +279,35 @@ USDT 付款的订单退款按美元金额退。
 - 余额变成负数那一刻开始计时，超过补款期限（默认 7 天，后台可改）还没补齐，**只停新开通和续费**，正在用的机器不受影响；客户会收到邮件，Telegram 也会提醒你。充值补齐后自动恢复。
 - 每一笔变动都记在余额明细里（客户和后台都能看），后台「余额与欠费」能看到所有有余额、有欠款和已逾期的客户。
 
+## 网站与运维接口
+
+在本地启用 `DEV_MODE=1` 后，打开 `/api/docs` 查看交互文档，`/api/openapi.json` 提供网站和运维接口的路径、方法、参数及请求模型。代理商使用独立的 `/api/v1/openapi.json`。网站账户请求使用同源登录会话 Cookie，网站的 POST、PATCH、PUT、DELETE 一律带 `X-MB: 1`，包括登录、报价和游客提交。普通网站 JSON 错误返回 HTTP 状态和 `{"error":"错误码"}`，字段校验失败返回 `400 bad_request`。
+
+| 用途 | 路径与调用方式 |
+| --- | --- |
+| 登录和账户 | `/api/auth/*` 发送验证码、注册、登录、退出和重设密码。`/api/me`、`/api/me/password`、`/api/me/2fa/*`、`/api/me/sessions*` 管理当前用户资料、密码、两步验证和登录设备。 |
+| 机器租赁 | `GET /api/config`、`/api/prices`、`/api/stock` 提供页面配置、价格和库存。`POST /api/quote` 报价，`/api/orders` 创建和列出订单，订单详情支持支付和取消。`/api/devices` 提供设备列表，设备子路径支持备注、运行指标、续费报价、续费、自动续费、重启和重置。 |
+| 钱包和客户服务 | `/api/wallet`、`/api/wallet/txns`、`/api/wallet/history` 查询余额和流水，`/api/wallet/topups` 提供充值。`/api/overview`、`/api/spend`、`/api/invoices` 提供概览、消费和收据。`/api/tickets` 管理工单，`POST /api/hosting` 提交托管申请。 |
+| 开发者账户 | `/api/developer` 查询开通状态，其子路径负责申请、创建或吊销密钥。`/api/webhooks` 及其子路径管理本账户接收端、测试、投递和重放。 |
+| 点卡商店 | `GET /api/cards` 和 `GET /api/cards/products/{slug}` 读取商品。`POST /api/cards/quote` 报价，`POST /api/cards/orders` 创建订单。订单详情及其 `pay`、`cancel`、`reveal` 子路径使用买家会话，领取已发货内容会记录领取时间。 |
+| 游客购买 | `POST /api/guest/orders` 或 `POST /api/guest/cards` 使用邮箱和按站点配置所需的验证码，创建响应含 `no`、`status`、`pay_url` 和 `token`。通过 `GET /api/guest/orders/{no}` 查询、通过其 `pay`、`cancel` 子路径继续付款或取消时，发送 `X-Order-Token` 请求头。网关临时不可用时，保存订单号与令牌，使用原订单恢复支付。 |
+| 支付通知 | 易支付向 `/api/pay/notify` 发送签名查询参数（GET）或表单（POST），应答文本为 `success` 或 `fail`。epusdt 向 `POST /api/pay/usdt/notify` 发送签名 JSON，应答为 `ok` 或 `fail`。服务端校验通知并处理入账。两种 `return` 路径仅将付款人重定向回网站。 |
+| 设备代理 | `POST /api/agent/register` 以登记密钥和设备信息换取机器令牌。`/api/agent/heartbeat` 和 `/api/agent/result` 使用 POST 和 `Authorization: Bearer <机器令牌>`。请求使用表单编码，应答为逐行文本。字段与编码见 [设备代理实现](backend/app/api/agent.py)。 |
+| 邮件和监控 | `/api/mail/prefs` 和 `/api/mail/unsubscribe` 使用邮件内的签名链接。GET 显示页面，POST 保存偏好或完成退订，支持 RFC 8058 一键退订。`GET /api/health` 成功返回 `200 {"ok":true}`，数据库或启用的后台任务不健康时返回 `503 {"ok":false}`。 |
+
+**网站结算。** 已登录用户购买机器、续费、购买点卡和充值，分别先 POST 到 `/api/quote`、`/api/devices/{device_id}/renew/quote`、`/api/cards/quote` 和 `/api/wallet/topups/quote`。例如点卡报价提交 `{"sku_id":12,"qty":1,"pay_method":"alipay"}`，规格编号取自商品详情。用响应的 `total`（美分）和 `total_cny`（人民币分）向客户显示金额。
+
+正式环境创建上述四种已登录交易时，发送每笔交易持久保存的 `Idempotency-Key`（1–64 个字符，可用字母、数字、点、下划线、冒号和连字符）及整数 `max_total`（客户同意的最高美分数）。支付宝还必须传 `expected_total_cny`，等于客户确认的人民币分数。缺少必填金额返回 `400 missing_checkout_amount`，超过美分上限或人民币金额变动返回 `409 price_changed`。遇到超时，按原账户、原键、原请求恢复。跨订单类型或更改内容复用同一个键返回 `409 idempotency_conflict`。游客下单也接受这两个价格字段，客户端应传入已确认的报价。游客创建接口没有已登录结算的幂等键协议。
+
 ## 开放 API
 
 - 客户在「我的设备 → API」提交申请（用途、公司、预计用量），你在后台「API 申请」批准或拒绝，客户会收到邮件。批准后客户自己创建密钥，每人最多 5 把。
-- 密钥分**只读**和**交易**两种，可以设 IP 白名单；创建交易密钥要再输一次登录密码，创建后客户会收到邮件提醒。密钥只在创建时显示一次，数据库里只存哈希。客户重设密码时，他的所有密钥自动吊销。
-- API 只从余额扣款，不走网页登录状态（不受 Cookie 影响，也就不存在 CSRF）；没有现货时默认不下单（`allow_preorder: true` 才会预定）；只读密钥永远看不到机器密码。
-- 下单和续费**必须**带 `Idempotency-Key`：网络超时后用同一个值重试，只会返回第一次的结果，不会重复扣款；同一个值换了请求内容会返回 409。
+- 业务请求发送 `Authorization: Bearer <API_KEY>`。所有密钥可读账户数据，`order` 可购买和续费，`device` 可重启或重置，`secret` 可读远程凭据和商店交付内容，`hooks` 可管理 Webhook，兼容密钥 `trade` 包含全部权限。可设 IP 白名单。创建有额外权限的密钥要再输一次登录密码，密钥仅显示一次。客户重设密码会吊销所有密钥。
+- 租赁和续费从钱包扣款，可使用账户授信。商店采购仅使用实际余额。缺货时需显式传 `allow_preorder: true` 允许预订。
+- 真实下单和续费带 `Idempotency-Key`。同一账户的机器采购、续费、商店采购共享幂等键。用原键与原请求重试，返回同一订单和最新状态。另一次购买复用原键返回 `409 idempotency_conflict`。
 - 请求里写错或多写的字段直接报错（`400`，`fields` 指出是哪个字段），不会被悄悄忽略；`reference` 可以存客户自己的编号，之后按它查订单；`"dry_run": true` 只检查价格、库存和余额，不扣款也不占机器。
 - 所有错误都是同一种格式 `{"error": "代码", "message": "说明"}`，包括不存在的路径（404）和用错的请求方法（405）。
-- 频率限制：每个 IP 每分钟 600 次、每把密钥每分钟 120 次、每个账户每分钟最多下单和续费 30 次。
+- 每分钟每个 IP 最多 600 次、每把密钥最多 120 次。购买、续费、重启、重置、商店领取和 Webhook 管理操作按账户合计每分钟 30 次。
 - 后台可以对某个用户「停用 API 权限」（所有密钥立即失效），也能吊销单把密钥；创建和吊销密钥都记在操作日志里。
 - 真实下单、续费和商店购买**必须**带 `max_total`（愿意支付的上限，美分）；现价更高时返回 `409 price_changed`，不扣款。
 - 商店（Claude 代开、成品号）也能用 API 买：`GET /shop/products`、`POST /shop/orders`、`GET /shop/orders`、`GET /shop/orders/{no}`、`POST /shop/orders/{no}/reveal`。只能用余额付，不能用欠费额度。
@@ -317,7 +337,7 @@ USDT 付款的订单退款按美元金额退。
 - **账户**：密码用 argon2 保存；会话 Cookie 是 `__Host-` 前缀、HttpOnly、Secure、SameSite=Lax，数据库里只存哈希；改密码、重设密码会让其他设备全部下线，重设密码还会吊销全部 API 密钥。新设备登录、密码被修改、创建 API 密钥、充值到账，客户都会收到邮件（客户自己的语言）。
 - **订单与付款**：价格、折扣全部由后端重算，前端改不了；易支付回调验签、核对金额和订单号，并主动向易支付查单确认后才入账；epusdt 回调验签后再主动查单，而且回调里的交易号必须是这笔订单发起过的；重复通知不会重复发货；余额扣款加行锁，并发下单不会超扣；调用支付网关时不占着数据库锁，网关慢也不会拖住别的订单；用户只能看到自己的订单和设备。
 - **对外请求**：调用易支付、epusdt、Telegram 一律只走 https，不跟随跳转，有超时上限，防止被诱导去访问内网地址。
-- **API**：密钥只存哈希、可设 IP 白名单、分只读和交易权限、按 IP / 密钥 / 账户三层限流、下单必须带幂等键；客户真实 IP 由 Caddy 覆盖 `X-Forwarded-For` 后传给后端，客户自己伪造这个头没有用。
+- **API**：密钥只存哈希、可设 IP 白名单、按查询、采购、设备操作、交付凭据和 Webhook 区分权限、按 IP / 密钥 / 账户三层限流、下单必须带幂等键；客户真实 IP 由 Caddy 覆盖 `X-Forwarded-For` 后传给后端，客户自己伪造这个头没有用。
 - **后台**：独立登录和独立会话（Cookie `__Host-mb_admin`，SameSite=Strict），网站登录态打不开后台；强制两步验证（动态码不能重复使用）；30 分钟不操作自动退出；敏感操作要再输动态码并发 Telegram 安全提醒；表单 CSRF 令牌、登录次数限制；每次登录成功都记日志并给该管理员发邮件提醒；可以用 `ADMIN_ALLOW_IPS` 只允许公司 IP 打开后台（其他 IP 一律 404）；所有操作写进操作日志（可筛选、可导出 CSV），查看机器密码也会记录。
 - **对账和监控**：每小时自动对账一次（每个客户的余额 = 余额明细之和，订单和支付记录对得上），对不上立即发 Telegram 安全提醒；程序出错（500）会发提醒，同类错误 10 分钟内只发一次；价格文件改错了（缺字段、负数），网站继续用上一份正确的价格，并提醒你。
 - **Cloudflare**：域名可以直接开 Cloudflare 代理（橙色云朵），在 Cloudflare 里开 WAF 和限速。Caddy 只在请求真的来自 Cloudflare 时才采用 `CF-Connecting-IP`，所以限流、API 密钥的 IP 白名单和 `ADMIN_ALLOW_IPS` 看到的都是访客的真实 IP。开了之后建议在服务器防火墙里只放行 Cloudflare 的 IP 段访问 80/443。
@@ -390,28 +410,25 @@ python3 site_check.py      # 检查链接、hreflang、canonical、标题、noin
 
 ## 搜索引擎收录（百度、Yandex、Google、Bing）
 
-网站已经替四家做好的：
+**页面发现与语言选择**
 
-- 每页有本语言的标题、描述、canonical、10 种语言的 hreflang（Google、Yandex 用）和 `content-language`（百度、Bing 不看 hreflang，看这个）；百度要的 `applicable-device`（电脑和手机同一套页面）和 `no-transform`（不许转码）也都有。中文、繁体、英文、俄文页面另有一组 keywords（百度、Yandex 会参考，Google 不看）。
-- `sitemap.xml` 的 `<lastmod>` 是这一页内容真正改动的日期：每次生成网站会比对页面文字，只有内容变了的页面才更新日期（只换了打包文件哈希的不算）。上一次发布的记录在服务器的 `deploy/state/site-build.json`，本地在 `tools/.build-state.json`，都不进 Git。
-- `robots.txt` 里有 Yandex 的 `Clean-param`，带 `utm_*`、`yclid`、`gclid` 等参数的地址会被当成同一页，不会重复收录。
-- 直接打开 `macyun.top` 时：百度、搜狗、360、神马、头条的爬虫进中文站，Yandex 进俄文站，其他（包括 Google、Bing）进英文站；普通访客按浏览器语言。
+- 每个语言版本有独立 URL，业务页的标题、说明和可见正文采用对应语言。canonical 标识首选地址，hreflang 指向同一内容的其他语言版本，页面链接供用户和爬虫导航。购买者常用的机型、租期、服务方式和交付类型应体现在正文与标题中。[Google 多语言站点指南](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)
+- 静态页的 `<lastmod>` 来自与上次构建的内容对比，记录保存在服务器的 `deploy/state/site-build.json` 或本地的 `tools/.build-state.json`。商城目录和商品数据由后台独立更新，站点地图省略它们的修改日期。
+- `robots.txt` 声明静态页与动态商品的两份站点地图，并放行渲染所需的公开价格、配置、库存和商品数据。数据响应携带 `X-Robots-Tag: noindex`。Yandex 可用 `Clean-param` 合并列出的推广追踪参数。
+- 根路径依据请求的语言偏好选择首页，使用相同规则处理访客和搜索引擎。无语言偏好时进入英文站。每个语言版本始终可通过自己的地址和站内语言选择入口访问。
 - 各语言下不存在的地址显示该语言的 404 页（状态码仍是 404）。
-- Mac mini、Mac Studio、技术支持、Claude 商店页的常见问题，答案全部写在网页源码里（默认折叠），并带 FAQ 结构化数据。
+- Mac mini、Mac Studio 和技术支持页的常见问题随 HTML 提供。后台为 Claude 商品填写问答后，商品详情页也会输出相应的可见内容和结构化数据。
 
-**每次 `deploy.sh` 发布后自动推送改动的页面**（`tools/push_urls.py`，失败不影响发布）：
+**收录工具与验收**
 
-- **IndexNow**（Bing、Yandex、Naver、Seznam 等共用）：密钥是 `tools/site.config.json` 的 `indexnow_key`，网站根目录自动生成同名的 `.txt` 验证文件。不用在任何平台登记。
-- **百度主动推送**：只推中文和繁体页面；需要在 `deploy/.env` 写 `BAIDU_PUSH_TOKEN`（百度搜索资源平台 → 普通收录 → API 提交里的 token）。没写就跳过。每天有配额，超了会自动停。
-- Google 不接受推送，靠站点地图和 Search Console。
-- 想手动推一次：`python3 tools/push_urls.py --sitemap dist/sitemap.xml --env deploy/.env`（加 `--dry-run` 只看不推）；单个地址用 `--url https://macyun.top/zh-cn/mac-mini/`。
+- **Google** 在 Search Console 验证域名，提交 `/sitemap.xml` 和 `/sitemap-cards.xml`。发布后用「网址检查」核查首页、机型页和一个在售商品的抓取结果与 Google 选定的规范网址。[Google 站点地图指南](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- **Bing 与 Yandex** 分别在 Bing Webmaster Tools 和 Yandex Webmaster 里提交地图并查看解析结果。成功发布后，脚本会将变更的静态 URL 推送到 IndexNow。站点配置中的 `indexnow_key` 对应根目录的公开验证文件。商品上架、改价或下架由运营在后台执行，操作后可单独推送受影响的商品网址。[Bing 站点地图](https://www.bing.com/webmasters/help/sitemaps-3b5cf6ed) · [Yandex 站点地图](https://yandex.com/support/webmaster/en/indexing-options/sitemap) · [IndexNow 协议](https://www.indexnow.org/documentation)
+- **百度** 在本站的「普通收录」查看当日的提交方式与配额。获得 API 权限后，可以在 `deploy/.env` 设 `BAIDU_PUSH_URL`，填入平台为本站签发的完整接口地址（含 token），如有 HTTPS 地址优先使用。仅设置旧配置 `BAIDU_PUSH_TOKEN` 时，程序沿用百度的历史 HTTP 接口，该方式以明文传输 token。脚本按平台返回的剩余配额发送简体和繁体中文 URL。超额或失败时可在平台手动提交。两种配置都应保存在服务器的私有环境文件中。[百度普通收录](https://ziyuan.baidu.com/linksubmit/index) · [百度提交配额公告](https://ziyuan.baidu.com/wiki/3531)
+- 首次可运行 `python3 tools/push_urls.py --sitemap dist/sitemap.xml --env deploy/.env --dry-run` 预览推送数量。单页使用 `--url https://macyun.top/zh-cn/mac-mini/`，批量商品使用 `--sitemap https://macyun.top/sitemap-cards.xml`，实际推送时去掉 `--dry-run`。
 
 **验证文件**：平台给的验证文件（如 `baidu_verify_xxx.html`、`yandex_xxx.html`、`googlexxx.html`、`BingSiteAuth.xml`）放进 `tools/web/verify/`，生成网站时会复制到根目录。更推荐用 DNS 验证，换服务器也不会掉。
 
-**两件代码管不了、但影响排名的事**：
-
-- **百度与 ICP 备案**：服务器在香港、没有 ICP 备案时，百度能收录，但排名通常不如备案站。这是百度的规则，网站本身没法弥补。
-- **Cloudflare 在中国大陆**：免费版对没有备案的域名，大陆访问常常绕到海外节点，速度慢甚至偶尔连不上，百度爬虫也会受影响。上线后用 itdog.cn 或 17ce.com 从大陆测速；如果很慢，可以考虑让中文流量直连香港服务器（灰色云朵），但这样就少了 Cloudflare 的防护，需要自己权衡。
+发布后按落地页和语言查看实际曝光、点击、查询词和索引覆盖。重点对照「Mac 云租用」「Mac mini 租用」「Claude 代充」「Claude 成品号」及对应英文、俄文查询。若站长后台报告访问失败，结合 CDN 和源站日志核对具体 URL、返回码及发生时间。
 
 **关键词**：标题、描述和 keywords 在 `tools/l10n_launch.py` 的 `KEYWORDS` 里，按语言写；Mac mini、Mac Studio 页的常见问题是 `minifaq.*`、`studiofaq.*`。商店里每个商品的搜索标题和描述在后台「点卡 → 商品 → 商品页内容」里填，建议商品名直接带上大家搜的说法，例如「Claude Pro 代充（1 个月）」「Claude Max 成品号」。
 
@@ -445,7 +462,7 @@ pip install -r requirements.txt pytest httpx
 # 需要一个 PostgreSQL；测试默认连 TEST_DATABASE_URL 指向的库
 DEV_MODE=1 alembic upgrade head
 DEV_MODE=1 uvicorn app.main:app --port 8000     # 开发模式会顺便提供 ../dist，并允许「模拟付款」
-python3 -m pytest tests                         # 247 个测试（tests/test_blog.py 是博客：Markdown 写法、草稿和定时发布、生成的页面）（tests/test_shop_pages.py 是商店落地页、商品页、分语言文字、后台编辑、跳转、404 和 sitemap，并核对后端渲染和浏览器脚本渲染结果一致）（tests/test_integration.py 是 Mac 业务和点卡商店的合并统计、收据、报表、商店展示和一键添加机器）（tests/test_fleet.py 是机群和代理，tests/test_features.py 是折扣、分配、退款、自动续费和角色，tests/test_ops.py 是人机验证、故障补偿、自助重启重置、收据、改价、备用机、Webhook、报表和监控）：价格一致、注册登录、折扣码、易支付和 epusdt 回调、余额与欠费、开放 API、Telegram 通知、自动发货、预定、续费、工单、后台、安全（CSRF、频率限制、越权、伪造回调、并发超扣、幂等、两步验证、后台会话隔离、敏感操作二次验证、对账……），以及 API 的真实返回逐个对照 OpenAPI 模型核对
+python3 -m pytest tests                         # 后端回归套件（tests/test_blog.py 是博客：Markdown 写法、草稿和定时发布、生成的页面）（tests/test_shop_pages.py 是商店落地页、商品页、分语言文字、后台编辑、跳转、404 和 sitemap，并核对后端渲染和浏览器脚本渲染结果一致）（tests/test_integration.py 是 Mac 业务和点卡商店的合并统计、收据、报表、商店展示和一键添加机器）（tests/test_fleet.py 是机群和代理，tests/test_features.py 是折扣、分配、退款、自动续费和角色，tests/test_ops.py 是人机验证、故障补偿、自助重启重置、收据、改价、备用机、Webhook、报表和监控）：价格一致、注册登录、折扣码、易支付和 epusdt 回调、余额与欠费、开放 API、Telegram 通知、自动发货、预定、续费、工单、后台、安全（CSRF、频率限制、越权、伪造回调、并发超扣、幂等、两步验证、后台会话隔离、敏感操作二次验证、对账……），以及 API 的真实返回逐个对照 OpenAPI 模型核对
 ```
 
 `tests/browser_e2e.py` 是一段浏览器走查脚本（用法写在文件开头），会从选配、注册、下单、付款一路走到后台补货；`tests/browser_e2e_wallet.py` 走查充值、余额付款、API 申请和审批、密钥、API 下单、欠费逾期和文档页。跑它的时候后端要加 `RUN_TASKS=0` 启动（否则验证码邮件发出后会被抹掉，脚本读不到验证码）。

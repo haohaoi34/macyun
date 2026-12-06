@@ -32,7 +32,7 @@ class Component extends DCLogic {
     });
   }
   renderVals() {
-    /*PRE:cards,order,pay,acct*/
+    /*PRE:cards,order,pay,acct,ui*/
     this.err = (code) => L['err_' + code] || L.err_generic;   // for the methods above, which run outside this function
     const s = this.state || {};
     const live = !!this.props.live;
@@ -116,11 +116,12 @@ class Component extends DCLogic {
       }
       this.setState({ busy: true, err: '' });
       MacyunRT.captcha('guest').then((captcha) => MacyunRT.api('POST', '/api/guest/cards', { sku_id: pick.id, qty, pay_method: payKey, lang: L.lang, email,
-                                                                                         contact: val('gim'), captcha })).then((r) => {
+                                                                                         contact: val('gim'), captcha, max_total: total,
+                                                                                         expected_total_cny: payKey === 'alipay' ? fen : null })).then((r) => {
         if (!r.ok) {
           const e = r.data.error || '';
           if (e === 'signed_in') { location.reload(); return; }
-          this.setState({ busy: false, err: e === 'too_many_unpaid' ? L.err_guest_unpaid : this.err(e) });
+          this.setState({ busy: false, err: e === 'too_many_unpaid' ? L.err_guest_unpaid : e === 'price_changed' ? L.price_changed : this.err(e) });
           return;
         }
         MacyunRT.guestSave(r.data.no, r.data.token);
@@ -135,9 +136,15 @@ class Component extends DCLogic {
       if (!s.me || !payKey) return;
       if (payKey === 'balance' && wallet && wallet.balance < total) { this.setState({ err: L.err_insufficient_funds }); return; }
       this.setState({ busy: true, err: '' });
-      MacyunRT.api('POST', '/api/cards/orders', { sku_id: pick.id, qty, pay_method: payKey, lang: L.lang }).then((r) => {
+      const spec = { sku_id: pick.id, qty, pay_method: payKey };
+      const approve = (quote) => window.confirm(fmt(L.confirm_payment, { amount: payKey === 'alipay' ? cnyText(quote.total_cny) : usd(quote.total) }));
+      MacyunRT.checkout('/api/cards/orders', '/api/cards/quote', { ...spec, lang: L.lang }, spec, s.me.id, approve).then((r) => {
+        if (r.cancelled) { this.setState({ busy: false }); return; }
         if (r.status === 401) { toLogin(); return; }
-        if (!r.ok) { this.setState({ busy: false, err: this.err(r.data.error || '') }); return; }
+        if (!r.ok) {
+          const err = r.uncertain ? L.billing_duplicate_unknown : r.data.error === 'price_changed' ? L.price_changed : this.err(r.data.error || '');
+          this.setState({ busy: false, err }); return;
+        }
         location.href = r.data.pay_url || ('CardOrder.dc.html?no=' + encodeURIComponent(r.data.no));
       });
     };

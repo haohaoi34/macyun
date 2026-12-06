@@ -18,13 +18,14 @@ import http.client
 import ipaddress
 import json
 import logging
+import re
 import secrets
 import socket
 import ssl
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import timedelta
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DB
@@ -67,21 +68,27 @@ def _public(ip):
     return a.is_global and not (a.is_private or a.is_loopback or a.is_link_local or a.is_multicast or a.is_reserved or a.is_unspecified)
 
 
-def check_url(url):
-    """The normalised URL, or WebhookError(code). Resolves the host: every address it has must be public."""
-    url = (url or '').strip()
-    if len(url) > 500:
+def _address(url):
+    if len(url) > 500 or any(ord(char) < 33 or ord(char) == 127 for char in url):
         raise WebhookError('webhook_bad_url')
-    u = urlsplit(url)
+    try:
+        url.encode('utf-8')
+        u = urlsplit(url)
+        port = u.port
+    except ValueError as exc:
+        raise WebhookError('webhook_bad_url') from exc
     dev = settings.dev_mode
     if u.scheme != 'https' and not (dev and u.scheme == 'http'):
         raise WebhookError('webhook_https_only')
-    if not u.hostname or u.username or u.password or '\\' in url or ' ' in url:
+    if not u.hostname or u.username is not None or u.password is not None or '\\' in url or port == 0:
         raise WebhookError('webhook_bad_url')
-    try:
-        port = u.port or (443 if u.scheme == 'https' else 80)
-    except ValueError:
-        raise WebhookError('webhook_bad_url')
+    return u, port or (443 if u.scheme == 'https' else 80)
+
+
+def check_url(url):
+    """The normalised URL, or WebhookError(code). Resolves the host: every address it has must be public."""
+    url = (url or '').strip()
+    u, port = _address(url)
     resolve(u.hostname, port)
     return url
 
@@ -129,14 +136,15 @@ def sign(secret, body: bytes, t=None):
 def post(url, secret, body: bytes, event, event_id):
     """POST one delivery. Returns (http status or None, error text or None)."""
     try:
-        u = urlsplit(url)
-        port = u.port or (443 if u.scheme == 'https' else 80)
+        u, port = _address(url)
         ip = resolve(u.hostname, port)
     except (WebhookError, ValueError) as e:
         return None, str(e)
     cls = _Pinned if u.scheme == 'https' else _PinnedPlain
     conn = cls(u.hostname, port, ip, TIMEOUT)
-    path = (u.path or '/') + ('?' + u.query if u.query else '')
+    path = quote(u.path or '/', safe="/:@!$&'()*+,;=%")
+    if u.query:
+        path += '?' + quote(u.query, safe="/?:@!$&'()*+,;=%")
     headers = {'Content-Type': 'application/json', 'User-Agent': 'macyun-webhooks/1', 'Macyun-Event': event,
                'Macyun-Delivery': event_id, 'Macyun-Signature': sign(secret, body)}
     try:
@@ -158,13 +166,17 @@ def new_secret():
 def create(db: DB, user: User, url, events):
     if user.api_access != 'approved':
         raise WebhookError('api_not_approved')
-    n = db.execute(select(Webhook.id).where(Webhook.user_id == user.id)).all()
-    if len(n) >= MAX_PER_USER:
-        raise WebhookError('webhook_limit')
     if any(event not in EVENTS for event in events or []):
         raise WebhookError('webhook_bad_event')
     events = sorted(set(events or []))
     url = check_url(url)
+    from . import billing
+    user = billing.lock(db, user.id)
+    if user.api_access != 'approved':
+        raise WebhookError('api_not_approved')
+    n = db.execute(select(Webhook.id).where(Webhook.user_id == user.id)).all()
+    if len(n) >= MAX_PER_USER:
+        raise WebhookError('webhook_limit')
     secret = new_secret()
     w = Webhook(user_id=user.id, url=url, secret=seal(secret), events=events, enabled=True)
     db.add(w)
@@ -178,6 +190,16 @@ def json_of(w: Webhook):
             'disabled_reason': w.disabled_reason, 'failures_in_a_row': w.fails,
             'last_success_at': w.last_ok_at.isoformat() if w.last_ok_at else None, 'last_error': w.last_error,
             'created_at': w.created_at.isoformat() if w.created_at else None}
+
+
+def enable_after_failures(w: Webhook):
+    """Allow owner recovery only for automatic suspensions. The caller holds the endpoint row lock."""
+    if w.enabled:
+        return True
+    if not re.fullmatch(r'failed [0-9]+ deliveries in a row', w.disabled_reason or ''):
+        return False
+    w.enabled, w.disabled_reason, w.fails = True, None, 0
+    return True
 
 
 def deliveries_of(db: DB, w: Webhook, limit=20):
@@ -271,6 +293,7 @@ def deliver(db: DB, limit=20):
         q = q.with_for_update(skip_locked=True)
     rows = db.execute(q).scalars().all()
     work = []
+    missing_secrets = []
     for x in rows:
         w = x.webhook
         if not w.enabled or w.user.status != 'active' or w.user.api_access != 'approved':
@@ -283,8 +306,14 @@ def deliver(db: DB, limit=20):
         x.lease_id = secrets.token_hex(16)
         x.next_at = now() + DELIVERY_LEASE
         x.attempts += 1
-        work.append((x.id, w.id, x.lease_id, (w.url, unseal(w.secret), x.payload.encode(), x.event, x.event_id)))
+        secret = unseal(w.secret)
+        if secret:
+            work.append((x.id, w.id, x.lease_id, (w.url, secret, x.payload.encode(), x.event, x.event_id)))
+        else:
+            missing_secrets.append((x.id, w.id, x.lease_id))
     db.commit()
+    for row_id, hook_id, lease_id in missing_secrets:
+        _finish(db, row_id, hook_id, lease_id, None, 'signing secret unavailable')
     if work:
         with ThreadPoolExecutor(max_workers=4) as pool:
             jobs = {pool.submit(post, *job[3]): job[:3] for job in work}

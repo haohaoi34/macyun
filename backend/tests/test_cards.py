@@ -3,10 +3,13 @@ showing codes, refunds, replacing a card, limits, the back office."""
 from datetime import timedelta
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app import billing, cards, epay, mailer, store, tasks
-from app.models import AuditLog, BalanceTxn, CardCode, CardOrder, CardProduct, CardSku, OutMail, User, now
+from app.config import settings
+from app.models import AuditLog, BalanceTxn, CardCode, CardOrder, CardProduct, CardSku, FinancialApproval, OutMail, User, now
+from app.security import hash_password
 from test_flow import admin_login, csrf, signup
 
 
@@ -66,6 +69,56 @@ def test_catalog_shows_stock_state_and_language(client, db):
     assert client.get('/api/cards/products/nope').status_code == 404
     # nothing in the API ever carries a code
     assert 'AAAA' not in client.get('/api/cards/products/steam-us').text
+
+
+def test_card_checkout_preserves_approved_price_and_replays_the_order(client, db):
+    _, sku = product(db)
+    signup(client, db)
+    fund(db, 'buyer@example.com', 5000)
+    spec = {'sku_id': sku.id, 'qty': 2, 'pay_method': 'balance'}
+    approved = client.post('/api/cards/quote', json=spec).json()['total']
+    sku.price += 100
+    db.commit()
+    headers = {'Idempotency-Key': 'card-checkout-1'}
+    body = dict(spec, max_total=approved)
+    changed = client.post('/api/cards/orders', headers=headers, json=body)
+    assert changed.status_code == 409 and changed.json()['error'] == 'price_changed'
+    assert not db.scalar(select(CardOrder.id))
+    body['max_total'] = client.post('/api/cards/quote', json=spec).json()['total']
+    created = client.post('/api/cards/orders', headers=headers, json=body)
+    replay = client.post('/api/cards/orders', headers=headers, json=body)
+    assert created.status_code == replay.status_code == 200
+    assert created.json()['no'] == replay.json()['no']
+    assert db.scalars(select(BalanceTxn.amount).where(BalanceTxn.kind == 'charge')).one() == -body['max_total']
+
+
+def test_card_payment_and_refund_require_two_financial_operators(client, db, monkeypatch):
+    _, sku = product(db)
+    signup(client, db)
+    order_no = buy(client, sku, pay='alipay').json()['no']
+    path = '/admin/cards/orders/' + order_no
+    admin_login(client, db)
+    reviewer = User(email='finance@example.com', role='admin', admin_role='finance', password_hash=hash_password('finance123'))
+    db.add(reviewer)
+    db.commit()
+    with TestClient(client.app) as other:
+        other.post('/admin/login', data={'email': reviewer.email, 'password': 'finance123'})
+        monkeypatch.setattr(settings, 'dev_mode', False)
+        actions = [
+            ({'action': 'mark_paid', 'remark': 'TEST-PAID-01'}, 'unpaid', 'preorder'),
+            ({'action': 'refund', 'refund_to': 'balance', 'remark': 'requested'}, 'preorder', 'refunded'),
+        ]
+        for fields, initial, approved in actions:
+            client.post(path, data=dict(fields, csrf=csrf(client, path)))
+            assert order(db, order_no).status == initial
+            assert '等待另一位财务操作人' in client.get(path).text
+            page = other.get(path).text
+            assert '核对凭证并批准' in page
+            other.post(path, data=dict(fields, csrf=csrf(other, path)))
+            assert order(db, order_no).status == approved
+    approvals = db.scalars(select(FinancialApproval).where(FinancialApproval.target == order_no)).all()
+    assert len(approvals) == 2 and all(a.approved_by == reviewer.id and a.approved_by != a.submitted_by for a in approvals)
+    assert db.scalars(select(BalanceTxn.amount).where(BalanceTxn.kind == 'refund')).one() == sku.price
 
 
 def test_catalog_returns_stored_categories(client, db):

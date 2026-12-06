@@ -82,6 +82,24 @@ def asset(name, cur):
     return path + ('?v=' + VERSION[name] if name in VERSION else '')
 
 
+def build_brand_marks():
+    from PIL import Image
+    target = os.path.join(OUT, 'assets')
+    os.makedirs(target, exist_ok=True)
+    with Image.open(os.path.join(ICON_DIR, BRAND_MARK)) as source:
+        for width in (30, 60):
+            name = 'brand-mark-%d.png' % width
+            path = os.path.join(target, name)
+            source.convert('RGBA').resize((width, width), Image.LANCZOS).save(path, optimize=True)
+            with open(path, 'rb') as image:
+                VERSION[name] = hashlib.sha256(image.read()).hexdigest()[:10]
+
+
+def brand_image(tpl, cur):
+    srcset = '%s 2x, %s 3.2x' % (asset('brand-mark-60.png', cur), asset(BRAND_MARK, cur))
+    return tpl.replace('@@BRAND_MARK@@', asset('brand-mark-30.png', cur)).replace('@@BRAND_SRCSET@@', srcset)
+
+
 def map_links(text, lang, cur):
     def one(m):
         name = m.group(1)
@@ -130,7 +148,8 @@ def photo_files(slot, size):
         img = ImageOps.exif_transpose(Image.open(src_path)).convert('RGB')
         files = []
         max_width = min(w, img.width)
-        widths = [n for n in (360, 480, 720, 960, 1200, 1600, 2000) if n < max_width]
+        # A full-width photo in the 1080px wrapper has 1036 CSS pixels after its side padding.
+        widths = [n for n in (360, 480, 720, 960, 1036, 1200, 1600, 2000, 2072) if n < max_width]
         for width in widths + [max_width]:
             out = ImageOps.fit(img, (width, round(width * h / w)), Image.LANCZOS)
             base = '/assets/photos/%s-%s-%d' % (slot, digest, width)
@@ -311,34 +330,29 @@ def crumbs(body, cur):
 
 def structured(lang, name, cur, desc, body):
     out = []
-    org = {'@type': 'Organization', 'name': CFG['brand']}
+    org = {'@type': 'Organization', '@id': DOMAIN + '/#organization', 'name': CFG['brand']}
     if name == 'Main':
-        o = {'@context': 'https://schema.org', '@type': 'Organization', 'name': CFG['brand'], 'url': DOMAIN + cur, 'description': desc}
+        o = {'@context': 'https://schema.org', **org, 'url': DOMAIN + '/', 'description': desc}
         o['logo'] = DOMAIN + (CFG.get('logo') or '/assets/icon-512.png')
         email = biz.config().get('support_email') or CFG.get('support_email')
         if email:
             o['contactPoint'] = {'@type': 'ContactPoint', 'contactType': 'customer support', 'email': email,
                                  'availableLanguage': [i18n.HREFLANG[c] for c in LANGS]}
         out.append(o)
-        out.append({'@context': 'https://schema.org', '@type': 'WebSite', 'name': CFG['brand'], 'url': DOMAIN + cur,
-                    'inLanguage': i18n.HREFLANG[lang], 'publisher': org})
-    if name in ('MacMini', 'MacStudio'):
-        k = 'mini' if name == 'MacMini' else 'studio'
-        model = 'Mac mini' if name == 'MacMini' else 'Mac Studio'
-        p = {'@context': 'https://schema.org', '@type': 'Product', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body),
-             'description': desc, 'url': DOMAIN + cur}
-        if CFG.get('images', {}).get(k):
-            p['image'] = [DOMAIN + u for u in CFG['images'][k]]
-        elif PHOTO_URLS.get(model.lower().replace(' ', '-') + '-hero'):
-            p['image'] = [DOMAIN + PHOTO_URLS[model.lower().replace(' ', '-') + '-hero']]
-        # the monthly rent, from the cheapest to the dearest configuration; ordering is on the configurator page
-        p['brand'] = {'@type': 'Brand', 'name': 'Apple'}
-        p['offers'] = {'@type': 'AggregateOffer', 'priceCurrency': 'USD',
-                       'lowPrice': '%.2f' % (prices.model_from(model) / 100), 'highPrice': '%.2f' % (prices.model_max(model) / 100),
-                       'url': DOMAIN + path_of(lang, 'Order' if name == 'MacMini' else 'OrderStudio'), 'seller': org}
-        out.append(p)
-    if name in ('Hosting', 'UseClaude', 'UseIOS', 'UseAuto'):
-        out.append({'@context': 'https://schema.org', '@type': 'Service', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body),
+        out.append({'@context': 'https://schema.org', '@type': 'WebSite', '@id': DOMAIN + '/#website',
+                    'name': CFG['brand'], 'url': DOMAIN + '/', 'inLanguage': [i18n.HREFLANG[c] for c in LANGS], 'publisher': org})
+    if name in ('MacMini', 'MacStudio', 'Hosting'):
+        service = {'@context': 'https://schema.org', '@type': 'Service', '@id': DOMAIN + cur + '#service',
+                   'name': first(r'<h1[^>]*>\s*<span[^>]*>(.*?)</span>', body), 'description': desc,
+                   'provider': org, 'url': DOMAIN + cur}
+        key = {'MacMini': 'mini', 'MacStudio': 'studio', 'Hosting': 'hosting'}[name]
+        slot = {'mini': 'mac-mini-hero', 'studio': 'mac-studio-hero', 'hosting': 'hosting-hero'}[key]
+        images = CFG.get('images', {}).get(key) or ([PHOTO_URLS[slot]] if slot in PHOTO_URLS else [])
+        if images:
+            service['image'] = [DOMAIN + url for url in images]
+        out.append(service)
+    if name in ('UseClaude', 'UseIOS', 'UseAuto'):
+        out.append({'@context': 'https://schema.org', '@type': 'Service', 'name': first(r'<h1[^>]*>\s*<span[^>]*>(.*?)</span>', body),
                     'description': desc, 'provider': org, 'url': DOMAIN + cur})
     if name == 'About':
         o = {'@type': 'Organization', 'name': CFG['brand'], 'url': DOMAIN + path_of(lang, 'Main'),
@@ -350,7 +364,7 @@ def structured(lang, name, cur, desc, body):
             o['email'] = email
             o['contactPoint'] = {'@type': 'ContactPoint', 'contactType': 'customer support', 'email': email,
                                  'availableLanguage': [i18n.HREFLANG[c] for c in LANGS]}
-        out.append({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': first(r'<h1><span[^>]*>(.*?)</span>', body),
+        out.append({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': first(r'<h1[^>]*>\s*<span[^>]*>(.*?)</span>', body),
                     'description': desc, 'url': DOMAIN + cur, 'inLanguage': i18n.HREFLANG[lang], 'mainEntity': o})
     if name in FAQS:      # the page's questions, as shown on it (Bing and Yandex use them; Google keeps FAQ results for a few sites)
         qa = l10n.strings_for(lang, FAQS[name])[FAQS[name] + 's']
@@ -389,15 +403,14 @@ def head(lang, name, cur, body):
     desc = l10n.key(lang, 'meta.%s.desc' % key) if index else ''
     e = lambda t: H.escape(t, quote=True)
     h = ['<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', '<title>%s</title>' % e(title),
-         # Baidu and Bing go by the content language, not hreflang; Baidu also wants to know the page is responsive
+         # Declare the locale and responsive layout alongside the alternate URLs.
          '<meta http-equiv="content-language" content="%s">' % content_language(lang),
          '<meta name="applicable-device" content="pc,mobile">', '<meta http-equiv="Cache-Control" content="no-transform">',
          '<meta name="theme-color" content="#ffffff">', '<meta name="format-detection" content="telephone=no">',
          icon_links(cur), '<link rel="manifest" href="%s">' % asset('site.webmanifest', cur)]
     if desc:
         h.append('<meta name="description" content="%s">' % e(desc))
-    # Baidu and Yandex still read a short keyword list (Google ignores it). Only the languages that have one get one:
-    # never another language's words.
+    # Use only the configured language's keyword list. The title and visible copy describe the actual offer.
     kw = l10n.strings(lang).get('@meta.%s.kw' % key) if index else None
     if kw:
         h.append('<meta name="keywords" content="%s">' % e(kw))
@@ -438,16 +451,18 @@ TURNSTILE = 'https://challenges.cloudflare.com'
 CAPTCHA_PAGES = ('Login', 'Register', 'HostingApply', 'Order', 'OrderStudio', 'CardBuy')   # forms with the Cloudflare Turnstile bot check (when it is on); the last three for buying without an account
 
 
-def csp(inline_scripts, captcha=False):
-    """Content-Security-Policy for a static page: scripts only from this site plus the page's own inline script,
-    pinned by hash, so injected markup cannot run code. Pages with the bot check may also load Cloudflare Turnstile.
-    frame-ancestors comes from the server (deploy/Caddyfile)."""
+def csp(inline_scripts, captcha=False, analytics=False):
+    """Pin inline scripts by hash and allow Cloudflare services only on pages that use them."""
     hashes = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() for x in inline_scripts)
     cf = (' ' + TURNSTILE) if captcha else ''
     frame = ("; frame-src %s" % TURNSTILE) if captcha else ''
+    # Cloudflare injects its beacon at the edge, with either a fixed or a versioned script URL.
+    beacon = 'https://static.cloudflareinsights.com/beacon.min.js'
+    script_sources = (f' {beacon} {beacon}/' if analytics else '') + cf
+    rum = ' https://cloudflareinsights.com/cdn-cgi/rum' if analytics else ''
     return ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'%s%s; style-src \'self\' \'unsafe-inline\'; '
-            'img-src \'self\' data:; connect-src \'self\'; font-src \'self\'%s; object-src \'none\'; base-uri \'self\'; form-action \'self\'">' % (
-                (' ' + hashes) if hashes else '', cf, frame))
+            'img-src \'self\' data:; connect-src \'self\'%s; font-src \'self\'%s; object-src \'none\'; base-uri \'self\'; form-action \'self\'">' % (
+                (' ' + hashes) if hashes else '', script_sources, rum, frame))
 
 
 PRICE_PAGES = ('Main', 'MacMini', 'MacStudio', 'Hosting')
@@ -497,7 +512,8 @@ def document(lang, name, cur, body, tpl, script, props, dynamic):
         tail.append('<script src="%s" defer></script>' % asset(GALLERY_FILES[1], cur))
     hd = head(lang, name, cur, body)
     if not REL:
-        hd = hd.replace('<meta name="viewport"', csp(inline, name in CAPTCHA_PAGES) + '\n<meta name="viewport"', 1)
+        policy = csp(inline, captcha=name in CAPTCHA_PAGES, analytics=META[name][0] and name not in CAPTCHA_PAGES)
+        hd = hd.replace('<meta name="viewport"', policy + '\n<meta name="viewport"', 1)
     skip = '<a class="skip-content" href="#main">%s</a>\n' % H.escape(l10n.key(lang, 'ui.skip_content'))
     app = '<div id="app">\n%s\n</div>' % body
     if name in SERVED and not REL:
@@ -528,8 +544,7 @@ def shop_export():
             'dir': DIRS[lang], 'hreflang': i18n.HREFLANG[lang], 'og': i18n.OG[lang], 'L': L,
             'landing': path_of(lang, 'Cards') + 'index.html', 'product': path_of(lang, 'CardBuy') + 'index.html',
             'cards_path': path_of(lang, 'Cards'), 'home': path_of(lang, 'Main'),
-            'shop_name': l10n.key(lang, 'shop.%s.name' % l10n.SHOP), 'p_title': l10n.key(lang, 'shop.p_title'),
-            'p_desc': l10n.key(lang, 'shop.p_desc'), 'nospace': lang in l10n.NOSPACE, 'brand': CFG['brand'],
+            'shop_name': l10n.key(lang, 'shop.%s.name' % l10n.SHOP), 'nospace': lang in l10n.NOSPACE, 'brand': CFG['brand'],
             'tpl': {'landing': SRV_TPL[(lang, 'Cards')], 'product': SRV_TPL[(lang, 'CardBuy')]}}
     write('/_srv/shop.json', json.dumps(out, ensure_ascii=False, indent=1))
 
@@ -581,7 +596,7 @@ def chooser():
 <div style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%%), 1fr)); gap: 20px">
 %s
 </div>
-</main>''' % (common.W, common.brand_link(link('/%s/' % DIRS[XDEF], cur)).replace('@@BRAND_MARK@@', asset(BRAND_MARK, cur)), common.W, cards)
+</main>''' % (common.W, brand_image(common.brand_link(link('/%s/' % DIRS[XDEF], cur)), cur), common.W, cards)
     write(cur + 'index.html', '<!doctype html>\n<html lang="en" dir="ltr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
           '<title>Choose your language – %s</title>\n<meta name="robots" content="noindex, follow">\n<link rel="canonical" href="%s">\n<link rel="stylesheet" href="%s">\n%s\n</head>\n<body>\n%s\n<script src="%s"></script>\n<script>%s</script>\n</body>\n</html>\n'
           % (CFG['brand'], DOMAIN + cur, asset('site.css', cur), icon_links(cur) + ('' if REL else '\n' + csp([js])), body, asset('site.js', cur), js))
@@ -735,10 +750,10 @@ def blog_write(lang, cur, trail, main, info):
         if href:
             tpl = tpl.replace('@@CRUMB%d_HREF@@' % k, href)
     tpl = blog_links(map_links(tpl, lang, cur), lang, cur, info.get('slug'))
-    body = landmark(tpl.replace('@@BRAND_MARK@@', asset(BRAND_MARK, cur)))
+    body = landmark(brand_image(tpl, cur))
     hd = blog_head(lang, cur, info, body)
     if not REL:
-        hd = hd.replace('<meta name="viewport"', csp([HEADJS]) + '\n<meta name="viewport"', 1)
+        hd = hd.replace('<meta name="viewport"', csp([HEADJS], analytics=True) + '\n<meta name="viewport"', 1)
     skip = '<a class="skip-content" href="#main">%s</a>\n' % H.escape(l10n.key(lang, 'ui.skip_content'))
     have = ' '.join(DIRS[c] for c in LANGS if c in (info['alternates'] or {lang: 1}))
     write(cur + 'index.html', '<!doctype html>\n<html lang="%s" dir="ltr" data-lang="%s" data-langs="%s" data-route="%s">\n<head>\n%s\n</head>\n<body>\n%s'
@@ -896,11 +911,17 @@ def extras(bundles):
         if index:
             pages += [(DOMAIN + path_of(c, name), path_of(c, name), None) for c in LANGS if exists(c, name)]
     pages += BLOG_SITEMAP
-    urls = ['  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (url, day) for url, day in dates(pages)]
+    # The dynamic shop sitemap lists the shop landing pages as well as its published products.
+    shop_urls = {DOMAIN + path_of(c, 'Cards') for c in LANGS}
+    urls = ['  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (H.escape(url), day)
+            for url, day in dates(pages) if url not in shop_urls]
     if not REL:
         write('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % '\n'.join(urls))
         # Clean-param: Yandex folds addresses that differ only by these parameters into one (other engines ignore the line)
-        write('/robots.txt', 'User-agent: *\nDisallow: /api/\nAllow: /api/v1/llms.txt\nAllow: /api/v1/openapi.json\nDisallow: /admin\nDisallow: /_srv/\n'
+        public_reads = ('config', 'prices', 'stock', 'cards')
+        render_rules = ''.join('Allow: /api/%s$\nAllow: /api/%s?\n' % (p, p) for p in public_reads)
+        write('/robots.txt', 'User-agent: *\nDisallow: /api/\n' + render_rules + 'Allow: /api/cards/products/\n'
+              'Allow: /api/v1/llms.txt\nAllow: /api/v1/openapi.json\nDisallow: /admin\nDisallow: /_srv/\n'
               'Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&ysclid&gclid&fbclid&from&ref\n\n'
               'Sitemap: %s/sitemap.xml\nSitemap: %s/sitemap-cards.xml\n' % (DOMAIN, DOMAIN))
         key = (CFG.get('indexnow_key') or '').strip()
@@ -961,6 +982,7 @@ def report():
 
 
 def main():
+    build_brand_marks()
     bundles = {'site.js': site_js(), 'site.css': site_css()}
     for name, contents in bundles.items():
         stem, ext = name.split('.')
@@ -989,7 +1011,7 @@ def main():
                     props['termsVersion'] = CFG.get('business', {}).get('effective_date') or 'initial'
             tpl, script = map_links(tpl, lang, cur), map_links(script, lang, cur)
             tpl = blog_band(tpl, lang, name, cur)
-            tpl = tpl.replace('@@BRAND_MARK@@', asset(BRAND_MARK, cur))
+            tpl = brand_image(tpl, cur)
             tpl = tpl.replace('@@CODE_EXAMPLE@@', H.escape(l10n.key(lang, 'ui.code_example'), quote=True))
             if name in GALLERY_PAGES:
                 tpl = tpl.replace('@@GALLERY_ASSETS@@', url_of('/assets/gallery', cur))

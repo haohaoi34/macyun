@@ -59,7 +59,7 @@ nav a.gn-logo{gap:7px;flex:none;font-size:19px;font-weight:600;letter-spacing:-.
 .gn-links{display:flex;align-items:center;gap:0 40px}
 .gn-acct{display:flex;align-items:center;gap:0 26px}
 .gn-links a,.gn-acct a,.gn-me-btn{white-space:nowrap}
-.gn-new{margin-left:6px;padding:1px 6px 2px;border-radius:980px;background:#fff1e0;color:#b64400;font-size:11px;font-weight:600;letter-spacing:0;line-height:1.3;white-space:nowrap}
+.gn-new{margin-left:6px;padding:1px 6px 2px;border-radius:980px;background:#fff1e0;color:#843400;font-size:11px;font-weight:600;letter-spacing:0;line-height:1.3;white-space:nowrap}
 .gn a.gn-lang{gap:6px}
 .gn-menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-12px;padding:0;background:none;border:0;color:#1d1d1f}
 .gn-menu span{position:relative;display:block;width:18px;height:12px}
@@ -188,7 +188,7 @@ ICONS['lang'] = ICONS['globe']
 
 
 def brand_link(href):
-    return '<a class="gn-logo" href="%s"><img src="@@BRAND_MARK@@" width="30" height="30" alt="">MacYun</a>' % href
+    return '<a class="gn-logo" href="%s"><img src="@@BRAND_MARK@@" srcset="@@BRAND_SRCSET@@" width="30" height="30" alt="">MacYun</a>' % href
 
 
 def nav():

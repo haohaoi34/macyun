@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session as DB
 
 import ipaddress
 
-from .. import billing, cards, guest, mailer, pricing, ratelimit
+from .. import billing, cards, guest, mailer, payments, pricing, ratelimit
 from ..config import settings
 from ..db import get_db
 from ..models import ApiKey, BalanceTxn, CardOrder, CardSku, Device, Order, User, now, spec_key
@@ -60,7 +60,7 @@ MESSAGES = {
     'method_not_allowed': 'This path does not accept this HTTP method. See GET /api/v1/openapi.json.',
     'missing_idempotency_key': 'Send an Idempotency-Key header (a new UUID for each new order or renewal; the same one when retrying).',
     'bad_reference': 'reference must be 1 to 64 characters: letters, digits, "-", "_", ".", ":", "/", "#".',
-    'server_error': 'Something went wrong on our side. Nothing was charged unless GET /api/v1/orders shows the order. Retry with the same Idempotency-Key.',
+    'server_error': 'Something went wrong on our side. Retry purchases with the original request and Idempotency-Key.',
     'too_many_unpaid': 'Too many unpaid orders on this account.',
     'discount_invalid': 'Unknown or inactive discount code.', 'discount_expired': 'This discount code has expired.',
     'discount_used_up': 'This discount code has been used up.', 'discount_already_used': 'You have already used this discount code.',
@@ -79,7 +79,7 @@ MESSAGES = {
     'webhook_unresolvable': 'The webhook host name does not resolve.',
     'webhook_limit': 'An account can have at most 5 webhook endpoints. Delete one first.',
     'webhook_bad_event': 'Use event names from GET /webhooks. An empty list subscribes to all events.',
-    'webhook_disabled': 'Enable the endpoint before replaying a failed delivery.',
+    'webhook_disabled': 'This endpoint is disabled. Contact support if an administrator disabled it.',
     'webhook_delivery_not_failed': 'Only failed deliveries can be replayed.',
     'webhook_replay_limit': 'This delivery has already reached its replay limit.',
     'not_for_sale': 'This shop option is not on sale. Get valid sku ids from GET /api/v1/shop/products.',
@@ -157,10 +157,7 @@ def api_key(request: Request, db: DB = Depends(get_db)) -> ApiKey:
         raise HTTPException(403, 'api_not_approved')
     if not ip_ok(k, ip):
         raise HTTPException(403, 'ip_not_allowed')
-    try:
-        ratelimit.hit('v1:key:%d' % k.id, 120, 60)
-    except HTTPException:
-        raise HTTPException(429, 'rate_limited', headers={'Retry-After': '30'})
+    ratelimit.hit('v1:key:%d' % k.id, 120, 60)
     t = now()
     if not k.last_used_at or (t - k.last_used_at).total_seconds() > 60 or k.last_used_ip != ip:
         k.last_used_at, k.last_used_ip = t, ip
@@ -173,10 +170,7 @@ def scoped_key(scope):
     def require_scope(k: ApiKey = Depends(api_key)) -> ApiKey:
         if k.scope not in (scope, 'trade'):
             raise HTTPException(403, 'insufficient_scope')
-        try:
-            ratelimit.hit('v1:trade:%d' % k.user_id, 30, 60)
-        except HTTPException:
-            raise HTTPException(429, 'rate_limited', headers={'Retry-After': '30'})
+        ratelimit.hit('v1:trade:%d' % k.user_id, 30, 60)
         return k
     return require_scope
 
@@ -224,9 +218,10 @@ def order_json(o: Order):
 
 
 def device_json(d: Device, secrets_ok):
-    j = {'id': d.id, 'status': d.status, 'spec': spec_json(d), 'ai': ai_json(d.ai), 'order_no': d.order.no if d.order else None,
+    status = d.effective_status
+    j = {'id': d.id, 'status': status, 'spec': spec_json(d), 'ai': ai_json(d.ai), 'order_no': d.order.no if d.order else None,
          'starts_at': iso(d.starts_at), 'ends_at': iso(d.ends_at), 'connection': None}
-    if d.status == 'active' and d.machine:
+    if status == 'active' and d.machine:
         m = d.machine
         c = {'ip': m.ip, 'ssh_user': m.ssh_user, 'uu_code': m.uu_code, 'sunlogin_id': m.sunlogin_id}
         if secrets_ok:
@@ -287,11 +282,17 @@ class SpecV1(BaseModel):
     discount_code: str = ''
 
 
-def to_spec(b: SpecV1):
+def to_spec(b: SpecV1, previous_order=None):
     if b.sku:
-        hit = next((s for s in pricing.all_specs() if sku(*s) == b.sku.strip().lower()), None)
-        if not hit:
-            raise HTTPException(400, 'bad_sku')
+        if previous_order is not None:
+            o = previous_order
+            hit = (o.model, o.chip, o.cpu, o.gpu, o.memory_gb, o.storage_gb)
+            if sku(*hit) != b.sku.strip().lower():
+                raise HTTPException(409, 'idempotency_conflict')
+        else:
+            hit = next((s for s in pricing.all_specs() if sku(*s) == b.sku.strip().lower()), None)
+            if not hit:
+                raise HTTPException(400, 'bad_sku')
         model, chip, cpu, gpu, mem, ssd = hit
     else:
         model, chip, cpu, gpu, mem, ssd = b.model, b.chip, b.cpu_cores, b.gpu_cores, b.memory_gb, b.storage_gb
@@ -301,8 +302,10 @@ def to_spec(b: SpecV1):
         if extra:
             raise ApiError(400, 'bad_request', fields=[{'field': 'ai[%d].%s' % (i, k), 'problem': 'unknown field: check the spelling '
                                                         '(allowed: provider, tier, ban_protection)'} for k in extra])
-        if (not isinstance(a, dict) or a.get('provider') not in pricing.catalog()['ai'] or a.get('provider') in ai
+        if (not isinstance(a.get('provider'), str) or a['provider'] in ai
                 or isinstance(a.get('tier'), bool) or not isinstance(a.get('tier'), int) or not isinstance(a.get('ban_protection', False), bool)):
+            raise HTTPException(400, 'bad_ai')
+        if previous_order is None and a['provider'] not in pricing.catalog()['ai']:
             raise HTTPException(400, 'bad_ai')
         ai[a['provider']] = {'tier': a['tier'], 'guard': a.get('ban_protection', False)}
     if len(b.discount_code) > 40:
@@ -312,10 +315,7 @@ def to_spec(b: SpecV1):
 
 def code_attempt(k: ApiKey, s):
     if s.code.strip():
-        try:
-            ratelimit.hit('v1:code:%d' % k.user_id, 30, 600)        # guessing discount codes
-        except HTTPException:
-            raise HTTPException(429, 'rate_limited', headers={'Retry-After': '600'})
+        ratelimit.hit('v1:code:%d' % k.user_id, 30, 600)        # guessing discount codes
 
 
 @router.post('/quote')
@@ -343,7 +343,7 @@ class OrderV1(SpecV1):
 def clean_reference(value):
     if value is None or value == '':
         return None
-    if not REF.match(value):
+    if not REF.fullmatch(value):
         raise HTTPException(400, 'bad_reference')
     return value
 
@@ -358,7 +358,7 @@ def spec_parts(s):
             'ai': sorted([p, v.get('tier'), bool(v.get('guard'))] for p, v in (s.ai or {}).items()), 'code': (s.code or '').strip().upper()}
 
 
-def dry_run_result(db: DB, k: ApiKey, s, kind, allow_preorder=True, device=None):
+def dry_run_result(db: DB, k: ApiKey, s, kind, allow_preorder=True, device=None, max_total=None):
     """What placing this order or renewal would do, checked the same way, without changing anything. Errors are the
     same as for the real request (402 insufficient_funds, 409 out_of_stock, 402 account_overdue, 400 ...)."""
     u = k.user
@@ -368,6 +368,7 @@ def dry_run_result(db: DB, k: ApiKey, s, kind, allow_preorder=True, device=None)
     free = stock_counts(db).get(spec_key(s.model, s.chip, s.cpu, s.gpu, s.memory_gb, s.storage_gb), 0)
     if kind == 'new' and not free and not allow_preorder:
         raise HTTPException(409, 'out_of_stock')
+    payments.check_amount(q['total'], 0, max_total)
     if u.balance + u.credit_limit < q['total']:
         raise HTTPException(402, 'insufficient_funds')
     return {'dry_run': True, 'type': kind, 'device_id': device.id if device else None,
@@ -395,7 +396,10 @@ def idem_key(value, required=True):
 
 
 def replay(db: DB, user_id, key):
-    return db.execute(select(Order).where(Order.user_id == user_id, Order.idempotency_key == key)).scalar_one_or_none() if key else None
+    old = db.scalar(select(Order).where(Order.user_id == user_id, Order.idempotency_key == key))
+    if old is None and db.scalar(select(CardOrder.id).where(CardOrder.user_id == user_id, CardOrder.idempotency_key == key)):
+        raise HTTPException(409, 'idempotency_conflict')
+    return old
 
 
 def placed(db: DB, o: Order, secrets_ok, response: Response, status):
@@ -409,8 +413,7 @@ def purchase_fingerprint(max_total, **intent):
     return request_hash(**intent)
 
 
-def replay_purchase(db, key, api_key, fingerprint, response, legacy=None):
-    old = replay(db, api_key.user_id, key)
+def replay_purchase(db, old, api_key, fingerprint, response, legacy=None):
     if old is None:
         return None
     if not old.idempotency_hash or old.idempotency_hash not in (fingerprint, legacy):
@@ -426,30 +429,32 @@ def require_max_total(max_total):
 @router.post('/orders')
 def place_order(body: OrderV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(order_key),
                 db: DB = Depends(get_db)):
-    s = to_spec(body)
     ref = clean_reference(body.reference)
     if body.dry_run:
         idem_key(idempotency_key, required=False)
+        s = to_spec(body)
         code_attempt(k, s)
-        return dry_run_result(db, k, s, 'new', allow_preorder=body.allow_preorder)
+        return dry_run_result(db, k, s, 'new', allow_preorder=body.allow_preorder, max_total=body.max_total)
     key = idem_key(idempotency_key)
     account_id = k.user_id
     billing.lock(db, account_id)
+    old = replay(db, account_id, key)
+    s = to_spec(body, previous_order=old)
     h = purchase_fingerprint(body.max_total, kind='new', allow_preorder=body.allow_preorder, note=body.note,
                              reference=ref, **spec_parts(s))
-    cached = replay_purchase(db, key, k, h, response)
+    cached = replay_purchase(db, old, k, h, response)
     if cached is not None:
         return cached
     require_max_total(body.max_total)
     code_attempt(k, s)
     try:
         o, _ = create_order(db, k.user, s, 'new', 'balance', k.user.lang, note=body.note, api_key=k, idem=key,
-                            allow_preorder=body.allow_preorder, max_total=body.max_total)
-        o.idempotency_hash, o.reference = h, ref
+                            allow_preorder=body.allow_preorder, max_total=body.max_total, reference=ref)
+        o.idempotency_hash = h
         db.commit()
     except IntegrityError:
         db.rollback()
-        cached = replay_purchase(db, key, k, h, response)
+        cached = replay_purchase(db, replay(db, account_id, key), k, h, response)
         if cached is None:
             raise
         return cached
@@ -491,7 +496,7 @@ def get_order(no: str, k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
 def list_devices(status: str = '', k: ApiKey = Depends(api_key), db: DB = Depends(get_db)):
     q = select(Device).where(Device.user_id == k.user_id, Device.status != 'released')
     if status:
-        q = q.where(Device.status == status)
+        q = q.where(Device.effective_status == status)
     rows = db.execute(q.order_by(Device.id.desc())).scalars().all()
     return {'data': [device_json(d, can_read_secrets(k)) for d in rows]}
 
@@ -530,14 +535,14 @@ def renew(device_id: int, body: RenewV1, response: Response, idempotency_key: st
         if d.status not in ('active', 'expired') or not d.machine_id:
             raise HTTPException(409, 'cannot_renew')
         code_attempt(k, s)
-        return dry_run_result(db, k, s, 'renew', device=d)
+        return dry_run_result(db, k, s, 'renew', device=d, max_total=body.max_total)
     key = idem_key(idempotency_key)
     account_id = k.user_id
     billing.lock(db, account_id)
     h = purchase_fingerprint(body.max_total, kind='renew', device=d.id, reference=ref, months=body.months,
                              code=(body.discount_code or '').strip().upper())
     legacy = request_hash(kind='renew', device=d.id, reference=ref, **spec_parts(s)) if body.max_total is None else None
-    cached = replay_purchase(db, key, k, h, response, legacy=legacy)
+    cached = replay_purchase(db, replay(db, account_id, key), k, h, response, legacy=legacy)
     if cached is not None:
         return cached
     require_max_total(body.max_total)
@@ -546,12 +551,12 @@ def renew(device_id: int, body: RenewV1, response: Response, idempotency_key: st
         raise HTTPException(409, 'cannot_renew')
     try:
         o, _ = create_order(db, k.user, s, 'renew', 'balance', k.user.lang, device=d, api_key=k, idem=key,
-                            max_total=body.max_total)
-        o.idempotency_hash, o.reference = h, ref
+                            max_total=body.max_total, reference=ref)
+        o.idempotency_hash = h
         db.commit()
     except IntegrityError:
         db.rollback()
-        cached = replay_purchase(db, key, k, h, response)
+        cached = replay_purchase(db, replay(db, account_id, key), k, h, response)
         if cached is None:
             raise
         return cached
@@ -601,9 +606,10 @@ class WebhookV1(BaseModel):
     events: list[str] = Field(default_factory=list, max_length=20)
 
 
-def _hook(db: DB, k: ApiKey, hid):
+def _hook(db: DB, k: ApiKey, hid, lock=False):
     from ..models import Webhook
-    w = db.execute(select(Webhook).where(Webhook.id == hid, Webhook.user_id == k.user_id)).scalar_one_or_none()
+    q = select(Webhook).where(Webhook.id == hid, Webhook.user_id == k.user_id)
+    w = db.scalar(q.with_for_update() if lock else q)
     if not w:
         raise HTTPException(404, 'not_found')
     return w
@@ -644,9 +650,9 @@ def delete_webhook(hid: int, k: ApiKey = Depends(hook_key), db: DB = Depends(get
 def test_webhook(hid: int, k: ApiKey = Depends(hook_key), db: DB = Depends(get_db)):
     from .. import webhooks
     ratelimit.hit('webhook-test:user:%d' % k.user_id, 10, 600)
-    w = _hook(db, k, hid)
-    if not w.enabled:
-        w.enabled, w.disabled_reason, w.fails = True, None, 0
+    w = _hook(db, k, hid, lock=True)
+    if not webhooks.enable_after_failures(w):
+        raise HTTPException(409, 'webhook_disabled')
     eid = webhooks.test(db, w)
     db.commit()
     mailer.kick()
@@ -713,7 +719,7 @@ def shop_order_json(o: CardOrder):
 
 
 def shop_error(e):
-    return HTTPException(e.status, e.code)
+    return HTTPException(e.status, 'server_error' if e.status >= 500 else e.code)
 
 
 @router.get('/shop/products')
@@ -737,6 +743,8 @@ class ShopOrderV1(BaseModel):
 def shop_replay(db: DB, k: ApiKey, key, fingerprint, response):
     old = db.execute(select(CardOrder).where(CardOrder.user_id == k.user_id, CardOrder.idempotency_key == key)).scalar_one_or_none() if key else None
     if old is None:
+        if db.scalar(select(Order.id).where(Order.user_id == k.user_id, Order.idempotency_key == key)):
+            raise HTTPException(409, 'idempotency_conflict')
         return None
     if old.idempotency_hash != fingerprint:
         raise HTTPException(409, 'idempotency_conflict')
@@ -748,42 +756,31 @@ def shop_replay(db: DB, k: ApiKey, key, fingerprint, response):
 def shop_place(body: ShopOrderV1, response: Response, idempotency_key: str | None = Header(None), k: ApiKey = Depends(order_key),
                db: DB = Depends(get_db)):
     ref = clean_reference(body.reference)
+    key = idem_key(idempotency_key, required=not body.dry_run)
+    if not body.dry_run:
+        billing.lock(db, k.user_id)
+        h = request_hash(kind='shop', sku=body.sku_id, qty=body.qty, allow_preorder=body.allow_preorder, reference=ref, max_total=body.max_total)
+        cached = shop_replay(db, k, key, h, response)
+        if cached is not None:
+            return cached
+        require_max_total(body.max_total)
     s = db.get(CardSku, body.sku_id)
-    if s is None or not (s.active and s.product.active):
+    if s is None:
         raise HTTPException(404, 'not_for_sale')
-    if not 1 <= body.qty <= max(1, s.max_qty):
-        raise HTTPException(400, 'bad_quantity')
-    total = s.price * body.qty
-    if body.dry_run:
-        idem_key(idempotency_key, required=False)
-        u = k.user
-        if billing.overdue(db, u):
-            raise HTTPException(402, 'account_overdue')
-        free = cards.free_of(db, s)
-        if free < body.qty and not (s.preorder and body.allow_preorder):
-            raise HTTPException(409, 'out_of_stock')
-        if u.balance < total:
-            raise HTTPException(402, 'insufficient_funds')
-        return {'dry_run': True, 'sku': {'id': s.id, 'label': cards.sku_label(s, SHOP_LANG)}, 'qty': body.qty, 'price': s.price, 'total': total,
-                'currency': 'USD', 'in_stock': free, 'would_be': 'delivered' if free >= body.qty else 'preorder',
-                'balance_after': u.balance - total, 'account': account_json(db, u)}
-    key = idem_key(idempotency_key)
-    billing.lock(db, k.user_id)
-    h = request_hash(kind='shop', sku=s.id, qty=body.qty, allow_preorder=body.allow_preorder, reference=ref, max_total=body.max_total)
-    cached = shop_replay(db, k, key, h, response)
-    if cached is not None:
-        return cached
-    require_max_total(body.max_total)
-    if body.max_total is not None and total > body.max_total:
-        raise HTTPException(409, 'price_changed')
-    if cards.free_of(db, s) < body.qty and not (s.preorder and body.allow_preorder):
-        raise HTTPException(409, 'out_of_stock')
     try:
-        o, _ = cards.place(db, k.user, s, body.qty, 'balance', k.user.lang)
+        u = k.user
+        if body.dry_run:
+            free, total = cards.check_purchase(db, u, s, body.qty, 'balance', allow_preorder=body.allow_preorder)
+            payments.check_amount(total, 0, body.max_total)
+            return {'dry_run': True, 'sku': {'id': s.id, 'label': cards.sku_label(s, SHOP_LANG)}, 'qty': body.qty, 'price': s.price, 'total': total,
+                    'currency': 'USD', 'in_stock': free, 'would_be': 'delivered' if free >= body.qty else 'preorder',
+                    'balance_after': u.balance - total, 'account': account_json(db, u)}
+        o, _ = cards.place(db, u, s, body.qty, 'balance', u.lang, max_total=body.max_total,
+                           allow_preorder=body.allow_preorder, reference=ref)
     except cards.CardError as e:
         db.rollback()
         raise shop_error(e)
-    o.api_key_id, o.idempotency_key, o.idempotency_hash, o.reference = k.id, key, h, ref
+    o.api_key_id, o.idempotency_key, o.idempotency_hash = k.id, key, h
     try:
         db.commit()
     except IntegrityError:
@@ -845,7 +842,7 @@ _docs = {}
 
 
 def guide_text():
-    """llms.md with this site's addresses filled in (the website copies the same file to /developers/llms.txt)."""
+    """Render the public /api/v1/llms.txt guide with this site's addresses."""
     if 'guide' not in _docs:
         import os
         raw = open(os.path.join(os.path.dirname(__file__), 'llms.md'), encoding='utf-8').read()
@@ -873,7 +870,14 @@ def openapi_spec():
             schemas[name] = sub
         schemas[m.__name__] = js
     comps['securitySchemes'] = {'apiKey': {'type': 'http', 'scheme': 'bearer', 'description': 'An API key: mcy_live_…'}}
+    comps['securitySchemes']['webhookSignature'] = {
+        'type': 'apiKey', 'in': 'header', 'name': 'Macyun-Signature',
+        'description': 'Use the endpoint signing secret as the HMAC-SHA256 key. Sign the ASCII Unix timestamp, a dot, '
+                       'and the raw request body. Compare the lowercase hex digest with v1 in constant time and '
+                       'reject timestamps more than 300 seconds from the current time.',
+    }
     spec['security'] = [{'apiKey': []}]
+    spec['webhooks'] = S.webhook_operations()
     for name in ('SpecV1', 'OrderV1'):
         schemas[name]['properties']['ai']['items'] = {
             'type': 'object',
@@ -909,8 +913,12 @@ def openapi_spec():
             op['x-macyun-scope'] = 'secret'
         else:
             op['x-macyun-scope'] = 'order'
-        for code in ('400', '401', '402', '403', '404', '405', '409', '429', '500'):
+        for code in ('400', '401', '402', '403', '404', '405', '409', '429', '500', '503'):
             op['responses'].setdefault(code, err)
+        op['responses']['401'] = dict(err, headers={'WWW-Authenticate': {'schema': {'type': 'string'}, 'example': 'Bearer'}})
+        for code in ('429', '503'):
+            op['responses'][code] = dict(err, headers={'Retry-After': {'description': 'Seconds to wait when supplied',
+                                                                      'schema': {'type': 'integer', 'minimum': 1}}})
     _docs['openapi'] = spec
     return spec
 
